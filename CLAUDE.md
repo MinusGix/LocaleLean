@@ -28,8 +28,24 @@ Constructivity is preferred throughout — avoid classical axioms (choice, LEM, 
 See `ROADMAP.md` for the full development plan, tracking what needs to be formalized
 and in what order, organized by concept area following Simpson's MRS paper structure.
 
+## File Structure
+
+- `LocaleLean/SigmaFrame.lean` — `SigmaCompleteLattice` (σSup), `SigmaFrame` (σ-distributive law)
+- `LocaleLean/SigmaFrameHom.lean` — `SigmaFrameHom` (→σ), `SigmaFrameHomClass`, FrameHom bridge
+- `LocaleLean/SigmaSublocale.lean` — `SigmaCongr` (σ-sublocales via congruences), open/closed sublocales
+
+## Key Design Decisions
+
+- **σSup as primitive**: `σSup : (ℕ → α) → α` over arbitrary families, not ascending chains.
+  Finite distributivity is derived, not axiomatized.
+- **Congruence-based sublocales**: σ-sublocales are congruences on σ-frames (Simpson Def 3.6),
+  not nucleus-based (nuclei require Heyting implication which σ-frames lack).
+- **ENNReal for measures**: classical `ENNReal` from Mathlib, constructive reals deferred.
+- **`map_bot` in SigmaFrameHom**: empty join = ⊥ must be explicitly preserved.
+
 ## Conventions
 
 - Prefer constructive proofs.
 - Follow Mathlib naming and style conventions where applicable.
 - `relaxedAutoImplicit = true` — auto implicits are enabled for cleaner signatures.
+- Notation: `⋁σ f` for σSup, `a ≡ b [σmod Y]` for congruence relation.

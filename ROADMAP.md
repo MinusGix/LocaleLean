@@ -37,22 +37,28 @@ Mathlib has `Frame` (arbitrary joins) but Simpson works with sigma-frames
 
 ## 3. Open and closed sublocales (MRS Section 3, Def 3.8)
 
-**DONE (partial):**
+**DONE:**
 - `openSub W` and `closedSub W` defined as σ-congruences.
 - Complementarity (Prop 3.9.1): both join and meet directions proved.
 - `openSub_mono`, `closedSub_anti` (order preservation/reversal).
-- `openSub_inf_le_sup`: `openSub (W₁ ⊓ W₂) ≤ openSub W₁ ⊔ openSub W₂`.
-- `closedSub_sup_ge`: one direction of `closedSub` sending ⊔ to meets.
+- `openSub` preserves `⊔` (both dirs): `openSub (W₁ ⊔ W₂) ↔ openSub W₁ ⊔ openSub W₂`
+- `closedSub` preserves `⊓` (both dirs): `closedSub (W₁ ⊓ W₂) ↔ closedSub W₁ ⊔ closedSub W₂`
+- `openSub_inf_le_sup`: one direction for `⊓` (the other requires relational composition)
+- `closedSub_sup_ge`: one direction for `⊔`
+- Notation: `a ≡ b [σmod Y]` for congruence, `⋁σ f` for σSup.
+- `openSub_top`, `openSub_bot` (both directions).
+
+**Key insight (from ChatGPT research, verified):**
+- `θ_{W₁} ∩ θ_{W₂} = θ_{W₁ ⊔ W₂}` — intersection of open congruences = congruence of **join**
+- `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}` — congruence of **meet** = relational **composition**
+- Counterexample in P({1,2}) shows the naïve `θ_{W₁ ⊓ W₂} = θ_{W₁} ∩ θ_{W₂}` fails.
+- The exact condition for `θ_{W₁ ⊓ W₂} ⊆ θ_{W₁}` is simply `W₁ ≤ W₂`.
 
 **OPEN:**
-- **Full `openSub` preserves ⊓ (Prop 3.9.2)**: The reverse direction
-  `openSub W₁ ⊔ openSub W₂ ≤ openSub (W₁ ⊓ W₂)` (i.e., `U ⊓ (W₁ ⊓ W₂) = V ⊓ (W₁ ⊓ W₂)`
-  implies `U ⊓ W₁ = V ⊓ W₁`) likely requires Heyting implication. In a frame, openSub W
-  corresponds to the nucleus `j_W(x) = W ⇨ x`, and `j_{W₁ ⊓ W₂} = j_{W₁} ∘ j_{W₂}`,
-  which gives the decomposition. σ-frames lack Heyting implication. **Investigation needed:**
-  does this hold for σ-frames, or only for frames?
-- **`openSub` preserves σSup (Prop 3.9.2)**: needs σSup on SigmaCongr.
-- **`closedSub` full structure (Prop 3.9.3)**: needs Inf on SigmaCongr.
+- `openSub` preserves σSup (Prop 3.9.2): needs indexed ⊔ on `SigmaCongr`.
+- `openSub` / `closedSub` interaction with `⊓` / `⊔` via relational composition:
+  needs general meet (generated congruence) on `SigmaCongr`.
+- `closedSub` sends σSup to joins in S(X) (Prop 3.9.3): needs Inf on `SigmaCongr`.
 
 ## 4. Sublocale lattice structure (MRS Section 3)
 
