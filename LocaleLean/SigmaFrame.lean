@@ -56,8 +56,30 @@ theorem infChain_coe (x : α) (c : Chain α) (i : ℕ) :
   unfold infChain
   rfl
 
+/-- The constant chain at a value. -/
+def constChain (x : α) : Chain α :=
+  ⟨fun _ => x, fun _ _ _ => le_refl x⟩
+
+@[simp]
+theorem constChain_coe (x : α) (i : ℕ) : (constChain x) i = x := rfl
+
+/-- ωSup of the bottom chain is ⊥. -/
+theorem ωSup_bot : OmegaCompletePartialOrder.ωSup (constChain (⊥ : α)) = ⊥ := by
+  apply le_antisymm
+  · apply OmegaCompletePartialOrder.ωSup_le
+    intro i; simp
+  · exact bot_le
+
+/-- ωSup is monotone with respect to pointwise ordering of chains. -/
+theorem ωSup_le_ωSup {c₁ c₂ : Chain α} (h : ∀ i, c₁ i ≤ c₂ i) :
+    OmegaCompletePartialOrder.ωSup c₁ ≤ OmegaCompletePartialOrder.ωSup c₂ := by
+  apply OmegaCompletePartialOrder.ωSup_le
+  intro i
+  exact le_trans (h i) (OmegaCompletePartialOrder.le_ωSup c₂ i)
+
 end SigmaCompleteLattice
 
+open SigmaCompleteLattice in
 /-- A σ-frame is a σ-complete lattice satisfying the σ-distributive law:
 finite meets distribute over countable joins (ascending chain suprema).
 
@@ -65,12 +87,12 @@ This is the countable analogue of `Order.Frame`. -/
 class SigmaFrame (α : Type u) extends SigmaCompleteLattice α where
   /-- The σ-distributive law: `x ⊓ ωSup c ≤ ωSup (i ↦ x ⊓ c i)`. -/
   inf_ωSup_le (x : α) (c : Chain α) :
-    x ⊓ ωSup c ≤ ωSup (SigmaCompleteLattice.infChain x c)
+    x ⊓ ωSup c ≤ ωSup (infChain x c)
 
 namespace SigmaFrame
 variable {α : Type u} [SigmaFrame α]
 
-/-- The σ-distributive law as an equality. The ≥ direction follows from monotonicity. -/
+/-- The σ-distributive law as an equality. -/
 theorem inf_ωSup_eq (x : α) (c : Chain α) :
     x ⊓ OmegaCompletePartialOrder.ωSup c =
     OmegaCompletePartialOrder.ωSup (SigmaCompleteLattice.infChain x c) := by
@@ -80,6 +102,22 @@ theorem inf_ωSup_eq (x : α) (c : Chain α) :
     intro i
     simp only [SigmaCompleteLattice.infChain_coe]
     exact inf_le_inf_left x (OmegaCompletePartialOrder.le_ωSup c i)
+
+/-- Symmetric version: `ωSup c ⊓ x = ωSup (c · ⊓ x)`. -/
+theorem ωSup_inf_eq (c : Chain α) (x : α) :
+    OmegaCompletePartialOrder.ωSup c ⊓ x =
+    OmegaCompletePartialOrder.ωSup
+      (⟨fun i => c i ⊓ x, fun _ _ h => inf_le_inf_right x (c.monotone h)⟩ : Chain α) := by
+  rw [inf_comm]
+  conv_rhs => rw [show (⟨fun i => c i ⊓ x, _⟩ : Chain α) =
+    SigmaCompleteLattice.infChain x c from by ext i; simp [SigmaCompleteLattice.infChain, inf_comm]]
+  exact inf_ωSup_eq x c
+
+/-- ωSup distributes over ⊓ from the left in a σ-frame: `x ⊓ ωSup c ≤ ωSup (x ⊓ c ·)`. -/
+theorem inf_ωSup_le' (x : α) (c : Chain α) :
+    x ⊓ OmegaCompletePartialOrder.ωSup c ≤
+    OmegaCompletePartialOrder.ωSup (SigmaCompleteLattice.infChain x c) :=
+  inf_ωSup_le x c
 
 end SigmaFrame
 
@@ -94,8 +132,5 @@ instance (priority := 100) CompleteLattice.toSigmaCompleteLattice
 instance (priority := 100) Order.Frame.toSigmaFrame {α : Type u} [Order.Frame α] :
     SigmaFrame α where
   inf_ωSup_le x c := by
-    -- Goal: x ⊓ ⨆ i, c i ≤ ⨆ i, (infChain x c) i
-    -- We need to connect ⨆ i, (infChain x c) i with ⨆ i, x ⊓ c i
-    -- SigmaCompleteLattice.ωSup doesn't unfold directly, use conversion
     change x ⊓ (⨆ i, c i) ≤ (⨆ i, (SigmaCompleteLattice.infChain x c) i)
     simp only [SigmaCompleteLattice.infChain_coe, inf_iSup_eq, le_refl]
