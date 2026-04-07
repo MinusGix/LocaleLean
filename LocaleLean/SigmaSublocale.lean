@@ -14,12 +14,6 @@ the σ-frame `O(X)`, compatible with finite meets (`⊓`) and countable joins (`
 Since `σSup` subsumes both binary joins (`⊔`) and ascending chain suprema (`ωSup`),
 we need only two compatibility axioms: `inf_congr` and `σSup_congr`.
 
-## Main definitions
-
-* `SigmaCongr` — a congruence on a σ-frame (presents a σ-sublocale)
-* `SigmaCongr.openSub` — open σ-sublocale associated to an open
-* `SigmaCongr.closedSub` — closed σ-sublocale associated to an open
-
 ## References
 
 * [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], Definition 3.6
@@ -30,13 +24,9 @@ universe u
 /-- A σ-congruence on a σ-frame is an equivalence relation compatible with `⊓` and `σSup`.
 This presents a σ-sublocale (Simpson, Definition 3.6). -/
 structure SigmaCongr (α : Type u) [SigmaFrame α] where
-  /-- The underlying relation. -/
   rel : α → α → Prop
-  /-- The relation is an equivalence relation. -/
   equiv : Equivalence rel
-  /-- Compatible with finite meets. -/
   inf_congr {a a' b b'} : rel a a' → rel b b' → rel (a ⊓ b) (a' ⊓ b')
-  /-- Compatible with countable joins. -/
   σSup_congr {f g : ℕ → α} : (∀ i, rel (f i) (g i)) →
     rel (SigmaCompleteLattice.σSup f) (SigmaCompleteLattice.σSup g)
 
@@ -49,19 +39,15 @@ theorem symm (Y : SigmaCongr α) {a b : α} : Y.rel a b → Y.rel b a := Y.equiv
 theorem trans (Y : SigmaCongr α) {a b c : α} : Y.rel a b → Y.rel b c → Y.rel a c :=
   Y.equiv.trans
 
-/-- The congruence as a `Setoid`. -/
 def toSetoid (Y : SigmaCongr α) : Setoid α where
   r := Y.rel
   iseqv := Y.equiv
 
-/-- Compatibility with `⊔` follows from `σSup` compatibility. -/
 theorem sup_congr (Y : SigmaCongr α) {a a' b b'} (ha : Y.rel a a') (hb : Y.rel b b') :
     Y.rel (a ⊔ b) (a' ⊔ b') := by
   rw [SigmaCompleteLattice.sup_eq_σSup a b, SigmaCompleteLattice.sup_eq_σSup a' b']
   apply Y.σSup_congr; intro i
-  match i with
-  | 0 => exact ha
-  | _ + 1 => exact hb
+  match i with | 0 => exact ha | _ + 1 => exact hb
 
 /-! ### Ordering -/
 
@@ -74,14 +60,12 @@ instance : Preorder (SigmaCongr α) where
 
 /-! ### Distinguished σ-sublocales -/
 
-/-- The total σ-sublocale `X`. Its congruence is equality. Top element of `S(X)`. -/
 def total : SigmaCongr α where
   rel := Eq
   equiv := eq_equivalence
   inf_congr h₁ h₂ := congrArg₂ (· ⊓ ·) h₁ h₂
   σSup_congr h := congrArg _ (funext h)
 
-/-- The empty σ-sublocale. Its congruence identifies everything. Bottom of `S(X)`. -/
 def empty : SigmaCongr α where
   rel _ _ := True
   equiv := ⟨fun _ => trivial, fun _ => trivial, fun _ _ => trivial⟩
@@ -96,7 +80,6 @@ theorem bot_le (Y : SigmaCongr α) : ⊥ ≤ Y := fun _ _ _ => trivial
 
 /-! ### Open and closed σ-sublocales (Simpson, Definition 3.8) -/
 
-/-- The *open σ-sublocale* associated to `W`. `U =_W V ⟺ U ⊓ W = V ⊓ W`. -/
 def openSub (W : α) : SigmaCongr α where
   rel U V := U ⊓ W = V ⊓ W
   equiv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
@@ -110,7 +93,6 @@ def openSub (W : α) : SigmaCongr α where
     rw [SigmaFrame.σSup_inf_eq, SigmaFrame.σSup_inf_eq]
     exact congrArg _ (funext h)
 
-/-- The *closed σ-sublocale* associated to `W`. `U =_{Wᶜ} V ⟺ U ⊔ W = V ⊔ W`. -/
 def closedSub (W : α) : SigmaCongr α where
   rel U V := U ⊔ W = V ⊔ W
   equiv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
@@ -124,8 +106,6 @@ def closedSub (W : α) : SigmaCongr α where
 
 /-! ### Join of σ-congruences -/
 
-/-- The join (supremum) of two σ-congruences: both congruences must hold.
-A larger congruence in our ordering means it refines more, so the join is the intersection. -/
 instance : Max (SigmaCongr α) where
   max Y Z := {
     rel := fun a b => Y.rel a b ∧ Z.rel a b
@@ -139,26 +119,11 @@ instance : Max (SigmaCongr α) where
 @[simp] theorem sup_rel (Y Z : SigmaCongr α) (a b : α) :
     (Y ⊔ Z).rel a b ↔ Y.rel a b ∧ Z.rel a b := Iff.rfl
 
-theorem le_sup_left' (Y Z : SigmaCongr α) : Y ≤ Y ⊔ Z := fun _ _ ⟨h, _⟩ => h
-theorem le_sup_right' (Y Z : SigmaCongr α) : Z ≤ Y ⊔ Z := fun _ _ ⟨_, h⟩ => h
-theorem sup_le' {Y Z W : SigmaCongr α} (hY : Y ≤ W) (hZ : Z ≤ W) : Y ⊔ Z ≤ W :=
-  fun a b h => ⟨hY a b h, hZ a b h⟩
+/-! ### Complementarity (Simpson, Proposition 3.9) -/
 
-/-! ### Complementarity (Simpson, Proposition 3.9.1)
-
-For any `W ∈ O(X)`, the open sublocale `W` and closed sublocale `Wᶜ` are complements:
-- `openSub W ⊔ closedSub W = ⊤`: agreement on both parts implies equality
-- The meet of `openSub W` and `closedSub W` refines `⊥`: automatic since `⊥` is trivial
-
-The key mathematical content is the join direction. -/
-
-/-- In a distributive lattice, if `U ⊓ W = V ⊓ W` and `U ⊔ W = V ⊔ W`, then `U = V`.
-
-This is the lattice-theoretic content of complementarity. -/
+/-- In a distributive lattice, `U ⊓ W = V ⊓ W ∧ U ⊔ W = V ⊔ W → U = V`. -/
 theorem eq_of_inf_eq_sup_eq {α : Type u} [DistribLattice α] {U V W : α}
     (hinf : U ⊓ W = V ⊓ W) (hsup : U ⊔ W = V ⊔ W) : U = V := by
-  -- U = U ⊓ (U ⊔ W) = U ⊓ (V ⊔ W) = (U ⊓ V) ⊔ (U ⊓ W) = (U ⊓ V) ⊔ (V ⊓ W)
-  --   = V ⊓ (U ⊔ W) = V ⊓ (V ⊔ W) = V
   have h1 : U = U ⊓ (U ⊔ W) := (inf_sup_self (a := U) (b := W)).symm
   have h2 : V = V ⊓ (V ⊔ W) := (inf_sup_self (a := V) (b := W)).symm
   calc U = U ⊓ (U ⊔ W) := h1
@@ -170,28 +135,113 @@ theorem eq_of_inf_eq_sup_eq {α : Type u} [DistribLattice α] {U V W : α}
     _ = V ⊓ (V ⊔ W) := by rw [hsup]
     _ = V := h2.symm
 
-/-- `⊤ ≤ openSub W ⊔ closedSub W`: agreement on both parts implies equality.
-(Simpson, Proposition 3.9.1 — the interesting direction of complementarity.)
+/-- **Prop 3.9.1, join direction**: `⊤ ≤ openSub W ⊔ closedSub W`.
+If `U ⊓ W = V ⊓ W` and `U ⊔ W = V ⊔ W` then `U = V`. -/
+theorem top_le_openSub_sup_closedSub (W : α) : ⊤ ≤ openSub W ⊔ closedSub W :=
+  fun _ _ hab => eq_of_inf_eq_sup_eq hab.1 hab.2
 
-Recall: `Y ≤ Z` means `∀ a b, Z.rel a b → Y.rel a b`.
-So `⊤ ≤ Y` means `Y.rel a b → a = b`. -/
-theorem top_le_openSub_sup_closedSub (W : α) : ⊤ ≤ openSub W ⊔ closedSub W := by
-  intro a b hab
-  -- hab : (openSub W ⊔ closedSub W).rel a b, i.e., a ⊓ W = b ⊓ W ∧ a ⊔ W = b ⊔ W
-  exact eq_of_inf_eq_sup_eq hab.1 hab.2
+/-- **Prop 3.9.1, join direction (converse)**: `openSub W ⊔ closedSub W ≤ ⊤`. Trivial. -/
+theorem openSub_sup_closedSub_le_top (W : α) : openSub W ⊔ closedSub W ≤ ⊤ :=
+  fun _ _ (hab : _ = _) => ⟨congrArg (· ⊓ W) hab, congrArg (· ⊔ W) hab⟩
 
-/-- `openSub W ⊔ closedSub W ≤ ⊤`: equality implies agreement on both parts (trivial). -/
-theorem openSub_sup_closedSub_le_top (W : α) : openSub W ⊔ closedSub W ≤ ⊤ := by
+/-- **Prop 3.9.1, meet direction**: any congruence coarser than both `openSub W` and
+`closedSub W` identifies all elements.
+
+Proof: connect any `U` to `⊤` via `U ~closed~ (U ⊔ W) ~open~ ⊤`, using:
+- `U ⊔ W = (U ⊔ W) ⊔ W` (closed congruence)
+- `(U ⊔ W) ⊓ W = W = ⊤ ⊓ W` (open congruence) -/
+theorem openSub_inf_closedSub (W : α)
+    (Y : SigmaCongr α) (hopen : Y ≤ openSub W) (hclosed : Y ≤ closedSub W)
+    (U V : α) : Y.rel U V := by
+  -- U ~closed~ (U ⊔ W): closedSub.rel says U ⊔ W = (U ⊔ W) ⊔ W
+  have hc_U : (closedSub W).rel U (U ⊔ W) := by
+    change U ⊔ W = (U ⊔ W) ⊔ W; rw [sup_assoc, sup_idem]
+  have ho_U : (openSub W).rel (U ⊔ W) ⊤ := by
+    change (U ⊔ W) ⊓ W = ⊤ ⊓ W; simp
+  have hc_V : (closedSub W).rel V (V ⊔ W) := by
+    change V ⊔ W = (V ⊔ W) ⊔ W; rw [sup_assoc, sup_idem]
+  have ho_V : (openSub W).rel (V ⊔ W) ⊤ := by
+    change (V ⊔ W) ⊓ W = ⊤ ⊓ W; simp
+  -- Lift to Y via hclosed/hopen, then chain: U ~ (U ⊔ W) ~ ⊤ ~ (V ⊔ W) ~ V
+  have hU1 : Y.rel U (U ⊔ W) := hclosed _ _ hc_U
+  have hU2 : Y.rel (U ⊔ W) ⊤ := hopen _ _ ho_U
+  have hV1 : Y.rel V (V ⊔ W) := hclosed _ _ hc_V
+  have hV2 : Y.rel (V ⊔ W) ⊤ := hopen _ _ ho_V
+  exact Y.trans (Y.trans hU1 hU2) (Y.trans (Y.symm hV2) (Y.symm hV1))
+
+/-! ### Proposition 3.9.2: `openSub` preserves structure -/
+
+/-- `openSub` is order-preserving. -/
+theorem openSub_mono {W₁ W₂ : α} (h : W₁ ≤ W₂) : openSub W₁ ≤ openSub W₂ := by
+  intro U V (hUV : U ⊓ W₂ = V ⊓ W₂)
+  change U ⊓ W₁ = V ⊓ W₁
+  calc U ⊓ W₁ = U ⊓ (W₂ ⊓ W₁) := by rw [inf_eq_right.mpr h]
+    _ = (U ⊓ W₂) ⊓ W₁ := by rw [inf_assoc]
+    _ = (V ⊓ W₂) ⊓ W₁ := by rw [hUV]
+    _ = V ⊓ (W₂ ⊓ W₁) := by rw [inf_assoc]
+    _ = V ⊓ W₁ := by rw [inf_eq_right.mpr h]
+
+/-- `openSub ⊤ ≤ ⊤`: agreement on all of `X` implies equality. -/
+theorem openSub_top_le : openSub (⊤ : α) ≤ ⊤ := by
   intro a b (hab : a = b)
-  exact ⟨congrArg (· ⊓ W) hab, congrArg (· ⊔ W) hab⟩
+  change a ⊓ ⊤ = b ⊓ ⊤; simp [hab]
+
+/-- `⊤ ≤ openSub ⊤`. -/
+theorem le_openSub_top : ⊤ ≤ openSub (⊤ : α) := by
+  intro a b (h : a ⊓ ⊤ = b ⊓ ⊤); simp only [inf_top_eq] at h; exact h
+
+/-- `openSub ⊥` relates everything (is equivalent to `⊥` in `SigmaCongr`). -/
+theorem openSub_bot_le : ⊥ ≤ openSub (⊥ : α) := by
+  intro a b _; trivial
+
+theorem le_openSub_bot : openSub (⊥ : α) ≤ ⊥ := fun _ _ _ =>
+  show _ ⊓ ⊥ = _ ⊓ ⊥ by simp
+
+-- For Prop 3.9.2, the key claims are:
+-- 1. openSub preserves ⊓ (finite meets in O(X) → meets in S(X))
+-- 2. openSub preserves σSup (countable joins in O(X) → joins in S(X))
+--
+-- In our ordering, meets in S(X) = joins (⊔) of congruences.
+/-- `openSub (W₁ ⊓ W₂) ≤ openSub W₁ ⊔ openSub W₂`: if `U` agrees with `V` on
+both `W₁` and `W₂` separately, it agrees on `W₁ ⊓ W₂`. -/
+theorem openSub_inf_le_sup (W₁ W₂ : α) :
+    openSub (W₁ ⊓ W₂) ≤ openSub W₁ ⊔ openSub W₂ := by
+  intro U V ⟨h₁, h₂⟩
+  change U ⊓ (W₁ ⊓ W₂) = V ⊓ (W₁ ⊓ W₂)
+  calc U ⊓ (W₁ ⊓ W₂) = (U ⊓ W₁) ⊓ (U ⊓ W₂) := by rw [inf_inf_inf_comm, inf_idem]
+    _ = (V ⊓ W₁) ⊓ (V ⊓ W₂) := by rw [h₁, h₂]
+    _ = V ⊓ (W₁ ⊓ W₂) := by rw [inf_inf_inf_comm, inf_idem]
+
+/-! ### Proposition 3.9.3: `closedSub` reverses order -/
+
+/-- `closedSub` is order-reversing. -/
+theorem closedSub_anti {W₁ W₂ : α} (h : W₁ ≤ W₂) : closedSub W₂ ≤ closedSub W₁ := by
+  intro U V (hUV : U ⊔ W₁ = V ⊔ W₁)
+  change U ⊔ W₂ = V ⊔ W₂
+  calc U ⊔ W₂ = U ⊔ (W₁ ⊔ W₂) := by rw [sup_eq_right.mpr h]
+    _ = (U ⊔ W₁) ⊔ W₂ := by rw [sup_assoc]
+    _ = (V ⊔ W₁) ⊔ W₂ := by rw [hUV]
+    _ = V ⊔ (W₁ ⊔ W₂) := by rw [sup_assoc]
+    _ = V ⊔ W₂ := by rw [sup_eq_right.mpr h]
+
+/-- `closedSub` sends `⊔` in O(X) to `⊔` in `SigmaCongr` (meets in S(X)),
+backward direction. -/
+theorem closedSub_sup_ge (W₁ W₂ U V : α)
+    (h₁ : (closedSub W₁).rel U V) (h₂ : (closedSub W₂).rel U V) :
+    (closedSub (W₁ ⊔ W₂)).rel U V := by
+  change U ⊔ (W₁ ⊔ W₂) = V ⊔ (W₁ ⊔ W₂)
+  calc U ⊔ (W₁ ⊔ W₂) = (U ⊔ W₁) ⊔ (U ⊔ W₂) := by rw [sup_sup_sup_comm, sup_idem]
+    _ = (V ⊔ W₁) ⊔ (V ⊔ W₂) := by rw [h₁, h₂]
+    _ = V ⊔ (W₁ ⊔ W₂) := by rw [sup_sup_sup_comm, sup_idem]
 
 /-! ## Future work
 
-- S(X) is a coframe (Prop 3.7): full lattice structure on `SigmaCongr`.
-- General meet of σ-congruences (generated congruence).
-- Antisymmetry for the partial order (may need propext or quotient).
-- Embedding theorems: `openSub` preserves countable joins and finite meets (Prop 3.9.2).
-- `closedSub` reverses order, maps ⊔ to meets and ⊓ to joins in S(X) (Prop 3.9.3).
+- Full `openSub_inf_eq_sup` forward direction — may need Heyting implication or
+  only hold for frames. Investigate whether it holds for σ-frames.
+- `openSub` preserves σSup (Prop 3.9.2): needs σSup on SigmaCongr first.
+- `closedSub` sends σSup to meets in S(X) (Prop 3.9.3): same.
+- General meet (Inf) on `SigmaCongr` via generated congruences.
+- S(X) is a coframe (Prop 3.7).
 - Distributivity of open sublocales over meets in S(X) (Prop 3.10).
 -/
 
