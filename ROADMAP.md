@@ -10,30 +10,56 @@ sub-items are specific things to formalize, expanded as we tackle them.
 
 ## 1. Sigma-frames and sigma-locales
 
-Mathlib has `Frame` (arbitrary joins) but Simpson works with sigma-frames
-(countable joins only). This is the foundational divergence.
+**DONE:**
+- `SigmaCompleteLattice`: `σSup : (ℕ → α) → α` as primitive, with `σiSup` for `Encodable` types.
+- `SigmaFrame`: σ-distributive law, derives `DistribLattice`, `OmegaCompletePartialOrder`.
+- `SigmaFrameHom` (→σ): preserves ⊓, ⊤, ⊥, σSup. `SigmaFrameHomClass` typeclass.
+- `FrameHomClass → SigmaFrameHomClass` bridge. `Frame → SigmaFrame` instance.
 
-- **sigma-complete lattice**: lattice with countable joins (ascending chain sups).
-  Mathlib has `CompleteLattice` but no `SigmaCompleteLattice`.
-- **sigma-frame**: sigma-complete lattice satisfying `x ∧ (⋁ᵢ yᵢ) = ⋁ᵢ (x ∧ yᵢ)` for countable joins.
-- **sigma-frame homomorphisms**: preserve finite meets and countable joins.
-- **sigma-locale**: opposite category of sigma-frames.
-- **Relationship to frames**: every frame is a sigma-frame; every strongly Lindelof
-  sigma-locale is a locale (Prop 3.4). Formalize the inclusion.
+**OPEN:**
+- Sigma-locale as opposite category (not needed yet for MRS).
+- Strongly Lindelöf / countably based (Def 3.3, Prop 3.4).
+- Relationship to frames: every strongly Lindelöf σ-locale is a locale.
 
 ## 2. Measures on lattices (MRS Section 2)
 
-- **Measure (sigma-continuous valuation)**: `μ : L → [0,∞]` satisfying
-  `μ(⊥) = 0`, monotonicity, modularity `μ(x) + μ(y) = μ(x ∨ y) + μ(x ∧ y)`,
-  sigma-continuity on ascending chains.
-- **Finite, probability, sigma-finite measures**.
-- **Countable additivity**: equivalent to measure on distributive sigma-complete lattices (Prop 2.3).
-- **Stable sigma-continuity** (Def 2.7): `μ(x ∧ ⋁ᵢ yᵢ) = sup μ(x ∧ yᵢ)`.
-  Every measure on a sigma-frame is stably sigma-continuous (Lemma 2.8).
-  Every finite measure on a sigma-complete lattice is stably sigma-continuous (Lemma 2.9).
-- **Continuity and cocontinuity** (Defs 2.11, 2.14).
-- **Countable subcover property** (Def 2.12).
-- **Key technical lemmas**: Lemmas 2.5, 2.6, 2.10 (conditions for stable sigma-continuity).
+**Implementation plan (in `LocaleLean/Measure/`):**
+
+```
+SigmaValuation α  -- structure, the data
+├── toFun : α → ℝ≥0∞
+├── map_bot' : toFun ⊥ = 0
+├── monotone' : Monotone toFun
+├── modular' : ∀ x y, toFun x + toFun y = toFun (x ⊔ y) + toFun (x ⊓ y)
+└── σcontinuous' : ∀ f, Monotone f → toFun (σSup f) = ⨆ i, toFun (f i)
+
+IsFiniteValuation μ         -- class, μ(⊤) < ⊤
+IsProbabilityValuation μ    -- class, μ(⊤) = 1
+IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
+```
+
+**Definitions to formalize:**
+- `SigmaValuation` (Def 2.1): σ-continuous modular valuation `L → [0,∞]`
+- `IsFiniteValuation`, `IsProbabilityValuation`, `IsSigmaFiniteValuation`
+- Countable additivity (Def 2.2): equivalent for distributive σ-complete lattices (Prop 2.3)
+
+**Key results:**
+- Lemma 2.5: `μ(x ∧ y) - μ(x ∧ y') ≤ μ(y) - μ(y')` (monotone difference bound)
+- Lemma 2.6: double difference bound
+- **Stable σ-continuity** (Def 2.7): `μ(x ∧ ⋁ᵢ yᵢ) = sup μ(x ∧ yᵢ)`.
+  Every valuation on a σ-frame is stably σ-continuous (Lemma 2.8).
+  Every finite valuation on a σ-complete lattice is stably σ-continuous (Lemma 2.9).
+- Lemma 2.10: conditions implying stable σ-continuity
+- **Continuity** (Def 2.11) and **cocontinuity** (Def 2.14)
+- **Countable subcover property** (Def 2.12)
+
+**Design notes:**
+- σ-continuity stated for ascending (`Monotone`) families, not arbitrary σSup families.
+  This is equivalent to stating it for `Chain α`; both are the same mathematical object.
+- Monotonicity is NOT derivable from the other axioms (needed independently).
+- Using Mathlib's `ENNReal` (`ℝ≥0∞ = WithTop ℝ≥0`) for the codomain.
+- Truncated subtraction (`tsub`) in ENNReal requires care: only subtract when
+  `e' ≤ e` and `e' < ∞` for meaningful results.
 
 ## 3. Open and closed sublocales (MRS Section 3, Def 3.8)
 
