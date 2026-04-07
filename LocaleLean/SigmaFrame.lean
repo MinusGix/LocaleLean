@@ -77,6 +77,25 @@ theorem ωSup_le_ωSup {c₁ c₂ : Chain α} (h : ∀ i, c₁ i ≤ c₂ i) :
   intro i
   exact le_trans (h i) (OmegaCompletePartialOrder.le_ωSup c₂ i)
 
+/-- The chain `i ↦ c i ⊔ x` is ascending. -/
+def supChain (c : Chain α) (x : α) : Chain α :=
+  ⟨fun i => c i ⊔ x, fun _ _ h => sup_le_sup_right (c.monotone h) x⟩
+
+@[simp]
+theorem supChain_coe (c : Chain α) (x : α) (i : ℕ) : (supChain c x) i = c i ⊔ x := rfl
+
+/-- `ωSup c ⊔ x = ωSup (c · ⊔ x)` in any σ-complete lattice. -/
+theorem ωSup_sup_eq (c : Chain α) (x : α) :
+    OmegaCompletePartialOrder.ωSup c ⊔ x =
+    OmegaCompletePartialOrder.ωSup (supChain c x) := by
+  apply le_antisymm
+  · apply sup_le
+    · apply OmegaCompletePartialOrder.ωSup_le; intro i
+      exact le_trans le_sup_left (OmegaCompletePartialOrder.le_ωSup (supChain c x) i)
+    · exact le_trans le_sup_right (OmegaCompletePartialOrder.le_ωSup (supChain c x) 0)
+  · apply OmegaCompletePartialOrder.ωSup_le; intro i
+    exact sup_le_sup_right (OmegaCompletePartialOrder.le_ωSup c i) x
+
 end SigmaCompleteLattice
 
 open SigmaCompleteLattice in
@@ -84,7 +103,7 @@ open SigmaCompleteLattice in
 finite meets distribute over countable joins (ascending chain suprema).
 
 This is the countable analogue of `Order.Frame`. -/
-class SigmaFrame (α : Type u) extends SigmaCompleteLattice α where
+class SigmaFrame (α : Type u) extends SigmaCompleteLattice α, DistribLattice α where
   /-- The σ-distributive law: `x ⊓ ωSup c ≤ ωSup (i ↦ x ⊓ c i)`. -/
   inf_ωSup_le (x : α) (c : Chain α) :
     x ⊓ ωSup c ≤ ωSup (infChain x c)
@@ -118,6 +137,14 @@ theorem inf_ωSup_le' (x : α) (c : Chain α) :
     x ⊓ OmegaCompletePartialOrder.ωSup c ≤
     OmegaCompletePartialOrder.ωSup (SigmaCompleteLattice.infChain x c) :=
   inf_ωSup_le x c
+
+-- Note: finite distributivity (a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)) does NOT follow
+-- from σ-distributivity over ascending chains alone, because b ⊔ c cannot be
+-- expressed as an ωSup in a way that avoids circularity.
+-- Simpson's definition of σ-frame uses countable joins of arbitrary families
+-- (not just ascending chains), from which finite distributivity is immediate.
+-- Since our σ-frames use ascending-chain ωSup, we add DistribLattice as a
+-- requirement. See the class definition above.
 
 end SigmaFrame
 
