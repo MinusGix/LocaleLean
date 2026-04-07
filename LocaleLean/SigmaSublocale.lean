@@ -39,16 +39,21 @@ variable {α : Type u} [SigmaFrame α]
 scoped notation:50 a " ≡ " b " [σmod " Y "]" => SigmaCongr.rel Y a b
 
 theorem refl (Y : SigmaCongr α) (a : α) : a ≡ a [σmod Y] := Y.equiv.refl a
-theorem symm (Y : SigmaCongr α) {a b : α} : Y.rel a b → Y.rel b a := Y.equiv.symm
-theorem trans (Y : SigmaCongr α) {a b c : α} : Y.rel a b → Y.rel b c → Y.rel a c :=
-  Y.equiv.trans
+
+theorem symm (Y : SigmaCongr α) {a b : α} (h : a ≡ b [σmod Y]) : b ≡ a [σmod Y] :=
+  Y.equiv.symm h
+
+theorem trans (Y : SigmaCongr α) {a b c : α} (h₁ : a ≡ b [σmod Y]) (h₂ : b ≡ c [σmod Y]) :
+    a ≡ c [σmod Y] :=
+  Y.equiv.trans h₁ h₂
 
 def toSetoid (Y : SigmaCongr α) : Setoid α where
   r := Y.rel
   iseqv := Y.equiv
 
-theorem sup_congr (Y : SigmaCongr α) {a a' b b'} (ha : Y.rel a a') (hb : Y.rel b b') :
-    Y.rel (a ⊔ b) (a' ⊔ b') := by
+theorem sup_congr (Y : SigmaCongr α) {a a' b b'}
+    (ha : a ≡ a' [σmod Y]) (hb : b ≡ b' [σmod Y]) :
+    a ⊔ b ≡ a' ⊔ b' [σmod Y] := by
   rw [SigmaCompleteLattice.sup_eq_σSup a b, SigmaCompleteLattice.sup_eq_σSup a' b']
   apply Y.σSup_congr; intro i
   match i with | 0 => exact ha | _ + 1 => exact hb
@@ -156,7 +161,7 @@ Proof: connect any `U` to `⊤` via `U ~closed~ (U ⊔ W) ~open~ ⊤`, using:
 - `(U ⊔ W) ⊓ W = W = ⊤ ⊓ W` (open congruence) -/
 theorem openSub_inf_closedSub (W : α)
     (Y : SigmaCongr α) (hopen : Y ≤ openSub W) (hclosed : Y ≤ closedSub W)
-    (U V : α) : Y.rel U V := by
+    (U V : α) : U ≡ V [σmod Y] := by
   -- U ~closed~ (U ⊔ W): closedSub.rel says U ⊔ W = (U ⊔ W) ⊔ W
   have hc_U : (closedSub W).rel U (U ⊔ W) := by
     change U ⊔ W = (U ⊔ W) ⊔ W; rw [sup_assoc, sup_idem]
@@ -231,8 +236,8 @@ theorem closedSub_anti {W₁ W₂ : α} (h : W₁ ≤ W₂) : closedSub W₂ ≤
 /-- `closedSub` sends `⊔` in O(X) to `⊔` in `SigmaCongr` (meets in S(X)),
 backward direction. -/
 theorem closedSub_sup_ge (W₁ W₂ U V : α)
-    (h₁ : (closedSub W₁).rel U V) (h₂ : (closedSub W₂).rel U V) :
-    (closedSub (W₁ ⊔ W₂)).rel U V := by
+    (h₁ : U ≡ V [σmod closedSub W₁]) (h₂ : U ≡ V [σmod closedSub W₂]) :
+    U ≡ V [σmod closedSub (W₁ ⊔ W₂)] := by
   change U ⊔ (W₁ ⊔ W₂) = V ⊔ (W₁ ⊔ W₂)
   calc U ⊔ (W₁ ⊔ W₂) = (U ⊔ W₁) ⊔ (U ⊔ W₂) := by rw [sup_sup_sup_comm, sup_idem]
     _ = (V ⊔ W₁) ⊔ (V ⊔ W₂) := by rw [h₁, h₂]

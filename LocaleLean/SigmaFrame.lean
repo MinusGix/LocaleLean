@@ -49,6 +49,9 @@ class SigmaCompleteLattice (α : Type u) extends Lattice α, BoundedOrder α whe
 
 namespace SigmaCompleteLattice
 
+/-- Notation for σSup: `⋁σ f` is `σSup f`. -/
+scoped notation "⋁σ " => σSup
+
 variable {α : Type u} [SigmaCompleteLattice α]
 
 /-- σSup is monotone with respect to pointwise ordering. -/
@@ -92,6 +95,14 @@ theorem σSup_sup_eq (f : ℕ → α) (x : α) :
     · exact le_trans le_sup_right (le_σSup (fun i => f i ⊔ x) 0)
   · apply σSup_le; intro i
     exact sup_le_sup_right (le_σSup f i) x
+
+/-- `⊥ ≤ σSup f` for any family. -/
+theorem bot_le_σSup (f : ℕ → α) : ⊥ ≤ σSup f :=
+  le_trans bot_le (le_σSup f 0)
+
+/-- σSup of a family bounded above by `x`. -/
+theorem σSup_le_iff {f : ℕ → α} {x : α} : σSup f ≤ x ↔ ∀ i, f i ≤ x :=
+  ⟨fun h i => le_trans (le_σSup f i) h, σSup_le f x⟩
 
 /-- An `OmegaCompletePartialOrder` instance derived from `SigmaCompleteLattice`.
 
