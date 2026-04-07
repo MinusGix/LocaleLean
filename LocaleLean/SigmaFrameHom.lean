@@ -8,12 +8,13 @@ import Mathlib.Order.Hom.CompleteLattice
 /-!
 # Sigma-frame homomorphisms
 
-A *σ-frame homomorphism* is a map between σ-frames that preserves finite meets (⊓, ⊤)
-and countable joins (σSup).
+A *σ-frame homomorphism* is a map between σ-frames that preserves finite meets (⊓, ⊤),
+the bottom element (⊥), and countable joins (σSup).
 
 In Simpson's terminology, these are the *σ-continuous maps* between σ-locales
 (Definition 3.2): a σ-continuous map `f : X → Y` between σ-locales is given by a function
-`f⁻¹ : O(Y) → O(X)` that preserves finite meets and countable joins.
+`f⁻¹ : O(Y) → O(X)` that preserves finite meets and countable joins (including the
+empty join, which is ⊥).
 
 ## Main definitions
 
@@ -24,9 +25,11 @@ In Simpson's terminology, these are the *σ-continuous maps* between σ-locales
 universe u v w
 
 /-- `SigmaFrameHomClass F α β` states that `F` is a type of σ-frame morphisms.
-They preserve `⊓`, `⊤`, and `σSup`. -/
+They preserve `⊓`, `⊤`, `⊥`, and `σSup`. -/
 class SigmaFrameHomClass (F : Type*) (α : Type u) (β : Type v) [SigmaFrame α] [SigmaFrame β]
     [FunLike F α β] : Prop extends InfTopHomClass F α β where
+  /-- σ-frame morphisms preserve ⊥ (the empty countable join). -/
+  map_bot (f : F) : f ⊥ = ⊥
   /-- σ-frame morphisms preserve σSup. -/
   map_σSup (f : F) (s : ℕ → α) :
     f (SigmaCompleteLattice.σSup s) = SigmaCompleteLattice.σSup (fun i => f (s i))
@@ -45,9 +48,11 @@ theorem monotone (f : F) : Monotone f := by
 
 end SigmaFrameHomClass
 
-/-- A σ-frame homomorphism is a map between σ-frames preserving ⊓, ⊤, and σSup. -/
+/-- A σ-frame homomorphism is a map between σ-frames preserving ⊓, ⊤, ⊥, and σSup. -/
 structure SigmaFrameHom (α : Type u) (β : Type v)
     [SigmaFrame α] [SigmaFrame β] extends InfTopHom α β where
+  /-- Preserves ⊥. -/
+  map_bot' : toFun ⊥ = ⊥
   /-- Preserves σSup. -/
   map_σSup' (s : ℕ → α) :
     toFun (SigmaCompleteLattice.σSup s) = SigmaCompleteLattice.σSup (fun i => toFun (s i))
@@ -62,13 +67,14 @@ variable [SigmaFrame α] [SigmaFrame β] [SigmaFrame γ]
 instance : FunLike (α →σ β) α β where
   coe f := f.toFun
   coe_injective' f g h := by
-    obtain ⟨⟨⟨_, _⟩, _⟩, _⟩ := f
-    obtain ⟨⟨⟨_, _⟩, _⟩, _⟩ := g
+    obtain ⟨⟨⟨_, _⟩, _⟩, _, _⟩ := f
+    obtain ⟨⟨⟨_, _⟩, _⟩, _, _⟩ := g
     congr
 
 instance : SigmaFrameHomClass (α →σ β) α β where
   map_inf f := f.toInfTopHom.toInfHom.map_inf'
   map_top f := f.toInfTopHom.map_top'
+  map_bot f := f.map_bot'
   map_σSup f := f.map_σSup'
 
 @[ext]
@@ -81,6 +87,9 @@ theorem ext {f g : α →σ β} (h : ∀ a, f a = g a) : f = g :=
 @[simp] theorem map_top (f : α →σ β) : f ⊤ = ⊤ :=
   InfTopHomClass.map_top f
 
+@[simp] theorem map_bot (f : α →σ β) : f ⊥ = ⊥ :=
+  f.map_bot'
+
 @[simp] theorem map_σSup (f : α →σ β) (s : ℕ → α) :
     f (SigmaCompleteLattice.σSup s) = SigmaCompleteLattice.σSup (fun i => f (s i)) :=
   f.map_σSup' s
@@ -88,9 +97,16 @@ theorem ext {f g : α →σ β} (h : ∀ a, f a = g a) : f = g :=
 theorem monotone (f : α →σ β) : Monotone f :=
   SigmaFrameHomClass.monotone f
 
+/-- σ-frame homs preserve binary joins (derived from σSup). -/
+theorem map_sup (f : α →σ β) (a b : α) : f (a ⊔ b) = f a ⊔ f b := by
+  rw [SigmaCompleteLattice.sup_eq_σSup a b, map_σSup,
+      SigmaCompleteLattice.sup_eq_σSup (f a) (f b)]
+  congr 1; ext i; match i with | 0 => rfl | _ + 1 => rfl
+
 /-- The identity σ-frame homomorphism. -/
 protected def id : α →σ α where
   toInfTopHom := InfTopHom.id α
+  map_bot' := rfl
   map_σSup' _ := rfl
 
 @[simp] theorem id_apply (a : α) : (SigmaFrameHom.id : α →σ α) a = a := rfl
@@ -98,6 +114,9 @@ protected def id : α →σ α where
 /-- Composition of σ-frame homomorphisms. -/
 def comp (g : β →σ γ) (f : α →σ β) : α →σ γ where
   toInfTopHom := g.toInfTopHom.comp f.toInfTopHom
+  map_bot' := by
+    change g.toFun (f.toFun ⊥) = ⊥
+    rw [f.map_bot', g.map_bot']
   map_σSup' s := by
     change g.toFun (f.toFun (SigmaCompleteLattice.σSup s)) =
            SigmaCompleteLattice.σSup (fun i => g.toFun (f.toFun (s i)))
@@ -121,6 +140,9 @@ instance (priority := 100) FrameHomClass.toSigmaFrameHomClass
     {F : Type*} {α : Type u} {β : Type v}
     [Order.Frame α] [Order.Frame β] [FunLike F α β] [FrameHomClass F α β] :
     SigmaFrameHomClass F α β where
+  map_bot f := by
+    have h1 : f (sSup ∅) = sSup (f '' ∅) := FrameHomClass.map_sSup f ∅
+    rwa [sSup_empty, Set.image_empty, sSup_empty] at h1
   map_σSup f s := by
     change f (⨆ i, s i) = ⨆ i, f (s i)
     rw [map_iSup]
@@ -129,12 +151,13 @@ instance (priority := 100) FrameHomClass.toSigmaFrameHomClass
 def SigmaFrameHom.ofFrameHom {α : Type u} {β : Type v} [Order.Frame α] [Order.Frame β]
     (f : FrameHom α β) : α →σ β where
   toInfTopHom := f.toInfTopHom
+  map_bot' := by
+    have h1 : f (sSup ∅) = sSup (f '' ∅) := FrameHomClass.map_sSup f ∅
+    rwa [sSup_empty, Set.image_empty, sSup_empty] at h1
   map_σSup' s := SigmaFrameHomClass.map_σSup f s
 
 /-! ## Future work
 
-- `map_bot`: does NOT follow from ⊓/⊤/σSup preservation in general.
-  In a frame context, `map_bot` follows from `map_sSup ∅ = sSup ∅ = ⊥`.
 - `SigmaFrameHom.toOrderHom`: coerce to `OrderHom`.
 - Isomorphisms: `SigmaFrameIso` or use Mathlib's `OrderIso`.
 -/

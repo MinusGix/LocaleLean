@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 -/
 import Mathlib.Order.OmegaCompletePartialOrder
 import Mathlib.Order.CompleteBooleanAlgebra
+import Mathlib.Logic.Encodable.Basic
 
 /-!
 # Sigma-frames
@@ -70,14 +71,17 @@ theorem sup_eq_σSup (a b : α) :
     | 0 => exact le_sup_left
     | _ + 1 => exact le_sup_right
 
-/-- An `OmegaCompletePartialOrder` instance derived from `SigmaCompleteLattice`. -/
-instance toOmegaCompletePartialOrder : OmegaCompletePartialOrder α where
-  ωSup c := σSup c
-  le_ωSup c i := le_σSup c i
-  ωSup_le c _ h := σSup_le c _ h
-
-theorem ωSup_eq_σSup (c : Chain α) :
-    OmegaCompletePartialOrder.ωSup c = σSup c := rfl
+/-- Two families with the same set of upper bounds have equal σSup. -/
+theorem σSup_eq_σSup_of_forall_exists_le {f g : ℕ → α}
+    (hfg : ∀ i, ∃ j, f i ≤ g j) (hgf : ∀ i, ∃ j, g i ≤ f j) :
+    σSup f = σSup g := by
+  apply le_antisymm
+  · apply σSup_le; intro i
+    obtain ⟨j, hj⟩ := hfg i
+    exact le_trans hj (le_σSup g j)
+  · apply σSup_le; intro i
+    obtain ⟨j, hj⟩ := hgf i
+    exact le_trans hj (le_σSup f j)
 
 /-- σSup distributes over `⊔` from the right: `σSup f ⊔ x = σSup (f · ⊔ x)`. -/
 theorem σSup_sup_eq (f : ℕ → α) (x : α) :
@@ -88,6 +92,40 @@ theorem σSup_sup_eq (f : ℕ → α) (x : α) :
     · exact le_trans le_sup_right (le_σSup (fun i => f i ⊔ x) 0)
   · apply σSup_le; intro i
     exact sup_le_sup_right (le_σSup f i) x
+
+/-- An `OmegaCompletePartialOrder` instance derived from `SigmaCompleteLattice`.
+
+Note: this defines `ωSup c = σSup c`. Mathlib's chain-based lemmas will unfold to
+our `σSup` through this instance, which should generally simplify fine. If a proof
+gets stuck on `ωSup`/`σSup` mismatch, `SigmaCompleteLattice.ωSup_eq_σSup` can help. -/
+instance toOmegaCompletePartialOrder : OmegaCompletePartialOrder α where
+  ωSup c := σSup c
+  le_ωSup c i := le_σSup c i
+  ωSup_le c _ h := σSup_le c _ h
+
+theorem ωSup_eq_σSup (c : Chain α) :
+    OmegaCompletePartialOrder.ωSup c = σSup c := rfl
+
+/-! ### Countable joins indexed by Encodable types -/
+
+/-- σSup indexed by an `Encodable` type. For elements not in the range of the encoding,
+we use `⊥` as a default. -/
+noncomputable def σiSup {ι : Type*} [Encodable ι] (f : ι → α) : α :=
+  σSup (fun n => match Encodable.decode (α := ι) n with | some i => f i | none => ⊥)
+
+theorem le_σiSup {ι : Type*} [Encodable ι] (f : ι → α) (i : ι) :
+    f i ≤ σiSup f := by
+  unfold σiSup
+  apply le_trans _ (le_σSup _ (Encodable.encode i))
+  simp [Encodable.encodek]
+
+theorem σiSup_le {ι : Type*} [Encodable ι] (f : ι → α) (x : α)
+    (h : ∀ i, f i ≤ x) : σiSup f ≤ x := by
+  unfold σiSup
+  apply σSup_le; intro n
+  match Encodable.decode (α := ι) n with
+  | some i => exact h i
+  | none => exact bot_le
 
 end SigmaCompleteLattice
 
@@ -120,33 +158,31 @@ theorem σSup_inf_eq (f : ℕ → α) (x : α) :
     SigmaCompleteLattice.σSup (fun i => f i ⊓ x) := by
   simp only [inf_comm]; exact inf_σSup_eq x f
 
-/-- Every σ-frame is a distributive lattice.
+/-- `⊓` distributes over `⊔` in any σ-frame. This is the key lemma from which
+`DistribLattice` is derived. The proof expresses `y ⊔ z` as a two-element `σSup`
+and applies the σ-distributive law. -/
+theorem inf_sup_left (x y z : α) : x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z) := by
+  apply le_antisymm
+  · rw [SigmaCompleteLattice.sup_eq_σSup y z, inf_σSup_eq]
+    apply SigmaCompleteLattice.σSup_le; intro i
+    match i with
+    | 0 => exact le_sup_left
+    | _ + 1 => exact le_sup_right
+  · apply sup_le
+    · exact inf_le_inf_left x le_sup_left
+    · exact inf_le_inf_left x le_sup_right
 
-Finite distributivity follows from the σ-distributive law by expressing `b ⊔ c` as
-`σSup (b, c, c, ...)`. -/
+/-- Every σ-frame is a distributive lattice. -/
 instance toDistribLattice : DistribLattice α where
   le_sup_inf a b c := by
-    -- We show a ⊓ (b ⊔ c) ≤ (a ⊓ b) ⊔ (a ⊓ c), which implies le_sup_inf.
-    -- From σ-distributivity: x ⊓ (y ⊔ z) ≤ (x ⊓ y) ⊔ (x ⊓ z)
-    -- From σ-distributivity: x ⊓ (y ⊔ z) ≤ (x ⊓ y) ⊔ (x ⊓ z)
-    have isl : ∀ x y z : α, x ⊓ (y ⊔ z) ≤ (x ⊓ y) ⊔ (x ⊓ z) := by
-      intro x y z
-      rw [SigmaCompleteLattice.sup_eq_σSup y z, inf_σSup_eq]
-      apply SigmaCompleteLattice.σSup_le; intro i
-      match i with
-      | 0 => exact le_sup_left
-      | _ + 1 => exact le_sup_right
-    -- Derive le_sup_inf: (a ⊔ b) ⊓ (a ⊔ c) ≤ a ⊔ b ⊓ c
-    -- (a ⊔ b) ⊓ a = a (absorption), so (a ⊔ b) ⊓ a ⊔ ... simplifies
     have hab_a : (a ⊔ b) ⊓ a = a := inf_eq_right.mpr le_sup_left
     calc (a ⊔ b) ⊓ (a ⊔ c)
-        ≤ ((a ⊔ b) ⊓ a) ⊔ ((a ⊔ b) ⊓ c) := isl (a ⊔ b) a c
+        = ((a ⊔ b) ⊓ a) ⊔ ((a ⊔ b) ⊓ c) := inf_sup_left (a ⊔ b) a c
       _ = a ⊔ ((a ⊔ b) ⊓ c) := by rw [hab_a]
       _ = a ⊔ (c ⊓ (a ⊔ b)) := by rw [inf_comm]
-      _ ≤ a ⊔ ((c ⊓ a) ⊔ (c ⊓ b)) := sup_le_sup_left (isl c a b) a
+      _ = a ⊔ ((c ⊓ a) ⊔ (c ⊓ b)) := by rw [inf_sup_left]
       _ ≤ a ⊔ (a ⊔ (b ⊓ c)) := by
-          apply sup_le_sup_left
-          apply sup_le
+          apply sup_le_sup_left; apply sup_le
           · exact le_trans inf_le_right le_sup_left
           · exact le_trans (inf_comm c b ▸ le_refl _) le_sup_right
       _ = a ⊔ (b ⊓ c) := by rw [← sup_assoc, sup_idem]
@@ -172,4 +208,5 @@ instance (priority := 100) Order.Frame.toSigmaFrame {α : Type u} [Order.Frame �
 - `SigmaCoframe`: dual of `SigmaFrame` where `⊔` distributes over countable meets.
 - Partial suprema: `σSup f = ωSup (fun n => f 0 ⊔ ... ⊔ f n)` — the equivalence
   between arbitrary countable joins and ascending chain joins.
+- `σiSup` distributivity: `x ⊓ σiSup f = σiSup (x ⊓ f ·)` for σ-frames.
 -/
