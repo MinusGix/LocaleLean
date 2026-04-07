@@ -9,11 +9,10 @@ import LocaleLean.SigmaFrameHom
 # Sigma-sublocales
 
 A *σ-sublocale* `Y` of a σ-locale `X` is presented as a congruence relation `=_Y` on
-the σ-frame `O(X)`, compatible with finite meets (`⊓`), binary joins (`⊔`), and
-ascending chain suprema (`ωSup`).
+the σ-frame `O(X)`, compatible with finite meets (`⊓`) and countable joins (`σSup`).
 
-The intuition is that `U =_Y V` means the opens `U` and `V` "coincide on the part Y".
-The quotient `O(X) / =_Y` is the σ-frame of opens of `Y`.
+Since `σSup` subsumes both binary joins (`⊔`) and ascending chain suprema (`ωSup`),
+we need only two compatibility axioms: `inf_congr` and `σSup_congr`.
 
 ## Main definitions
 
@@ -21,24 +20,15 @@ The quotient `O(X) / =_Y` is the σ-frame of opens of `Y`.
 * `SigmaCongr.openSub` — open σ-sublocale associated to an open
 * `SigmaCongr.closedSub` — closed σ-sublocale associated to an open
 
-## Design notes
-
-Simpson (Definition 3.6) requires compatibility with `⊓` and arbitrary countable `⋃`.
-Since our σ-frames use `ωSup` of ascending chains (not arbitrary countable families),
-we explicitly require compatibility with `⊔` as well, since binary join is not a special
-case of ascending chain supremum.
-
 ## References
 
 * [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], Definition 3.6
 -/
 
-open OmegaCompletePartialOrder (Chain)
-
 universe u
 
-/-- A σ-congruence on a σ-frame is an equivalence relation compatible with `⊓`, `⊔`,
-and `ωSup`. This presents a σ-sublocale (Simpson, Definition 3.6). -/
+/-- A σ-congruence on a σ-frame is an equivalence relation compatible with `⊓` and `σSup`.
+This presents a σ-sublocale (Simpson, Definition 3.6). -/
 structure SigmaCongr (α : Type u) [SigmaFrame α] where
   /-- The underlying relation. -/
   rel : α → α → Prop
@@ -46,11 +36,9 @@ structure SigmaCongr (α : Type u) [SigmaFrame α] where
   equiv : Equivalence rel
   /-- Compatible with finite meets. -/
   inf_congr {a a' b b'} : rel a a' → rel b b' → rel (a ⊓ b) (a' ⊓ b')
-  /-- Compatible with binary joins. -/
-  sup_congr {a a' b b'} : rel a a' → rel b b' → rel (a ⊔ b) (a' ⊔ b')
-  /-- Compatible with ωSup of ascending chains. -/
-  ωSup_congr {c d : Chain α} : (∀ i, rel (c i) (d i)) →
-    rel (OmegaCompletePartialOrder.ωSup c) (OmegaCompletePartialOrder.ωSup d)
+  /-- Compatible with countable joins. -/
+  σSup_congr {f g : ℕ → α} : (∀ i, rel (f i) (g i)) →
+    rel (SigmaCompleteLattice.σSup f) (SigmaCompleteLattice.σSup g)
 
 namespace SigmaCongr
 
@@ -65,6 +53,15 @@ theorem trans (Y : SigmaCongr α) {a b c : α} : Y.rel a b → Y.rel b c → Y.r
 def toSetoid (Y : SigmaCongr α) : Setoid α where
   r := Y.rel
   iseqv := Y.equiv
+
+/-- Compatibility with `⊔` follows from `σSup` compatibility. -/
+theorem sup_congr (Y : SigmaCongr α) {a a' b b'} (ha : Y.rel a a') (hb : Y.rel b b') :
+    Y.rel (a ⊔ b) (a' ⊔ b') := by
+  rw [SigmaCompleteLattice.sup_eq_σSup a b, SigmaCompleteLattice.sup_eq_σSup a' b']
+  apply Y.σSup_congr; intro i
+  match i with
+  | 0 => exact ha
+  | _ + 1 => exact hb
 
 /-! ### Ordering -/
 
@@ -82,18 +79,14 @@ def total : SigmaCongr α where
   rel := Eq
   equiv := eq_equivalence
   inf_congr h₁ h₂ := congrArg₂ (· ⊓ ·) h₁ h₂
-  sup_congr h₁ h₂ := congrArg₂ (· ⊔ ·) h₁ h₂
-  ωSup_congr {c d} h := by
-    have : c = d := by ext i; exact h i
-    rw [this]
+  σSup_congr h := congrArg _ (funext h)
 
 /-- The empty σ-sublocale. Its congruence identifies everything. Bottom of `S(X)`. -/
 def empty : SigmaCongr α where
   rel _ _ := True
   equiv := ⟨fun _ => trivial, fun _ => trivial, fun _ _ => trivial⟩
   inf_congr _ _ := trivial
-  sup_congr _ _ := trivial
-  ωSup_congr _ := trivial
+  σSup_congr _ := trivial
 
 instance : Top (SigmaCongr α) where top := total
 instance : Bot (SigmaCongr α) where bot := empty
@@ -112,17 +105,10 @@ def openSub (W : α) : SigmaCongr α where
     have lhs : (a ⊓ b) ⊓ W = (a ⊓ W) ⊓ (b ⊓ W) := by rw [inf_inf_inf_comm, inf_idem]
     have rhs : (a' ⊓ b') ⊓ W = (a' ⊓ W) ⊓ (b' ⊓ W) := by rw [inf_inf_inf_comm, inf_idem]
     rw [lhs, ha, hb, ← rhs]
-  sup_congr {a a' b b'} (ha : a ⊓ W = a' ⊓ W) (hb : b ⊓ W = b' ⊓ W) := by
-    show (a ⊔ b) ⊓ W = (a' ⊔ b') ⊓ W
-    rw [inf_sup_right a b W, ha, hb, ← inf_sup_right a' b' W]
-  ωSup_congr {c d} (h : ∀ i, c i ⊓ W = d i ⊓ W) := by
-    show OmegaCompletePartialOrder.ωSup c ⊓ W =
-         OmegaCompletePartialOrder.ωSup d ⊓ W
-    rw [inf_comm, SigmaFrame.inf_ωSup_eq W c,
-        inf_comm, SigmaFrame.inf_ωSup_eq W d]
-    congr 1; ext i
-    simp only [SigmaCompleteLattice.infChain_coe, inf_comm W]
-    exact h i
+  σSup_congr {f g} (h : ∀ i, f i ⊓ W = g i ⊓ W) := by
+    show SigmaCompleteLattice.σSup f ⊓ W = SigmaCompleteLattice.σSup g ⊓ W
+    rw [SigmaFrame.σSup_inf_eq, SigmaFrame.σSup_inf_eq]
+    exact congrArg _ (funext h)
 
 /-- The *closed σ-sublocale* associated to `W`. `U =_{Wᶜ} V ⟺ U ⊔ W = V ⊔ W`. -/
 def closedSub (W : α) : SigmaCongr α where
@@ -131,29 +117,17 @@ def closedSub (W : α) : SigmaCongr α where
   inf_congr {a a' b b'} (ha : a ⊔ W = a' ⊔ W) (hb : b ⊔ W = b' ⊔ W) := by
     show (a ⊓ b) ⊔ W = (a' ⊓ b') ⊔ W
     rw [sup_inf_right a b W, ha, hb, ← sup_inf_right a' b' W]
-  sup_congr {a a' b b'} (ha : a ⊔ W = a' ⊔ W) (hb : b ⊔ W = b' ⊔ W) := by
-    show (a ⊔ b) ⊔ W = (a' ⊔ b') ⊔ W
-    have lhs : (a ⊔ b) ⊔ W = (a ⊔ W) ⊔ (b ⊔ W) := by rw [sup_sup_sup_comm, sup_idem]
-    have rhs : (a' ⊔ b') ⊔ W = (a' ⊔ W) ⊔ (b' ⊔ W) := by rw [sup_sup_sup_comm, sup_idem]
-    rw [lhs, ha, hb, ← rhs]
-  ωSup_congr {c d} (h : ∀ i, c i ⊔ W = d i ⊔ W) := by
-    show OmegaCompletePartialOrder.ωSup c ⊔ W =
-         OmegaCompletePartialOrder.ωSup d ⊔ W
-    rw [SigmaCompleteLattice.ωSup_sup_eq c W,
-        SigmaCompleteLattice.ωSup_sup_eq d W]
-    congr 1; ext i
-    simp only [SigmaCompleteLattice.supChain_coe]
-    exact h i
+  σSup_congr {f g} (h : ∀ i, f i ⊔ W = g i ⊔ W) := by
+    show SigmaCompleteLattice.σSup f ⊔ W = SigmaCompleteLattice.σSup g ⊔ W
+    rw [SigmaCompleteLattice.σSup_sup_eq, SigmaCompleteLattice.σSup_sup_eq]
+    exact congrArg _ (funext h)
 
 /-! ## Future work
 
-- Prove `closedSub.ωSup_congr` — needs a lemma `ωSup_sup_eq` showing
-  `ωSup c ⊔ x = ωSup (c · ⊔ x)` for ascending chains. This should hold
-  in any sigma-complete lattice (not just sigma-frames).
 - S(X) is a coframe (Prop 3.7): join = intersection of congruences,
   meet = generated congruence.
 - Complementarity: `openSub W` and `closedSub W` are complements in S(X) (Prop 3.9).
-- Antisymmetry for the partial order (may need propext or quotient approach).
+- Antisymmetry for the partial order (may need propext or quotient).
 - Embedding theorems (Prop 3.9.2, 3.9.3).
 - Distributivity of open sublocales over meets in S(X) (Prop 3.10).
 -/
