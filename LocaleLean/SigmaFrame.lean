@@ -121,6 +121,17 @@ theorem inf_ωSup_le' (x : α) (c : Chain α) :
 
 end SigmaFrame
 
+/-! ## Future work
+
+- `SigmaCoframe`: dual of `SigmaFrame` where `⊔` distributes over countable meets.
+  Simpson uses coframes for the sublocale lattice `S(X)`.
+- `SigmaFrame.ωSup_eq_bot_iff`: characterize when `ωSup c = ⊥`
+- `SigmaFrame.ωSup_sup`: interaction of `ωSup` with `⊔`
+- Partial suprema: given an arbitrary countable family `f : ℕ → α`, construct the ascending
+  chain `i ↦ f 0 ⊔ f 1 ⊔ ... ⊔ f i` and show its `ωSup` is the countable join.
+  This justifies that ascending-chain sups suffice for all countable joins.
+-/
+
 /-- Every `CompleteLattice` gives rise to a `SigmaCompleteLattice`. -/
 instance (priority := 100) CompleteLattice.toSigmaCompleteLattice
     {α : Type u} [CompleteLattice α] : SigmaCompleteLattice α where
