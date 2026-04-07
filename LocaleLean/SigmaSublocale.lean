@@ -206,13 +206,41 @@ theorem openSub_bot_le : ⊥ ≤ openSub (⊥ : α) := by
 theorem le_openSub_bot : openSub (⊥ : α) ≤ ⊥ := fun _ _ _ =>
   show _ ⊓ ⊥ = _ ⊓ ⊥ by simp
 
--- For Prop 3.9.2, the key claims are:
--- 1. openSub preserves ⊓ (finite meets in O(X) → meets in S(X))
--- 2. openSub preserves σSup (countable joins in O(X) → joins in S(X))
+-- Prop 3.9.2: openSub preserves joins and (in a suitable sense) meets.
 --
--- In our ordering, meets in S(X) = joins (⊔) of congruences.
+-- Key facts (from analysis with ChatGPT research):
+-- • θ_{W₁} ∩ θ_{W₂} = θ_{W₁ ⊔ W₂}  (intersection of congruences = congruence of join)
+-- • θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}  (relational composition, NOT intersection)
+--
+-- In our SigmaCongr ordering, joins in S(X) = ⊔ = intersection of congruences.
+-- So "openSub preserves countable joins" means openSub (σSup f) ↔ ⊔ᵢ openSub (f i).
+-- And "openSub preserves finite meets" involves relational composition, not our ⊔.
+
+/-- `openSub` preserves `⊔`: `openSub (W₁ ⊔ W₂)` and `openSub W₁ ⊔ openSub W₂` coincide.
+
+This is the correct join-preservation result (Prop 3.9.2). The congruence for `W₁ ⊔ W₂`
+is exactly the intersection of the congruences for `W₁` and `W₂`. -/
+theorem openSub_sup_le (W₁ W₂ : α) :
+    openSub (W₁ ⊔ W₂) ≤ openSub W₁ ⊔ openSub W₂ := by
+  -- Need: U ⊓ W₁ = V ⊓ W₁ ∧ U ⊓ W₂ = V ⊓ W₂ → U ⊓ (W₁ ⊔ W₂) = V ⊓ (W₁ ⊔ W₂)
+  intro U V ⟨h₁, h₂⟩
+  change U ⊓ (W₁ ⊔ W₂) = V ⊓ (W₁ ⊔ W₂)
+  rw [inf_sup_left, h₁, h₂, ← inf_sup_left]
+
+theorem le_openSub_sup (W₁ W₂ : α) :
+    openSub W₁ ⊔ openSub W₂ ≤ openSub (W₁ ⊔ W₂) := by
+  intro U V (h : U ⊓ (W₁ ⊔ W₂) = V ⊓ (W₁ ⊔ W₂))
+  refine ⟨?_, ?_⟩ <;> change _ ⊓ _ = _ ⊓ _
+  · -- U ⊓ W₁ = V ⊓ W₁: from h, use openSub_mono (le_sup_left)
+    exact openSub_mono le_sup_left U V h
+  · -- U ⊓ W₂ = V ⊓ W₂: from h, use openSub_mono (le_sup_right)
+    exact openSub_mono le_sup_right U V h
+
 /-- `openSub (W₁ ⊓ W₂) ≤ openSub W₁ ⊔ openSub W₂`: if `U` agrees with `V` on
-both `W₁` and `W₂` separately, it agrees on `W₁ ⊓ W₂`. -/
+both `W₁` and `W₂` separately, it agrees on `W₁ ⊓ W₂`.
+
+Note: the converse does NOT hold in general. `θ_{W₁ ⊓ W₂}` corresponds to
+relational composition `θ_{W₁} ∘ θ_{W₂}`, not intersection. -/
 theorem openSub_inf_le_sup (W₁ W₂ : α) :
     openSub (W₁ ⊓ W₂) ≤ openSub W₁ ⊔ openSub W₂ := by
   intro U V ⟨h₁, h₂⟩
@@ -233,8 +261,24 @@ theorem closedSub_anti {W₁ W₂ : α} (h : W₁ ≤ W₂) : closedSub W₂ ≤
     _ = V ⊔ (W₁ ⊔ W₂) := by rw [sup_assoc]
     _ = V ⊔ W₂ := by rw [sup_eq_right.mpr h]
 
-/-- `closedSub` sends `⊔` in O(X) to `⊔` in `SigmaCongr` (meets in S(X)),
-backward direction. -/
+/-- `closedSub` preserves `⊓`: `closedSub (W₁ ⊓ W₂)` and `closedSub W₁ ⊔ closedSub W₂` coincide.
+
+By duality with `openSub_sup`: the closed congruence for `W₁ ⊓ W₂` is the intersection
+of the closed congruences for `W₁` and `W₂`. -/
+theorem closedSub_inf_le (W₁ W₂ : α) :
+    closedSub (W₁ ⊓ W₂) ≤ closedSub W₁ ⊔ closedSub W₂ := by
+  intro U V ⟨h₁, h₂⟩
+  change U ⊔ (W₁ ⊓ W₂) = V ⊔ (W₁ ⊓ W₂)
+  rw [sup_inf_left, h₁, h₂, ← sup_inf_left]
+
+theorem le_closedSub_inf (W₁ W₂ : α) :
+    closedSub W₁ ⊔ closedSub W₂ ≤ closedSub (W₁ ⊓ W₂) := by
+  intro U V (h : U ⊔ (W₁ ⊓ W₂) = V ⊔ (W₁ ⊓ W₂))
+  refine ⟨?_, ?_⟩ <;> change _ ⊔ _ = _ ⊔ _
+  · exact closedSub_anti inf_le_left U V h
+  · exact closedSub_anti inf_le_right U V h
+
+/-- `closedSub` sends `⊔` in O(X) to `⊔` in `SigmaCongr` (one direction). -/
 theorem closedSub_sup_ge (W₁ W₂ U V : α)
     (h₁ : U ≡ V [σmod closedSub W₁]) (h₂ : U ≡ V [σmod closedSub W₂]) :
     U ≡ V [σmod closedSub (W₁ ⊔ W₂)] := by
@@ -245,11 +289,13 @@ theorem closedSub_sup_ge (W₁ W₂ U V : α)
 
 /-! ## Future work
 
-- Full `openSub_inf_eq_sup` forward direction — may need Heyting implication or
-  only hold for frames. Investigate whether it holds for σ-frames.
-- `openSub` preserves σSup (Prop 3.9.2): needs σSup on SigmaCongr first.
-- `closedSub` sends σSup to meets in S(X) (Prop 3.9.3): same.
-- General meet (Inf) on `SigmaCongr` via generated congruences.
+- `openSub` preserves σSup: `openSub (σSup f)` = indexed ⊔ of `openSub (f i)`.
+  Needs σSup on SigmaCongr (indexed intersection of congruences).
+- `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
+  The meet in S(X) of `openSub W₁` and `openSub W₂` is the generated congruence,
+  which for open congruences equals their relational composition. These commute, so
+  `openSub (W₁ ⊓ W₂)` is this generated congruence.
+- General meet (Inf) on `SigmaCongr` via generated congruences / transitive closure.
 - S(X) is a coframe (Prop 3.7).
 - Distributivity of open sublocales over meets in S(X) (Prop 3.10).
 -/
