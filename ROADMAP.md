@@ -37,15 +37,22 @@ Mathlib has `Frame` (arbitrary joins) but Simpson works with sigma-frames
 
 ## 3. Open and closed sublocales (MRS Section 3, Def 3.8)
 
-Mathlib has `Sublocale` and `Nucleus` but not the open/closed construction.
+**DONE (partial):**
+- `openSub W` and `closedSub W` defined as σ-congruences.
+- Complementarity (Prop 3.9.1): both join and meet directions proved.
+- `openSub_mono`, `closedSub_anti` (order preservation/reversal).
+- `openSub_inf_le_sup`: `openSub (W₁ ⊓ W₂) ≤ openSub W₁ ⊔ openSub W₂`.
+- `closedSub_sup_ge`: one direction of `closedSub` sending ⊔ to meets.
 
-- **Open sublocale** associated to `W ∈ O(X)`: congruence `U =_W V ⟺ U ∩ W = V ∩ W`.
-  Equivalently, nucleus `j_W(x) = W ⇨ x` (or `W → x` in Heyting algebra notation).
-- **Closed sublocale** associated to `W`: congruence `U =_{Wᶜ} V ⟺ U ∪ W = V ∪ W`.
-  Equivalently, nucleus `c_W(x) = x ∨ W`.
-- **Complementarity**: open `W` and closed `Wᶜ` are complements in the sublocale lattice (Prop 3.9).
-- **Embedding of opens into sublocales**: preserves countable joins and finite meets (Prop 3.9.2).
-- **Embedding of closed sublocales**: `W ↦ Wᶜ` embeds `O(X)ᵒᵖ` in `S(X)` (Prop 3.9.3).
+**OPEN:**
+- **Full `openSub` preserves ⊓ (Prop 3.9.2)**: The reverse direction
+  `openSub W₁ ⊔ openSub W₂ ≤ openSub (W₁ ⊓ W₂)` (i.e., `U ⊓ (W₁ ⊓ W₂) = V ⊓ (W₁ ⊓ W₂)`
+  implies `U ⊓ W₁ = V ⊓ W₁`) likely requires Heyting implication. In a frame, openSub W
+  corresponds to the nucleus `j_W(x) = W ⇨ x`, and `j_{W₁ ⊓ W₂} = j_{W₁} ∘ j_{W₂}`,
+  which gives the decomposition. σ-frames lack Heyting implication. **Investigation needed:**
+  does this hold for σ-frames, or only for frames?
+- **`openSub` preserves σSup (Prop 3.9.2)**: needs σSup on SigmaCongr.
+- **`closedSub` full structure (Prop 3.9.3)**: needs Inf on SigmaCongr.
 
 ## 4. Sublocale lattice structure (MRS Section 3)
 

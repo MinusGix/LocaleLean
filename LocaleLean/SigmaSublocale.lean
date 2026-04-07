@@ -34,7 +34,11 @@ namespace SigmaCongr
 
 variable {α : Type u} [SigmaFrame α]
 
-theorem refl (Y : SigmaCongr α) (a : α) : Y.rel a a := Y.equiv.refl a
+/-- Notation: `a ≡ b [σmod Y]` means `Y.rel a b`, i.e., `a` and `b` agree on the
+σ-sublocale `Y`. The `σmod` distinguishes from other modular congruence notations. -/
+scoped notation:50 a " ≡ " b " [σmod " Y "]" => SigmaCongr.rel Y a b
+
+theorem refl (Y : SigmaCongr α) (a : α) : a ≡ a [σmod Y] := Y.equiv.refl a
 theorem symm (Y : SigmaCongr α) {a b : α} : Y.rel a b → Y.rel b a := Y.equiv.symm
 theorem trans (Y : SigmaCongr α) {a b c : α} : Y.rel a b → Y.rel b c → Y.rel a c :=
   Y.equiv.trans
