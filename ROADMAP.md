@@ -84,11 +84,14 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 - Counterexample in P({1,2}) shows the naïve `θ_{W₁ ⊓ W₂} = θ_{W₁} ∩ θ_{W₂}` fails.
 - The exact condition for `θ_{W₁ ⊓ W₂} ⊆ θ_{W₁}` is simply `W₁ ≤ W₂`.
 
+**DONE:**
+- `openSub_inf`: `openSub (W₁ ⊓ W₂) = openSub W₁ ⊓ openSub W₂` (meet = relational composition)
+- `closedSub_sup`: `closedSub (W₁ ⊔ W₂) = closedSub W₁ ⊓ closedSub W₂` (dual)
+
 **OPEN:**
-- `openSub` preserves σSup (Prop 3.9.2): needs indexed ⊔ on `SigmaCongr`.
-- `openSub` / `closedSub` interaction with `⊓` / `⊔` via relational composition:
-  needs general meet (generated congruence) on `SigmaCongr`.
-- `closedSub` sends σSup to joins in S(X) (Prop 3.9.3): needs Inf on `SigmaCongr`.
+- ~~`openSub` preserves σSup (Prop 3.9.2): needs indexed ⊔ on `SigmaCongr`.~~ DONE
+- ~~`openSub` / `closedSub` interaction with `⊓` / `⊔` via relational composition.~~ DONE
+- ~~`closedSub` sends σSup to joins in S(X) (Prop 3.9.3): needs Inf on `SigmaCongr`.~~ DONE
 
 ## 4. Sublocale lattice structure (MRS Section 3)
 

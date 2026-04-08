@@ -720,9 +720,26 @@ theorem inf_openSub_σSup (Y : SigmaCongr α) (f : ℕ → α) :
     rw [inf_comm]; exact (openSub_inf_rel _ Y a b).mpr
       (by rw [SigmaFrame.inf_σSup_eq, SigmaFrame.inf_σSup_eq]; exact Y.σSup_congr h')
 
-/-! ## Future work
+/-! ## Open/closed sublocales preserve meets
 
-- `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
--/
+`openSub` sends `⊓` in `O(X)` to `⊓` in `S(X)`, and `closedSub` sends `⊔` to `⊓`.
+These follow immediately from `openSub_inf_rel` / `closedSub_inf_rel`. -/
+
+/-- `openSub` preserves `⊓`: `openSub (W₁ ⊓ W₂) = openSub W₁ ⊓ openSub W₂`.
+
+The congruence for `W₁ ⊓ W₂` is the *meet* (generated congruence / relational composition)
+of the individual congruences, not their intersection. -/
+theorem openSub_inf (W₁ W₂ : α) :
+    openSub (W₁ ⊓ W₂) = openSub W₁ ⊓ openSub W₂ := by
+  ext a b; rw [openSub_inf_rel]
+  change _ ⊓ (W₁ ⊓ W₂) = _ ⊓ (W₁ ⊓ W₂) ↔ (_ ⊓ W₁) ⊓ W₂ = (_ ⊓ W₁) ⊓ W₂
+  simp [inf_assoc]
+
+/-- `closedSub` sends `⊔` to `⊓`: `closedSub (W₁ ⊔ W₂) = closedSub W₁ ⊓ closedSub W₂`. -/
+theorem closedSub_sup (W₁ W₂ : α) :
+    closedSub (W₁ ⊔ W₂) = closedSub W₁ ⊓ closedSub W₂ := by
+  ext a b; rw [closedSub_inf_rel]
+  change _ ⊔ (W₁ ⊔ W₂) = _ ⊔ (W₁ ⊔ W₂) ↔ (_ ⊔ W₁) ⊔ W₂ = (_ ⊔ W₁) ⊔ W₂
+  simp [sup_assoc]
 
 end SigmaCongr
