@@ -50,8 +50,11 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 - Continuity (`IsContinuous`, Def 2.11) and cocontinuity (`IsCocontinuous`, Def 2.14):
   definitions for complete lattices. `IsCocontinuousOnFinite` for finite-measure filtered sets.
 
+- Prop 2.13 (`CountableSubcoverProperty`): countable subcover ⟹ complete lattice +
+  every measure continuous. `CompleteLattice` instance via `completeLatticeOfSup` pattern.
+  Ascending sequence extraction via `DirectedOn.exists_ascending_dominating`.
+
 **OPEN:**
-- Prop 2.13: countable subcover property ⟹ complete lattice + continuous (proof deferred)
 - Prop 2.4: σ-complete boolean algebra ↔ countably additive (routine, deferred)
 
 **Design notes:**
