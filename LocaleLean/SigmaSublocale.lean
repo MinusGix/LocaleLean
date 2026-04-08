@@ -492,6 +492,82 @@ instance : SigmaCompleteLattice (SigmaCongr α) where
   le_σSup := SigmaCongr.le_iSup
   σSup_le := SigmaCongr.iSup_le
 
+/-! ## Complete lattice structure on S(X)
+
+S(X) is a complete lattice: arbitrary joins and meets exist.
+- Arbitrary joins = pointwise intersection of congruences
+- Arbitrary meets = generated congruence from union of relations
+
+This generalizes the ℕ-indexed `iSup`/`iInf` to arbitrary sets. -/
+
+/-- Arbitrary join of σ-congruences: the intersection of all relations in the set. -/
+def sSup (S : Set (SigmaCongr α)) : SigmaCongr α where
+  rel a b := ∀ Y ∈ S, Y.rel a b
+  equiv := ⟨fun a Y _ => Y.refl a,
+            fun h Y hY => Y.symm (h Y hY),
+            fun h₁ h₂ Y hY => Y.trans (h₁ Y hY) (h₂ Y hY)⟩
+  inf_congr h₁ h₂ := fun Y hY => Y.inf_congr (h₁ Y hY) (h₂ Y hY)
+  σSup_congr h := fun Y hY => Y.σSup_congr (fun i => h i Y hY)
+
+theorem le_sSup {S : Set (SigmaCongr α)} {Y : SigmaCongr α} (hY : Y ∈ S) :
+    Y ≤ sSup S :=
+  fun _ _ h => h Y hY
+
+theorem sSup_le {S : Set (SigmaCongr α)} {Z : SigmaCongr α} (h : ∀ Y ∈ S, Y ≤ Z) :
+    sSup S ≤ Z :=
+  fun a b hab Y hY => h Y hY a b hab
+
+/-- The generated σ-congruence from an arbitrary set of relations.
+Generalizes `GeneratedRel` from ℕ-indexed to Set-indexed. -/
+inductive GeneratedRelSet (rels : Set (α → α → Prop)) : α → α → Prop
+  | base {r : α → α → Prop} (hr : r ∈ rels) {a b : α} :
+      r a b → GeneratedRelSet rels a b
+  | refl (a : α) : GeneratedRelSet rels a a
+  | symm {a b : α} : GeneratedRelSet rels a b → GeneratedRelSet rels b a
+  | trans {a b c : α} : GeneratedRelSet rels a b →
+      GeneratedRelSet rels b c → GeneratedRelSet rels a c
+  | inf_congr {a a' b b' : α} : GeneratedRelSet rels a a' →
+      GeneratedRelSet rels b b' → GeneratedRelSet rels (a ⊓ b) (a' ⊓ b')
+  | σSup_congr {f g : ℕ → α} :
+      (∀ i, GeneratedRelSet rels (f i) (g i)) →
+      GeneratedRelSet rels (SigmaCompleteLattice.σSup f)
+        (SigmaCompleteLattice.σSup g)
+
+/-- Arbitrary meet of σ-congruences: the generated congruence from all relations. -/
+def sInf (S : Set (SigmaCongr α)) : SigmaCongr α where
+  rel := GeneratedRelSet {r | ∃ Y ∈ S, r = Y.rel}
+  equiv := ⟨GeneratedRelSet.refl, GeneratedRelSet.symm, GeneratedRelSet.trans⟩
+  inf_congr := GeneratedRelSet.inf_congr
+  σSup_congr := GeneratedRelSet.σSup_congr
+
+theorem sInf_le {S : Set (SigmaCongr α)} {Y : SigmaCongr α} (hY : Y ∈ S) :
+    sInf S ≤ Y :=
+  fun _ _ h => GeneratedRelSet.base (Set.mem_setOf.mpr ⟨Y, hY, rfl⟩) h
+
+theorem le_sInf {S : Set (SigmaCongr α)} {Z : SigmaCongr α}
+    (h : ∀ Y ∈ S, Z ≤ Y) :
+    Z ≤ sInf S := by
+  intro a b hab
+  induction hab with
+  | @base r hr _ _ hab =>
+    obtain ⟨W, hW, rfl⟩ := Set.mem_setOf.mp hr
+    exact h W hW _ _ hab
+  | refl => exact Z.refl _
+  | symm _ ih => exact Z.symm ih
+  | trans _ _ ih₁ ih₂ => exact Z.trans ih₁ ih₂
+  | inf_congr _ _ ih₁ ih₂ => exact Z.inf_congr ih₁ ih₂
+  | σSup_congr _ ih => exact Z.σSup_congr ih
+
+/-- `SigmaCongr α` is a complete lattice: arbitrary joins and meets exist.
+This reuses the existing `Lattice` and `BoundedOrder` instances. -/
+instance : CompleteLattice (SigmaCongr α) where
+  sSup := sSup
+  sInf := sInf
+  le_sSup _ _ hY := le_sSup hY
+  sSup_le _ _ h := sSup_le h
+  sInf_le _ _ hY := sInf_le hY
+  le_sInf _ _ h := le_sInf h
+
 /-! ## Coframe distributivity (Proposition 3.7)
 
 S(X) is a coframe: joins distribute over arbitrary meets.
