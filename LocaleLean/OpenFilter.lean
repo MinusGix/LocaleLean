@@ -301,4 +301,123 @@ theorem principalFilter_inf (U V : α) :
     exact le_trans (inf_le_inf hU' hV') hle
   · intro h; exact ⟨U, le_refl U, V, le_refl V, h⟩
 
+/-! ### The meet function ⋂ : Fil(O(X)) → S(X) (Simpson, Section 5)
+
+For a filter `F`, `filterMeet F = sInf {openSub U | F.mem U}` is the greatest sublocale
+contained in every open neighbourhood of `F`. -/
+
+/-- `⋂F = sInf {openSub U | F.mem U}`: the meet of all open sublocales in the filter. -/
+noncomputable def filterMeet (F : OpenFilter α) : SigmaCongr α :=
+  SigmaCongr.sInf { Y : SigmaCongr α | ∃ U, F.mem U ∧ openSub U = Y }
+
+theorem filterMeet_le_openSub {F : OpenFilter α} {U : α} (hU : F.mem U) :
+    filterMeet F ≤ openSub U :=
+  SigmaCongr.sInf_le (show openSub U ∈ { Y | ∃ V, F.mem V ∧ openSub V = Y } from
+    ⟨U, hU, rfl⟩)
+
+theorem le_filterMeet {F : OpenFilter α} {Z : SigmaCongr α}
+    (h : ∀ U, F.mem U → Z ≤ openSub U) : Z ≤ filterMeet F :=
+  SigmaCongr.le_sInf fun Y hY => by
+    obtain ⟨U, hU, rfl⟩ := hY
+    exact h U hU
+
+/-! ### Adjunction N ⊣ ⋂ (Prop 5.6.1)
+
+`F ⊆ N(Y) ↔ Y ≤ ⋂F`: the neighbourhood filter and filter-meet form a Galois
+connection between `S(X)` and `Fil(O(X))`. In the ⊇ order on filters,
+`F ⊆ N(Y)` becomes `neighFilter Y ≤ F`. -/
+
+/-- Forward: if `F ⊆ N(Y)` (every open in F is a neighbourhood of Y), then `Y ≤ ⋂F`. -/
+theorem le_filterMeet_of_neighFilter_le {Y : SigmaCongr α} {F : OpenFilter α}
+    (h : neighFilter Y ≤ F) : Y ≤ filterMeet F :=
+  le_filterMeet fun U hU => h U hU
+
+/-- Backward: if `Y ≤ ⋂F`, then `F ⊆ N(Y)`. -/
+theorem neighFilter_le_of_le_filterMeet {Y : SigmaCongr α} {F : OpenFilter α}
+    (h : Y ≤ filterMeet F) : neighFilter Y ≤ F :=
+  fun _ hU => le_trans h (filterMeet_le_openSub hU)
+
+/-- **Prop 5.6.1**: `F ⊆ N(Y) ↔ Y ≤ ⋂F` (Galois connection). -/
+theorem neighFilter_filterMeet_gc (F : OpenFilter α) (Y : SigmaCongr α) :
+    neighFilter Y ≤ F ↔ Y ≤ filterMeet F :=
+  ⟨le_filterMeet_of_neighFilter_le, neighFilter_le_of_le_filterMeet⟩
+
+/-! ### Basic properties of filterMeet -/
+
+/-- `Y ≤ ⋂(N(Y))`: every sublocale is below the meet of its neighbourhood filter. -/
+theorem le_filterMeet_neighFilter (Y : SigmaCongr α) :
+    Y ≤ filterMeet (neighFilter Y) :=
+  le_filterMeet_of_neighFilter_le (le_refl _)
+
+/-- `F ⊆ N(⋂F)`: the neighbourhood filter of `⋂F` contains `F`. -/
+theorem neighFilter_le_neighFilter_filterMeet (F : OpenFilter α) :
+    neighFilter (filterMeet F) ≤ F :=
+  neighFilter_le_of_le_filterMeet (le_refl _)
+
+/-- `filterMeet` is monotone: larger filters (in ⊇ order) map to smaller sublocales. -/
+theorem filterMeet_mono {F G : OpenFilter α} (h : F ≤ G) :
+    filterMeet F ≤ filterMeet G :=
+  le_filterMeet fun U hU => filterMeet_le_openSub (h U hU)
+
+/-- `filterMeet ⊤ = ⊤`: the meet of the trivial filter `{⊤}` is `X` itself. -/
+@[simp] theorem filterMeet_top : filterMeet (⊤ : OpenFilter α) = ⊤ := by
+  apply le_antisymm le_top
+  apply le_filterMeet
+  intro U hU
+  simp only [top_mem_iff] at hU
+  rw [show U = ⊤ from le_antisymm le_top hU, openSub_top]
+
+/-- `filterMeet ⊥ = ⊥`: the meet of the improper filter is the empty sublocale. -/
+@[simp] theorem filterMeet_bot : filterMeet (⊥ : OpenFilter α) = ⊥ := by
+  apply le_antisymm
+  · exact filterMeet_le_openSub (show (⊥ : OpenFilter α).mem ⊥ from trivial) |>.trans
+      (by rw [openSub_bot])
+  · exact bot_le
+
+/-! ### N(openSub W) = principalFilter W -/
+
+/-- `N(openSub W) = principalFilter W`. -/
+theorem neighFilter_openSub_eq (W : α) :
+    neighFilter (openSub W) = principalFilter W := by
+  ext U; simp only [neighFilter_openSub, principalFilter_mem]
+
+/-! ### filterMeet (principalFilter U) = openSub U -/
+
+/-- `⋂(↑U) = openSub U`: the meet of the principal filter at `U` is the open sublocale. -/
+@[simp] theorem filterMeet_principalFilter (U : α) :
+    filterMeet (principalFilter U) = openSub U := by
+  apply le_antisymm
+  · exact filterMeet_le_openSub (show (principalFilter U).mem U from le_refl U)
+  · exact le_filterMeet fun V hV => openSub_mono hV
+
+/-! ### Galois connection and preservation of meets
+
+`neighFilter` and `filterMeet` form a `GaloisConnection`. As a consequence,
+`neighFilter` preserves all joins and `filterMeet` preserves all meets. -/
+
+/-- The Galois connection `neighFilter ⊣ filterMeet`. -/
+def neighFilterGC : GaloisConnection
+    (neighFilter : SigmaCongr α → OpenFilter α) filterMeet :=
+  fun Y F => neighFilter_filterMeet_gc F Y
+
+/-- `filterMeet` preserves binary meets (⊓ in OpenFilter = generated filter). -/
+theorem filterMeet_sInf (S : Set (OpenFilter α)) :
+    filterMeet (sInf S) = ⨅ F ∈ S, filterMeet F :=
+  neighFilterGC.u_sInf
+
+/-- `filterMeet` preserves indexed meets. -/
+theorem filterMeet_iInf {ι : Sort*} (F : ι → OpenFilter α) :
+    filterMeet (⨅ i, F i) = ⨅ i, filterMeet (F i) :=
+  neighFilterGC.u_iInf
+
+/-- `neighFilter` preserves arbitrary joins. -/
+theorem neighFilter_sSup (S : Set (SigmaCongr α)) :
+    neighFilter (SupSet.sSup S) = ⨆ Y ∈ S, neighFilter Y :=
+  neighFilterGC.l_sSup
+
+/-- `neighFilter` preserves indexed joins. -/
+theorem neighFilter_iSup {ι : Sort*} (Y : ι → SigmaCongr α) :
+    neighFilter (⨆ i, Y i) = ⨆ i, neighFilter (Y i) :=
+  neighFilterGC.l_iSup
+
 end OpenFilter

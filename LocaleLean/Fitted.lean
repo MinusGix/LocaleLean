@@ -2,7 +2,7 @@
 Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import LocaleLean.SigmaSublocale
+import LocaleLean.OpenFilter
 
 /-!
 # Fitted σ-locales
@@ -99,5 +99,15 @@ theorem isFitted_iff_eq_sInf :
     rw [h Y]
     apply SigmaCongr.le_sInf
     rintro _ ⟨U, hYU, rfl⟩; exact hZ U hYU
+
+/-- In a fitted σ-locale, `⋂(N(Y)) = Y`: the filter-meet of the neighbourhood
+filter recovers the sublocale. This is the counit being an isomorphism. -/
+theorem filterMeet_neighFilter (hfit : IsFitted α) (Y : SigmaCongr α) :
+    OpenFilter.filterMeet (OpenFilter.neighFilter Y) = Y := by
+  apply le_antisymm
+  · apply hfit Y
+    intro U hYU
+    exact OpenFilter.filterMeet_le_openSub hYU
+  · exact OpenFilter.le_filterMeet_neighFilter Y
 
 end SigmaCongr
