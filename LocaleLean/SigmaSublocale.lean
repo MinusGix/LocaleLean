@@ -63,9 +63,15 @@ theorem sup_congr (Y : SigmaCongr α) {a a' b b'}
 instance : LE (SigmaCongr α) where
   le Y Z := ∀ a b, Z.rel a b → Y.rel a b
 
-instance : Preorder (SigmaCongr α) where
+@[ext]
+theorem ext {Y Z : SigmaCongr α} (h : ∀ a b, Y.rel a b ↔ Z.rel a b) : Y = Z := by
+  have : Y.rel = Z.rel := funext fun a => funext fun b => propext (h a b)
+  cases Y; cases Z; congr
+
+instance : PartialOrder (SigmaCongr α) where
   le_refl _ _ _ h := h
   le_trans _ _ _ hYZ hZW a b hW := hYZ a b (hZW a b hW)
+  le_antisymm _ _ h₁ h₂ := ext fun a b => ⟨h₂ a b, h₁ a b⟩
 
 /-! ### Distinguished σ-sublocales -/
 
@@ -338,18 +344,82 @@ theorem le_openSub_σSup (f : ℕ → α) :
     SigmaCongr.iSup (openSub ∘ f) ≤ openSub (SigmaCompleteLattice.σSup f) :=
   SigmaCongr.iSup_le _ _ (fun i => openSub_mono (SigmaCompleteLattice.le_σSup f i))
 
-/-- **Prop 3.9.2**: `openSub` preserves σSup — both directions of the ordering. -/
-theorem openSub_σSup_iff (f : ℕ → α) (U V : α) :
-    (openSub (SigmaCompleteLattice.σSup f)).rel U V ↔
-    (SigmaCongr.iSup (openSub ∘ f)).rel U V :=
-  ⟨fun h => le_openSub_σSup f U V h, fun h => openSub_σSup_le f U V h⟩
+/-- **Prop 3.9.2**: `openSub` preserves σSup. -/
+theorem openSub_σSup (f : ℕ → α) :
+    openSub (SigmaCompleteLattice.σSup f) = SigmaCongr.iSup (openSub ∘ f) :=
+  le_antisymm (openSub_σSup_le f) (le_openSub_σSup f)
+
+/-! ### Prop 3.9.2 continued: `openSub` preserves ⊔ (equality) -/
+
+theorem openSub_sup (W₁ W₂ : α) :
+    openSub (W₁ ⊔ W₂) = openSub W₁ ⊔ openSub W₂ :=
+  le_antisymm (openSub_sup_le W₁ W₂) (le_openSub_sup W₁ W₂)
+
+/-! ### Prop 3.9.3: `closedSub` sends ⊓ to ⊔ and σSup to meets -/
+
+/-- `closedSub` preserves `⊓` (equality). -/
+theorem closedSub_inf (W₁ W₂ : α) :
+    closedSub (W₁ ⊓ W₂) = closedSub W₁ ⊔ closedSub W₂ :=
+  le_antisymm (closedSub_inf_le W₁ W₂) (le_closedSub_inf W₁ W₂)
+
+/-- **Prop 3.9.3 (σSup direction)**: `closedSub (σSup f)` is the infimum (meet) of
+all `closedSub (f i)` in `S(X)`. That is, it's the largest σ-congruence that is
+finer than every `closedSub (f i)`.
+
+We prove the universal property directly:
+1. `closedSub (σSup f) ≤ closedSub (f i)` for each `i` (by `closedSub_anti`).
+2. Any `Z` with `Z ≤ closedSub (f i)` for all `i` satisfies `Z ≤ closedSub (σSup f)`.
+
+The key step in (2): from `Z ≤ closedSub (f i)`, we get `Z.rel U (U ⊔ f i)` for each `i`.
+By `Z.σSup_congr` on `const U` vs `U ⊔ f ·`, we get `Z.rel U (U ⊔ σSup f)`.
+Symmetrically for `V`, then transitivity with `U ⊔ σSup f = V ⊔ σSup f` gives `Z.rel U V`.
+-/
+theorem closedSub_σSup_le (f : ℕ → α) (i : ℕ) :
+    closedSub (SigmaCompleteLattice.σSup f) ≤ closedSub (f i) :=
+  closedSub_anti (SigmaCompleteLattice.le_σSup f i)
+
+theorem le_closedSub_σSup (f : ℕ → α) (Z : SigmaCongr α)
+    (hZ : ∀ i, Z ≤ closedSub (f i)) :
+    Z ≤ closedSub (SigmaCompleteLattice.σSup f) := by
+  intro U V hUV
+  -- hUV : U ⊔ σSup f = V ⊔ σSup f
+  -- Step 1: Z.rel U (U ⊔ f i) for each i
+  have hU : ∀ i, Z.rel U (U ⊔ f i) := fun i =>
+    hZ i U (U ⊔ f i) (by change U ⊔ f i = (U ⊔ f i) ⊔ f i; rw [sup_assoc, sup_idem])
+  -- Step 2: Z.rel U (U ⊔ σSup f) by σSup_congr on const U vs (U ⊔ f ·)
+  -- Helper: σSup (x ⊔ f ·) = x ⊔ σSup f
+  have sup_comm_σSup (x : α) :
+      SigmaCompleteLattice.σSup (fun i => x ⊔ f i) = x ⊔ SigmaCompleteLattice.σSup f := by
+    have := SigmaCompleteLattice.σSup_sup_eq f x
+    -- this : σSup f ⊔ x = σSup (f · ⊔ x)
+    rw [sup_comm] at this
+    rw [this]
+    exact congrArg _ (funext (fun i => sup_comm _ _))
+  have hU_sup : Z.rel U (U ⊔ SigmaCompleteLattice.σSup f) := by
+    have h := Z.σSup_congr (f := fun _ => U) (g := fun i => U ⊔ f i) hU
+    rwa [SigmaCompleteLattice.σSup_const, sup_comm_σSup] at h
+  -- Step 3: similarly Z.rel V (V ⊔ σSup f)
+  have hV : ∀ i, Z.rel V (V ⊔ f i) := fun i =>
+    hZ i V (V ⊔ f i) (by change V ⊔ f i = (V ⊔ f i) ⊔ f i; rw [sup_assoc, sup_idem])
+  have hV_sup : Z.rel V (V ⊔ SigmaCompleteLattice.σSup f) := by
+    have h := Z.σSup_congr (f := fun _ => V) (g := fun i => V ⊔ f i) hV
+    rwa [SigmaCompleteLattice.σSup_const, sup_comm_σSup] at h
+  -- Step 4: chain U ~ (U ⊔ σSup f) = (V ⊔ σSup f) ~ V
+  exact Z.trans hU_sup (hUV ▸ Z.symm hV_sup)
+
+/-- **Prop 3.9.3**: `closedSub (σSup f)` is the greatest lower bound of `closedSub (f i)`.
+This is the infimum (meet) in `S(X)`, without needing a general meet construction. -/
+theorem closedSub_σSup_isGLB (f : ℕ → α) :
+    IsGLB {Y | ∃ i, Y = closedSub (f i)} (closedSub (SigmaCompleteLattice.σSup f)) := by
+  constructor
+  · intro Y ⟨i, hi⟩; rw [hi]; exact closedSub_σSup_le f i
+  · intro Z hZ; exact le_closedSub_σSup f Z (fun i => hZ ⟨i, rfl⟩)
 
 /-! ## Future work
 
 - `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
   The meet in S(X) of `openSub W₁` and `openSub W₂` is the generated congruence,
-  which for open congruences equals their relational composition. These commute, so
-  `openSub (W₁ ⊓ W₂)` is this generated congruence.
+  which for open congruences equals their relational composition.
 - General meet (Inf) on `SigmaCongr` via generated congruences / transitive closure.
 - S(X) is a coframe (Prop 3.7).
 - Distributivity of open sublocales over meets in S(X) (Prop 3.10).
