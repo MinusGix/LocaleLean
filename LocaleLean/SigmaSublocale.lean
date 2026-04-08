@@ -90,8 +90,11 @@ def empty : SigmaCongr α where
 instance : Top (SigmaCongr α) where top := total
 instance : Bot (SigmaCongr α) where bot := empty
 
-theorem le_top (Y : SigmaCongr α) : Y ≤ ⊤ := fun _ _ h => h ▸ Y.refl _
-theorem bot_le (Y : SigmaCongr α) : ⊥ ≤ Y := fun _ _ _ => trivial
+instance : OrderTop (SigmaCongr α) where
+  le_top Y := fun _ _ h => h ▸ Y.refl _
+
+instance : OrderBot (SigmaCongr α) where
+  bot_le _ := fun _ _ _ => trivial
 
 /-! ### Open and closed σ-sublocales (Simpson, Definition 3.8) -/
 
@@ -468,18 +471,18 @@ theorem iInf_isGLB (Y : ℕ → SigmaCongr α) :
 
 /-! ### Binary meet -/
 
-/-- Binary meet of σ-congruences. -/
 instance : Min (SigmaCongr α) where
   min Y Z := SigmaCongr.iInf (fun | 0 => Y | _ + 1 => Z)
 
-theorem inf_le_left (Y Z : SigmaCongr α) : Y ⊓ Z ≤ Y :=
-  iInf_le _ 0
-
-theorem inf_le_right (Y Z : SigmaCongr α) : Y ⊓ Z ≤ Z :=
-  iInf_le _ 1
-
-theorem le_inf (Y Z W : SigmaCongr α) (hY : W ≤ Y) (hZ : W ≤ Z) : W ≤ Y ⊓ Z :=
-  le_iInf _ W (fun | 0 => hY | _ + 1 => hZ)
+instance : Lattice (SigmaCongr α) where
+  sup := (· ⊔ ·)
+  le_sup_left _ _ := fun _ _ h => h.1
+  le_sup_right _ _ := fun _ _ h => h.2
+  sup_le _ _ _ h₁ h₂ := fun _ _ h => ⟨h₁ _ _ h, h₂ _ _ h⟩
+  inf := (· ⊓ ·)
+  inf_le_left _ _ := iInf_le _ 0
+  inf_le_right _ _ := iInf_le _ 1
+  le_inf W _ _ hY hZ := le_iInf _ W (fun | 0 => hY | _ + 1 => hZ)
 
 /-! ## Coframe distributivity (Proposition 3.7)
 
@@ -501,20 +504,79 @@ theorem sup_iInf_le (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
     Y ⊔ iInf Z ≤ iInf (fun i => Y ⊔ Z i) :=
   le_iInf _ _ (fun i a b ⟨hy, hz⟩ => ⟨hy, (iInf_le Z i) a b hz⟩)
 
-/-- ≥ direction: `iInf (Y ⊔ Z ·) ≤ Y ⊔ iInf Z`.
+/-! ### Median and congruences
 
-This is the hard direction: from `Y.rel a b` and `GeneratedRel(Z_i.rel) a b`,
-produce `GeneratedRel(fun i => Y.rel ∧ (Z i).rel) a b`. The difficulty is the
-`trans` case, where `Y.rel a c` cannot be split into `Y.rel a b` and `Y.rel b c`
-for an intermediate `b`.
+We use `SigmaFrame.median` (the majority term for distributive lattices) to prove the
+≥ direction of the coframe law. The key insight: inducting on `GeneratedRel` with the
+generalized statement
+  `GeneratedRel(Z_i) a b → Y.rel x y → GeneratedRel(Y ∧ Z_i) (med x a y) (med x b y)`
+makes the trans case work because `x` and `y` stay fixed. Specializing with `x = a,
+y = b` (using `med(a,a,b) = a`, `med(a,b,b) = b`) gives the desired result. -/
 
-This requires the *congruence commutation theorem* for distributive lattices:
-in a distributive lattice, σ-congruences commute under relational composition,
-so the generated congruence from a union is just the relational composition.
-This is a standard result in universal algebra but substantial to formalize. -/
+open SigmaFrame (median median_self_left median_self_right median_self_outer
+  median_inf_mid median_σSup_mid)
+
+/-- A congruence relates `median x a y` to `median x b y` when it relates `a` to `b`. -/
+private theorem congr_median_mid (Y : SigmaCongr α) (x y : α)
+    {a b : α} (hab : Y.rel a b) : Y.rel (median x a y) (median x b y) :=
+  Y.sup_congr (Y.sup_congr (Y.inf_congr (Y.refl x) hab) (Y.inf_congr hab (Y.refl y)))
+    (Y.refl (x ⊓ y))
+
+/-- A congruence relates `median x a y` to `y` when it relates `x` to `y`.
+This follows because `median y a y = y` and the median is a congruence in
+the outer arguments. -/
+private theorem congr_median_outer (Y : SigmaCongr α) (a : α)
+    {x y : α} (hxy : Y.rel x y) : Y.rel (median x a y) y := by
+  have h : Y.rel (median x a y) (median y a y) :=
+    Y.sup_congr (Y.sup_congr (Y.inf_congr hxy (Y.refl a)) (Y.refl (a ⊓ y)))
+      (Y.inf_congr hxy (Y.refl y))
+  rwa [median_self_outer] at h
+
+/-- Key lemma: if `GeneratedRel(Z_i) a b`, then for any congruence `Y` with
+`Y.rel x y`, the generated congruence from `Y ∩ Z_i` relates
+`median(x, a, y)` to `median(x, b, y)`.
+
+The median is a *majority term* for distributive lattices, which means it
+satisfies `m(x,x,y) = x`, `m(x,y,x) = x`, `m(x,y,y) = y`. This is the
+standard tool from universal algebra for proving congruence distributivity
+(Jónsson's theorem). The `trans` case works because the outer arguments
+`x, y` stay fixed while the middle argument varies along the chain. -/
+private theorem generatedRel_median
+    (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α)
+    {a b : α} (h : GeneratedRel (fun i => (Z i).rel) a b) :
+    ∀ x y, Y.rel x y →
+      GeneratedRel (fun i => (Y ⊔ Z i).rel) (median x a y) (median x b y) := by
+  induction h with
+  | base j hr =>
+    intro x y hxy
+    refine GeneratedRel.base j ⟨?_, congr_median_mid (Z j) x y hr⟩
+    exact Y.trans (congr_median_outer Y _ hxy) (Y.symm (congr_median_outer Y _ hxy))
+  | refl => intro _ _ _; exact GeneratedRel.refl _
+  | symm _ ih => intro x y hxy; exact GeneratedRel.symm (ih x y hxy)
+  | trans _ _ ih₁ ih₂ =>
+    intro x y hxy; exact GeneratedRel.trans (ih₁ x y hxy) (ih₂ x y hxy)
+  | inf_congr _ _ ih₁ ih₂ =>
+    intro x y hxy
+    rw [median_inf_mid, median_inf_mid]
+    exact GeneratedRel.inf_congr (ih₁ x y hxy) (ih₂ x y hxy)
+  | σSup_congr _ ih =>
+    intro x y hxy
+    rw [median_σSup_mid, median_σSup_mid]
+    exact GeneratedRel.σSup_congr (fun i => ih i x y hxy)
+
+/-- ≥ direction of the coframe law: `iInf (Y ⊔ Z ·) ≤ Y ⊔ iInf Z`.
+
+From `Y.rel a b` and `GeneratedRel(Z_i.rel) a b`, we produce
+`GeneratedRel(Y.rel ∧ (Z i).rel) a b` using the median term.
+
+Apply `generatedRel_median` with `x = a, y = b` to get the result at
+`(median a a b, median a b b) = (a, b)`. -/
 theorem le_sup_iInf (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
     iInf (fun i => Y ⊔ Z i) ≤ Y ⊔ iInf Z := by
-  sorry
+  intro a b ⟨hy, hz⟩
+  have h : GeneratedRel (fun i => (Y ⊔ Z i).rel) (median a a b) (median a b b) :=
+    generatedRel_median Y Z hz a b hy
+  rwa [median_self_left, median_self_right] at h
 
 /-- **Proposition 3.7 (coframe law)**: `Y ⊔ iInf Z = iInf (Y ⊔ Z ·)`.
 Joins distribute over indexed meets in `S(X)`. -/

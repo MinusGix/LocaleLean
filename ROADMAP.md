@@ -92,8 +92,11 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 
 ## 4. Sublocale lattice structure (MRS Section 3)
 
-Mathlib has `S(X)` is a coframe. We need more.
+**DONE:**
+- **Coframe law (Prop 3.7)**: `Y ⊔ iInf Z = iInf (Y ⊔ Z ·)` — joins distribute over
+  indexed meets in `S(X)`. Proved using the median/majority term for distributive lattices.
 
+**OPEN:**
 - **Distributivity in S(X)**: open sublocales distribute over arbitrary sublocale meets:
   `U ∩ ⋁ᵢ Yᵢ = ⋁ᵢ (U ∩ Yᵢ)` for open `U` (Prop 3.10.1).
   Sigma-sublocale meets distribute over countable open joins (Prop 3.10.2).

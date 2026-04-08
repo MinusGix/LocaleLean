@@ -219,6 +219,74 @@ instance (priority := 100) Order.Frame.toSigmaFrame {α : Type u} [Order.Frame �
     change x ⊓ (⨆ i, f i) ≤ ⨆ i, x ⊓ f i
     rw [inf_iSup_eq]
 
+/-! ## Median (majority) term
+
+The *median* operation `median(x, a, y) = (x ⊓ a) ⊔ (a ⊓ y) ⊔ (x ⊓ y)` is a majority
+term for distributive lattices: `m(x,x,y) = x`, `m(x,y,x) = x`, `m(x,y,y) = y`.
+
+It preserves `⊓` and `σSup` in the middle argument, which makes it the standard tool
+from universal algebra for proving congruence distributivity (Jónsson's theorem). -/
+
+namespace SigmaFrame
+
+variable {α : Type u} [SigmaFrame α]
+
+/-- The median (majority) operation on a distributive lattice. -/
+def median (x a y : α) : α := (x ⊓ a) ⊔ (a ⊓ y) ⊔ (x ⊓ y)
+
+theorem median_self_left (x y : α) : median x x y = x := by
+  unfold median; rw [inf_idem, sup_inf_self, sup_inf_self]
+
+theorem median_self_right (x y : α) : median x y y = y := by
+  simp [median]
+
+theorem median_self_outer (x a : α) : median x a x = x := by
+  unfold median
+  rw [inf_comm a x, sup_idem, inf_idem, sup_comm, sup_inf_self]
+
+/-- The median preserves `⊓` in the middle argument.
+
+Proof: factor out the common `(x ⊓ y)` using `sup_inf_right`, collapse the
+inner inf using `inf_sup_left` and `inf_inf_inf_comm`, then re-expand. -/
+theorem median_inf_mid (x a₁ a₂ y : α) :
+    median x (a₁ ⊓ a₂) y = median x a₁ y ⊓ median x a₂ y := by
+  unfold median; symm
+  calc ((x ⊓ a₁) ⊔ (a₁ ⊓ y) ⊔ (x ⊓ y)) ⊓ ((x ⊓ a₂) ⊔ (a₂ ⊓ y) ⊔ (x ⊓ y))
+      = ((x ⊓ a₁) ⊔ (a₁ ⊓ y)) ⊓ ((x ⊓ a₂) ⊔ (a₂ ⊓ y)) ⊔ (x ⊓ y) := by
+        rw [← sup_inf_right]
+    _ = (a₁ ⊓ (x ⊔ y)) ⊓ (a₂ ⊓ (x ⊔ y)) ⊔ (x ⊓ y) := by
+        rw [inf_comm x a₁, ← inf_sup_left, inf_comm x a₂, ← inf_sup_left]
+    _ = (a₁ ⊓ a₂) ⊓ (x ⊔ y) ⊔ (x ⊓ y) := by
+        rw [inf_inf_inf_comm, inf_idem]
+    _ = (x ⊓ (a₁ ⊓ a₂)) ⊔ ((a₁ ⊓ a₂) ⊓ y) ⊔ (x ⊓ y) := by
+        rw [inf_sup_left, inf_comm (a₁ ⊓ a₂) x]
+
+/-- The median preserves `σSup` in the middle argument. -/
+theorem median_σSup_mid (x y : α) (f : ℕ → α) :
+    median x (SigmaCompleteLattice.σSup f) y =
+    SigmaCompleteLattice.σSup (fun i => median x (f i) y) := by
+  unfold median
+  rw [inf_σSup_eq, σSup_inf_eq]
+  set A := fun i => x ⊓ f i
+  set B := fun i => f i ⊓ y
+  set C := x ⊓ y
+  set M := fun i => A i ⊔ B i ⊔ C
+  apply le_antisymm
+  · apply sup_le (sup_le _ _) _
+    · exact SigmaCompleteLattice.σSup_le_σSup
+        (fun i => (le_sup_left (b := B i)).trans (le_sup_left (b := C)))
+    · exact SigmaCompleteLattice.σSup_le_σSup
+        (fun i => (le_sup_right (a := A i)).trans (le_sup_left (b := C)))
+    · exact le_trans (le_sup_right (a := A 0 ⊔ B 0))
+        (SigmaCompleteLattice.le_σSup M 0)
+  · apply SigmaCompleteLattice.σSup_le; intro i
+    exact sup_le (sup_le
+      ((SigmaCompleteLattice.le_σSup A i).trans (le_sup_left.trans le_sup_left))
+      ((SigmaCompleteLattice.le_σSup B i).trans (le_sup_right.trans le_sup_left)))
+      le_sup_right
+
+end SigmaFrame
+
 /-! ## Future work
 
 - `SigmaCoframe`: dual of `SigmaFrame` where `⊔` distributes over countable meets.
