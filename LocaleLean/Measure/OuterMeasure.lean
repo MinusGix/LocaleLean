@@ -5,6 +5,7 @@ Released under Apache 2.0 license.
 import LocaleLean.Measure.SigmaValuation
 import LocaleLean.OpenFilter
 import LocaleLean.Fitted
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Outer measure on filters and sublocales
@@ -137,7 +138,7 @@ partial sups, use modularity + σ-continuity of μ to pass to the limit. -/
 /-- ≥ direction of σ-continuity: `⨆ μ°(Fᵢ) ≤ μ°(σSup F)`.
 From monotonicity: each `Fᵢ ≤ σSup F`, so `μ°(Fᵢ) ≤ μ°(σSup F)`. -/
 theorem outerFilter_σcontinuous_ge (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
-    (hF : Monotone F) : ⨆ i, outerFilter μ (F i) ≤
+    (_hF : Monotone F) : ⨆ i, outerFilter μ (F i) ≤
     outerFilter μ (SigmaCompleteLattice.σSup F) := by
   apply @_root_.iSup_le _ _ _; intro i
   exact outerFilter_mono μ (SigmaCompleteLattice.le_σSup F i)
@@ -162,7 +163,122 @@ theorem outerFilter_σcontinuous_ge (μ : SigmaValuation α) {F : ℕ → OpenFi
 theorem outerFilter_σcontinuous_le (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
     (hF : Monotone F) : outerFilter μ (SigmaCompleteLattice.σSup F) ≤
     ⨆ i, outerFilter μ (F i) := by
-  sorry
+  let g : ℕ → ℝ≥0∞ := fun i => outerFilter μ (F i)
+  apply ENNReal.le_of_forall_pos_le_add
+  intro ε hε hfin
+  let r : ℝ≥0∞ := 2⁻¹
+  let δ : ℕ → ℝ≥0∞ := fun i => ε * r ^ (i + 1)
+  let E : ℕ → ℝ≥0∞ := fun n => ∑ i ∈ Finset.range (n + 1), δ i
+  have hg_fin : ∀ i, g i < ⊤ := by
+    intro i
+    exact lt_of_le_of_lt (le_iSup g i) hfin
+  have hr_ne_zero : r ≠ 0 := by
+    simp [r]
+  have hδ_pos : ∀ i, 0 < δ i := by
+    intro i
+    exact ENNReal.mul_pos (by exact_mod_cast hε.ne') (ENNReal.pow_ne_zero hr_ne_zero _)
+  have hchoose : ∀ i, ∃ U, (F i).mem U ∧ μ U < g i + δ i := by
+    intro i
+    have hlt : g i < g i + δ i := by
+      exact ENNReal.lt_add_right (hg_fin i).ne (hδ_pos i).ne'
+    have hlt' : (⨅ U ∈ {U : α | (F i).mem U}, μ U) < g i + δ i := by
+      simpa [g, outerFilter, iInf_subtype']
+        using hlt
+    obtain ⟨U, hU, hμU⟩ := (biInf_lt_iff).1 hlt'
+    exact ⟨U, hU, hμU⟩
+  choose V hVmem hVbound using hchoose
+  let S : ℕ → α := fun n => partialSup V (n + 1)
+  have hS_succ : ∀ n, S (n + 1) = V (n + 1) ⊔ S n := by
+    intro n
+    simp [S, partialSup_succ]
+  have hS_mono : Monotone S := by
+    intro m n hmn
+    exact partialSup_mono V (Nat.succ_le_succ hmn)
+  have hS_mem : ∀ n, (F n).mem (S n) := by
+    intro n
+    induction n with
+    | zero =>
+        simpa [S, partialSup_succ, partialSup_zero] using hVmem 0
+    | succ n ih =>
+        rw [hS_succ]
+        exact (F (n + 1)).upward' (hVmem (n + 1)) le_sup_left
+  have htel : ∀ n, μ (S n) ≤ g n + E n := by
+    intro n
+    induction n with
+    | zero =>
+        have : μ (S 0) < g 0 + E 0 := by
+          simpa [S, E, δ, partialSup_succ, partialSup_zero] using hVbound 0
+        exact this.le
+    | succ n ih =>
+        have hVn_mem : (F n).mem (V (n + 1)) :=
+          hF (Nat.le_succ n) _ (hVmem (n + 1))
+        have hInf_mem : (F n).mem (S n ⊓ V (n + 1)) :=
+          (F n).inf_mem' (hS_mem n) hVn_mem
+        have houter_inf : g n ≤ μ (S n ⊓ V (n + 1)) := by
+          exact iInf₂_le (S n ⊓ V (n + 1)) hInf_mem
+        have hmod : μ (S (n + 1)) + μ (S n ⊓ V (n + 1)) =
+            μ (S n) + μ (V (n + 1)) := by
+          calc
+            μ (S (n + 1)) + μ (S n ⊓ V (n + 1))
+                = μ (S n ⊔ V (n + 1)) + μ (S n ⊓ V (n + 1)) := by
+                    rw [hS_succ, sup_comm]
+            _ = μ (S n) + μ (V (n + 1)) := (μ.modular (S n) (V (n + 1))).symm
+        have hkey : μ (S (n + 1)) + g n ≤ μ (S n) + μ (V (n + 1)) := by
+          calc
+            μ (S (n + 1)) + g n ≤ μ (S (n + 1)) + μ (S n ⊓ V (n + 1)) :=
+              add_le_add le_rfl houter_inf
+            _ = μ (S n) + μ (V (n + 1)) := hmod
+        have hsub : μ (S (n + 1)) ≤ μ (S n) + μ (V (n + 1)) - g n :=
+          ENNReal.le_sub_of_add_le_right (hg_fin n).ne hkey
+        have hsum :
+            μ (S n) + μ (V (n + 1)) ≤ (g n + E n) + (g (n + 1) + δ (n + 1)) :=
+          add_le_add ih (hVbound (n + 1)).le
+        have hmain :
+            (μ (S n) + μ (V (n + 1)) - g n) ≤
+              ((g n + E n) + (g (n + 1) + δ (n + 1))) - g n :=
+          tsub_le_tsub_right hsum (g n)
+        refine hsub.trans <| hmain.trans_eq ?_
+        calc
+          ((g n + E n) + (g (n + 1) + δ (n + 1))) - g n
+              = ((g n + E n) - g n) + (g (n + 1) + δ (n + 1)) := by
+                  symm
+                  exact ENNReal.sub_add_eq_add_sub (le_add_right le_rfl) (hg_fin n).ne
+          _ = E n + (g (n + 1) + δ (n + 1)) := by
+                rw [ENNReal.sub_eq_of_eq_add_rev (hg_fin n).ne rfl]
+          _ = g (n + 1) + (E n + δ (n + 1)) := by ac_rfl
+          _ = g (n + 1) + E (n + 1) := by
+                simp [E, Finset.sum_range_succ, add_left_comm, add_comm]
+  have hE_le : ∀ n, E n ≤ ε := by
+    intro n
+    calc
+      E n ≤ ∑' i, δ i := ENNReal.sum_le_tsum _
+      _ = ε * ∑' i, r ^ (i + 1) := by
+            simp [δ, ENNReal.tsum_mul_left]
+      _ = ε := by
+            rw [ENNReal.tsum_geometric_add_one]
+            have hr_one : r * (1 - r)⁻¹ = 1 := by
+              simp [r, ENNReal.inv_mul_cancel]
+            rw [hr_one, mul_one]
+  have hS_sigma_mem : (SigmaCompleteLattice.σSup F).mem (SigmaCompleteLattice.σSup S) := by
+    change (sSup (Set.range F)).mem (SigmaCompleteLattice.σSup S)
+    rw [OpenFilter.sSup_mem_iff]
+    intro G hG
+    rcases hG with ⟨i, rfl⟩
+    exact (F i).upward' (hS_mem i) (SigmaCompleteLattice.le_σSup S i)
+  calc
+    outerFilter μ (SigmaCompleteLattice.σSup F)
+        ≤ μ (SigmaCompleteLattice.σSup S) :=
+          iInf₂_le (SigmaCompleteLattice.σSup S) hS_sigma_mem
+    _ = ⨆ n, μ (S n) := μ.σcontinuous hS_mono
+    _ ≤ (⨆ i, g i) + ε := by
+          apply @_root_.iSup_le _ _ _
+          intro n
+          calc
+            μ (S n) ≤ g n + E n := htel n
+            _ ≤ g n + ε := by
+                  simpa [add_comm] using add_le_add_left (hE_le n) (g n)
+            _ ≤ (⨆ i, g i) + ε := by
+                  simpa [add_comm] using add_le_add_left (le_iSup g n) ε
 
 /-- **Prop 5.2 (σ-continuity)**: `μ°(σSup F) = ⨆ μ°(Fᵢ)` for ascending `F`. -/
 theorem outerFilter_σcontinuous (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
