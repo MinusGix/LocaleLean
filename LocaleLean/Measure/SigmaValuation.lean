@@ -374,57 +374,43 @@ theorem map_sup_of_Disjoint (μ : SigmaValuation α) {x y : α} (h : Disjoint x 
 
 /-! ### Partial sups and σSup -/
 
-/-- Partial sup of a family: `partialSup f n = ⊔ {f i | i < n}`.
+/-- Partial sup of a family: `partialSup f n = (Finset.range n).sup f`.
 `partialSup f 0 = ⊥`, `partialSup f (n+1) = f n ⊔ partialSup f n`. -/
-def partialSup (f : ℕ → α) : ℕ → α
-  | 0 => ⊥
-  | n + 1 => f n ⊔ partialSup f n
+def partialSup (f : ℕ → α) (n : ℕ) : α := (Finset.range n).sup f
 
-@[simp] theorem partialSup_zero (f : ℕ → α) : partialSup f 0 = ⊥ := rfl
+@[simp] theorem partialSup_zero (f : ℕ → α) : partialSup f 0 = ⊥ := by
+  simp [partialSup]
 
 theorem partialSup_succ (f : ℕ → α) (n : ℕ) :
-    partialSup f (n + 1) = f n ⊔ partialSup f n := rfl
+    partialSup f (n + 1) = f n ⊔ partialSup f n := by
+  simp [partialSup, Finset.range_add_one, Finset.sup_insert]
 
-theorem le_partialSup (f : ℕ → α) {i n : ℕ} (h : i < n) : f i ≤ partialSup f n := by
-  induction n with
-  | zero => exact absurd h (Nat.not_lt_zero _)
-  | succ n ih =>
-    rw [partialSup_succ]
-    rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp h) with rfl | h'
-    · exact le_sup_left
-    · exact (ih h').trans le_sup_right
+theorem le_partialSup (f : ℕ → α) {i n : ℕ} (h : i < n) : f i ≤ partialSup f n :=
+  Finset.le_sup (Finset.mem_range.mpr h)
 
-theorem partialSup_mono (f : ℕ → α) : Monotone (partialSup f) := by
-  intro a b h
-  induction h with
-  | refl => exact le_refl _
-  | @step n _ ih => exact ih.trans (le_sup_right (a := f n))
+theorem partialSup_mono (f : ℕ → α) : Monotone (partialSup f) :=
+  fun _ _ h => Finset.sup_mono (Finset.range_mono h)
 
-theorem partialSup_le_σSup (f : ℕ → α) (n : ℕ) : partialSup f n ≤ σSup f := by
-  induction n with
-  | zero => exact bot_le
-  | succ n ih => rw [partialSup_succ]; exact sup_le (le_σSup f n) ih
+theorem partialSup_le_σSup (f : ℕ → α) (n : ℕ) : partialSup f n ≤ σSup f :=
+  Finset.sup_le fun i _ => le_σSup f i
 
 theorem σSup_eq_σSup_partialSup (f : ℕ → α) :
     σSup f = σSup (partialSup f) := by
   apply le_antisymm
-  · -- σSup f ≤ σSup (partialSup f): each f i ≤ partialSup f (i+1) ≤ σSup (partialSup f)
-    exact σSup_le _ _ (fun i =>
+  · exact σSup_le _ _ (fun i =>
       (le_partialSup f (Nat.lt_succ_of_le le_rfl)).trans (le_σSup (partialSup f) (i + 1)))
-  · -- σSup (partialSup f) ≤ σSup f: each partialSup f n ≤ σSup f
-    exact σSup_le _ _ (fun n => partialSup_le_σSup f n)
+  · exact σSup_le _ _ (fun n => partialSup_le_σSup f n)
 
 /-! ### Finite and countable additivity -/
 
-/-- `f k` is disjoint from `partialSup f n` when `k ≥ n` and `f` is pairwise disjoint. -/
+/-- `f n` is disjoint from `(Finset.range n).sup f` when `f` is pairwise disjoint
+in a σ-frame (which is a distributive lattice, giving `SupIndep`). -/
 theorem disjoint_of_partialSup {α : Type u} [SigmaFrame α]
     {f : ℕ → α} (hd : ∀ i j, i ≠ j → Disjoint (f i) (f j))
     {k n : ℕ} (hk : n ≤ k) : Disjoint (f k) (partialSup f n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [partialSup_succ]
-    exact Disjoint.sup_right (hd _ _ (by omega)) (ih (by omega))
+  apply Finset.disjoint_sup_right.mpr
+  intro i hi'
+  exact hd k i (by have := Finset.mem_range.mp hi'; omega)
 
 /-- Finite additivity: `μ(partialSup f n) = ∑ i ∈ range n, μ(f i)` for pairwise
 disjoint `f` in a σ-frame. -/
@@ -564,9 +550,11 @@ theorem sInf_def (S : Set α) : sInf S = sSup (lowerBounds S) := rfl
 /-- A σ-complete lattice with the countable subcover property is a complete lattice
 (Simpson, Prop 2.13.1).
 
-We reuse the existing `Lattice` and `BoundedOrder` to avoid a diamond with
-`SigmaCompleteLattice`. Only `sSup` and `sInf` are new. -/
-noncomputable instance instCompleteLattice : CompleteLattice α where
+This is a `def`, not an `instance`, to avoid a diamond: `CompleteLattice` has
+`CompleteLattice.toSigmaCompleteLattice` which defines a *new* `σSup` via `iSup`,
+conflicting with the original `SigmaCompleteLattice.σSup`. Use `letI` or `haveI`
+when `CompleteLattice` is needed downstream. -/
+noncomputable def toCompleteLattice : CompleteLattice α where
   __ := ‹SigmaCompleteLattice α›
   sSup := sSup
   sInf := sInf
