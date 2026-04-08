@@ -407,12 +407,83 @@ theorem closedSub_σSup_isGLB (f : ℕ → α) :
   · intro Y ⟨i, hi⟩; rw [hi]; exact closedSub_σSup_le f i
   · intro Z hZ; exact le_closedSub_σSup f Z (fun i => hZ ⟨i, rfl⟩)
 
+/-! ## Generated σ-congruence and indexed meet (Inf)
+
+The *generated σ-congruence* from a family of relations is the smallest
+σ-congruence containing all of them. This is built as an inductive type
+with constructors for each closure operation (reflexivity, symmetry,
+transitivity, inf-compatibility, σSup-compatibility).
+
+The indexed meet `iInf Y` of σ-congruences is the generated σ-congruence
+from the union of all `(Y i).rel`. In the sublocale ordering, this is the
+greatest lower bound (largest sublocale contained in all `Y i`).
+-/
+
+/-- The generated σ-congruence relation from a family of relations.
+This is the inductive closure under equivalence and congruence axioms. -/
+inductive GeneratedRel (rels : ℕ → α → α → Prop) : α → α → Prop
+  | base (i : ℕ) {a b : α} : rels i a b → GeneratedRel rels a b
+  | refl (a : α) : GeneratedRel rels a a
+  | symm {a b : α} : GeneratedRel rels a b → GeneratedRel rels b a
+  | trans {a b c : α} : GeneratedRel rels a b → GeneratedRel rels b c →
+      GeneratedRel rels a c
+  | inf_congr {a a' b b' : α} : GeneratedRel rels a a' → GeneratedRel rels b b' →
+      GeneratedRel rels (a ⊓ b) (a' ⊓ b')
+  | σSup_congr {f g : ℕ → α} : (∀ i, GeneratedRel rels (f i) (g i)) →
+      GeneratedRel rels (SigmaCompleteLattice.σSup f) (SigmaCompleteLattice.σSup g)
+
+/-- The indexed meet of σ-congruences: the generated σ-congruence from all relations. -/
+def iInf (Y : ℕ → SigmaCongr α) : SigmaCongr α where
+  rel := GeneratedRel (fun i => (Y i).rel)
+  equiv := ⟨GeneratedRel.refl, GeneratedRel.symm, GeneratedRel.trans⟩
+  inf_congr := GeneratedRel.inf_congr
+  σSup_congr := GeneratedRel.σSup_congr
+
+@[simp] theorem iInf_rel (Y : ℕ → SigmaCongr α) (a b : α) :
+    (SigmaCongr.iInf Y).rel a b ↔ GeneratedRel (fun i => (Y i).rel) a b := Iff.rfl
+
+/-- Each `Y i` is coarser than the meet (its relation is contained). -/
+theorem iInf_le (Y : ℕ → SigmaCongr α) (i : ℕ) : SigmaCongr.iInf Y ≤ Y i :=
+  fun _ _ h => GeneratedRel.base i h
+
+/-- The meet is the greatest lower bound: any `Z` coarser than all `Y i` is coarser
+than the meet. Proof by induction on `GeneratedRel`. -/
+theorem le_iInf (Y : ℕ → SigmaCongr α) (Z : SigmaCongr α) (h : ∀ i, Z ≤ Y i) :
+    Z ≤ SigmaCongr.iInf Y := by
+  intro a b hab
+  induction hab with
+  | base i hr => exact h i _ _ hr
+  | refl => exact Z.refl _
+  | symm _ ih => exact Z.symm ih
+  | trans _ _ ih₁ ih₂ => exact Z.trans ih₁ ih₂
+  | inf_congr _ _ ih₁ ih₂ => exact Z.inf_congr ih₁ ih₂
+  | σSup_congr _ ih => exact Z.σSup_congr ih
+
+/-- The meet is the infimum (GLB). -/
+theorem iInf_isGLB (Y : ℕ → SigmaCongr α) :
+    IsGLB {Z | ∃ i, Z = Y i} (SigmaCongr.iInf Y) := by
+  constructor
+  · intro Z ⟨i, hi⟩; rw [hi]; exact iInf_le Y i
+  · intro Z hZ; exact le_iInf Y Z (fun i => hZ ⟨i, rfl⟩)
+
+/-! ### Binary meet -/
+
+/-- Binary meet of σ-congruences. -/
+instance : Min (SigmaCongr α) where
+  min Y Z := SigmaCongr.iInf (fun | 0 => Y | _ + 1 => Z)
+
+theorem inf_le_left (Y Z : SigmaCongr α) : Y ⊓ Z ≤ Y :=
+  iInf_le _ 0
+
+theorem inf_le_right (Y Z : SigmaCongr α) : Y ⊓ Z ≤ Z :=
+  iInf_le _ 1
+
+theorem le_inf (Y Z W : SigmaCongr α) (hY : W ≤ Y) (hZ : W ≤ Z) : W ≤ Y ⊓ Z :=
+  le_iInf _ W (fun | 0 => hY | _ + 1 => hZ)
+
 /-! ## Future work
 
 - `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
-  The meet in S(X) of `openSub W₁` and `openSub W₂` is the generated congruence,
-  which for open congruences equals their relational composition.
-- General meet (Inf) on `SigmaCongr` via generated congruences / transitive closure.
 - S(X) is a coframe (Prop 3.7).
 - Distributivity of open sublocales over meets in S(X) (Prop 3.10).
 -/
