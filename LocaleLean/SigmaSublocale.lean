@@ -287,10 +287,65 @@ theorem closedSub_sup_ge (W₁ W₂ U V : α)
     _ = (V ⊔ W₁) ⊔ (V ⊔ W₂) := by rw [h₁, h₂]
     _ = V ⊔ (W₁ ⊔ W₂) := by rw [sup_sup_sup_comm, sup_idem]
 
+/-! ### Indexed join (σSup) on SigmaCongr
+
+The join of a countable family of σ-congruences is their pointwise intersection:
+`(⨆σ_i Y_i).rel a b ↔ ∀ i, (Y_i).rel a b`.
+
+In the sublocale ordering (finer congruence = larger sublocale), intersection
+of congruences = join of sublocales. -/
+
+/-- Indexed join of σ-congruences: the intersection of all relations. -/
+def iSup (Y : ℕ → SigmaCongr α) : SigmaCongr α where
+  rel a b := ∀ i, (Y i).rel a b
+  equiv := ⟨fun a i => (Y i).refl a,
+            fun h i => (Y i).symm (h i),
+            fun h₁ h₂ i => (Y i).trans (h₁ i) (h₂ i)⟩
+  inf_congr h₁ h₂ := fun i => (Y i).inf_congr (h₁ i) (h₂ i)
+  σSup_congr h := fun i => (Y i).σSup_congr (fun j => h j i)
+
+@[simp] theorem iSup_rel (Y : ℕ → SigmaCongr α) (a b : α) :
+    (SigmaCongr.iSup Y).rel a b ↔ ∀ i, (Y i).rel a b := Iff.rfl
+
+theorem le_iSup (Y : ℕ → SigmaCongr α) (i : ℕ) : Y i ≤ SigmaCongr.iSup Y :=
+  fun _ _ h => h i
+
+theorem iSup_le (Y : ℕ → SigmaCongr α) (Z : SigmaCongr α) (h : ∀ i, Y i ≤ Z) :
+    SigmaCongr.iSup Y ≤ Z :=
+  fun a b hab i => h i a b hab
+
+/-! ### Proposition 3.9.2: `openSub` preserves countable joins
+
+`openSub (σSup f) = ⨆σ_i openSub (f i)`: the open congruence for the countable
+join equals the intersection of the individual open congruences.
+
+- `≤` direction: `openSub_mono` gives `openSub (f i) ≤ openSub (σSup f)` for each `i`.
+- `≥` direction: the σ-distributive law `a ⊓ σSup f = σSup (a ⊓ f ·)` converts
+  pointwise agreement to agreement on the join.
+-/
+
+/-- `≤` direction: if `∀ i, U ⊓ f i = V ⊓ f i` then `U ⊓ σSup f = V ⊓ σSup f`. -/
+theorem openSub_σSup_le (f : ℕ → α) :
+    openSub (SigmaCompleteLattice.σSup f) ≤ SigmaCongr.iSup (openSub ∘ f) := by
+  intro U V h
+  -- h : ∀ i, U ⊓ f i = V ⊓ f i; goal: U ⊓ σSup f = V ⊓ σSup f
+  change U ⊓ SigmaCompleteLattice.σSup f = V ⊓ SigmaCompleteLattice.σSup f
+  rw [SigmaFrame.inf_σSup_eq, SigmaFrame.inf_σSup_eq]
+  exact congrArg _ (funext h)
+
+/-- `≥` direction: `openSub_mono` gives each `openSub (f i) ≤ openSub (σSup f)`. -/
+theorem le_openSub_σSup (f : ℕ → α) :
+    SigmaCongr.iSup (openSub ∘ f) ≤ openSub (SigmaCompleteLattice.σSup f) :=
+  SigmaCongr.iSup_le _ _ (fun i => openSub_mono (SigmaCompleteLattice.le_σSup f i))
+
+/-- **Prop 3.9.2**: `openSub` preserves σSup — both directions of the ordering. -/
+theorem openSub_σSup_iff (f : ℕ → α) (U V : α) :
+    (openSub (SigmaCompleteLattice.σSup f)).rel U V ↔
+    (SigmaCongr.iSup (openSub ∘ f)).rel U V :=
+  ⟨fun h => le_openSub_σSup f U V h, fun h => openSub_σSup_le f U V h⟩
+
 /-! ## Future work
 
-- `openSub` preserves σSup: `openSub (σSup f)` = indexed ⊔ of `openSub (f i)`.
-  Needs σSup on SigmaCongr (indexed intersection of congruences).
 - `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
   The meet in S(X) of `openSub W₁` and `openSub W₂` is the generated congruence,
   which for open congruences equals their relational composition. These commute, so
