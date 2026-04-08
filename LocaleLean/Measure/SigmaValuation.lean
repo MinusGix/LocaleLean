@@ -486,12 +486,19 @@ is automatically a complete lattice, and every measure on it is continuous.
 -/
 
 /-- A σ-complete lattice has the *countable subcover property* (Simpson, Def 2.12)
-if for every subset `I`, there exists a countable `J ⊆ I` covering all of `I`:
-for every `x ∈ I`, `x ≤ σSup` of some ℕ-indexed enumeration of `J`. -/
-class CountableSubcoverProperty (α : Type*) [SigmaCompleteLattice α] : Prop where
-  /-- Every subset has a countable subcover. -/
-  exists_countable_subcover : ∀ (I : Set α), ∃ (f : ℕ → α),
-    (∀ i, f i ∈ I ∨ f i = ⊥) ∧ ∀ x ∈ I, x ≤ SigmaCompleteLattice.σSup f
+if for every subset `I`, there exists a countable family covering `I`.
+
+This is data-carrying (not `Prop`): the subcover function is provided as data,
+avoiding `Classical.choice` in the `sSup` construction. -/
+class CountableSubcoverProperty (α : Type*) [SigmaCompleteLattice α] where
+  /-- A countable subcover of `I`: each element is in `I` or is `⊥`. -/
+  subcover : Set α → ℕ → α
+  /-- Each subcover element belongs to `I` or is `⊥`. -/
+  subcover_mem_or_bot : ∀ (I : Set α) (i : ℕ),
+    subcover I i ∈ I ∨ subcover I i = ⊥
+  /-- Every element of `I` is below `σSup` of the subcover. -/
+  le_σSup_subcover : ∀ (I : Set α) (x : α),
+    x ∈ I → x ≤ SigmaCompleteLattice.σSup (subcover I)
 
 /-! ## Proposition 2.13: Countable subcover property gives completeness + continuity
 
@@ -509,20 +516,8 @@ open SigmaCompleteLattice
 
 variable {α : Type u} [SigmaCompleteLattice α] [CountableSubcoverProperty α]
 
-/-- Choose a countable subcover function for a set. -/
-noncomputable def subcover (I : Set α) : ℕ → α :=
-  (CountableSubcoverProperty.exists_countable_subcover I).choose
-
-theorem subcover_mem_or_bot (I : Set α) (i : ℕ) :
-    subcover I i ∈ I ∨ subcover I i = ⊥ :=
-  (CountableSubcoverProperty.exists_countable_subcover I).choose_spec.1 i
-
-theorem le_σSup_subcover (I : Set α) {x : α} (hx : x ∈ I) :
-    x ≤ σSup (subcover I) :=
-  (CountableSubcoverProperty.exists_countable_subcover I).choose_spec.2 x hx
-
 /-- `sSup` via countable subcover: `sSup S = σSup (subcover S)`. -/
-noncomputable instance : SupSet α where
+instance : SupSet α where
   sSup S := σSup (subcover S)
 
 theorem sSup_def (S : Set α) : sSup S = σSup (subcover S) := rfl
@@ -530,19 +525,15 @@ theorem sSup_def (S : Set α) : sSup S = σSup (subcover S) := rfl
 /-- `sSup S` is the least upper bound of `S`. -/
 theorem isLUB_sSup (S : Set α) : IsLUB S (sSup S) := by
   constructor
-  · -- sSup S is an upper bound: x ∈ S → x ≤ sSup S
-    intro x hx
-    exact le_σSup_subcover S hx
-  · -- sSup S is the least: (∀ x ∈ S, x ≤ a) → sSup S ≤ a
-    intro a ha
-    rw [sSup_def]
+  · intro x hx; exact CountableSubcoverProperty.le_σSup_subcover S x hx
+  · intro a ha; rw [sSup_def]
     exact σSup_le _ _ (fun i => by
-      rcases subcover_mem_or_bot S i with h | h
+      rcases CountableSubcoverProperty.subcover_mem_or_bot S i with h | h
       · exact ha h
       · rw [h]; exact bot_le)
 
 /-- `sInf` via lower bounds: `sInf S = sSup (lowerBounds S)`. -/
-noncomputable instance : InfSet α where
+instance : InfSet α where
   sInf S := sSup (lowerBounds S)
 
 theorem sInf_def (S : Set α) : sInf S = sSup (lowerBounds S) := rfl
@@ -653,6 +644,6 @@ theorem continuous_of_countableSubcover {α : Type u} [SigmaCompleteLattice α]
       _ = ⨆ n, μ (g n) := μ.σcontinuous hg_mono
       _ ≤ ⨆ x ∈ D, μ x := iSup_le fun n => le_biSup (fun x => μ x) (hg_mem n)
   · -- ≥ direction: monotonicity (each x ∈ D is ≤ sSup D = σSup subcover)
-    exact iSup₂_le fun x hx => μ.mono (CountableSubcoverProperty.le_σSup_subcover D hx)
+    exact iSup₂_le fun x hx => μ.mono (CountableSubcoverProperty.le_σSup_subcover D x hx)
 
 end SigmaValuation
