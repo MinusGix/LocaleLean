@@ -287,6 +287,22 @@ theorem outerFilter_σcontinuous (μ : SigmaValuation α) {F : ℕ → OpenFilte
   le_antisymm (outerFilter_σcontinuous_le μ hF)
     (outerFilter_σcontinuous_ge μ hF)
 
+/-! ### μ° as a SigmaValuation on OpenFilter
+
+Package the Prop 5.2 results into a `SigmaValuation` instance. This gives us
+automatic access to all Section 2 API (Lemmas 2.5-2.10, stable σ-continuity, etc.)
+for the outer measure on filters. -/
+
+/-- **Prop 5.2**: The outer measure `μ°` is a σ-continuous modular valuation
+on `Fil(O(X))`. -/
+noncomputable def outerFilterValuation (μ : SigmaValuation α) :
+    SigmaValuation (OpenFilter α) where
+  toFun := outerFilter μ
+  map_bot' := outerFilter_bot μ
+  monotone' := fun _ _ h => outerFilter_mono μ h
+  modular' F G := outerFilter_modular μ F G
+  σcontinuous' _F hF := outerFilter_σcontinuous μ hF
+
 /-! ### Outer measure on sublocales -/
 
 /-- The outer measure on sublocales: `μ*(Y) = μ°(N(Y))`. -/
