@@ -135,7 +135,7 @@ instance : Max (SigmaCongr α) where
   }
 
 @[simp] theorem sup_rel (Y Z : SigmaCongr α) (a b : α) :
-    (Y ⊔ Z).rel a b ↔ Y.rel a b ∧ Z.rel a b := Iff.rfl
+    a ≡ b [σmod Y ⊔ Z] ↔ a ≡ b [σmod Y] ∧ a ≡ b [σmod Z] := Iff.rfl
 
 /-! ### Complementarity (Simpson, Proposition 3.9) -/
 
@@ -171,20 +171,20 @@ Proof: connect any `U` to `⊤` via `U ~closed~ (U ⊔ W) ~open~ ⊤`, using:
 theorem openSub_inf_closedSub (W : α)
     (Y : SigmaCongr α) (hopen : Y ≤ openSub W) (hclosed : Y ≤ closedSub W)
     (U V : α) : U ≡ V [σmod Y] := by
-  -- U ~closed~ (U ⊔ W): closedSub.rel says U ⊔ W = (U ⊔ W) ⊔ W
-  have hc_U : (closedSub W).rel U (U ⊔ W) := by
+  -- U ~closed~ (U ⊔ W): closedSub says U ⊔ W = (U ⊔ W) ⊔ W
+  have hc_U : U ≡ U ⊔ W [σmod closedSub W] := by
     change U ⊔ W = (U ⊔ W) ⊔ W; rw [sup_assoc, sup_idem]
-  have ho_U : (openSub W).rel (U ⊔ W) ⊤ := by
+  have ho_U : U ⊔ W ≡ ⊤ [σmod openSub W] := by
     change (U ⊔ W) ⊓ W = ⊤ ⊓ W; simp
-  have hc_V : (closedSub W).rel V (V ⊔ W) := by
+  have hc_V : V ≡ V ⊔ W [σmod closedSub W] := by
     change V ⊔ W = (V ⊔ W) ⊔ W; rw [sup_assoc, sup_idem]
-  have ho_V : (openSub W).rel (V ⊔ W) ⊤ := by
+  have ho_V : V ⊔ W ≡ ⊤ [σmod openSub W] := by
     change (V ⊔ W) ⊓ W = ⊤ ⊓ W; simp
   -- Lift to Y via hclosed/hopen, then chain: U ~ (U ⊔ W) ~ ⊤ ~ (V ⊔ W) ~ V
-  have hU1 : Y.rel U (U ⊔ W) := hclosed _ _ hc_U
-  have hU2 : Y.rel (U ⊔ W) ⊤ := hopen _ _ ho_U
-  have hV1 : Y.rel V (V ⊔ W) := hclosed _ _ hc_V
-  have hV2 : Y.rel (V ⊔ W) ⊤ := hopen _ _ ho_V
+  have hU1 : U ≡ U ⊔ W [σmod Y] := hclosed _ _ hc_U
+  have hU2 : U ⊔ W ≡ ⊤ [σmod Y] := hopen _ _ ho_U
+  have hV1 : V ≡ V ⊔ W [σmod Y] := hclosed _ _ hc_V
+  have hV2 : V ⊔ W ≡ ⊤ [σmod Y] := hopen _ _ ho_V
   exact Y.trans (Y.trans hU1 hU2) (Y.trans (Y.symm hV2) (Y.symm hV1))
 
 /-! ### Proposition 3.9.2: `openSub` preserves structure -/
@@ -314,7 +314,7 @@ def iSup (Y : ℕ → SigmaCongr α) : SigmaCongr α where
   σSup_congr h := fun i => (Y i).σSup_congr (fun j => h j i)
 
 @[simp] theorem iSup_rel (Y : ℕ → SigmaCongr α) (a b : α) :
-    (SigmaCongr.iSup Y).rel a b ↔ ∀ i, (Y i).rel a b := Iff.rfl
+    a ≡ b [σmod SigmaCongr.iSup Y] ↔ ∀ i, a ≡ b [σmod Y i] := Iff.rfl
 
 theorem le_iSup (Y : ℕ → SigmaCongr α) (i : ℕ) : Y i ≤ SigmaCongr.iSup Y :=
   fun _ _ h => h i
@@ -386,17 +386,17 @@ theorem le_closedSub_σSup (f : ℕ → α) (Z : SigmaCongr α)
     Z ≤ closedSub (SigmaCompleteLattice.σSup f) := by
   intro U V hUV
   -- hUV : U ⊔ σSup f = V ⊔ σSup f
-  -- Step 1: Z.rel U (U ⊔ f i) for each i
-  have hU : ∀ i, Z.rel U (U ⊔ f i) := fun i =>
+  -- Step 1: U ≡ U ⊔ f i [σmod Z] for each i
+  have hU : ∀ i, U ≡ U ⊔ f i [σmod Z] := fun i =>
     hZ i U (U ⊔ f i) (by change U ⊔ f i = (U ⊔ f i) ⊔ f i; rw [sup_assoc, sup_idem])
-  -- Step 2: Z.rel U (U ⊔ σSup f) by σSup_congr on const U vs (U ⊔ f ·)
-  have hU_sup : Z.rel U (U ⊔ SigmaCompleteLattice.σSup f) := by
+  -- Step 2: U ≡ U ⊔ σSup f [σmod Z] by σSup_congr on const U vs (U ⊔ f ·)
+  have hU_sup : U ≡ U ⊔ SigmaCompleteLattice.σSup f [σmod Z] := by
     have h := Z.σSup_congr (f := fun _ => U) (g := fun i => U ⊔ f i) hU
     rwa [SigmaCompleteLattice.σSup_const, ← SigmaCompleteLattice.sup_σSup_eq] at h
-  -- Step 3: similarly Z.rel V (V ⊔ σSup f)
-  have hV : ∀ i, Z.rel V (V ⊔ f i) := fun i =>
+  -- Step 3: similarly V ≡ V ⊔ σSup f [σmod Z]
+  have hV : ∀ i, V ≡ V ⊔ f i [σmod Z] := fun i =>
     hZ i V (V ⊔ f i) (by change V ⊔ f i = (V ⊔ f i) ⊔ f i; rw [sup_assoc, sup_idem])
-  have hV_sup : Z.rel V (V ⊔ SigmaCompleteLattice.σSup f) := by
+  have hV_sup : V ≡ V ⊔ SigmaCompleteLattice.σSup f [σmod Z] := by
     have h := Z.σSup_congr (f := fun _ => V) (g := fun i => V ⊔ f i) hV
     rwa [SigmaCompleteLattice.σSup_const, ← SigmaCompleteLattice.sup_σSup_eq] at h
   -- Step 4: chain U ~ (U ⊔ σSup f) = (V ⊔ σSup f) ~ V
@@ -443,7 +443,7 @@ def iInf (Y : ℕ → SigmaCongr α) : SigmaCongr α where
   σSup_congr := GeneratedRel.σSup_congr
 
 @[simp] theorem iInf_rel (Y : ℕ → SigmaCongr α) (a b : α) :
-    (SigmaCongr.iInf Y).rel a b ↔ GeneratedRel (fun i => (Y i).rel) a b := Iff.rfl
+    a ≡ b [σmod SigmaCongr.iInf Y] ↔ GeneratedRel (fun i => (Y i).rel) a b := Iff.rfl
 
 /-- Each `Y i` is coarser than the meet (its relation is contained). -/
 theorem iInf_le (Y : ℕ → SigmaCongr α) (i : ℕ) : SigmaCongr.iInf Y ≤ Y i :=
@@ -518,7 +518,7 @@ open SigmaFrame (median median_self_left median_self_right median_self_outer
 
 /-- A congruence relates `median x a y` to `median x b y` when it relates `a` to `b`. -/
 private theorem congr_median_mid (Y : SigmaCongr α) (x y : α)
-    {a b : α} (hab : Y.rel a b) : Y.rel (median x a y) (median x b y) :=
+    {a b : α} (hab : a ≡ b [σmod Y]) : median x a y ≡ median x b y [σmod Y] :=
   Y.sup_congr (Y.sup_congr (Y.inf_congr (Y.refl x) hab) (Y.inf_congr hab (Y.refl y)))
     (Y.refl (x ⊓ y))
 
@@ -526,8 +526,8 @@ private theorem congr_median_mid (Y : SigmaCongr α) (x y : α)
 This follows because `median y a y = y` and the median is a congruence in
 the outer arguments. -/
 private theorem congr_median_outer (Y : SigmaCongr α) (a : α)
-    {x y : α} (hxy : Y.rel x y) : Y.rel (median x a y) y := by
-  have h : Y.rel (median x a y) (median y a y) :=
+    {x y : α} (hxy : x ≡ y [σmod Y]) : median x a y ≡ y [σmod Y] := by
+  have h : median x a y ≡ median y a y [σmod Y] :=
     Y.sup_congr (Y.sup_congr (Y.inf_congr hxy (Y.refl a)) (Y.refl (a ⊓ y)))
       (Y.inf_congr hxy (Y.refl y))
   rwa [median_self_outer] at h
@@ -544,7 +544,7 @@ standard tool from universal algebra for proving congruence distributivity
 private theorem generatedRel_median
     (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α)
     {a b : α} (h : GeneratedRel (fun i => (Z i).rel) a b) :
-    ∀ x y, Y.rel x y →
+    ∀ x y, x ≡ y [σmod Y] →
       GeneratedRel (fun i => (Y ⊔ Z i).rel) (median x a y) (median x b y) := by
   induction h with
   | base j hr =>
