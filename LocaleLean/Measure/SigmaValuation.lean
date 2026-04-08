@@ -506,3 +506,165 @@ class CountableSubcoverProperty (α : Type*) [SigmaCompleteLattice α] : Prop wh
   /-- Every subset has a countable subcover. -/
   exists_countable_subcover : ∀ (I : Set α), ∃ (f : ℕ → α),
     (∀ i, f i ∈ I ∨ f i = ⊥) ∧ ∀ x ∈ I, x ≤ SigmaCompleteLattice.σSup f
+
+/-! ## Proposition 2.13: Countable subcover property gives completeness + continuity
+
+**Prop 2.13(1)**: A σ-complete lattice with the countable subcover property is a complete lattice.
+We define `sSup S = σSup f` where `f` is a countable subcover of `S`.
+
+**Prop 2.13(2)**: Every measure on such a lattice is continuous.
+The proof extracts an ascending sequence from any directed set that dominates
+the countable subcover, then applies σ-continuity.
+-/
+
+namespace CountableSubcoverProperty
+
+open SigmaCompleteLattice
+
+variable {α : Type u} [SigmaCompleteLattice α] [CountableSubcoverProperty α]
+
+/-- Choose a countable subcover function for a set. -/
+noncomputable def subcover (I : Set α) : ℕ → α :=
+  (CountableSubcoverProperty.exists_countable_subcover I).choose
+
+theorem subcover_mem_or_bot (I : Set α) (i : ℕ) :
+    subcover I i ∈ I ∨ subcover I i = ⊥ :=
+  (CountableSubcoverProperty.exists_countable_subcover I).choose_spec.1 i
+
+theorem le_σSup_subcover (I : Set α) {x : α} (hx : x ∈ I) :
+    x ≤ σSup (subcover I) :=
+  (CountableSubcoverProperty.exists_countable_subcover I).choose_spec.2 x hx
+
+/-- `sSup` via countable subcover: `sSup S = σSup (subcover S)`. -/
+noncomputable instance : SupSet α where
+  sSup S := σSup (subcover S)
+
+theorem sSup_def (S : Set α) : sSup S = σSup (subcover S) := rfl
+
+/-- `sSup S` is the least upper bound of `S`. -/
+theorem isLUB_sSup (S : Set α) : IsLUB S (sSup S) := by
+  constructor
+  · -- sSup S is an upper bound: x ∈ S → x ≤ sSup S
+    intro x hx
+    exact le_σSup_subcover S hx
+  · -- sSup S is the least: (∀ x ∈ S, x ≤ a) → sSup S ≤ a
+    intro a ha
+    rw [sSup_def]
+    exact σSup_le _ _ (fun i => by
+      rcases subcover_mem_or_bot S i with h | h
+      · exact ha h
+      · rw [h]; exact bot_le)
+
+/-- `sInf` via lower bounds: `sInf S = sSup (lowerBounds S)`. -/
+noncomputable instance : InfSet α where
+  sInf S := sSup (lowerBounds S)
+
+theorem sInf_def (S : Set α) : sInf S = sSup (lowerBounds S) := rfl
+
+/-- A σ-complete lattice with the countable subcover property is a complete lattice
+(Simpson, Prop 2.13.1).
+
+We reuse the existing `Lattice` and `BoundedOrder` to avoid a diamond with
+`SigmaCompleteLattice`. Only `sSup` and `sInf` are new. -/
+noncomputable instance instCompleteLattice : CompleteLattice α where
+  __ := ‹SigmaCompleteLattice α›
+  sSup := sSup
+  sInf := sInf
+  le_sSup _ _ ha := (isLUB_sSup _).1 ha
+  sSup_le _ _ ha := (isLUB_sSup _).2 ha
+  sInf_le s _ ha := (isLUB_sSup (lowerBounds s)).2 fun _ hb => hb ha
+  le_sInf s _ ha := (isLUB_sSup (lowerBounds s)).1 ha
+
+end CountableSubcoverProperty
+
+/-! ### Prop 2.13(2): ascending sequence extraction from directed sets -/
+
+section Directed
+
+open SigmaCompleteLattice
+
+variable {α : Type u} [SigmaCompleteLattice α]
+
+/-- Given a directed nonempty set `D` and a sequence `f` with `f i ∈ D ∨ f i = ⊥`,
+there exists an ascending sequence `g` in `D` dominating `f` pointwise.
+
+This is the key extraction lemma for proving continuity from the countable
+subcover property (Prop 2.13.2). -/
+theorem DirectedOn.exists_ascending_dominating {D : Set α} (hD : DirectedOn (· ≤ ·) D)
+    (hne : D.Nonempty) {f : ℕ → α} (hf : ∀ i, f i ∈ D ∨ f i = ⊥) :
+    ∃ g : ℕ → α, Monotone g ∧ (∀ n, g n ∈ D) ∧ (∀ n, f n ≤ g n) := by
+  -- Replace f by f' where f' i ∈ D always (replacing ⊥ with hne.some)
+  classical
+  let f' : ℕ → D := fun i =>
+    if h : f i ∈ D then ⟨f i, h⟩ else ⟨hne.some, hne.some_mem⟩
+  have hf'_le : ∀ i, f i ≤ (f' i : α) := fun i => by
+    simp only [f']; split
+    · exact le_refl _
+    · rcases hf i with h | h
+      · exact absurd h (by assumption)
+      · rw [h]; exact bot_le
+  -- Build ascending sequence carrying (value, membership_proof) via Nat.rec
+  -- directed_choose: given two elements of D, pick an upper bound in D
+  let directed_choose : D → D → D := fun ⟨a, ha⟩ ⟨b, hb⟩ =>
+    ⟨(hD a ha b hb).choose, (hD a ha b hb).choose_spec.1⟩
+  have dc_left : ∀ (a b : D), (a : α) ≤ directed_choose a b := fun ⟨a, ha⟩ ⟨b, hb⟩ =>
+    (hD a ha b hb).choose_spec.2.1
+  have dc_right : ∀ (a b : D), (b : α) ≤ directed_choose a b := fun ⟨a, ha⟩ ⟨b, hb⟩ =>
+    (hD a ha b hb).choose_spec.2.2
+  -- Build ascending sequence: g(n+1) = directed upper bound of g(n) and f'(n+1)
+  let mkPair : ℕ → D :=
+    Nat.rec (f' 0) (fun n gn => directed_choose gn (f' (n + 1)))
+  let g : ℕ → α := fun n => (mkPair n).1
+  have hg_mem : ∀ n, g n ∈ D := fun n => (mkPair n).2
+  have hg_step : ∀ n, g n ≤ g (n + 1) := fun n => dc_left (mkPair n) (f' (n + 1))
+  have hg_f' : ∀ n, (f' n : α) ≤ g n := by
+    intro n; induction n with
+    | zero => exact le_refl _
+    | succ n _ => exact dc_right (mkPair n) (f' (n + 1))
+  exact ⟨g,
+    fun _ _ h => by induction h with
+      | refl => exact le_refl _
+      | step _ ih => exact ih.trans (hg_step _),
+    hg_mem,
+    fun n => (hf'_le n).trans (hg_f' n)⟩
+
+end Directed
+
+/-! ### Prop 2.13(2): every measure is continuous
+
+We state this using the `SupSet` instance from `CountableSubcoverProperty`,
+not through `CompleteLattice`, to avoid a diamond with `SigmaCompleteLattice`
+(since `CompleteLattice.toSigmaCompleteLattice` creates a fresh `σSup`). -/
+
+namespace SigmaValuation
+
+open SigmaCompleteLattice
+
+/-- Every σ-valuation on a σ-complete lattice with the countable subcover property
+is continuous (Simpson, Prop 2.13.2): for directed `D`,
+`μ(sSup D) = ⨆ x ∈ D, μ(x)`.
+
+The proof extracts an ascending sequence from `D` dominating the countable
+subcover, then applies σ-continuity. -/
+theorem continuous_of_countableSubcover {α : Type u} [SigmaCompleteLattice α]
+    [CountableSubcoverProperty α] (μ : SigmaValuation α)
+    {D : Set α} (hdir : DirectedOn (· ≤ ·) D) (hne : D.Nonempty) :
+    μ (sSup D) = ⨆ x ∈ D, μ x := by
+  -- sSup D = σSup (subcover D) by definition
+  change μ (σSup (CountableSubcoverProperty.subcover D)) = _
+  apply le_antisymm
+  · -- ≤ direction: extract ascending sequence in D
+    obtain ⟨g, hg_mono, hg_mem, hg_le⟩ :=
+      hdir.exists_ascending_dominating hne
+        (CountableSubcoverProperty.subcover_mem_or_bot D)
+    -- σSup g = σSup (subcover D) since g dominates subcover and both are bounded by D
+    have hg_sup : σSup (CountableSubcoverProperty.subcover D) ≤ σSup g :=
+      σSup_le_σSup hg_le
+    calc μ (σSup (CountableSubcoverProperty.subcover D))
+        ≤ μ (σSup g) := μ.mono hg_sup
+      _ = ⨆ n, μ (g n) := μ.σcontinuous hg_mono
+      _ ≤ ⨆ x ∈ D, μ x := iSup_le fun n => le_biSup (fun x => μ x) (hg_mem n)
+  · -- ≥ direction: monotonicity (each x ∈ D is ≤ sSup D = σSup subcover)
+    exact iSup₂_le fun x hx => μ.mono (CountableSubcoverProperty.le_σSup_subcover D hx)
+
+end SigmaValuation
