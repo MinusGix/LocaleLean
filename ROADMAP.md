@@ -38,20 +38,21 @@ IsProbabilityValuation μ    -- class, μ(⊤) = 1
 IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 ```
 
-**Definitions to formalize:**
-- `SigmaValuation` (Def 2.1): σ-continuous modular valuation `L → [0,∞]`
-- `IsFiniteValuation`, `IsProbabilityValuation`, `IsSigmaFiniteValuation`
-- Countable additivity (Def 2.2): equivalent for distributive σ-complete lattices (Prop 2.3)
+**DONE:**
+- `SigmaValuation` (Def 2.1): structure with FunLike, ext, basic API.
+- `IsFiniteValuation` (`μ(⊤) ≠ ⊤`), `IsProbabilityValuation` (`μ(⊤) = 1`).
+- Lemma 2.5 (`modular_sub`): monotone difference bound.
+- Lemma 2.6 (`modular_sub_double`): double difference bound (stronger than Simpson's).
+- Stable σ-continuity (Def 2.7, `StablySigmaContinuous`):
+  Lemma 2.8 (σ-frames), Lemma 2.9 (finite), Lemma 2.10 (exhaustion criterion).
+- Countable additivity (Prop 2.3, `countably_additive`): on σ-frames.
+- Binary disjoint additivity (`map_sup_of_disjoint`), finite additivity via `partialSup`.
+- Continuity (`IsContinuous`, Def 2.11) and cocontinuity (`IsCocontinuous`, Def 2.14):
+  definitions for complete lattices. `IsCocontinuousOnFinite` for finite-measure filtered sets.
 
-**Key results:**
-- Lemma 2.5: `μ(x ∧ y) - μ(x ∧ y') ≤ μ(y) - μ(y')` (monotone difference bound)
-- Lemma 2.6: double difference bound
-- **Stable σ-continuity** (Def 2.7): `μ(x ∧ ⋁ᵢ yᵢ) = sup μ(x ∧ yᵢ)`.
-  Every valuation on a σ-frame is stably σ-continuous (Lemma 2.8).
-  Every finite valuation on a σ-complete lattice is stably σ-continuous (Lemma 2.9).
-- Lemma 2.10: conditions implying stable σ-continuity
-- **Continuity** (Def 2.11) and **cocontinuity** (Def 2.14)
-- **Countable subcover property** (Def 2.12)
+**OPEN:**
+- `IsSigmaFiniteValuation` typeclass
+- Countable subcover property (Def 2.12), Prop 2.13
 
 **Design notes:**
 - σ-continuity stated for ascending (`Monotone`) families, not arbitrary σSup families.

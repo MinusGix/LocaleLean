@@ -435,4 +435,44 @@ theorem countably_additive {α : Type u} [SigmaFrame α] (μ : SigmaValuation α
   congr 1; ext n
   exact μ.map_partialSup_eq_sum hd n
 
+/-! ## Continuity and cocontinuity (Definitions 2.11, 2.14)
+
+These require a complete lattice (arbitrary joins/meets), not just σ-complete.
+Simpson notes that continuity "will not play any independent role" in the paper,
+but cocontinuity is central to the outer measure construction (Section 5).
+-/
+
+section CompleteLattice
+
+variable {α : Type u} [CompleteLattice α]
+
+/-- A σ-valuation on a complete lattice is *continuous* (Simpson, Def 2.11) if
+for every directed set `D`, `μ(⋁D) = ⨆ x ∈ D, μ(x)`. -/
+def IsContinuous (μ : SigmaValuation α) : Prop :=
+  ∀ (D : Set α), DirectedOn (· ≤ ·) D → D.Nonempty →
+    μ (sSup D) = ⨆ x ∈ D, μ x
+
+/-- A σ-valuation on a complete lattice is *cocontinuous on* a filtered subset `C`
+(Simpson, Def 2.14) if `μ(⋀C) = ⨅ x ∈ C, μ(x)`. -/
+def IsCocontinuousOn (μ : SigmaValuation α) (C : Set α) : Prop :=
+  μ (sInf C) = ⨅ x ∈ C, μ x
+
+/-- A σ-valuation is *cocontinuous* if it is cocontinuous on every filtered subset. -/
+def IsCocontinuous (μ : SigmaValuation α) : Prop :=
+  ∀ (C : Set α), DirectedOn (· ≥ ·) C → C.Nonempty →
+    IsCocontinuousOn μ C
+
+/-- A σ-valuation is cocontinuous on filtered subsets *of finite measure*:
+`C` is of finite measure if `∃ x ∈ C, μ(x) < ⊤` (equivalently, `⨅ x ∈ C, μ(x) < ⊤`).
+This weaker condition suffices for the outer measure construction. -/
+def IsCocontinuousOnFinite (μ : SigmaValuation α) : Prop :=
+  ∀ (C : Set α), DirectedOn (· ≥ ·) C → C.Nonempty →
+    (∃ x ∈ C, μ x < ⊤) → IsCocontinuousOn μ C
+
+theorem IsCocontinuous.on_finite {μ : SigmaValuation α} (h : IsCocontinuous μ) :
+    IsCocontinuousOnFinite μ :=
+  fun C hdir hne _ => h C hdir hne
+
+end CompleteLattice
+
 end SigmaValuation
