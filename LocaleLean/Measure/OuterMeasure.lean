@@ -142,23 +142,26 @@ theorem outerFilter_σcontinuous_ge (μ : SigmaValuation α) {F : ℕ → OpenFi
   apply @_root_.iSup_le _ _ _; intro i
   exact outerFilter_mono μ (SigmaCompleteLattice.le_σSup F i)
 
-/-- ≤ direction of σ-continuity: `μ°(σSup F) ≤ ⨆ μ°(Fᵢ)`.
+/-- ≤ direction of σ-continuity for μ° (Simpson, equations 15-19).
 
-This is the hard direction (Simpson, equations 15-19). The proof picks
-`Uᵢ ∈ Fᵢ` with `μ(Uᵢ)` close to `μ°(Fᵢ)`, forms partial sups
-`Sₙ = U₀ ⊔ ... ⊔ Uₙ ∈ Fₙ`, shows by induction that
-`μ(Sₙ) ≤ μ°(Fₙ) + (1 - 2⁻⁽ⁿ⁺¹⁾)ε`, then uses σ-continuity of μ
-to get `μ°(σSup F) ≤ μ(σSup Sₙ) ≤ ⨆ μ°(Fᵢ) + ε`. -/
+**Proof outline**: Use `ENNReal.le_of_forall_pos_le_add`. Given `ε > 0`:
+1. For each `i`, pick `Vᵢ ∈ Fᵢ` with `μ(Vᵢ) < μ°(Fᵢ) + ε · 2⁻⁽ⁱ⁺¹⁾`
+   (from `biInf_lt_iff` since `μ°(Fᵢ) < μ°(Fᵢ) + ε · 2⁻⁽ⁱ⁺¹⁾`).
+2. Define partial sups `Sₙ = V₀ ⊔ V₁ ⊔ ··· ⊔ Vₙ`. Then `Sₙ ∈ Fₙ` (since
+   each `Vⱼ ∈ Fⱼ ⊆ Fₙ` for `j ≤ n`, and filters are upward-closed under `⊔`).
+3. **Induction on n**: `μ(Sₙ) ≤ μ°(Fₙ) + ε · (1 - 2⁻⁽ⁿ⁺¹⁾)`.
+   - Base: `μ(S₀) = μ(V₀) < μ°(F₀) + ε/2`.
+   - Step: By modularity, `μ(Sₙ₊₁) = μ(Sₙ) + μ(Vₙ₊₁) - μ(Sₙ ⊓ Vₙ₊₁)`.
+     Since `Sₙ ⊓ Vₙ₊₁ ∈ Fₙ`, we have `μ(Sₙ ⊓ Vₙ₊₁) ≥ μ°(Fₙ)`.
+     Substituting: `μ(Sₙ₊₁) ≤ μ°(Fₙ₊₁) + ε · (1 - 2⁻⁽ⁿ⁺²⁾)`.
+4. `σSup S ∈ Fₙ` for all `n` (upward closure), so `σSup S ∈ ⋂ Fᵢ = σSup F`.
+5. `μ°(σSup F) ≤ μ(σSup S) = ⨆ μ(Sₙ) ≤ ⨆ μ°(Fₙ) + ε`.
+
+**Key Mathlib lemmas needed**: `biInf_lt_iff`, `ENNReal.le_of_forall_pos_le_add`,
+`μ.modular`, `μ.σcontinuous`, `ENNReal.le_sub_of_add_le_left`. -/
 theorem outerFilter_σcontinuous_le (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
     (hF : Monotone F) : outerFilter μ (SigmaCompleteLattice.σSup F) ≤
     ⨆ i, outerFilter μ (F i) := by
-  /- Simpson's proof (equations 15-19): Pick Uᵢ ∈ Fᵢ with
-     μ(Uᵢ) < μ°(Fᵢ) + 2⁻⁽ⁱ⁺¹⁾ε. Form partial sups Sₙ = U₀ ⊔ ··· ⊔ Uₙ ∈ Fₙ.
-     By induction using modularity: μ(Sₙ) < μ°(Fₙ) + (1 - 2⁻⁽ⁿ⁺¹⁾)ε.
-     Key: the induction step subtracts μ(Sₙ₋₁ ⊓ Uₙ) ≥ μ°(Fₙ₋₁), telescoping
-     the μ°(Fₙ₋₁) from the hypothesis with the μ°(Fₙ) + ε/2ⁿ⁺¹ from the new term.
-     Then σSup S ∈ ⋂ Fᵢ, and μ(σSup S) = ⨆ μ(Sₙ) ≤ ⨆ μ°(Fₙ) + ε.
-     Since ε is arbitrary, μ°(⋂ Fᵢ) ≤ ⨆ μ°(Fᵢ). -/
   sorry
 
 /-- **Prop 5.2 (σ-continuity)**: `μ°(σSup F) = ⨆ μ°(Fᵢ)` for ascending `F`. -/
