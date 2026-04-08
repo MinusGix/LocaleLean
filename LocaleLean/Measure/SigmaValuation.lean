@@ -3,6 +3,9 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.SigmaFrame
+import Mathlib.Data.ENNReal.Operations
+import Mathlib.Topology.Instances.ENNReal.Lemmas
+import Mathlib.Order.SupIndep
 
 /-!
 # Sigma-continuous valuations (measures on σ-complete lattices)
@@ -24,8 +27,6 @@ We use `SigmaValuation` to avoid conflict with Mathlib's `MeasureTheory.Measure`
 ### σ-continuity
 Stated for ascending (monotone) families `f : ℕ → α`, not arbitrary families.
 For non-ascending `f`, `μ(σSup f) = ⨆ᵢ μ(f i)` does NOT hold in general.
-This is equivalent to stating it for `Chain α` (Mathlib's `ℕ →o α`), since
-bundled vs unbundled monotone functions carry the same data.
 
 ### Monotonicity
 Monotonicity does NOT follow from the other axioms. From modularity with `x ≤ y`:
@@ -37,13 +38,401 @@ Following Mathlib's `Measure` pattern:
 - `SigmaValuation` — structure (the data)
 - `IsFiniteValuation` — Prop-valued class (`μ(⊤) < ⊤`)
 - `IsProbabilityValuation` — Prop-valued class (`μ(⊤) = 1`)
-- `IsSigmaFiniteValuation` — Prop-valued class (σ-finite)
+
+## Main definitions
+
+* `SigmaValuation α` — σ-continuous modular valuation on a σ-complete lattice
+* `IsFiniteValuation μ` — `μ(⊤) ≠ ⊤`
+* `IsProbabilityValuation μ` — `μ(⊤) = 1`
+* `SigmaValuation.StablySigmaContinuous μ` — `μ(x ⊓ σSup f) = ⨆ μ(x ⊓ f i)` (Def 2.7)
+
+## Main results
+
+* `SigmaValuation.modular_sub` — Lemma 2.5: difference bound
+* `SigmaValuation.modular_sub_double` — Lemma 2.6: double difference bound
+* `SigmaValuation.stablySigmaContinuous_of_sigmaFrame` — Lemma 2.8
+* `SigmaValuation.stablySigmaContinuous_of_finite` — Lemma 2.9
 
 ## References
 
-* [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], Definition 2.1
+* [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], Section 2
 -/
 
--- This file is a design document for the next implementation session.
--- The actual definitions will go here.
--- See the module docstring above for the planned structure.
+universe u
+
+open SigmaCompleteLattice ENNReal
+
+/-- A σ-continuous valuation on a σ-complete lattice (Simpson, MRS Definition 2.1).
+
+This is a function `μ : α → ℝ≥0∞` that is zero at bottom, monotone, modular,
+and σ-continuous (preserves suprema of ascending sequences). -/
+structure SigmaValuation (α : Type u) [SigmaCompleteLattice α] where
+  /-- The underlying function. -/
+  toFun : α → ℝ≥0∞
+  /-- `μ(⊥) = 0`. -/
+  map_bot' : toFun ⊥ = 0
+  /-- Monotonicity: `x ≤ y → μ(x) ≤ μ(y)`. -/
+  monotone' : Monotone toFun
+  /-- Modularity: `μ(x) + μ(y) = μ(x ⊔ y) + μ(x ⊓ y)`. -/
+  modular' : ∀ x y, toFun x + toFun y = toFun (x ⊔ y) + toFun (x ⊓ y)
+  /-- σ-continuity: `μ(σSup f) = ⨆ i, μ(f i)` for ascending `f`. -/
+  σcontinuous' : ∀ f : ℕ → α, Monotone f → toFun (σSup f) = ⨆ i, toFun (f i)
+
+namespace SigmaValuation
+
+variable {α : Type u} [SigmaCompleteLattice α]
+
+instance : FunLike (SigmaValuation α) α ℝ≥0∞ where
+  coe := toFun
+  coe_injective' f g h := by
+    obtain ⟨_, _, _, _, _⟩ := f
+    obtain ⟨_, _, _, _, _⟩ := g
+    congr
+
+@[ext]
+theorem ext {μ ν : SigmaValuation α} (h : ∀ x, μ x = ν x) : μ = ν :=
+  DFunLike.ext μ ν h
+
+@[simp] theorem map_bot (μ : SigmaValuation α) : μ ⊥ = 0 := μ.map_bot'
+
+theorem mono (μ : SigmaValuation α) : Monotone μ := μ.monotone'
+
+theorem modular (μ : SigmaValuation α) (x y : α) :
+    μ x + μ y = μ (x ⊔ y) + μ (x ⊓ y) :=
+  μ.modular' x y
+
+theorem σcontinuous (μ : SigmaValuation α) {f : ℕ → α} (hf : Monotone f) :
+    μ (σSup f) = ⨆ i, μ (f i) :=
+  μ.σcontinuous' f hf
+
+/-! ### Basic consequences -/
+
+theorem le_map_top (μ : SigmaValuation α) (x : α) : μ x ≤ μ ⊤ :=
+  μ.mono le_top
+
+theorem map_sup (μ : SigmaValuation α) (x y : α) :
+    μ (x ⊔ y) ≤ μ x + μ y := by
+  rw [μ.modular x y]
+  exact le_add_right le_rfl
+
+theorem map_sup_add_map_inf (μ : SigmaValuation α) (x y : α) :
+    μ (x ⊔ y) + μ (x ⊓ y) = μ x + μ y :=
+  (μ.modular x y).symm
+
+/-- Modularity with `x ≤ y` gives `μ(x) + μ(y) = μ(y) + μ(x)` — but also
+`μ(x ⊔ y) = μ(y)` and `μ(x ⊓ y) = μ(x)`, so we get a useful subtraction form. -/
+theorem modular_of_le (μ : SigmaValuation α) {x y : α} (h : x ≤ y) :
+    μ x + μ y = μ y + μ x := by
+  have h1 : x ⊔ y = y := sup_eq_right.mpr h
+  have h2 : x ⊓ y = x := inf_eq_left.mpr h
+  rw [μ.modular x y, h1, h2, add_comm]
+
+/-! ## Finite and probability valuations -/
+
+/-- A σ-valuation is *finite* if `μ(⊤) < ⊤` (equivalently, `μ(⊤) ≠ ⊤`). -/
+class IsFiniteValuation (μ : SigmaValuation α) : Prop where
+  measure_top_lt_top : μ ⊤ ≠ ⊤
+
+/-- A σ-valuation is a *probability valuation* if `μ(⊤) = 1`. -/
+class IsProbabilityValuation (μ : SigmaValuation α) : Prop where
+  measure_top : μ ⊤ = 1
+
+instance (μ : SigmaValuation α) [IsProbabilityValuation μ] : IsFiniteValuation μ where
+  measure_top_lt_top := by rw [IsProbabilityValuation.measure_top]; exact one_ne_top
+
+theorem measure_ne_top (μ : SigmaValuation α) [IsFiniteValuation μ] (x : α) :
+    μ x ≠ ⊤ :=
+  ne_top_of_le_ne_top IsFiniteValuation.measure_top_lt_top (μ.le_map_top x)
+
+theorem measure_lt_top (μ : SigmaValuation α) [IsFiniteValuation μ] (x : α) :
+    μ x < ⊤ :=
+  lt_top_iff_ne_top.mpr (μ.measure_ne_top x)
+
+/-! ## Lemma 2.5: Monotone difference bound
+
+Simpson's Lemma 2.5: If `y' ≤ y` and `μ(y') < ⊤`, then
+  `μ(x ⊓ y) - μ(x ⊓ y') ≤ μ(y) - μ(y')`
+
+The proof uses modularity to get:
+  `μ(y') + μ(x ⊓ y) = μ(y' ⊔ (x ⊓ y)) + μ(y' ⊓ x ⊓ y)`
+
+Since `y' ≤ y`, we have `y' ⊔ (x ⊓ y) ≤ y` (by `sup_le` with `y' ≤ y` and `x ⊓ y ≤ y`),
+and `y' ⊓ x ⊓ y = x ⊓ y'` (since `y' ≤ y`). So:
+  `μ(y') + μ(x ⊓ y) ≤ μ(y) + μ(x ⊓ y')`
+
+Rearranging (valid because `μ(y')` and `μ(x ⊓ y')` are finite):
+  `μ(x ⊓ y) - μ(x ⊓ y') ≤ μ(y) - μ(y')`
+-/
+
+theorem modular_sub (μ : SigmaValuation α) {x y y' : α}
+    (hy : y' ≤ y) (hy'_fin : μ y' < ⊤) :
+    μ (x ⊓ y) - μ (x ⊓ y') ≤ μ y - μ y' := by
+  -- From modularity: μ(y') + μ(x ⊓ y) = μ(y' ⊔ (x ⊓ y)) + μ(y' ⊓ (x ⊓ y))
+  have hmod := μ.modular y' (x ⊓ y)
+  -- y' ⊔ (x ⊓ y) ≤ y
+  have h_sup_le : y' ⊔ (x ⊓ y) ≤ y := sup_le hy inf_le_right
+  -- y' ⊓ (x ⊓ y) = x ⊓ y' (since y' ≤ y, y' ⊓ y = y')
+  have h_inf_eq : y' ⊓ (x ⊓ y) = x ⊓ y' := by
+    rw [← inf_assoc, inf_comm y' x, inf_assoc, inf_eq_left.mpr hy]
+  -- So μ(y') + μ(x ⊓ y) ≤ μ(y) + μ(x ⊓ y')
+  have key : μ y' + μ (x ⊓ y) ≤ μ y + μ (x ⊓ y') := by
+    rw [hmod, h_inf_eq]
+    exact add_le_add (μ.mono h_sup_le) le_rfl
+  have hy'_ne : μ y' ≠ ⊤ := hy'_fin.ne
+  have hy'_le_y : μ y' ≤ μ y := μ.mono hy
+  -- Suffices: μ(x ⊓ y) ≤ (μ y - μ y') + μ(x ⊓ y')
+  rw [tsub_le_iff_right]
+  -- From key: μ(x ⊓ y) ≤ μ y + μ(x ⊓ y') - μ y'
+  have h1 : μ (x ⊓ y) ≤ μ y + μ (x ⊓ y') - μ y' :=
+    ENNReal.le_sub_of_add_le_left hy'_ne key
+  -- (μ y - μ y') + μ(x ⊓ y') = μ y + μ(x ⊓ y') - μ y'
+  rw [ENNReal.sub_add_eq_add_sub hy'_le_y hy'_ne]
+  exact h1
+
+/-- Symmetric version of Lemma 2.5: `μ(x ⊓ y) - μ(x' ⊓ y) ≤ μ(x) - μ(x')`
+when `x' ≤ x` and `μ(x') < ⊤`. -/
+theorem modular_sub_left (μ : SigmaValuation α) {x x' y : α}
+    (hx : x' ≤ x) (hx'_fin : μ x' < ⊤) :
+    μ (x ⊓ y) - μ (x' ⊓ y) ≤ μ x - μ x' := by
+  rw [inf_comm x y, inf_comm x' y]
+  exact μ.modular_sub hx hx'_fin
+
+/-! ## Lemma 2.6: Double difference bound
+
+Simpson's Lemma 2.6: If `x' ≤ x`, `y' ≤ y`, `μ(x') < ⊤`, and `μ(x ⊓ y') < ⊤`, then:
+  `μ(x ⊓ y) - μ(x ⊓ y') ≤ μ(x' ⊓ y) - μ(x' ⊓ y') + μ(x) - μ(x')`
+
+Our version is stronger than Simpson's: we only require `x' ≤ x` and `μ(x') < ⊤`.
+The hypotheses `y' ≤ y` and `μ(x ⊓ y') < ⊤` are not needed — without them, the LHS
+may truncate to 0 (making the inequality vacuously true), but the bound is still valid.
+When `y' ≤ y`, the LHS is non-truncated since `x ⊓ y' ≤ x ⊓ y` gives
+`μ(x ⊓ y') ≤ μ(x ⊓ y)` — see `modular_sub_double_of_le` for this specialization.
+-/
+
+theorem modular_sub_double (μ : SigmaValuation α) {x x' y y' : α}
+    (hx : x' ≤ x) (hx'_fin : μ x' < ⊤) :
+    μ (x ⊓ y) - μ (x ⊓ y') ≤ μ (x' ⊓ y) - μ (x' ⊓ y') + (μ x - μ x') := by
+  have hx'y'_le : μ (x' ⊓ y') ≤ μ (x ⊓ y') :=
+    μ.mono (inf_le_inf_right y' hx)
+  calc μ (x ⊓ y) - μ (x ⊓ y')
+      ≤ μ (x ⊓ y) - μ (x' ⊓ y') := tsub_le_tsub_left hx'y'_le _
+    _ ≤ μ (x' ⊓ y) - μ (x' ⊓ y') + (μ x - μ x') := by
+        have h_le : μ (x ⊓ y) ≤ μ (x' ⊓ y) + (μ x - μ x') :=
+          tsub_le_iff_left.mp (μ.modular_sub_left hx hx'_fin)
+        calc μ (x ⊓ y) - μ (x' ⊓ y')
+            ≤ μ (x' ⊓ y) + (μ x - μ x') - μ (x' ⊓ y') := tsub_le_tsub_right h_le _
+          _ ≤ μ (x' ⊓ y) - μ (x' ⊓ y') + (μ x - μ x') := add_tsub_le_tsub_add
+
+/-- When `y' ≤ y`, the LHS of `modular_sub_double` is non-truncated:
+`μ(x ⊓ y') ≤ μ(x ⊓ y)`, so the subtraction computes a genuine difference. -/
+theorem inf_mono_right (μ : SigmaValuation α) {x y y' : α}
+    (hy : y' ≤ y) : μ (x ⊓ y') ≤ μ (x ⊓ y) :=
+  μ.mono (inf_le_inf_left x hy)
+
+/-! ## Stable σ-continuity (Definition 2.7) -/
+
+/-- A σ-valuation is *stably σ-continuous* (Simpson, Def 2.7) if for all `x` and
+ascending `f`:
+  `μ(x ⊓ σSup f) = ⨆ i, μ(x ⊓ f i)`
+
+This says σ-continuity is "stable under meets". -/
+def StablySigmaContinuous (μ : SigmaValuation α) : Prop :=
+  ∀ (x : α) (f : ℕ → α), Monotone f → μ (x ⊓ σSup f) = ⨆ i, μ (x ⊓ f i)
+
+/-! ### Lemma 2.8: σ-frames give stable σ-continuity for free -/
+
+private theorem _root_.Monotone.const_inf_left {f : ℕ → α} (hf : Monotone f) (x : α) :
+    Monotone (fun i => x ⊓ f i) :=
+  fun _ _ h => inf_le_inf_left x (hf h)
+
+/-- Any σ-valuation on a σ-frame is stably σ-continuous (Simpson, Lemma 2.8).
+Proof: trivial from the σ-distributive law `x ⊓ σSup f = σSup (x ⊓ f ·)`. -/
+theorem stablySigmaContinuous_of_sigmaFrame {α : Type u} [SigmaFrame α]
+    (μ : SigmaValuation α) : StablySigmaContinuous μ := by
+  intro x f hf
+  rw [SigmaFrame.inf_σSup_eq x f]
+  exact μ.σcontinuous (hf.const_inf_left x)
+
+/-! ### Lemma 2.9: finite valuations are stably σ-continuous -/
+
+/-- Stable σ-continuity when `μ(σSup f) < ⊤` — the core of Lemma 2.9. -/
+theorem stablySigmaContinuous_of_finite_sup (μ : SigmaValuation α) {x : α}
+    {f : ℕ → α} (hf : Monotone f) (hfin : μ (σSup f) ≠ ⊤) :
+    μ (x ⊓ σSup f) = ⨆ i, μ (x ⊓ f i) := by
+  apply le_antisymm
+  · -- ≤ direction: use Lemma 2.5 and the fact that ⨅ n, (μ(⋁σ f) - μ(f n)) = 0
+    -- For each n: μ(x ⊓ ⋁σ f) - μ(x ⊓ f n) ≤ μ(⋁σ f) - μ(f n)
+    -- So: μ(x ⊓ ⋁σ f) - ⨆ n, μ(x ⊓ f n) ≤ μ(⋁σ f) - μ(f n)  for each n
+    -- Taking iInf: ≤ ⨅ n, (μ(⋁σ f) - μ(f n)) = μ(⋁σ f) - ⨆ n, μ(f n) = 0
+    have h_iSup_sub_zero : ⨅ n, (μ (σSup f) - μ (f n)) = 0 := by
+      rw [← sub_iSup hfin, μ.σcontinuous hf, tsub_self]
+    rw [← tsub_eq_zero_iff_le]
+    apply le_antisymm _ (zero_le _)
+    calc μ (x ⊓ σSup f) - ⨆ n, μ (x ⊓ f n)
+        ≤ ⨅ n, (μ (σSup f) - μ (f n)) := by
+          apply le_iInf; intro n
+          calc μ (x ⊓ σSup f) - ⨆ i, μ (x ⊓ f i)
+              ≤ μ (x ⊓ σSup f) - μ (x ⊓ f n) :=
+                tsub_le_tsub_left (le_iSup _ n) _
+            _ ≤ μ (σSup f) - μ (f n) :=
+                μ.modular_sub (le_σSup f n)
+                  (lt_of_le_of_lt (μ.mono (le_σSup f n)) (lt_top_iff_ne_top.mpr hfin))
+      _ = 0 := h_iSup_sub_zero
+  · -- ≥ direction: monotonicity
+    exact iSup_le fun n => μ.mono (inf_le_inf_left x (le_σSup f n))
+
+/-- Any finite σ-valuation on a σ-complete lattice is stably σ-continuous
+(Simpson, Lemma 2.9). -/
+theorem stablySigmaContinuous_of_finite (μ : SigmaValuation α) [IsFiniteValuation μ] :
+    StablySigmaContinuous μ :=
+  fun _ _ hf => μ.stablySigmaContinuous_of_finite_sup hf (μ.measure_ne_top _)
+
+/-! ### Lemma 2.10: general criterion for stable σ-continuity
+
+Simpson's Lemma 2.10: If there exists an ascending chain `(u_i)` such that:
+- (10) `μ(u_i) < ∞` for every `i`
+- (11) `σSup (fun i => x ⊓ u i) = x` for every `x`
+- (12) `u i ⊓ σSup f = σSup (fun j => u i ⊓ f j)` for ascending `f`
+
+then `μ` is stably σ-continuous.
+
+Note: conditions (10)-(12) are implied by σ-finiteness, and condition (12)
+says each `u_i` satisfies the σ-frame distributive law.
+-/
+
+theorem stablySigmaContinuous_of_exhaustion (μ : SigmaValuation α)
+    {u : ℕ → α} (hu_mono : Monotone u) (hu_fin : ∀ i, μ (u i) ≠ ⊤)
+    (hu_cover : ∀ x, σSup (fun i => x ⊓ u i) = x)
+    (hu_distrib : ∀ i, ∀ f : ℕ → α, Monotone f →
+      u i ⊓ σSup f = σSup (fun j => u i ⊓ f j)) :
+    StablySigmaContinuous μ := by
+  intro x f hf
+  -- Step 1: μ(x ⊓ ⋁σ f) = μ(⋁σ_j (u_j ⊓ x ⊓ ⋁σ f))  by (11)
+  have cover_xf : σSup (fun j => (x ⊓ σSup f) ⊓ u j) = x ⊓ σSup f := hu_cover _
+  conv_lhs => rw [← cover_xf]
+  -- The family (x ⊓ ⋁σ f) ⊓ u_j is ascending in j
+  have mono_uj_xf : Monotone (fun j => (x ⊓ σSup f) ⊓ u j) :=
+    fun _ _ h => inf_le_inf_left _ (hu_mono h)
+  -- Step 2: = ⨆_j μ((x ⊓ ⋁σ f) ⊓ u_j)  by σ-continuity
+  rw [μ.σcontinuous mono_uj_xf]
+  -- Define g j = u j ⊓ x, so (x ⊓ ⋁σ f) ⊓ u j = g j ⊓ ⋁σ f
+  -- and the proof flows through cleanly
+  -- Step 3: rewrite to use hu_distrib
+  -- x ⊓ ⋁σ f ⊓ u j = u j ⊓ x ⊓ ⋁σ f = (by hu_distrib) u j ⊓ x ⊓ stuff
+  -- Actually, let's just prove the key equality for each j:
+  --   x ⊓ ⋁σ f ⊓ u j = x ⊓ ⋁σ (u j ⊓ f ·)
+  have step3 : ∀ j, x ⊓ σSup f ⊓ u j = x ⊓ σSup (fun i => u j ⊓ f i) := by
+    intro j; have := hu_distrib j f hf; grind
+  simp_rw [step3]
+  -- Now: ⨆_j μ(x ⊓ ⋁σ (u j ⊓ f ·)) = ⨆_i μ(x ⊓ f i)
+  -- Step 4: apply stablySigmaContinuous_of_finite_sup for each j
+  have mono_ujfi : ∀ j, Monotone (fun i => u j ⊓ f i) :=
+    fun j => hf.const_inf_left (u j)
+  have fin_j : ∀ j, μ (σSup (fun i => u j ⊓ f i)) ≠ ⊤ :=
+    fun j => ne_top_of_le_ne_top (hu_fin j)
+      (μ.mono (σSup_le _ _ (fun i => inf_le_left)))
+  simp_rw [μ.stablySigmaContinuous_of_finite_sup (mono_ujfi _) (fin_j _)]
+  -- Now: ⨆_j ⨆_i μ(x ⊓ (u j ⊓ f i)) = ⨆_i μ(x ⊓ f i)
+  -- Step 5: swap sups
+  rw [iSup_comm]
+  -- Step 6: for each i, ⨆_j μ(x ⊓ (u j ⊓ f i)) = μ(x ⊓ f i) by σ-continuity + (11)
+  congr 1; ext i
+  have mono_xufi : Monotone (fun j => x ⊓ (u j ⊓ f i)) := by
+    intro a b h; exact inf_le_inf_left x (inf_le_inf_right (f i) (hu_mono h))
+  rw [← μ.σcontinuous mono_xufi]
+  congr 1
+  -- ⋁σ_j (x ⊓ (u j ⊓ f i)) = ⋁σ_j ((x ⊓ f i) ⊓ u j) = x ⊓ f i  by (11)
+  have : (fun j => x ⊓ (u j ⊓ f i)) = (fun j => (x ⊓ f i) ⊓ u j) := by
+    ext j; grind
+  rw [this, hu_cover]
+
+/-! ## Finite and countable additivity -/
+
+/-- For disjoint elements, modularity gives additivity:
+`μ(x ⊔ y) = μ(x) + μ(y)` when `x ⊓ y = ⊥`. -/
+theorem map_sup_of_disjoint (μ : SigmaValuation α) {x y : α} (h : x ⊓ y = ⊥) :
+    μ (x ⊔ y) = μ x + μ y := by
+  have := μ.modular x y
+  rw [h, μ.map_bot, add_zero] at this
+  exact this.symm
+
+theorem map_sup_of_Disjoint (μ : SigmaValuation α) {x y : α} (h : Disjoint x y) :
+    μ (x ⊔ y) = μ x + μ y :=
+  μ.map_sup_of_disjoint (disjoint_iff.mp h)
+
+/-! ### Partial sups and σSup -/
+
+/-- Partial sup of a family: `partialSup f n = ⊔ {f i | i < n}`.
+`partialSup f 0 = ⊥`, `partialSup f (n+1) = f n ⊔ partialSup f n`. -/
+def partialSup (f : ℕ → α) : ℕ → α
+  | 0 => ⊥
+  | n + 1 => f n ⊔ partialSup f n
+
+@[simp] theorem partialSup_zero (f : ℕ → α) : partialSup f 0 = ⊥ := rfl
+
+theorem partialSup_succ (f : ℕ → α) (n : ℕ) :
+    partialSup f (n + 1) = f n ⊔ partialSup f n := rfl
+
+theorem le_partialSup (f : ℕ → α) {i n : ℕ} (h : i < n) : f i ≤ partialSup f n := by
+  induction n with
+  | zero => exact absurd h (Nat.not_lt_zero _)
+  | succ n ih =>
+    rw [partialSup_succ]
+    rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp h) with rfl | h'
+    · exact le_sup_left
+    · exact (ih h').trans le_sup_right
+
+theorem partialSup_mono (f : ℕ → α) : Monotone (partialSup f) := by
+  intro a b h
+  induction h with
+  | refl => exact le_refl _
+  | @step n _ ih => exact ih.trans (le_sup_right (a := f n))
+
+theorem partialSup_le_σSup (f : ℕ → α) (n : ℕ) : partialSup f n ≤ σSup f := by
+  induction n with
+  | zero => exact bot_le
+  | succ n ih => rw [partialSup_succ]; exact sup_le (le_σSup f n) ih
+
+theorem σSup_eq_σSup_partialSup (f : ℕ → α) :
+    σSup f = σSup (partialSup f) := by
+  apply le_antisymm
+  · -- σSup f ≤ σSup (partialSup f): each f i ≤ partialSup f (i+1) ≤ σSup (partialSup f)
+    exact σSup_le _ _ (fun i =>
+      (le_partialSup f (Nat.lt_succ_of_le le_rfl)).trans (le_σSup (partialSup f) (i + 1)))
+  · -- σSup (partialSup f) ≤ σSup f: each partialSup f n ≤ σSup f
+    exact σSup_le _ _ (fun n => partialSup_le_σSup f n)
+
+/-! ### Finite and countable additivity -/
+
+/-- `f k` is disjoint from `partialSup f n` when `k ≥ n` and `f` is pairwise disjoint. -/
+theorem disjoint_of_partialSup {α : Type u} [SigmaFrame α]
+    {f : ℕ → α} (hd : ∀ i j, i ≠ j → Disjoint (f i) (f j))
+    {k n : ℕ} (hk : n ≤ k) : Disjoint (f k) (partialSup f n) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [partialSup_succ]
+    exact Disjoint.sup_right (hd _ _ (by omega)) (ih (by omega))
+
+/-- Finite additivity: `μ(partialSup f n) = ∑ i ∈ range n, μ(f i)` for pairwise
+disjoint `f` in a σ-frame. -/
+theorem map_partialSup_eq_sum {α : Type u} [SigmaFrame α] (μ : SigmaValuation α)
+    {f : ℕ → α} (hd : ∀ i j, i ≠ j → Disjoint (f i) (f j)) (n : ℕ) :
+    μ (partialSup f n) = ∑ i ∈ Finset.range n, μ (f i) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [partialSup_succ, μ.map_sup_of_Disjoint (disjoint_of_partialSup hd le_rfl)]
+    rw [Finset.sum_range_succ, ih, add_comm]
+
+/-- Countable additivity: `μ(σSup f) = ∑' i, μ(f i)` for pairwise disjoint `f`
+on a σ-frame (Simpson, Prop 2.3). -/
+theorem countably_additive {α : Type u} [SigmaFrame α] (μ : SigmaValuation α)
+    {f : ℕ → α} (hd : ∀ i j, i ≠ j → Disjoint (f i) (f j)) :
+    μ (σSup f) = ∑' i, μ (f i) := by
+  rw [σSup_eq_σSup_partialSup f, μ.σcontinuous (partialSup_mono f)]
+  rw [ENNReal.tsum_eq_iSup_nat]
+  congr 1; ext n
+  exact μ.map_partialSup_eq_sum hd n
+
+end SigmaValuation
