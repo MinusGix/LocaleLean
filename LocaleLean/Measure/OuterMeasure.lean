@@ -325,17 +325,12 @@ theorem outerSub_openSub (μ : SigmaValuation α) (U : α) :
 
 /-- `μ*(⊤) = μ(⊤)`. -/
 theorem outerSub_top (μ : SigmaValuation α) : outerSub μ ⊤ = μ ⊤ := by
-  show outerSub μ ⊤ = μ ⊤
-  have h : openSub (⊤ : α) = (⊤ : SigmaCongr α) :=
-    le_antisymm openSub_top_le le_openSub_top
-  calc outerSub μ ⊤ = outerSub μ (openSub ⊤) := by rw [h]
+  calc outerSub μ ⊤ = outerSub μ (openSub ⊤) := by rw [openSub_top]
     _ = μ ⊤ := outerSub_openSub μ ⊤
 
 /-- `μ*(⊥) = 0`. -/
 theorem outerSub_bot (μ : SigmaValuation α) : outerSub μ ⊥ = 0 := by
-  have h : openSub (⊥ : α) = (⊥ : SigmaCongr α) :=
-    le_antisymm le_openSub_bot openSub_bot_le
-  calc outerSub μ ⊥ = outerSub μ (openSub ⊥) := by rw [h]
+  calc outerSub μ ⊥ = outerSub μ (openSub ⊥) := by rw [openSub_bot]
     _ = μ ⊥ := outerSub_openSub μ ⊥
     _ = 0 := μ.map_bot
 
@@ -348,6 +343,6 @@ theorem outerSub_le_of_le (μ : SigmaValuation α) {Y : SigmaCongr α}
 /-- `μ*(Y) ≤ μ(⊤)` for any sublocale. -/
 theorem outerSub_le_top (μ : SigmaValuation α) (Y : SigmaCongr α) :
     outerSub μ Y ≤ μ ⊤ :=
-  outerSub_le_of_le μ (le_trans (le_top (a := Y)) le_openSub_top)
+  outerSub_le_of_le μ (le_trans le_top le_openSub_top)
 
 end SigmaValuation

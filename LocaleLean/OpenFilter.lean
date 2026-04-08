@@ -156,6 +156,33 @@ instance : InfSet (OpenFilter α) where
 theorem sInf_mem (S : Set (OpenFilter α)) (U : α) :
     (sInf S).mem U ↔ FilterGen S U := Iff.rfl
 
+/-- An element of a constituent filter is in the meet. -/
+theorem sInf_mem_of_mem {S : Set (OpenFilter α)} {F : OpenFilter α}
+    (hF : F ∈ S) {U : α} (hU : F.mem U) : (sInf S).mem U :=
+  FilterGen.base F hF U hU
+
+/-- `sInf ∅ = ⊤` (the meet of no filters is the trivial filter). -/
+@[simp] theorem sInf_empty : sInf (∅ : Set (OpenFilter α)) = ⊤ := by
+  ext U; simp only [sInf_mem, top_mem_iff]
+  constructor
+  · intro h
+    induction h with
+    | base _ hF => exact absurd hF (Set.notMem_empty _)
+    | top => exact le_refl _
+    | inf _ _ ih₁ ih₂ => exact le_inf ih₁ ih₂
+    | upward _ hle ih => exact le_trans ih hle
+  · intro h; exact FilterGen.upward FilterGen.top h
+
+/-- `sInf {F} = F` (the meet of a singleton is the filter itself). -/
+@[simp] theorem sInf_singleton (F : OpenFilter α) : sInf ({F} : Set (OpenFilter α)) = F := by
+  ext U; rw [sInf_mem]; constructor
+  · intro h; induction h with
+    | base G hG _ hU => exact Set.mem_singleton_iff.mp hG ▸ hU
+    | top => exact F.top_mem'
+    | inf _ _ ih₁ ih₂ => exact F.inf_mem' ih₁ ih₂
+    | upward _ hle ih => exact F.upward' ih hle
+  · intro h; exact FilterGen.base F (Set.mem_singleton F) U h
+
 instance : CompleteLattice (OpenFilter α) where
   le_sSup S F hF U hU := hU F hF
   sSup_le S F h U hU := fun G hG => h G hG U hU

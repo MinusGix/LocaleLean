@@ -201,21 +201,26 @@ theorem openSub_mono {W₁ W₂ : α} (h : W₁ ≤ W₂) : openSub W₁ ≤ ope
     _ = V ⊓ (W₂ ⊓ W₁) := by rw [inf_assoc]
     _ = V ⊓ W₁ := by rw [inf_eq_right.mpr h]
 
-/-- `openSub ⊤ ≤ ⊤`: agreement on all of `X` implies equality. -/
 theorem openSub_top_le : openSub (⊤ : α) ≤ ⊤ := by
   intro a b (hab : a = b)
   change a ⊓ ⊤ = b ⊓ ⊤; simp [hab]
 
-/-- `⊤ ≤ openSub ⊤`. -/
 theorem le_openSub_top : ⊤ ≤ openSub (⊤ : α) := by
   intro a b (h : a ⊓ ⊤ = b ⊓ ⊤); simp only [inf_top_eq] at h; exact h
 
-/-- `openSub ⊥` relates everything (is equivalent to `⊥` in `SigmaCongr`). -/
+/-- `openSub ⊤ = ⊤`: the open sublocale of all of `X` is `X` itself. -/
+@[simp] theorem openSub_top : openSub (⊤ : α) = ⊤ :=
+  le_antisymm openSub_top_le le_openSub_top
+
 theorem openSub_bot_le : ⊥ ≤ openSub (⊥ : α) := by
   intro a b _; trivial
 
 theorem le_openSub_bot : openSub (⊥ : α) ≤ ⊥ := fun _ _ _ =>
   show _ ⊓ ⊥ = _ ⊓ ⊥ by simp
+
+/-- `openSub ⊥ = ⊥`: the open sublocale of the empty open is the empty sublocale. -/
+@[simp] theorem openSub_bot : openSub (⊥ : α) = ⊥ :=
+  le_antisymm le_openSub_bot openSub_bot_le
 
 -- Prop 3.9.2: openSub preserves joins and (in a suitable sense) meets.
 --
