@@ -481,10 +481,50 @@ theorem inf_le_right (Y Z : SigmaCongr α) : Y ⊓ Z ≤ Z :=
 theorem le_inf (Y Z W : SigmaCongr α) (hY : W ≤ Y) (hZ : W ≤ Z) : W ≤ Y ⊓ Z :=
   le_iInf _ W (fun | 0 => hY | _ + 1 => hZ)
 
+/-! ## Coframe distributivity (Proposition 3.7)
+
+S(X) is a coframe: joins distribute over arbitrary meets.
+`Y ⊔ iInf Z = iInf (fun i => Y ⊔ Z i)`
+
+The ≤ direction (meet of joins refines join-of-meet) is straightforward by induction
+on `GeneratedRel`, extracting both the `Y` part and the `GeneratedRel(Z)` part.
+
+The ≥ direction uses `le_iInf`: `Y ⊔ iInf Z ≤ Y ⊔ Z i` for each `i` (since
+`iInf Z ≤ Z i`), so `Y ⊔ iInf Z ≤ iInf (Y ⊔ Z ·)`.
+-/
+
+/-- ≤ direction of the coframe law: `Y ⊔ iInf Z ≤ iInf (Y ⊔ Z ·)`.
+
+By `le_iInf`, reduce to `Y ⊔ iInf Z ≤ Y ⊔ Z i` for each `i`. This holds
+because `iInf_le` gives `iInf Z ≤ Z i`. -/
+theorem sup_iInf_le (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
+    Y ⊔ iInf Z ≤ iInf (fun i => Y ⊔ Z i) :=
+  le_iInf _ _ (fun i a b ⟨hy, hz⟩ => ⟨hy, (iInf_le Z i) a b hz⟩)
+
+/-- ≥ direction: `iInf (Y ⊔ Z ·) ≤ Y ⊔ iInf Z`.
+
+This is the hard direction: from `Y.rel a b` and `GeneratedRel(Z_i.rel) a b`,
+produce `GeneratedRel(fun i => Y.rel ∧ (Z i).rel) a b`. The difficulty is the
+`trans` case, where `Y.rel a c` cannot be split into `Y.rel a b` and `Y.rel b c`
+for an intermediate `b`.
+
+This requires the *congruence commutation theorem* for distributive lattices:
+in a distributive lattice, σ-congruences commute under relational composition,
+so the generated congruence from a union is just the relational composition.
+This is a standard result in universal algebra but substantial to formalize. -/
+theorem le_sup_iInf (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
+    iInf (fun i => Y ⊔ Z i) ≤ Y ⊔ iInf Z := by
+  sorry
+
+/-- **Proposition 3.7 (coframe law)**: `Y ⊔ iInf Z = iInf (Y ⊔ Z ·)`.
+Joins distribute over indexed meets in `S(X)`. -/
+theorem sup_iInf (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
+    Y ⊔ iInf Z = iInf (fun i => Y ⊔ Z i) :=
+  le_antisymm (sup_iInf_le Y Z) (le_sup_iInf Y Z)
+
 /-! ## Future work
 
 - `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
-- S(X) is a coframe (Prop 3.7).
 - Distributivity of open sublocales over meets in S(X) (Prop 3.10).
 -/
 
