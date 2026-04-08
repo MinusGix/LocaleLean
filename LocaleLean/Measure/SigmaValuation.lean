@@ -545,7 +545,7 @@ This is a `def`, not an `instance`, to avoid a diamond: `CompleteLattice` has
 `CompleteLattice.toSigmaCompleteLattice` which defines a *new* `σSup` via `iSup`,
 conflicting with the original `SigmaCompleteLattice.σSup`. Use `letI` or `haveI`
 when `CompleteLattice` is needed downstream. -/
-noncomputable def toCompleteLattice : CompleteLattice α where
+def toCompleteLattice : CompleteLattice α where
   __ := ‹SigmaCompleteLattice α›
   sSup := sSup
   sInf := sInf
