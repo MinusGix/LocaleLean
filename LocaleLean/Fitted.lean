@@ -82,4 +82,22 @@ theorem isFitted_eq_iff (hfit : IsFitted α) (Y Z : SigmaCongr α) :
     · exact hfit Z Y (fun U hZU => (h U).mpr hZU)
     · exact hfit Y Z (fun U hYU => (h U).mp hYU)
 
+/-- **Equivalent characterization**: `IsFitted` iff every sublocale equals the
+`sInf` of its open neighbourhoods. This matches Simpson's literal statement
+(Def 4.3 / Prop 4.2). -/
+theorem isFitted_iff_eq_sInf :
+    IsFitted α ↔
+      ∀ Y : SigmaCongr α, Y = SigmaCongr.sInf {W | ∃ U, Y ≤ openSub U ∧ W = openSub U} := by
+  constructor
+  · intro hfit Y
+    apply le_antisymm
+    · apply SigmaCongr.le_sInf
+      rintro _ ⟨U, hYU, rfl⟩; exact hYU
+    · apply hfit Y
+      intro U hYU; exact SigmaCongr.sInf_le ⟨U, hYU, rfl⟩
+  · intro h Y Z hZ
+    rw [h Y]
+    apply SigmaCongr.le_sInf
+    rintro _ ⟨U, hYU, rfl⟩; exact hZ U hYU
+
 end SigmaCongr

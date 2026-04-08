@@ -568,6 +568,48 @@ instance : CompleteLattice (SigmaCongr α) where
   sInf_le _ _ hY := sInf_le hY
   le_sInf _ _ h := le_sInf h
 
+/-! ### Compatibility: ℕ-indexed ops vs CompleteLattice ops -/
+
+/-- The ℕ-indexed join `iSup Y` equals the CompleteLattice join over the range. -/
+theorem iSup_eq_sSup (Y : ℕ → SigmaCongr α) :
+    SigmaCongr.iSup Y = SigmaCongr.sSup (Set.range Y) := by
+  apply SigmaCongr.ext; intro a b; constructor
+  · intro h Z hZ
+    obtain ⟨i, rfl⟩ := Set.mem_range.mp hZ; exact h i
+  · intro h i; exact h (Y i) (Set.mem_range.mpr ⟨i, rfl⟩)
+
+/-- The ℕ-indexed meet `iInf Y` equals the CompleteLattice meet over the range. -/
+theorem iInf_eq_sInf (Y : ℕ → SigmaCongr α) :
+    SigmaCongr.iInf Y = SigmaCongr.sInf (Set.range Y) := by
+  apply le_antisymm
+  · apply SigmaCongr.le_sInf
+    intro Z hZ; obtain ⟨i, rfl⟩ := Set.mem_range.mp hZ; exact iInf_le Y i
+  · apply le_iInf _ _
+    intro i; exact SigmaCongr.sInf_le (Set.mem_range.mpr ⟨i, rfl⟩)
+
+/-- Binary join via `sSup`: `sSup {Y, Z} = Y ⊔ Z`. -/
+theorem sSup_pair (Y Z : SigmaCongr α) :
+    SigmaCongr.sSup {Y, Z} = Y ⊔ Z := by
+  apply SigmaCongr.ext; intro a b; simp only [sup_rel]; constructor
+  · intro h; exact ⟨h Y (Set.mem_insert Y _),
+      h Z (Set.mem_insert_iff.mpr (Or.inr rfl))⟩
+  · intro ⟨hY, hZ⟩ W hW
+    rcases Set.mem_insert_iff.mp hW with rfl | hW
+    · exact hY
+    · exact Set.mem_singleton_iff.mp hW ▸ hZ
+
+/-- Binary meet via `sInf`: `sInf {Y, Z} = Y ⊓ Z`. -/
+theorem sInf_pair (Y Z : SigmaCongr α) :
+    SigmaCongr.sInf {Y, Z} = Y ⊓ Z := by
+  apply le_antisymm
+  · apply le_inf
+    · exact SigmaCongr.sInf_le (Set.mem_insert Y _)
+    · exact SigmaCongr.sInf_le (Set.mem_insert_iff.mpr (Or.inr rfl))
+  · apply SigmaCongr.le_sInf; intro W hW
+    rcases Set.mem_insert_iff.mp hW with rfl | hW
+    · exact inf_le_left
+    · exact Set.mem_singleton_iff.mp hW ▸ inf_le_right
+
 /-! ## Coframe distributivity (Proposition 3.7)
 
 S(X) is a coframe: joins distribute over arbitrary meets.

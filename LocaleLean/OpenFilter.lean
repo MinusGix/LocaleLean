@@ -188,6 +188,27 @@ theorem neighFilter_bot : neighFilter (⊥ : SigmaCongr α) = ⊥ := by
   ext U; simp only [neighFilter_mem, bot_mem_iff]
   exact ⟨fun _ => trivial, fun _ => bot_le⟩
 
+/-! ### neighFilter preserves joins (Prop 5.6.1)
+
+In the sublocale lattice, `Y ⊔ Z` has `(Y ⊔ Z).rel = Y.rel ∩ Z.rel`. In the filter
+lattice, `F ⊔ G` has `(F ⊔ G).mem U = F.mem U ∧ G.mem U`. These align perfectly. -/
+
+/-- `N` preserves binary joins: `N(Y ⊔ Z) = N(Y) ⊔ N(Z)`. -/
+theorem neighFilter_sup (Y Z : SigmaCongr α) :
+    neighFilter (Y ⊔ Z) = neighFilter Y ⊔ neighFilter Z := by
+  ext U; simp only [neighFilter_mem, sup_mem_iff]
+  constructor
+  · intro h; exact ⟨fun a b hab => (h a b hab).1, fun a b hab => (h a b hab).2⟩
+  · intro ⟨hY, hZ⟩ a b hab; exact ⟨hY a b hab, hZ a b hab⟩
+
+/-- `N` preserves countable joins: `N(σSup Y) = σSupFilter (N ∘ Y)`. -/
+theorem neighFilter_σSup (Y : ℕ → SigmaCongr α) :
+    neighFilter (SigmaCompleteLattice.σSup Y) = σSupFilter (neighFilter ∘ Y) := by
+  ext U; simp only [neighFilter_mem, σSupFilter_mem, Function.comp]
+  constructor
+  · intro h i; exact fun a b hab => h a b hab i
+  · intro h a b hab i; exact h i a b hab
+
 /-! ### Principal filter properties -/
 
 /-- `principalFilter` is monotone in the ⊇ order on filters. -/
