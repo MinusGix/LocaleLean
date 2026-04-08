@@ -96,6 +96,11 @@ theorem σSup_sup_eq (f : ℕ → α) (x : α) :
   · apply σSup_le; intro i
     exact sup_le_sup_right (le_σSup f i) x
 
+/-- Symmetric version: `x ⊔ σSup f = σSup (x ⊔ f ·)`. -/
+theorem sup_σSup_eq (x : α) (f : ℕ → α) :
+    x ⊔ σSup f = σSup (fun i => x ⊔ f i) := by
+  rw [sup_comm, σSup_sup_eq]; congr 1; ext; rw [sup_comm]
+
 /-- `⊥ ≤ σSup f` for any family. -/
 theorem bot_le_σSup (f : ℕ → α) : ⊥ ≤ σSup f :=
   le_trans bot_le (le_σSup f 0)

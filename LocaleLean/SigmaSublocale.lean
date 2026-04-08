@@ -387,23 +387,15 @@ theorem le_closedSub_σSup (f : ℕ → α) (Z : SigmaCongr α)
   have hU : ∀ i, Z.rel U (U ⊔ f i) := fun i =>
     hZ i U (U ⊔ f i) (by change U ⊔ f i = (U ⊔ f i) ⊔ f i; rw [sup_assoc, sup_idem])
   -- Step 2: Z.rel U (U ⊔ σSup f) by σSup_congr on const U vs (U ⊔ f ·)
-  -- Helper: σSup (x ⊔ f ·) = x ⊔ σSup f
-  have sup_comm_σSup (x : α) :
-      SigmaCompleteLattice.σSup (fun i => x ⊔ f i) = x ⊔ SigmaCompleteLattice.σSup f := by
-    have := SigmaCompleteLattice.σSup_sup_eq f x
-    -- this : σSup f ⊔ x = σSup (f · ⊔ x)
-    rw [sup_comm] at this
-    rw [this]
-    exact congrArg _ (funext (fun i => sup_comm _ _))
   have hU_sup : Z.rel U (U ⊔ SigmaCompleteLattice.σSup f) := by
     have h := Z.σSup_congr (f := fun _ => U) (g := fun i => U ⊔ f i) hU
-    rwa [SigmaCompleteLattice.σSup_const, sup_comm_σSup] at h
+    rwa [SigmaCompleteLattice.σSup_const, ← SigmaCompleteLattice.sup_σSup_eq] at h
   -- Step 3: similarly Z.rel V (V ⊔ σSup f)
   have hV : ∀ i, Z.rel V (V ⊔ f i) := fun i =>
     hZ i V (V ⊔ f i) (by change V ⊔ f i = (V ⊔ f i) ⊔ f i; rw [sup_assoc, sup_idem])
   have hV_sup : Z.rel V (V ⊔ SigmaCompleteLattice.σSup f) := by
     have h := Z.σSup_congr (f := fun _ => V) (g := fun i => V ⊔ f i) hV
-    rwa [SigmaCompleteLattice.σSup_const, sup_comm_σSup] at h
+    rwa [SigmaCompleteLattice.σSup_const, ← SigmaCompleteLattice.sup_σSup_eq] at h
   -- Step 4: chain U ~ (U ⊔ σSup f) = (V ⊔ σSup f) ~ V
   exact Z.trans hU_sup (hUV ▸ Z.symm hV_sup)
 
