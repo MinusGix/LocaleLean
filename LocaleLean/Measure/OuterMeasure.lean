@@ -152,6 +152,13 @@ to get `μ°(σSup F) ≤ μ(σSup Sₙ) ≤ ⨆ μ°(Fᵢ) + ε`. -/
 theorem outerFilter_σcontinuous_le (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
     (hF : Monotone F) : outerFilter μ (SigmaCompleteLattice.σSup F) ≤
     ⨆ i, outerFilter μ (F i) := by
+  /- Simpson's proof (equations 15-19): Pick Uᵢ ∈ Fᵢ with
+     μ(Uᵢ) < μ°(Fᵢ) + 2⁻⁽ⁱ⁺¹⁾ε. Form partial sups Sₙ = U₀ ⊔ ··· ⊔ Uₙ ∈ Fₙ.
+     By induction using modularity: μ(Sₙ) < μ°(Fₙ) + (1 - 2⁻⁽ⁿ⁺¹⁾)ε.
+     Key: the induction step subtracts μ(Sₙ₋₁ ⊓ Uₙ) ≥ μ°(Fₙ₋₁), telescoping
+     the μ°(Fₙ₋₁) from the hypothesis with the μ°(Fₙ) + ε/2ⁿ⁺¹ from the new term.
+     Then σSup S ∈ ⋂ Fᵢ, and μ(σSup S) = ⨆ μ(Sₙ) ≤ ⨆ μ°(Fₙ) + ε.
+     Since ε is arbitrary, μ°(⋂ Fᵢ) ≤ ⨆ μ°(Fᵢ). -/
   sorry
 
 /-- **Prop 5.2 (σ-continuity)**: `μ°(σSup F) = ⨆ μ°(Fᵢ)` for ascending `F`. -/
