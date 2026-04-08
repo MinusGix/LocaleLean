@@ -125,6 +125,42 @@ theorem outerFilter_modular (μ : SigmaValuation α) (F G : OpenFilter α) :
     outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G) :=
   le_antisymm (outerFilter_modular_le μ F G) (outerFilter_modular_ge μ F G)
 
+/-! ### σ-continuity of μ° (Prop 5.2 continued)
+
+For an ascending chain `F₀ ≤ F₁ ≤ ...` in the ⊇ order (shrinking filters),
+`μ°(⨆ Fᵢ) = ⨆ μ°(Fᵢ)`.
+
+The ≥ direction follows from monotonicity. The ≤ direction requires Simpson's
+telescoping induction (equations 15-19): pick Uᵢ ∈ Fᵢ near μ°(Fᵢ), form
+partial sups, use modularity + σ-continuity of μ to pass to the limit. -/
+
+/-- ≥ direction of σ-continuity: `⨆ μ°(Fᵢ) ≤ μ°(σSup F)`.
+From monotonicity: each `Fᵢ ≤ σSup F`, so `μ°(Fᵢ) ≤ μ°(σSup F)`. -/
+theorem outerFilter_σcontinuous_ge (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
+    (hF : Monotone F) : ⨆ i, outerFilter μ (F i) ≤
+    outerFilter μ (SigmaCompleteLattice.σSup F) := by
+  apply @_root_.iSup_le _ _ _; intro i
+  exact outerFilter_mono μ (SigmaCompleteLattice.le_σSup F i)
+
+/-- ≤ direction of σ-continuity: `μ°(σSup F) ≤ ⨆ μ°(Fᵢ)`.
+
+This is the hard direction (Simpson, equations 15-19). The proof picks
+`Uᵢ ∈ Fᵢ` with `μ(Uᵢ)` close to `μ°(Fᵢ)`, forms partial sups
+`Sₙ = U₀ ⊔ ... ⊔ Uₙ ∈ Fₙ`, shows by induction that
+`μ(Sₙ) ≤ μ°(Fₙ) + (1 - 2⁻⁽ⁿ⁺¹⁾)ε`, then uses σ-continuity of μ
+to get `μ°(σSup F) ≤ μ(σSup Sₙ) ≤ ⨆ μ°(Fᵢ) + ε`. -/
+theorem outerFilter_σcontinuous_le (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
+    (hF : Monotone F) : outerFilter μ (SigmaCompleteLattice.σSup F) ≤
+    ⨆ i, outerFilter μ (F i) := by
+  sorry
+
+/-- **Prop 5.2 (σ-continuity)**: `μ°(σSup F) = ⨆ μ°(Fᵢ)` for ascending `F`. -/
+theorem outerFilter_σcontinuous (μ : SigmaValuation α) {F : ℕ → OpenFilter α}
+    (hF : Monotone F) : outerFilter μ (SigmaCompleteLattice.σSup F) =
+    ⨆ i, outerFilter μ (F i) :=
+  le_antisymm (outerFilter_σcontinuous_le μ hF)
+    (outerFilter_σcontinuous_ge μ hF)
+
 /-! ### Outer measure on sublocales -/
 
 /-- The outer measure on sublocales: `μ*(Y) = μ°(N(Y))`. -/
