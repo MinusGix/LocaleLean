@@ -51,8 +51,8 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
   definitions for complete lattices. `IsCocontinuousOnFinite` for finite-measure filtered sets.
 
 **OPEN:**
-- `IsSigmaFiniteValuation` typeclass
-- Countable subcover property (Def 2.12), Prop 2.13
+- Prop 2.13: countable subcover property ⟹ complete lattice + continuous (proof deferred)
+- Prop 2.4: σ-complete boolean algebra ↔ countably additive (routine, deferred)
 
 **Design notes:**
 - σ-continuity stated for ascending (`Monotone`) families, not arbitrary σSup families.

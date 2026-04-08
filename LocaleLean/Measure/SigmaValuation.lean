@@ -148,6 +148,18 @@ theorem measure_lt_top (μ : SigmaValuation α) [IsFiniteValuation μ] (x : α) 
     μ x < ⊤ :=
   lt_top_iff_ne_top.mpr (μ.measure_ne_top x)
 
+/-- A σ-valuation is *σ-finite* (Simpson, Def 2.1) if there exists an ascending sequence
+`(u_i)` with `σSup u = ⊤` and `μ(u_i) < ⊤` for every `i`.
+
+Note: Simpson's conditions in Lemma 2.10 imply σ-finiteness. -/
+class IsSigmaFiniteValuation (μ : SigmaValuation α) : Prop where
+  /-- An ascending cover with finite measures. -/
+  exists_cover : ∃ u : ℕ → α, Monotone u ∧ σSup u = ⊤ ∧ ∀ i, μ (u i) ≠ ⊤
+
+instance (μ : SigmaValuation α) [IsFiniteValuation μ] : IsSigmaFiniteValuation μ where
+  exists_cover := ⟨fun _ => ⊤, monotone_const, σSup_const ⊤,
+    fun _ => IsFiniteValuation.measure_top_lt_top⟩
+
 /-! ## Lemma 2.5: Monotone difference bound
 
 Simpson's Lemma 2.5: If `y' ≤ y` and `μ(y') < ⊤`, then
@@ -476,3 +488,21 @@ theorem IsCocontinuous.on_finite {μ : SigmaValuation α} (h : IsCocontinuous μ
 end CompleteLattice
 
 end SigmaValuation
+
+/-! ## Countable subcover property (Definition 2.12)
+
+A σ-complete lattice has the *countable subcover property* if every subset `I`
+has a countable subset `J ⊆ I` such that every element of `I` is below `⋁J`.
+
+This is a lattice-level property, not a valuation property. Simpson notes
+(Prop 2.13) that a σ-complete lattice with the countable subcover property
+is automatically a complete lattice, and every measure on it is continuous.
+-/
+
+/-- A σ-complete lattice has the *countable subcover property* (Simpson, Def 2.12)
+if for every subset `I`, there exists a countable `J ⊆ I` covering all of `I`:
+for every `x ∈ I`, `x ≤ σSup` of some ℕ-indexed enumeration of `J`. -/
+class CountableSubcoverProperty (α : Type*) [SigmaCompleteLattice α] : Prop where
+  /-- Every subset has a countable subcover. -/
+  exists_countable_subcover : ∀ (I : Set α), ∃ (f : ℕ → α),
+    (∀ i, f i ∈ I ∨ f i = ⊥) ∧ ∀ x ∈ I, x ≤ SigmaCompleteLattice.σSup f
