@@ -51,6 +51,80 @@ theorem outerFilter_principalFilter (μ : SigmaValuation α) (U : α) :
   · exact iInf₂_le U (le_refl U)
   · apply le_iInf₂; intro V (hV : U ≤ V); exact μ.mono hV
 
+/-- `μ°(⊥) = 0`: the improper filter (containing ⊥) has outer measure 0. -/
+theorem outerFilter_bot (μ : SigmaValuation α) :
+    outerFilter μ ⊥ = 0 := by
+  apply le_antisymm
+  · exact le_trans (iInf₂_le ⊥ trivial) (le_of_eq μ.map_bot)
+  · exact zero_le _
+
+/-! ### Modularity of μ° (Prop 5.2)
+
+The outer measure μ° is modular: `μ°(F) + μ°(G) = μ°(F ⊔ G) + μ°(F ⊓ G)`.
+Both directions use the modularity of μ on opens and the infimum-addition
+distributivity in ENNReal. -/
+
+/-- ≥ direction: `μ°(F ⊔ G) + μ°(F ⊓ G) ≤ μ°(F) + μ°(G)`.
+
+For any `U ∈ F, V ∈ G`: `U ⊔ V ∈ F ⊔ G`, `U ⊓ V ∈ F ⊓ G`, so
+`μ°(F ⊔ G) + μ°(F ⊓ G) ≤ μ(U ⊔ V) + μ(U ⊓ V) = μ(U) + μ(V)`. -/
+theorem outerFilter_modular_ge (μ : SigmaValuation α) (F G : OpenFilter α) :
+    outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G) ≤
+    outerFilter μ F + outerFilter μ G := by
+  -- Suffices: for all U ∈ F, V ∈ G, LHS ≤ μ(U) + μ(V)
+  suffices h : ∀ U, F.mem U → ∀ V, G.mem V →
+      outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G) ≤
+        μ.toFun U + μ.toFun V by
+    calc outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G)
+        ≤ ⨅ (U : α) (_ : F.mem U), ⨅ (V : α) (_ : G.mem V),
+            (μ.toFun U + μ.toFun V) :=
+          le_iInf₂ fun U hU => le_iInf₂ fun V hV => h U hU V hV
+      _ = outerFilter μ F + outerFilter μ G := by
+          conv_rhs => rw [show outerFilter μ F = ⨅ (U : α) (_ : F.mem U),
+            μ.toFun U from rfl, show outerFilter μ G = ⨅ (V : α) (_ : G.mem V),
+            μ.toFun V from rfl]
+          rw [ENNReal.iInf₂_add]; simp_rw [ENNReal.add_iInf₂]
+  intro U hU V hV
+  calc outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G)
+      ≤ μ.toFun (U ⊔ V) + μ.toFun (U ⊓ V) :=
+        add_le_add
+          (iInf₂_le (U ⊔ V) ⟨F.upward' hU le_sup_left, G.upward' hV le_sup_right⟩)
+          (iInf₂_le (U ⊓ V) ⟨U, hU, V, hV, le_refl _⟩)
+    _ = μ.toFun U + μ.toFun V := (μ.modular U V).symm
+
+/-- ≤ direction: `μ°(F) + μ°(G) ≤ μ°(F ⊔ G) + μ°(F ⊓ G)`. -/
+theorem outerFilter_modular_le (μ : SigmaValuation α) (F G : OpenFilter α) :
+    outerFilter μ F + outerFilter μ G ≤
+    outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G) := by
+  suffices h : ∀ W, (F ⊔ G).mem W → ∀ Z, (F ⊓ G).mem Z →
+      outerFilter μ F + outerFilter μ G ≤ μ.toFun W + μ.toFun Z by
+    calc outerFilter μ F + outerFilter μ G
+        ≤ ⨅ (W : α) (_ : (F ⊔ G).mem W), ⨅ (Z : α) (_ : (F ⊓ G).mem Z),
+            (μ.toFun W + μ.toFun Z) :=
+          le_iInf₂ fun W hW => le_iInf₂ fun Z hZ => h W hW Z hZ
+      _ = outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G) := by
+          conv_rhs => rw [show outerFilter μ (F ⊔ G) =
+            ⨅ (W : α) (_ : (F ⊔ G).mem W), μ.toFun W from rfl,
+            show outerFilter μ (F ⊓ G) =
+            ⨅ (Z : α) (_ : (F ⊓ G).mem Z), μ.toFun Z from rfl]
+          rw [ENNReal.iInf₂_add]; simp_rw [ENNReal.add_iInf₂]
+  intro W ⟨hWF, hWG⟩ Z ⟨U, hU, V, hV, hUV_le⟩
+  calc outerFilter μ F + outerFilter μ G
+      ≤ μ.toFun (W ⊓ U) + μ.toFun (W ⊓ V) :=
+        add_le_add (iInf₂_le _ (F.inf_mem' hWF hU)) (iInf₂_le _ (G.inf_mem' hWG hV))
+    _ = μ.toFun ((W ⊓ U) ⊔ (W ⊓ V)) + μ.toFun ((W ⊓ U) ⊓ (W ⊓ V)) :=
+        μ.modular (W ⊓ U) (W ⊓ V)
+    _ = μ.toFun (W ⊓ (U ⊔ V)) + μ.toFun (W ⊓ (U ⊓ V)) := by
+        rw [SigmaFrame.inf_sup_left, inf_inf_inf_comm, inf_idem]
+    _ ≤ μ.toFun W + μ.toFun Z :=
+        add_le_add (μ.mono inf_le_left) (μ.mono (le_trans inf_le_right hUV_le))
+
+/-- **Prop 5.2 (modularity)**: `μ°(F) + μ°(G) = μ°(F ⊔ G) + μ°(F ⊓ G)`. -/
+theorem outerFilter_modular (μ : SigmaValuation α) (F G : OpenFilter α) :
+    outerFilter μ F + outerFilter μ G =
+    outerFilter μ (F ⊔ G) + outerFilter μ (F ⊓ G) :=
+  le_antisymm (outerFilter_modular_le μ F G) (outerFilter_modular_ge μ F G)
+
 /-! ### Outer measure on sublocales -/
 
 /-- The outer measure on sublocales: `μ*(Y) = μ°(N(Y))`. -/
