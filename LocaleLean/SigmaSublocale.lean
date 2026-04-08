@@ -96,6 +96,8 @@ instance : OrderTop (SigmaCongr α) where
 instance : OrderBot (SigmaCongr α) where
   bot_le _ := fun _ _ _ => trivial
 
+instance : BoundedOrder (SigmaCongr α) := BoundedOrder.mk
+
 /-! ### Open and closed σ-sublocales (Simpson, Definition 3.8) -/
 
 def openSub (W : α) : SigmaCongr α where
@@ -483,6 +485,12 @@ instance : Lattice (SigmaCongr α) where
   inf_le_left _ _ := iInf_le _ 0
   inf_le_right _ _ := iInf_le _ 1
   le_inf W _ _ hY hZ := le_iInf _ W (fun | 0 => hY | _ + 1 => hZ)
+
+/-- `SigmaCongr α` is σ-complete: countable joins are given by `iSup`. -/
+instance : SigmaCompleteLattice (SigmaCongr α) where
+  σSup := SigmaCongr.iSup
+  le_σSup := SigmaCongr.le_iSup
+  σSup_le := SigmaCongr.iSup_le
 
 /-! ## Coframe distributivity (Proposition 3.7)
 
