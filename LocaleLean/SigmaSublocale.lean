@@ -584,10 +584,106 @@ theorem sup_iInf (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
     Y ⊔ iInf Z = iInf (fun i => Y ⊔ Z i) :=
   le_antisymm (sup_iInf_le Y Z) (le_sup_iInf Y Z)
 
+/-! ## Meet of open sublocale with any σ-congruence
+
+The meet `openSub W ⊓ Y` has a concrete characterization: it relates `a` to `b`
+iff `Y` relates `a ⊓ W` to `b ⊓ W`. No generated congruence is needed — the open
+sublocale's simple structure (agreement on `W`-components) collapses the `GeneratedRel`.
+
+This is the key lemma for Proposition 3.10 (distributivity of open sublocales). -/
+
+/-- The relation `a ↦ b ↦ Y.rel (a ⊓ W) (b ⊓ W)` is a σ-congruence. -/
+private def openInfCongr (W : α) (Y : SigmaCongr α) : SigmaCongr α where
+  rel a b := Y.rel (a ⊓ W) (b ⊓ W)
+  equiv := ⟨fun a => Y.refl (a ⊓ W),
+            fun h => Y.symm h,
+            fun h₁ h₂ => Y.trans h₁ h₂⟩
+  inf_congr {a a' b b'} ha hb := by
+    show Y.rel ((a ⊓ b) ⊓ W) ((a' ⊓ b') ⊓ W)
+    -- Rewrite (x ⊓ y) ⊓ W = (x ⊓ W) ⊓ (y ⊓ W) using inf_inf_inf_comm + inf_idem
+    have h₁ := inf_inf_inf_comm a W b W; rw [inf_idem] at h₁
+    have h₂ := inf_inf_inf_comm a' W b' W; rw [inf_idem] at h₂
+    rw [h₁.symm, h₂.symm]; exact Y.inf_congr ha hb
+  σSup_congr {f g} h := by
+    show Y.rel (SigmaCompleteLattice.σSup f ⊓ W) (SigmaCompleteLattice.σSup g ⊓ W)
+    rw [SigmaFrame.σSup_inf_eq, SigmaFrame.σSup_inf_eq]
+    exact Y.σSup_congr h
+
+/-- `openInfCongr W Y ≤ openSub W`: if `a ⊓ W = b ⊓ W` then `Y.rel (a⊓W) (b⊓W)` by refl. -/
+private theorem openInfCongr_le_openSub (W : α) (Y : SigmaCongr α) :
+    openInfCongr W Y ≤ openSub W :=
+  fun a b (h : a ⊓ W = b ⊓ W) => show Y.rel (a ⊓ W) (b ⊓ W) from h ▸ Y.refl _
+
+/-- `openInfCongr W Y ≤ Y`: from `Y.rel a b`, derive `Y.rel (a⊓W) (b⊓W)` by inf_congr. -/
+private theorem openInfCongr_le (W : α) (Y : SigmaCongr α) :
+    openInfCongr W Y ≤ Y :=
+  fun _ _ h => Y.inf_congr h (Y.refl W)
+
+/-- **Characterization of `openSub W ⊓ Y`**: the meet of an open sublocale with
+any σ-congruence relates `a` to `b` iff `Y` relates `a ⊓ W` to `b ⊓ W`.
+
+→ direction: `openInfCongr W Y` is a σ-congruence that is ≤ both `openSub W` and `Y`,
+hence ≤ their meet by `le_inf`.
+
+← direction: chain `a ~_{openSub W} (a ⊓ W) ~_Y (b ⊓ W) ~_{openSub W} b`, using
+`a ⊓ W = (a ⊓ W) ⊓ W` (by `inf_assoc` and `inf_idem`). -/
+theorem openSub_inf_rel (W : α) (Y : SigmaCongr α) (a b : α) :
+    (openSub W ⊓ Y).rel a b ↔ Y.rel (a ⊓ W) (b ⊓ W) := by
+  constructor
+  · -- →: openInfCongr W Y ≤ openSub W ⊓ Y, so its relation contains the meet's
+    exact le_inf (openInfCongr_le_openSub W Y) (openInfCongr_le W Y) a b
+  · -- ←: chain a ~ (a ⊓ W) ~ (b ⊓ W) ~ b
+    intro h
+    have hW : ∀ c : α, (openSub W).rel c (c ⊓ W) :=
+      fun c => show c ⊓ W = (c ⊓ W) ⊓ W by rw [inf_assoc, inf_idem]
+    exact (openSub W ⊓ Y).trans
+      ((openSub W ⊓ Y).trans
+        (inf_le_left (a := openSub W) (b := Y) a (a ⊓ W) (hW a))
+        (inf_le_right (a := openSub W) (b := Y) (a ⊓ W) (b ⊓ W) h))
+      ((openSub W ⊓ Y).symm (inf_le_left (a := openSub W) (b := Y) b (b ⊓ W) (hW b)))
+
+/-! ## Proposition 3.10: Distributivity of open sublocales
+
+Open sublocales distribute over indexed joins in both argument positions. -/
+
+/-- **Prop 3.10.1**: `openSub W ⊓ iSup Y = iSup (fun i => openSub W ⊓ Y i)`.
+
+Open sublocales distribute meets over indexed joins. Both sides reduce to
+`∀ i, (Y i).rel (a ⊓ W) (b ⊓ W)` via `openSub_inf_rel`. -/
+theorem openSub_inf_iSup (W : α) (Y : ℕ → SigmaCongr α) :
+    openSub W ⊓ iSup Y = iSup (fun i => openSub W ⊓ Y i) := by
+  ext a b; simp only [iSup_rel]; constructor
+  · intro h i
+    exact (openSub_inf_rel W (Y i) a b).mpr ((openSub_inf_rel W (iSup Y) a b).mp h i)
+  · intro h
+    exact (openSub_inf_rel W (iSup Y) a b).mpr
+      (fun i => (openSub_inf_rel W (Y i) a b).mp (h i))
+
+/-- **Prop 3.10.2**: `Y ⊓ openSub (σSup f) = iSup (fun i => Y ⊓ openSub (f i))`.
+
+σ-sublocale meets distribute over countable open joins.
+
+≥ direction: `Y.σSup_congr` lifts pointwise `Y.rel (a ⊓ f i) (b ⊓ f i)` to
+`Y.rel (σSup(a ⊓ f ·)) (σSup(b ⊓ f ·))`, which equals `Y.rel (a ⊓ σSup f) (b ⊓ σSup f)`
+by σ-distributivity. ≤ direction: monotonicity of `⊓` with `openSub_mono`. -/
+theorem inf_openSub_σSup (Y : SigmaCongr α) (f : ℕ → α) :
+    Y ⊓ openSub (SigmaCompleteLattice.σSup f) = iSup (fun i => Y ⊓ openSub (f i)) := by
+  ext a b; simp only [iSup_rel]; constructor
+  · -- ≤: monotonicity — openSub (f i) ≤ openSub (σSup f) by openSub_mono
+    exact fun h i => inf_le_inf_left Y (openSub_mono (SigmaCompleteLattice.le_σSup f i)) a b h
+  · -- ≥: use openSub_inf_rel and σSup_congr
+    intro h
+    -- Extract Y.rel (a ⊓ f i) (b ⊓ f i) from each component
+    have h' : ∀ i, Y.rel (a ⊓ f i) (b ⊓ f i) := by
+      intro i; have := h i; rw [inf_comm] at this
+      exact (openSub_inf_rel (f i) Y a b).mp this
+    -- Combine via σSup_congr and σ-distributivity
+    rw [inf_comm]; exact (openSub_inf_rel _ Y a b).mpr
+      (by rw [SigmaFrame.inf_σSup_eq, SigmaFrame.inf_σSup_eq]; exact Y.σSup_congr h')
+
 /-! ## Future work
 
 - `openSub` preserves ⊓ via relational composition: `θ_{W₁ ⊓ W₂} = θ_{W₁} ∘ θ_{W₂}`.
-- Distributivity of open sublocales over meets in S(X) (Prop 3.10).
 -/
 
 end SigmaCongr

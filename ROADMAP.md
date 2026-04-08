@@ -96,6 +96,13 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 - **Coframe law (Prop 3.7)**: `Y ⊔ iInf Z = iInf (Y ⊔ Z ·)` — joins distribute over
   indexed meets in `S(X)`. Proved using the median/majority term for distributive lattices.
 
+**DONE:**
+- **Prop 3.10.1**: `openSub W ⊓ iSup Y = iSup (openSub W ⊓ Y ·)` — open sublocales
+  distribute meets over indexed joins.
+- **Prop 3.10.2**: `Y ⊓ openSub (σSup f) = iSup (Y ⊓ openSub (f ·))` — σ-sublocale
+  meets distribute over countable open joins.
+- Key lemma: `openSub_inf_rel` — `(openSub W ⊓ Y).rel a b ↔ Y.rel (a ⊓ W) (b ⊓ W)`.
+
 **OPEN:**
 - **Distributivity in S(X)**: open sublocales distribute over arbitrary sublocale meets:
   `U ∩ ⋁ᵢ Yᵢ = ⋁ᵢ (U ∩ Yᵢ)` for open `U` (Prop 3.10.1).
