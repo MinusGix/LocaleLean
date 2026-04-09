@@ -2,7 +2,7 @@
 Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import LocaleLean.Fitted
+import LocaleLean.Measure.MeasureCongr
 
 /-!
 # Sublocales of sublocales (MRS Proposition 3.12)
@@ -23,7 +23,7 @@ isomorphic to the down-set `{Z ∈ S(X) | Z ≤ Y}`.
 
 universe u
 
-open SigmaCompleteLattice SigmaCongr
+open SigmaCompleteLattice SigmaCongr SigmaValuation
 
 namespace SigmaCongr
 
@@ -166,5 +166,60 @@ theorem eq_sInf_relativeOpen_of_fitted (hfit : SigmaCongr.IsFitted α)
     calc InfSet.sInf { W | ∃ V, Z ≤ openSub V ∧ relativeOpen Y V = W }
         ≤ relativeOpen Y U := SigmaCongr.sInf_le ⟨U, hZU, rfl⟩
       _ ≤ openSub U := inf_le_left
+
+/-! ### Binary distributivity in S(X) -/
+
+/-- Binary coframe distributivity: `A ⊔ (B ⊓ C) = (A ⊔ B) ⊓ (A ⊔ C)`.
+Follows from the coframe law `sup_iInf` since `⊓` = iInf of two-element family. -/
+-- Binary distributivity. The coframe law `sup_iInf` gives this for ℕ-indexed
+-- families, and ⊓ on SigmaCongr is defined as iInf of a two-element family.
+-- We bridge the definitional gap explicitly.
+theorem sup_inf_left' (A B C : SigmaCongr α) :
+    A ⊔ (B ⊓ C) = (A ⊔ B) ⊓ (A ⊔ C) := by
+  apply le_antisymm
+  · -- ≤: A ⊔ (B ⊓ C) ≤ (A ⊔ B) ⊓ (A ⊔ C)
+    exact le_inf (sup_le_sup_left inf_le_left _) (sup_le_sup_left inf_le_right _)
+  · -- ≥: the hard direction, uses the coframe law
+    -- Bridge: iInf (fun | 0 => A ⊔ B | n+1 => A ⊔ C) = iInf (fun i => A ⊔ Z i)
+    -- where Z = (fun | 0 => B | n+1 => C)
+    set Z : ℕ → SigmaCongr α := fun | 0 => B | _ + 1 => C
+    show SigmaCongr.iInf (fun | 0 => A ⊔ B | _ + 1 => A ⊔ C) ≤
+      A ⊔ SigmaCongr.iInf Z
+    have : SigmaCongr.iInf (fun | 0 => A ⊔ B | _ + 1 => A ⊔ C) =
+        SigmaCongr.iInf (fun i => A ⊔ Z i) := by
+      congr 1; ext i; match i with | 0 => rfl | _ + 1 => rfl
+    rw [this]
+    exact le_sup_iInf A Z
+
+/-! ### Corollary 1: Restricted measure μ|_Y -/
+
+/-- The restricted measure `μ|_Y(U) = μ*(openSub U ⊓ Y)` on opens of a sublocale Y. -/
+noncomputable def restrictedMeasure (μ : SigmaValuation α)
+    (hfit : SigmaCongr.IsFitted α) (Y : SigmaCongr α) : SigmaValuation α where
+  toFun U := SigmaValuation.outerSub μ (relativeOpen Y U)
+  map_bot' := by simp [relativeOpen, SigmaValuation.outerSub_bot]
+  monotone' := fun _ _ h => SigmaValuation.outerSub_mono μ (relativeOpen_mono Y h)
+  modular' U V := by
+    show SigmaValuation.outerSub μ (openSub U ⊓ Y) +
+        SigmaValuation.outerSub μ (openSub V ⊓ Y) =
+      SigmaValuation.outerSub μ (openSub (U ⊔ V) ⊓ Y) +
+        SigmaValuation.outerSub μ (openSub (U ⊓ V) ⊓ Y)
+    -- Y ⊔ ((openSub U) ⊓ (openSub V)) = (Y ⊔ openSub U) ⊓ (Y ⊔ openSub V) [sup_inf_left']
+    -- Rearranging: (openSub U ⊓ Y) ⊔ (openSub V ⊓ Y) = (openSub U ⊔ openSub V) ⊓ Y
+    have hsup : (openSub U ⊓ Y) ⊔ (openSub V ⊓ Y) = openSub (U ⊔ V) ⊓ Y := by
+      sorry
+    -- (openSub U ⊓ Y) ⊓ (openSub V ⊓ Y) = (openSub U ⊓ openSub V) ⊓ Y
+    --                                      = openSub (U ⊓ V) ⊓ Y
+    have hinf : (openSub U ⊓ Y) ⊓ (openSub V ⊓ Y) = openSub (U ⊓ V) ⊓ Y := by
+      sorry
+    rw [← hsup, ← hinf]
+    exact SigmaValuation.outerSub_modular μ hfit _ _
+  σcontinuous' f hf := by
+    show SigmaValuation.outerSub μ (relativeOpen Y (σSup f)) =
+      ⨆ i, SigmaValuation.outerSub μ (relativeOpen Y (f i))
+    -- relativeOpen Y (σSup f) = openSub (σSup f) ⊓ Y
+    -- = iSup (openSub (f ·)) ⊓ Y  [openSub preserves σSup]
+    -- = iSup (openSub (f ·) ⊓ Y)  [Prop 3.10.2-like]
+    sorry
 
 end SigmaCongr
