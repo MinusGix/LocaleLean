@@ -201,6 +201,21 @@ theorem openSub_mono {W₁ W₂ : α} (h : W₁ ≤ W₂) : openSub W₁ ≤ ope
     _ = V ⊓ (W₂ ⊓ W₁) := by rw [inf_assoc]
     _ = V ⊓ W₁ := by rw [inf_eq_right.mpr h]
 
+/-- `openSub` reflects order: `openSub W₁ ≤ openSub W₂ ↔ W₁ ≤ W₂`. -/
+theorem openSub_le_openSub_iff {W₁ W₂ : α} : openSub W₁ ≤ openSub W₂ ↔ W₁ ≤ W₂ := by
+  constructor
+  · intro h
+    -- Take a = ⊤, b = W₂: they agree mod W₂ trivially
+    have h1 : (openSub W₂).rel ⊤ W₂ := by show ⊤ ⊓ W₂ = W₂ ⊓ W₂; simp
+    -- By h: they agree mod W₁ too: W₁ = W₂ ⊓ W₁
+    have h2 := h _ _ h1
+    show W₁ ≤ W₂
+    change ⊤ ⊓ W₁ = W₂ ⊓ W₁ at h2
+    simp only [top_inf_eq] at h2
+    -- h2 : W₁ = W₂ ⊓ W₁
+    exact h2.le.trans inf_le_left
+  · exact openSub_mono
+
 theorem openSub_top_le : openSub (⊤ : α) ≤ ⊤ := by
   intro a b (hab : a = b)
   change a ⊓ ⊤ = b ⊓ ⊤; simp [hab]
