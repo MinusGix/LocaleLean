@@ -794,4 +794,44 @@ theorem outerSubValuation_isCocontinuousOnFinite (μ : SigmaValuation α)
           (outerSub_filterMeet μ hfin_filters).symm
       _ ≤ outerSub μ (InfSet.sInf C) := outerSub_mono μ h_le
 
+/-! ### Theorem 1.3: stable σ-continuity for σ-finite measures -/
+
+/-- Bridge: `SigmaCongr.iSup Y = σSup Y` (the ℕ-indexed pointwise iSup equals
+the σSup derived from CompleteLattice). -/
+private theorem iSup_eq_σSup (Y : ℕ → SigmaCongr α) :
+    SigmaCongr.iSup Y = SigmaCompleteLattice.σSup Y := by
+  rw [SigmaCongr.iSup_eq_sSup]; rfl
+
+/-- **Theorem 1.3**: If μ is σ-finite, then μ* is stably σ-continuous.
+
+Uses `stablySigmaContinuous_of_exhaustion` with `u i = openSub (U i)` where
+`U i` is the σ-finite exhaustion. The conditions are:
+- Monotone: `openSub_mono`
+- Finite measure: `outerSub_openSub`
+- Cover (Prop 3.10.2): `Y ⊓ openSub (σSup U) = Y` gives the exhaustion
+- Distributivity (Prop 3.10.1): `openSub W ⊓ iSup Y = iSup (openSub W ⊓ Y ·)` -/
+theorem outerSubValuation_stablySigmaContinuous (μ : SigmaValuation α)
+    (hfit : SigmaCongr.IsFitted α) [IsSigmaFiniteValuation μ] :
+    StablySigmaContinuous (outerSubValuation μ hfit) := by
+  obtain ⟨u, hu_mono, hu_top, hu_fin⟩ := IsSigmaFiniteValuation.exists_cover (μ := μ)
+  apply stablySigmaContinuous_of_exhaustion (outerSubValuation μ hfit)
+    (u := fun i => openSub (u i))
+  · -- Monotone: openSub is monotone
+    exact fun _ _ h => openSub_mono (hu_mono h)
+  · -- Finite measure: outerSub(openSub(u i)) = μ(u i) ≠ ⊤
+    intro i; rw [show (outerSubValuation μ hfit) (openSub (u i)) = outerSub μ (openSub (u i)) from rfl,
+                  outerSub_openSub]; exact hu_fin i
+  · -- Cover: ∀ Y, σSup (fun i => Y ⊓ openSub (u i)) = Y
+    intro Y
+    -- Y ⊓ openSub (σSup u) = iSup (fun i => Y ⊓ openSub (u i))  [Prop 3.10.2]
+    -- σSup u = ⊤, so openSub (σSup u) = openSub ⊤ = ⊤
+    -- Y ⊓ ⊤ = Y
+    rw [← iSup_eq_σSup]
+    rw [← inf_openSub_σSup Y u]
+    rw [hu_top, openSub_top, inf_top_eq]
+  · -- Distributivity: openSub(u i) ⊓ σSup f = σSup (fun j => openSub(u i) ⊓ f j)
+    intro i f hf
+    rw [← iSup_eq_σSup, ← iSup_eq_σSup]
+    exact openSub_inf_iSup (u i) f
+
 end SigmaValuation
