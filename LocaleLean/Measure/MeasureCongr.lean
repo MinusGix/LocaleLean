@@ -723,4 +723,30 @@ noncomputable def outerSubValuation (μ : SigmaValuation α)
   modular' Y Z := outerSub_modular μ hfit Y Z
   σcontinuous' _Y hY := outerSub_σcontinuous μ hY
 
+/-! ### Cocontinuity of μ° on Fil(O(X)) (Prop 5.2)
+
+Cocontinuity: for filtered `C ⊆ Fil(O(X))`, `μ°(⋀C) = inf{μ°(F) | F ∈ C}`.
+This is a stub — the proof requires induction on `FilterGen`. -/
+
+theorem outerFilter_isCocontinuousOnFinite (μ : SigmaValuation α) :
+    ∀ (C : Set (OpenFilter α)), DirectedOn (· ≥ ·) C → C.Nonempty →
+      (∃ F ∈ C, outerFilter μ F < ⊤) →
+        outerFilter μ (sInf C) = ⨅ F ∈ C, outerFilter μ F := by
+  sorry
+
+/-! ### Theorem 1, statement 2: cocontinuity of μ* -/
+
+/-- **Theorem 1.2**: μ* is cocontinuous on finite-measure filtered subsets of S(X).
+
+Proof: μ*(sInf C) = μ*(⋂(sInf (N '' C)))   [fitted: sInf = filterMeet ∘ sInf of neigh filters]
+                   = μ°(sInf (N '' C))        [Prop 5.6.2]
+                   = inf{μ°(N(Y)) | Y ∈ C}    [cocontinuity of μ°]
+                   = inf{μ*(Y) | Y ∈ C}       [def] -/
+theorem outerSub_isCocontinuousOnFinite (μ : SigmaValuation α)
+    (hfit : SigmaCongr.IsFitted α) :
+    ∀ (C : Set (SigmaCongr α)), DirectedOn (· ≥ ·) C → C.Nonempty →
+      (∃ Y ∈ C, outerSub μ Y < ⊤) →
+        outerSub μ (InfSet.sInf C) = ⨅ Y ∈ C, outerSub μ Y := by
+  sorry
+
 end SigmaValuation
