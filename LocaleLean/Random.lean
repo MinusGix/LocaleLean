@@ -247,4 +247,105 @@ theorem ran_eq_top_iff (hfit : SigmaCongr.IsFitted α) :
 /-- X is *random* (Def 6.4) if `Ran(μ) = ⊤`. -/
 def IsRandom : Prop := ran μ = ⊤
 
+/-! ### Prop 6.2: null symmetric difference characterization -/
+
+/-- Complementarity: `openSub W ⊔ closedSub W = ⊤`. -/
+private theorem openSub_sup_closedSub_eq (W : α) :
+    openSub W ⊔ closedSub W = ⊤ :=
+  le_antisymm le_top (SigmaCongr.top_le_openSub_sup_closedSub W)
+
+/-- Complementarity: `openSub W ⊓ closedSub W = ⊥`. -/
+private theorem openSub_inf_closedSub_eq (W : α) :
+    openSub W ⊓ closedSub W = ⊥ :=
+  le_antisymm
+    (fun a b _ => SigmaCongr.openSub_inf_closedSub W _ inf_le_left inf_le_right a b)
+    bot_le
+
+/-- When `W' ≤ W`, `openSub W ⊔ closedSub W' = ⊤` (closed gets bigger). -/
+private theorem openSub_sup_closedSub_of_le {W W' : α} (h : W' ≤ W) :
+    openSub W ⊔ closedSub W' = ⊤ :=
+  le_antisymm le_top
+    (le_trans (SigmaCongr.top_le_openSub_sup_closedSub W)
+      (sup_le_sup_left (SigmaCongr.closedSub_anti h) _))
+
+/-- The "symmetric difference sublocale" `openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)` has
+outer measure `μ(U ⊔ V) - μ(U ⊓ V)`.
+
+Key step: from complementarity modularity applied to both `(U ⊔ V, U ⊓ V)` and `(U ⊓ V, U ⊓ V)`,
+we get `μ(U ⊔ V) = μ(U ⊓ V) + outerSub μ (symm_diff)`. -/
+theorem outerSub_openSub_inf_closedSub (hfit : SigmaCongr.IsFitted α) (U V : α) :
+    μ (U ⊔ V) = μ (U ⊓ V) +
+      outerSub μ (openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)) := by
+  -- eq1: from modularity of μ* on (openSub(U⊔V), closedSub(U⊓V))
+  have eq1 := outerSub_modular μ hfit (openSub (U ⊔ V)) (closedSub (U ⊓ V))
+  rw [openSub_sup_closedSub_of_le (inf_le_sup : U ⊓ V ≤ U ⊔ V),
+      outerSub_top, outerSub_openSub] at eq1
+  -- eq1 : μ(U⊔V) + outerSub(closedSub(U⊓V)) = μ(⊤) + outerSub(symm_diff)
+  -- eq2: from modularity of μ* on (openSub(U⊓V), closedSub(U⊓V))
+  have eq2 := outerSub_modular μ hfit (openSub (U ⊓ V)) (closedSub (U ⊓ V))
+  rw [openSub_sup_closedSub_eq, openSub_inf_closedSub_eq,
+      outerSub_top, outerSub_bot, outerSub_openSub] at eq2
+  -- eq2 : μ(U⊓V) + outerSub(closedSub(U⊓V)) = μ(⊤) + 0
+  rw [add_zero] at eq2
+  -- eq2: μ(U⊓V) + c = μ(⊤), so c < ⊤
+  have hc_ne : outerSub μ (closedSub (U ⊓ V)) ≠ ⊤ :=
+    ne_top_of_le_ne_top (IsFiniteValuation.measure_top_lt_top (μ := μ))
+      (eq2 ▸ le_add_left le_rfl)
+  -- Substitute eq2 into eq1, rearrange, cancel c
+  rw [← eq2, add_comm (μ (U ⊔ V)),
+      add_comm (μ (U ⊓ V)) (outerSub μ (closedSub (U ⊓ V))), add_assoc] at eq1
+  exact WithTop.add_left_cancel hc_ne eq1
+
+/-- **Prop 6.2**: `U =_{Ran(μ)} V` iff the "symmetric difference" sublocale
+`openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)` has outer measure zero. -/
+theorem ran_rel_iff_null_symm_diff (hfit : SigmaCongr.IsFitted α) (U V : α) :
+    (ran μ).rel U V ↔
+      outerSub μ (openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)) = 0 := by
+  rw [ran_rel_iff μ hfit]
+  have key := outerSub_openSub_inf_closedSub μ hfit U V
+  -- key : μ(U⊔V) = μ(U⊓V) + outerSub(symm_diff)
+  have hne_inf := ne_top_of_lt (measure_lt_top μ (U ⊓ V))
+  constructor
+  · -- Forward: μ U = μ(U⊓V) ∧ μ V = μ(U⊓V) → outerSub = 0
+    intro ⟨hU, hV⟩
+    -- Modularity: μ(U⊓V) + μ(U⊓V) = μ(U⊔V) + μ(U⊓V), so μ(U⊔V) = μ(U⊓V)
+    have hmod := μ.modular U V
+    rw [hU, hV] at hmod
+    have hsup_eq : μ (U ⊔ V) = μ (U ⊓ V) :=
+      WithTop.add_right_cancel hne_inf hmod.symm
+    -- key becomes μ(U⊓V) = μ(U⊓V) + outerSub, cancel to get outerSub = 0
+    rw [hsup_eq] at key
+    exact (WithTop.add_left_cancel hne_inf
+      (show μ (U ⊓ V) + 0 = μ (U ⊓ V) +
+        outerSub μ (openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)) by
+          rw [add_zero]; exact key)).symm
+  · -- Backward: outerSub = 0 → μ U = μ(U⊓V) ∧ μ V = μ(U⊓V)
+    intro hs
+    rw [hs, add_zero] at key
+    -- key : μ(U⊔V) = μ(U⊓V)
+    -- Modularity: μ U + μ V = μ(U⊓V) + μ(U⊓V)
+    have hmod := μ.modular U V
+    rw [key] at hmod
+    have hU_ge := μ.mono (inf_le_left : U ⊓ V ≤ U)
+    have hV_ge := μ.mono (inf_le_right : U ⊓ V ≤ V)
+    constructor
+    · by_contra h
+      have hlt := lt_of_le_of_ne hU_ge (Ne.symm h)
+      exact lt_irrefl _ (calc
+        μ (U ⊓ V) + μ (U ⊓ V) = μ U + μ V := hmod.symm
+        _ > μ (U ⊓ V) + μ V :=
+            ENNReal.add_lt_add_right
+              (ne_top_of_lt (measure_lt_top μ _)) hlt
+        _ ≥ μ (U ⊓ V) + μ (U ⊓ V) := by
+            exact add_le_add (le_refl _) hV_ge)
+    · by_contra h
+      have hlt := lt_of_le_of_ne hV_ge (Ne.symm h)
+      exact lt_irrefl _ (calc
+        μ (U ⊓ V) + μ (U ⊓ V) = μ U + μ V := hmod.symm
+        _ > μ U + μ (U ⊓ V) :=
+            ENNReal.add_lt_add_left
+              (ne_top_of_lt (measure_lt_top μ _)) hlt
+        _ ≥ μ (U ⊓ V) + μ (U ⊓ V) := by
+            exact add_le_add hU_ge (le_refl _))
+
 end Random
