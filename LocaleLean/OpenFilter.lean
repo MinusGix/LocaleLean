@@ -274,9 +274,16 @@ theorem neighFilter_sup (Y Z : SigmaCongr α) :
 theorem neighFilter_σSup (Y : ℕ → SigmaCongr α) :
     neighFilter (SigmaCompleteLattice.σSup Y) = σSupFilter (neighFilter ∘ Y) := by
   ext U; simp only [neighFilter_mem, σSupFilter_mem, Function.comp]
+  -- σSup Y = iSup Y = sSup (range Y) via CompleteLattice
+  -- (sSup S).rel a b ↔ ∀ Z ∈ S, Z.rel a b
+  -- So (σSup Y ≤ openSub U) ↔ ∀ Z ∈ range Y, (openSub U).rel a b → Z.rel a b
+  -- ↔ ∀ i, Y i ≤ openSub U
   constructor
-  · intro h i; exact fun a b hab => h a b hab i
-  · intro h a b hab i; exact h i a b hab
+  · intro h i
+    exact fun a b hab => (h a b hab) (Y i) (Set.mem_range.mpr ⟨i, rfl⟩)
+  · intro h a b hab Z hZ
+    obtain ⟨i, rfl⟩ := Set.mem_range.mp hZ
+    exact h i a b hab
 
 /-! ### Principal filter properties -/
 

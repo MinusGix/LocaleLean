@@ -172,9 +172,8 @@ The technical heart of the paper.
 **OPEN:**
 - **Theorem 1.3**: If μ is σ-finite, μ* is stably σ-continuous.
   Uses `stablySigmaContinuous_of_exhaustion` with openSub exhaustion + Props 3.10.1/3.10.2.
-- **Known issue**: `SigmaCongr` has two non-defeq `SigmaCompleteLattice` instances
-  (direct vs via `CompleteLattice`), preventing use of `IsCocontinuousOnFinite` typeclass
-  directly on `outerSubValuation`. Cocontinuity stated as raw `∀` instead.
+- `SigmaCompleteLattice` on `SigmaCongr` now derived from `CompleteLattice`
+  (single instance, no defeq issues). Cocontinuity uses `IsCocontinuousOnFinite` directly.
 
 ## 9. Random sigma-sublocales (MRS Section 6)
 

@@ -729,10 +729,11 @@ Cocontinuity: for filtered `C ⊆ Fil(O(X))`, `μ°(⋀C) = inf{μ°(F) | F ∈ 
 Uses `FilterGen_mem_of_directed` from `OpenFilter.lean`. -/
 
 /-- **Prop 5.2 (cocontinuity)**: `μ°(⋀C) = inf{μ°(F) | F ∈ C}` for filtered `C`. -/
-theorem outerFilter_isCocontinuousOnFinite (μ : SigmaValuation α) :
-    ∀ (C : Set (OpenFilter α)), DirectedOn (· ≥ ·) C → C.Nonempty →
+theorem outerFilterValuation_isCocontinuousOnFinite (μ : SigmaValuation α) :
+    IsCocontinuousOnFinite (outerFilterValuation μ) := by
+  show ∀ (C : Set (OpenFilter α)), DirectedOn (· ≥ ·) C → C.Nonempty →
       (∃ F ∈ C, outerFilter μ F < ⊤) →
-        outerFilter μ (sInf C) = ⨅ F ∈ C, outerFilter μ F := by
+        outerFilter μ (sInf C) = ⨅ F ∈ C, outerFilter μ F
   intro C hdir hne _hfin
   apply le_antisymm
   · -- ≤: sInf C ≤ F for each F ∈ C, so outerFilter(sInf C) ≤ outerFilter(F)
@@ -755,11 +756,12 @@ Proof: μ*(sInf C) = μ*(⋂(sInf (N '' C)))   [fitted: sInf = filterMeet ∘ sI
                    = μ°(sInf (N '' C))        [Prop 5.6.2]
                    = inf{μ°(N(Y)) | Y ∈ C}    [cocontinuity of μ°]
                    = inf{μ*(Y) | Y ∈ C}       [def] -/
-theorem outerSub_isCocontinuousOnFinite (μ : SigmaValuation α)
+theorem outerSubValuation_isCocontinuousOnFinite (μ : SigmaValuation α)
     (hfit : SigmaCongr.IsFitted α) :
-    ∀ (C : Set (SigmaCongr α)), DirectedOn (· ≥ ·) C → C.Nonempty →
+    IsCocontinuousOnFinite (outerSubValuation μ hfit) := by
+  show ∀ (C : Set (SigmaCongr α)), DirectedOn (· ≥ ·) C → C.Nonempty →
       (∃ Y ∈ C, outerSub μ Y < ⊤) →
-        outerSub μ (InfSet.sInf C) = ⨅ Y ∈ C, outerSub μ Y := by
+        outerSub μ (InfSet.sInf C) = ⨅ Y ∈ C, outerSub μ Y
   intro C hdir hne hfin
   obtain ⟨Y₀, hY₀, hY₀fin⟩ := hfin
   apply le_antisymm
@@ -787,7 +789,7 @@ theorem outerSub_isCocontinuousOnFinite (μ : SigmaValuation α)
         = ⨅ Y ∈ C, outerFilter μ (neighFilter Y) := rfl
       _ = ⨅ F ∈ neighFilter '' C, outerFilter μ F := by rw [iInf_image]
       _ = outerFilter μ (sInf (neighFilter '' C)) :=
-          (outerFilter_isCocontinuousOnFinite μ _ hdir' hne' hfin').symm
+          (outerFilterValuation_isCocontinuousOnFinite μ _ hdir' hne' hfin').symm
       _ = outerSub μ (filterMeet (sInf (neighFilter '' C))) :=
           (outerSub_filterMeet μ hfin_filters).symm
       _ ≤ outerSub μ (InfSet.sInf C) := outerSub_mono μ h_le

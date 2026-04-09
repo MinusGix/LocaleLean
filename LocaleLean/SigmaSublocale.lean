@@ -491,12 +491,6 @@ instance : Lattice (SigmaCongr α) where
   inf_le_right _ _ := iInf_le _ 1
   le_inf W _ _ hY hZ := le_iInf _ W (fun | 0 => hY | _ + 1 => hZ)
 
-/-- `SigmaCongr α` is σ-complete: countable joins are given by `iSup`. -/
-instance : SigmaCompleteLattice (SigmaCongr α) where
-  σSup := SigmaCongr.iSup
-  le_σSup := SigmaCongr.le_iSup
-  σSup_le := SigmaCongr.iSup_le
-
 /-! ## Complete lattice structure on S(X)
 
 S(X) is a complete lattice: arbitrary joins and meets exist.
