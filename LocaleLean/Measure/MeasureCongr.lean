@@ -726,13 +726,49 @@ noncomputable def outerSubValuation (μ : SigmaValuation α)
 /-! ### Cocontinuity of μ° on Fil(O(X)) (Prop 5.2)
 
 Cocontinuity: for filtered `C ⊆ Fil(O(X))`, `μ°(⋀C) = inf{μ°(F) | F ∈ C}`.
-This is a stub — the proof requires induction on `FilterGen`. -/
+Key lemma: for filtered `C`, any `W ∈ sInf C` is actually in some `G ∈ C`. -/
 
+/-- For a filtered family of filters, any element of the generated filter
+(`sInf C`) belongs to some single filter in `C`.
+
+`DirectedOn (· ≥ ·) C` means: ∀ x y ∈ C, ∃ z ∈ C, x ≥ z ∧ y ≥ z,
+i.e., z ≤ x ∧ z ≤ y. In the ⊇ order: z ⊇ x and z ⊇ y. -/
+theorem FilterGen_mem_of_directed {C : Set (OpenFilter α)}
+    (hdir : DirectedOn (· ≥ ·) C) (hne : C.Nonempty)
+    {W : α} (hW : FilterGen C W) : ∃ G ∈ C, G.mem W := by
+  induction hW with
+  | base F hF U hU => exact ⟨F, hF, hU⟩
+  | top => obtain ⟨F, hF⟩ := hne; exact ⟨F, hF, F.top_mem'⟩
+  | inf _ _ ih₁ ih₂ =>
+    obtain ⟨G₁, hG₁, hU⟩ := ih₁
+    obtain ⟨G₂, hG₂, hV⟩ := ih₂
+    -- DirectedOn (· ≥ ·): ∃ G with G₁ ≥ G ∧ G₂ ≥ G, i.e., G ≤ G₁ ∧ G ≤ G₂
+    -- In ⊇ order: G ⊇ G₁ and G ⊇ G₂, so G contains all elements of both
+    obtain ⟨G, hG, hGG₁, hGG₂⟩ := hdir G₁ hG₁ G₂ hG₂
+    -- hGG₁ : G₁ ≥ G, i.e., G ≤ G₁, i.e., ∀ U, G₁.mem U → G.mem U
+    exact ⟨G, hG, G.inf_mem' (hGG₁ _ hU) (hGG₂ _ hV)⟩
+  | upward _ hle ih =>
+    obtain ⟨G, hG, hU⟩ := ih
+    exact ⟨G, hG, G.upward' hU hle⟩
+
+/-- **Prop 5.2 (cocontinuity)**: `μ°(⋀C) = inf{μ°(F) | F ∈ C}` for filtered `C`. -/
 theorem outerFilter_isCocontinuousOnFinite (μ : SigmaValuation α) :
     ∀ (C : Set (OpenFilter α)), DirectedOn (· ≥ ·) C → C.Nonempty →
       (∃ F ∈ C, outerFilter μ F < ⊤) →
         outerFilter μ (sInf C) = ⨅ F ∈ C, outerFilter μ F := by
-  sorry
+  intro C hdir hne _hfin
+  apply le_antisymm
+  · -- ≤: sInf C ≤ F for each F ∈ C, so outerFilter(sInf C) ≤ outerFilter(F)
+    apply _root_.le_iInf; intro F; apply _root_.le_iInf; intro hF
+    exact outerFilter_mono μ (_root_.sInf_le hF)
+  · -- ≥: for any W ∈ sInf C, ∃ G ∈ C with G.mem W, so iInf ≤ outerFilter(G) ≤ μ(W)
+    rw [outerFilter]
+    apply _root_.le_iInf; intro W; apply _root_.le_iInf; intro hW
+    obtain ⟨G, hG, hGW⟩ := FilterGen_mem_of_directed hdir hne
+      ((sInf_mem C W).mp hW)
+    calc ⨅ F ∈ C, outerFilter μ F
+        ≤ outerFilter μ G := iInf₂_le G hG
+      _ ≤ μ W := outerFilter_le_of_mem hGW
 
 /-! ### Theorem 1, statement 2: cocontinuity of μ* -/
 
@@ -747,6 +783,41 @@ theorem outerSub_isCocontinuousOnFinite (μ : SigmaValuation α)
     ∀ (C : Set (SigmaCongr α)), DirectedOn (· ≥ ·) C → C.Nonempty →
       (∃ Y ∈ C, outerSub μ Y < ⊤) →
         outerSub μ (InfSet.sInf C) = ⨅ Y ∈ C, outerSub μ Y := by
-  sorry
+  intro C hdir hne hfin
+  obtain ⟨Y₀, hY₀, hY₀fin⟩ := hfin
+  apply le_antisymm
+  · -- ≤: sInf C ≤ Y for each Y ∈ C
+    exact _root_.le_iInf fun Y => _root_.le_iInf fun hY =>
+      outerSub_mono μ (SigmaCongr.sInf_le hY)
+  · -- ≥: Use cocontinuity of μ° on N '' C
+    -- N '' C is filtered and nonempty
+    have hne' : (neighFilter '' C).Nonempty := Set.Nonempty.image _ hne
+    have hdir' : DirectedOn (· ≥ ·) (neighFilter '' C) := by
+      intro F₁ hF₁ F₂ hF₂
+      obtain ⟨Y₁, hY₁, rfl⟩ := (Set.mem_image _ _ _).mp hF₁
+      obtain ⟨Y₂, hY₂, rfl⟩ := (Set.mem_image _ _ _).mp hF₂
+      obtain ⟨Z, hZ, hZY₁, hZY₂⟩ := hdir Y₁ hY₁ Y₂ hY₂
+      exact ⟨neighFilter Z, Set.mem_image_of_mem _ hZ,
+        neighFilter_mono hZY₁, neighFilter_mono hZY₂⟩
+    have hfin' : ∃ F ∈ neighFilter '' C, outerFilter μ F < ⊤ :=
+      ⟨neighFilter Y₀, Set.mem_image_of_mem _ hY₀, hY₀fin⟩
+    have hfin_filters : outerFilter μ (sInf (neighFilter '' C)) < ⊤ :=
+      lt_of_le_of_lt (outerFilter_mono μ (_root_.sInf_le
+        (Set.mem_image_of_mem _ hY₀))) hY₀fin
+    -- sInf C ≤ filterMeet (sInf (N '' C)) by fittedness
+    -- filterMeet(sInf(N '' C)) ≤ sInf C: for each Y ∈ C, filterMeet(...) ≤ Y
+    have h_le : filterMeet (sInf (neighFilter '' C)) ≤ InfSet.sInf C := by
+      apply SigmaCongr.le_sInf; intro Y hY
+      rw [← SigmaCongr.filterMeet_neighFilter hfit Y]
+      exact filterMeet_mono (_root_.sInf_le
+        (show neighFilter Y ∈ neighFilter '' C from Set.mem_image_of_mem _ hY))
+    calc ⨅ Y ∈ C, outerSub μ Y
+        = ⨅ Y ∈ C, outerFilter μ (neighFilter Y) := rfl
+      _ = ⨅ F ∈ neighFilter '' C, outerFilter μ F := by rw [iInf_image]
+      _ = outerFilter μ (sInf (neighFilter '' C)) :=
+          (outerFilter_isCocontinuousOnFinite μ _ hdir' hne' hfin').symm
+      _ = outerSub μ (filterMeet (sInf (neighFilter '' C))) :=
+          (outerSub_filterMeet μ hfin_filters).symm
+      _ ≤ outerSub μ (InfSet.sInf C) := outerSub_mono μ h_le
 
 end SigmaValuation
