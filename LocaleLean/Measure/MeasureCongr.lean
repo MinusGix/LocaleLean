@@ -166,7 +166,79 @@ theorem measureCongrRel_trans {μ : SigmaValuation α} {F : OpenFilter α}
     (hfin : outerFilter μ F < ⊤) {U V W : α}
     (h₁ : measureCongrRel μ F U V) (h₂ : measureCongrRel μ F V W) :
     measureCongrRel μ F U W := by
-  sorry
+  intro ε hε
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have ⟨Y, hY, hYlt⟩ : ∃ Y, F.mem Y ∧ μ Y < outerFilter μ F + ε / 2 := by
+    by_contra hall; push_neg at hall
+    have : outerFilter μ F + ε / 2 ≤ outerFilter μ F :=
+      _root_.le_iInf fun U => _root_.le_iInf fun hU => hall U hU
+    exact absurd (ENNReal.lt_add_right hfin.ne hε2.ne') (not_lt.mpr this)
+  have hYfin : μ Y < ⊤ := lt_of_lt_of_le hYlt le_top
+  have hgap : μ Y - outerFilter μ F < ε / 2 :=
+    ENNReal.sub_lt_of_lt_add (outerFilter_le_of_mem hY)
+      (add_comm (outerFilter μ F) (ε / 2) ▸ hYlt)
+  obtain ⟨hUV, hVU⟩ := uniform_of_measureCongrRel h₁ hY hYfin
+  obtain ⟨hVW, hWV⟩ := uniform_of_measureCongrRel h₂ hY hYfin
+  have hUVlt : μ (Y ⊓ U) - μ (Y ⊓ U ⊓ V) < ε / 2 := lt_of_le_of_lt hUV hgap
+  have hVUlt : μ (Y ⊓ V) - μ (Y ⊓ U ⊓ V) < ε / 2 := lt_of_le_of_lt hVU hgap
+  have hVWlt : μ (Y ⊓ V) - μ (Y ⊓ V ⊓ W) < ε / 2 := lt_of_le_of_lt hVW hgap
+  have hWVlt : μ (Y ⊓ W) - μ (Y ⊓ V ⊓ W) < ε / 2 := lt_of_le_of_lt hWV hgap
+  have hYUVfin : μ (Y ⊓ U ⊓ V) < ⊤ :=
+    lt_of_le_of_lt (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+  have hYVWfin : μ (Y ⊓ V ⊓ W) < ⊤ :=
+    lt_of_le_of_lt (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+  have hYWVfin : μ (Y ⊓ W ⊓ V) < ⊤ :=
+    lt_of_le_of_lt (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+  have hYVUfin : μ (Y ⊓ V ⊓ U) < ⊤ :=
+    lt_of_le_of_lt (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+  refine ⟨Y, hY, hYfin, ?_, ?_⟩
+  · have step1 :
+        μ (Y ⊓ U) - μ (Y ⊓ U ⊓ W) ≤
+          μ (Y ⊓ U ⊓ V) - μ (Y ⊓ U ⊓ V ⊓ W) +
+            (μ (Y ⊓ U) - μ (Y ⊓ U ⊓ V)) := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub_double (x := Y ⊓ U) (x' := Y ⊓ U ⊓ V) (y := ⊤) (y' := W)
+          (by exact inf_le_left) hYUVfin)
+    have step2 :
+        μ (Y ⊓ U ⊓ V) - μ (Y ⊓ U ⊓ V ⊓ W) ≤
+          μ (Y ⊓ V) - μ (Y ⊓ V ⊓ W) := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub (x := Y ⊓ U) (y := Y ⊓ V) (y' := Y ⊓ V ⊓ W)
+          (by exact inf_le_left) hYVWfin)
+    calc
+      μ (Y ⊓ U) - μ (Y ⊓ U ⊓ W)
+          ≤ μ (Y ⊓ U ⊓ V) - μ (Y ⊓ U ⊓ V ⊓ W) +
+              (μ (Y ⊓ U) - μ (Y ⊓ U ⊓ V)) := step1
+      _ ≤ (μ (Y ⊓ V) - μ (Y ⊓ V ⊓ W)) + (μ (Y ⊓ U) - μ (Y ⊓ U ⊓ V)) := by
+            gcongr
+      _ < ε / 2 + ε / 2 := ENNReal.add_lt_add hVWlt hUVlt
+      _ = ε := ENNReal.add_halves ε
+  · have step1 :
+        μ (Y ⊓ W) - μ (Y ⊓ W ⊓ U) ≤
+          μ (Y ⊓ W ⊓ V) - μ (Y ⊓ W ⊓ V ⊓ U) +
+            (μ (Y ⊓ W) - μ (Y ⊓ W ⊓ V)) := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub_double (x := Y ⊓ W) (x' := Y ⊓ W ⊓ V) (y := ⊤) (y' := U)
+          (by exact inf_le_left) hYWVfin)
+    have step2 :
+        μ (Y ⊓ W ⊓ V) - μ (Y ⊓ W ⊓ V ⊓ U) ≤
+          μ (Y ⊓ V) - μ (Y ⊓ V ⊓ U) := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub (x := Y ⊓ W) (y := Y ⊓ V) (y' := Y ⊓ V ⊓ U)
+          (by exact inf_le_left) hYVUfin)
+    calc
+      μ (Y ⊓ W) - μ (Y ⊓ U ⊓ W)
+          = μ (Y ⊓ W) - μ (Y ⊓ W ⊓ U) := by
+              simp [inf_left_comm, inf_comm]
+      _ ≤ μ (Y ⊓ W ⊓ V) - μ (Y ⊓ W ⊓ V ⊓ U) +
+            (μ (Y ⊓ W) - μ (Y ⊓ W ⊓ V)) := step1
+      _ ≤ (μ (Y ⊓ V) - μ (Y ⊓ V ⊓ U)) + (μ (Y ⊓ W) - μ (Y ⊓ W ⊓ V)) := by
+            gcongr
+      _ < ε / 2 + ε / 2 := by
+            refine ENNReal.add_lt_add ?_ ?_
+            · simpa [inf_assoc, inf_left_comm, inf_comm] using hVUlt
+            · simpa [inf_assoc, inf_left_comm, inf_comm] using hWVlt
+      _ = ε := ENNReal.add_halves ε
 
 /-! ### Congruence with ⊓ -/
 
@@ -174,7 +246,215 @@ theorem measureCongrRel_inf_congr {μ : SigmaValuation α} {F : OpenFilter α}
     (hfin : outerFilter μ F < ⊤) {a a' b b' : α}
     (ha : measureCongrRel μ F a a') (hb : measureCongrRel μ F b b') :
     measureCongrRel μ F (a ⊓ b) (a' ⊓ b') := by
-  sorry
+  intro ε hε
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have ⟨Y, hY, hYlt⟩ : ∃ Y, F.mem Y ∧ μ Y < outerFilter μ F + ε / 2 := by
+    by_contra hall; push_neg at hall
+    have : outerFilter μ F + ε / 2 ≤ outerFilter μ F :=
+      _root_.le_iInf fun U => _root_.le_iInf fun hU => hall U hU
+    exact absurd (ENNReal.lt_add_right hfin.ne hε2.ne') (not_lt.mpr this)
+  have hYfin : μ Y < ⊤ := lt_of_lt_of_le hYlt le_top
+  have hgap : μ Y - outerFilter μ F < ε / 2 :=
+    ENNReal.sub_lt_of_lt_add (outerFilter_le_of_mem hY)
+      (add_comm (outerFilter μ F) (ε / 2) ▸ hYlt)
+  obtain ⟨haa, haa'⟩ := uniform_of_measureCongrRel ha hY hYfin
+  obtain ⟨hbb, hbb'⟩ := uniform_of_measureCongrRel hb hY hYfin
+  have haalt : μ (Y ⊓ a) - μ (Y ⊓ a ⊓ a') < ε / 2 := lt_of_le_of_lt haa hgap
+  have haa'lt : μ (Y ⊓ a') - μ (Y ⊓ a ⊓ a') < ε / 2 := lt_of_le_of_lt haa' hgap
+  have hbblt : μ (Y ⊓ b) - μ (Y ⊓ b ⊓ b') < ε / 2 := lt_of_le_of_lt hbb hgap
+  have hbb'lt : μ (Y ⊓ b') - μ (Y ⊓ b ⊓ b') < ε / 2 := lt_of_le_of_lt hbb' hgap
+  have hYaa'fin : μ (Y ⊓ a ⊓ a') < ⊤ :=
+    lt_of_le_of_lt (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+  have hYbb'fin : μ (Y ⊓ b ⊓ b') < ⊤ :=
+    lt_of_le_of_lt (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+  have hYaa'bfin : μ (Y ⊓ a ⊓ a' ⊓ b) < ⊤ :=
+    lt_of_le_of_lt (μ.mono (by
+      simpa [inf_assoc] using
+        (inf_le_left : (Y ⊓ a ⊓ a') ⊓ b ≤ Y ⊓ a ⊓ a'))) hYaa'fin
+  have hYaa'b'fin : μ (Y ⊓ a ⊓ a' ⊓ b') < ⊤ :=
+    lt_of_le_of_lt (μ.mono (by
+      simpa [inf_assoc] using
+        (inf_le_left : (Y ⊓ a ⊓ a') ⊓ b' ≤ Y ⊓ a ⊓ a'))) hYaa'fin
+  refine ⟨Y, hY, hYfin, ?_, ?_⟩
+  · have step1 :
+        μ (Y ⊓ a ⊓ b) - μ (Y ⊓ a ⊓ b ⊓ a' ⊓ b') ≤
+          μ (Y ⊓ a ⊓ a' ⊓ b) - μ (Y ⊓ a ⊓ a' ⊓ b ⊓ b') +
+            (μ (Y ⊓ a ⊓ b) - μ (Y ⊓ a ⊓ a' ⊓ b)) := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub_double
+          (x := Y ⊓ a ⊓ b) (x' := Y ⊓ a ⊓ a' ⊓ b) (y := ⊤) (y' := a' ⊓ b')
+          (by
+            simpa [inf_assoc, inf_left_comm, inf_comm] using
+              (inf_le_inf_right b (inf_le_left : Y ⊓ a ⊓ a' ≤ Y ⊓ a))) hYaa'bfin)
+    have step2 :
+        μ (Y ⊓ a ⊓ a' ⊓ b) - μ (Y ⊓ a ⊓ a' ⊓ b ⊓ b') ≤
+          μ (Y ⊓ b) - μ (Y ⊓ b ⊓ b') := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub (x := Y ⊓ a ⊓ a') (y := Y ⊓ b) (y' := Y ⊓ b ⊓ b')
+          (by exact inf_le_left) hYbb'fin)
+    have step3 :
+        μ (Y ⊓ a ⊓ b) - μ (Y ⊓ a ⊓ a' ⊓ b) ≤
+          μ (Y ⊓ a) - μ (Y ⊓ a ⊓ a') := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub (x := Y ⊓ b) (y := Y ⊓ a) (y' := Y ⊓ a ⊓ a')
+          (by exact inf_le_left) hYaa'fin)
+    calc
+      μ (Y ⊓ (a ⊓ b)) - μ (Y ⊓ (a ⊓ b) ⊓ (a' ⊓ b'))
+          = μ (Y ⊓ a ⊓ b) - μ (Y ⊓ a ⊓ b ⊓ a' ⊓ b') := by
+              simp [inf_left_comm, inf_comm]
+      _ ≤ μ (Y ⊓ a ⊓ a' ⊓ b) - μ (Y ⊓ a ⊓ a' ⊓ b ⊓ b') +
+            (μ (Y ⊓ a ⊓ b) - μ (Y ⊓ a ⊓ a' ⊓ b)) := step1
+      _ ≤ (μ (Y ⊓ b) - μ (Y ⊓ b ⊓ b')) + (μ (Y ⊓ a) - μ (Y ⊓ a ⊓ a')) := by
+            gcongr
+      _ < ε / 2 + ε / 2 := ENNReal.add_lt_add hbblt haalt
+      _ = ε := ENNReal.add_halves ε
+  · have step1 :
+        μ (Y ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ b ⊓ a' ⊓ b') ≤
+          μ (Y ⊓ a ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ a' ⊓ b' ⊓ b) +
+            (μ (Y ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ a' ⊓ b')) := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub_double
+          (x := Y ⊓ a' ⊓ b') (x' := Y ⊓ a ⊓ a' ⊓ b') (y := ⊤) (y' := a ⊓ b)
+          (by
+            simpa [inf_assoc, inf_left_comm, inf_comm] using
+              (inf_le_inf_left (Y ⊓ b') (inf_le_right : a ⊓ a' ≤ a'))) hYaa'b'fin)
+    have step2 :
+        μ (Y ⊓ a ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ a' ⊓ b' ⊓ b) ≤
+          μ (Y ⊓ b') - μ (Y ⊓ b ⊓ b') := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub (x := Y ⊓ a ⊓ a') (y := Y ⊓ b') (y' := Y ⊓ b ⊓ b')
+          (by
+            simpa [inf_assoc, inf_left_comm, inf_comm] using
+              (inf_le_left : (Y ⊓ b') ⊓ b ≤ Y ⊓ b')) hYbb'fin)
+    have step3 :
+        μ (Y ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ a' ⊓ b') ≤
+          μ (Y ⊓ a') - μ (Y ⊓ a ⊓ a') := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using
+        (μ.modular_sub (x := Y ⊓ b') (y := Y ⊓ a') (y' := Y ⊓ a ⊓ a')
+          (by
+            simpa [inf_assoc, inf_left_comm, inf_comm] using
+              (inf_le_left : (Y ⊓ a') ⊓ a ≤ Y ⊓ a')) hYaa'fin)
+    calc
+      μ (Y ⊓ (a' ⊓ b')) - μ (Y ⊓ (a ⊓ b) ⊓ (a' ⊓ b'))
+          = μ (Y ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ b ⊓ a' ⊓ b') := by
+              simp [inf_left_comm, inf_comm]
+      _ ≤ μ (Y ⊓ a ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ a' ⊓ b' ⊓ b) +
+            (μ (Y ⊓ a' ⊓ b') - μ (Y ⊓ a ⊓ a' ⊓ b')) := step1
+      _ ≤ (μ (Y ⊓ b') - μ (Y ⊓ b ⊓ b')) + (μ (Y ⊓ a') - μ (Y ⊓ a ⊓ a')) := by
+            gcongr
+      _ < ε / 2 + ε / 2 := ENNReal.add_lt_add hbb'lt haa'lt
+      _ = ε := ENNReal.add_halves ε
+
+theorem measureCongrRel_sup_congr {μ : SigmaValuation α} {F : OpenFilter α}
+    (hfin : outerFilter μ F < ⊤) {a a' b b' : α}
+    (ha : measureCongrRel μ F a a') (hb : measureCongrRel μ F b b') :
+    measureCongrRel μ F (a ⊔ b) (a' ⊔ b') := by
+  intro ε hε
+  have hε2 : 0 < ε / 2 := ENNReal.half_pos hε.ne'
+  have ⟨Y, hY, hYlt⟩ : ∃ Y, F.mem Y ∧ μ Y < outerFilter μ F + ε / 2 := by
+    by_contra hall; push_neg at hall
+    have : outerFilter μ F + ε / 2 ≤ outerFilter μ F :=
+      _root_.le_iInf fun U => _root_.le_iInf fun hU => hall U hU
+    exact absurd (ENNReal.lt_add_right hfin.ne hε2.ne') (not_lt.mpr this)
+  have hYfin : μ Y < ⊤ := lt_of_lt_of_le hYlt le_top
+  have hgap : μ Y - outerFilter μ F < ε / 2 :=
+    ENNReal.sub_lt_of_lt_add (outerFilter_le_of_mem hY)
+      (add_comm (outerFilter μ F) (ε / 2) ▸ hYlt)
+  obtain ⟨haa, haa'⟩ := uniform_of_measureCongrRel ha hY hYfin
+  obtain ⟨hbb, hbb'⟩ := uniform_of_measureCongrRel hb hY hYfin
+  have haalt : μ (Y ⊓ a) - μ (Y ⊓ a ⊓ a') < ε / 2 := lt_of_le_of_lt haa hgap
+  have haa'lt : μ (Y ⊓ a') - μ (Y ⊓ a ⊓ a') < ε / 2 := lt_of_le_of_lt haa' hgap
+  have hbblt : μ (Y ⊓ b) - μ (Y ⊓ b ⊓ b') < ε / 2 := lt_of_le_of_lt hbb hgap
+  have hbb'lt : μ (Y ⊓ b') - μ (Y ⊓ b ⊓ b') < ε / 2 := lt_of_le_of_lt hbb' hgap
+  have sup_diff_le :
+      ∀ {x y z : α}, μ (x ⊓ z) < ⊤ → μ (y ⊓ z) < ⊤ →
+        μ (x ⊔ y) - μ ((x ⊔ y) ⊓ z) ≤
+          (μ x - μ (x ⊓ z)) + (μ y - μ (y ⊓ z)) := by
+    intro x y z hxzfin hyzfin
+    have hxyzfin : μ (x ⊓ y ⊓ z) < ⊤ := lt_of_le_of_lt
+      (μ.mono (by simpa [inf_assoc] using (inf_le_inf_right z (inf_le_left : x ⊓ y ≤ x)))) hxzfin
+    have hxy_le : x ⊓ y ⊓ z ≤ x ⊓ y := by
+      simpa [inf_assoc] using (inf_le_left : (x ⊓ y) ⊓ z ≤ x ⊓ y)
+    have hxz_le : x ⊓ z ≤ x := inf_le_left
+    have hyz_le : y ⊓ z ≤ y := inf_le_left
+    have hmodz := μ.modular (x ⊓ z) (y ⊓ z)
+    have hjoin : (x ⊓ z) ⊔ (y ⊓ z) = (x ⊔ y) ⊓ z := by
+      simpa [inf_assoc, inf_left_comm, inf_comm] using (SigmaFrame.inf_sup_left z x y).symm
+    have hmeet : (x ⊓ z) ⊓ (y ⊓ z) = x ⊓ y ⊓ z := by
+      simp [inf_left_comm, inf_comm]
+    rw [hjoin, hmeet] at hmodz
+    rw [tsub_le_iff_right]
+    have hmain :
+        μ (x ⊓ y ⊓ z) + μ (x ⊔ y) ≤
+          μ (x ⊓ y ⊓ z) + (((μ x - μ (x ⊓ z)) + (μ y - μ (y ⊓ z))) + μ ((x ⊔ y) ⊓ z)) := by
+      calc
+        μ (x ⊓ y ⊓ z) + μ (x ⊔ y)
+            ≤ μ (x ⊓ y) + μ (x ⊔ y) := by
+                simpa [add_comm, add_left_comm, add_assoc] using
+                  add_le_add_left (μ.mono hxy_le) (μ (x ⊔ y))
+        _ = μ x + μ y := by rw [add_comm, μ.modular x y]
+        _ = ((μ x - μ (x ⊓ z)) + μ (x ⊓ z)) + ((μ y - μ (y ⊓ z)) + μ (y ⊓ z)) := by
+              rw [tsub_add_cancel_of_le (μ.mono hxz_le), tsub_add_cancel_of_le (μ.mono hyz_le)]
+        _ = (((μ x - μ (x ⊓ z)) + (μ y - μ (y ⊓ z))) + (μ (x ⊓ z) + μ (y ⊓ z))) := by
+              ac_rfl
+        _ = ((μ x - μ (x ⊓ z)) + (μ y - μ (y ⊓ z))) +
+              (μ ((x ⊔ y) ⊓ z) + μ (x ⊓ y ⊓ z)) := by rw [hmodz]
+        _ = μ (x ⊓ y ⊓ z) + (((μ x - μ (x ⊓ z)) + (μ y - μ (y ⊓ z))) + μ ((x ⊔ y) ⊓ z)) := by
+              ac_rfl
+    exact ENNReal.le_of_add_le_add_left hxyzfin.ne hmain
+  refine ⟨Y, hY, hYfin, ?_, ?_⟩
+  · have hYaZfin : μ ((Y ⊓ a) ⊓ (a' ⊔ b')) < ⊤ := lt_of_le_of_lt
+      (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+    have hYbZfin : μ ((Y ⊓ b) ⊓ (a' ⊔ b')) < ⊤ := lt_of_le_of_lt
+      (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+    have step :
+        μ ((Y ⊓ a) ⊔ (Y ⊓ b)) - μ (((Y ⊓ a) ⊔ (Y ⊓ b)) ⊓ (a' ⊔ b')) ≤
+          (μ (Y ⊓ a) - μ ((Y ⊓ a) ⊓ (a' ⊔ b'))) +
+            (μ (Y ⊓ b) - μ ((Y ⊓ b) ⊓ (a' ⊔ b'))) :=
+      sup_diff_le hYaZfin hYbZfin
+    calc
+      μ (Y ⊓ (a ⊔ b)) - μ (Y ⊓ (a ⊔ b) ⊓ (a' ⊔ b'))
+          = μ ((Y ⊓ a) ⊔ (Y ⊓ b)) - μ (((Y ⊓ a) ⊔ (Y ⊓ b)) ⊓ (a' ⊔ b')) := by
+              rw [SigmaFrame.inf_sup_left Y a b]
+      _ ≤ (μ (Y ⊓ a) - μ ((Y ⊓ a) ⊓ (a' ⊔ b'))) +
+            (μ (Y ⊓ b) - μ ((Y ⊓ b) ⊓ (a' ⊔ b'))) := step
+      _ ≤ (μ (Y ⊓ a) - μ (Y ⊓ a ⊓ a')) + (μ (Y ⊓ b) - μ (Y ⊓ b ⊓ b')) := by
+            gcongr
+            · exact μ.mono (by
+                simpa [inf_assoc, inf_left_comm, inf_comm] using
+                  (inf_le_inf_left (Y ⊓ a) le_sup_left : (Y ⊓ a) ⊓ a' ≤ (Y ⊓ a) ⊓ (a' ⊔ b')))
+            · exact μ.mono (by
+                simpa [inf_assoc, inf_left_comm, inf_comm] using
+                  (inf_le_inf_left (Y ⊓ b) le_sup_right : (Y ⊓ b) ⊓ b' ≤ (Y ⊓ b) ⊓ (a' ⊔ b')))
+      _ < ε / 2 + ε / 2 := ENNReal.add_lt_add haalt hbblt
+      _ = ε := ENNReal.add_halves ε
+  · have hYaZfin : μ ((Y ⊓ a') ⊓ (a ⊔ b)) < ⊤ := lt_of_le_of_lt
+      (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+    have hYbZfin : μ ((Y ⊓ b') ⊓ (a ⊔ b)) < ⊤ := lt_of_le_of_lt
+      (μ.mono (le_trans inf_le_left inf_le_left)) hYfin
+    have step :
+        μ ((Y ⊓ a') ⊔ (Y ⊓ b')) - μ (((Y ⊓ a') ⊔ (Y ⊓ b')) ⊓ (a ⊔ b)) ≤
+          (μ (Y ⊓ a') - μ ((Y ⊓ a') ⊓ (a ⊔ b))) +
+            (μ (Y ⊓ b') - μ ((Y ⊓ b') ⊓ (a ⊔ b))) :=
+      sup_diff_le hYaZfin hYbZfin
+    calc
+      μ (Y ⊓ (a' ⊔ b')) - μ (Y ⊓ (a ⊔ b) ⊓ (a' ⊔ b'))
+          = μ ((Y ⊓ a') ⊔ (Y ⊓ b')) - μ (((Y ⊓ a') ⊔ (Y ⊓ b')) ⊓ (a ⊔ b)) := by
+              rw [SigmaFrame.inf_sup_left Y a' b']
+              congr 1
+              simp [SigmaFrame.inf_sup_left, inf_left_comm, inf_comm, sup_left_comm, sup_assoc]
+      _ ≤ (μ (Y ⊓ a') - μ ((Y ⊓ a') ⊓ (a ⊔ b))) +
+            (μ (Y ⊓ b') - μ ((Y ⊓ b') ⊓ (a ⊔ b))) := step
+      _ ≤ (μ (Y ⊓ a') - μ (Y ⊓ a ⊓ a')) + (μ (Y ⊓ b') - μ (Y ⊓ b ⊓ b')) := by
+            gcongr
+            · exact μ.mono (by
+                simpa [inf_assoc, inf_left_comm, inf_comm] using
+                  (inf_le_inf_left (Y ⊓ a') le_sup_left : (Y ⊓ a') ⊓ a ≤ (Y ⊓ a') ⊓ (a ⊔ b)))
+            · exact μ.mono (by
+                simpa [inf_assoc, inf_left_comm, inf_comm] using
+                  (inf_le_inf_left (Y ⊓ b') le_sup_right : (Y ⊓ b') ⊓ b ≤ (Y ⊓ b') ⊓ (a ⊔ b)))
+      _ < ε / 2 + ε / 2 := ENNReal.add_lt_add haa'lt hbb'lt
+      _ = ε := ENNReal.add_halves ε
 
 /-! ### Congruence with σSup -/
 
@@ -182,7 +462,101 @@ theorem measureCongrRel_σSup_congr {μ : SigmaValuation α} {F : OpenFilter α}
     (hfin : outerFilter μ F < ⊤) {f g : ℕ → α}
     (h : ∀ i, measureCongrRel μ F (f i) (g i)) :
     measureCongrRel μ F (σSup f) (σSup g) := by
-  sorry
+  apply measureCongrRel_of_uniform hfin
+  intro W hW hWfin
+  let pf : ℕ → α := partialSup f
+  let pg : ℕ → α := partialSup g
+  have hpartial : ∀ n, measureCongrRel μ F (pf n) (pg n) := by
+    intro n
+    induction n with
+    | zero =>
+        simpa [pf, pg, partialSup_zero] using measureCongrRel_refl hfin (⊥ : α)
+    | succ n ih =>
+        simpa [pf, pg, partialSup_succ] using
+          measureCongrRel_sup_congr hfin (h n) ih
+  have hstable := stablySigmaContinuous_of_sigmaFrame μ
+  have hpfmono : Monotone pf := by simpa [pf] using partialSup_mono f
+  have hpgmono : Monotone pg := by simpa [pg] using partialSup_mono g
+  have hdiagmono : Monotone (fun n => pf n ⊓ pg n) := by
+    intro n m hnm
+    exact inf_le_inf (hpfmono hnm) (hpgmono hnm)
+  have hdiag :
+      σSup pf ⊓ σSup pg = σSup (fun n => pf n ⊓ pg n) := by
+    apply le_antisymm
+    · rw [SigmaFrame.σSup_inf_eq]
+      apply σSup_le
+      intro n
+      rw [SigmaFrame.inf_σSup_eq]
+      apply σSup_le
+      intro m
+      exact le_trans (inf_le_inf (hpfmono (Nat.le_max_left _ _)) (hpgmono (Nat.le_max_right _ _)))
+        (le_σSup (fun k => pf k ⊓ pg k) (max n m))
+    · apply σSup_le
+      intro n
+      exact inf_le_inf (le_σSup pf n) (le_σSup pg n)
+  have hμf : μ (W ⊓ σSup f) = ⨆ n, μ (W ⊓ pf n) := by
+    rw [σSup_eq_σSup_partialSup f]
+    simpa [pf] using hstable W pf hpfmono
+  have hμg : μ (W ⊓ σSup g) = ⨆ n, μ (W ⊓ pg n) := by
+    rw [σSup_eq_σSup_partialSup g]
+    simpa [pg] using hstable W pg hpgmono
+  have hμfg : μ (W ⊓ σSup f ⊓ σSup g) = ⨆ n, μ (W ⊓ pf n ⊓ pg n) := by
+    rw [σSup_eq_σSup_partialSup f, σSup_eq_σSup_partialSup g]
+    have hstableDiag := hstable W (fun n => pf n ⊓ pg n) hdiagmono
+    calc
+      μ (W ⊓ σSup (partialSup f) ⊓ σSup (partialSup g))
+          = μ (W ⊓ (σSup (partialSup f) ⊓ σSup (partialSup g))) := by
+              simp [inf_assoc]
+      _ = μ (W ⊓ σSup (fun n => pf n ⊓ pg n)) := by
+            rw [show σSup (partialSup f) ⊓ σSup (partialSup g) = σSup (fun n => pf n ⊓ pg n) by
+              simpa [pf, pg] using hdiag]
+      _ = ⨆ n, μ (W ⊓ pf n ⊓ pg n) := by
+            simpa [pf, pg, inf_assoc, inf_left_comm, inf_comm] using hstableDiag
+  constructor
+  · rw [hμf, hμfg]
+    rw [tsub_le_iff_right]
+    have hmono_c : Monotone (fun n => μ (W ⊓ pf n ⊓ pg n)) := by
+      intro n m hnm
+      exact μ.mono (by simpa [inf_assoc] using inf_le_inf_left W (hdiagmono hnm))
+    have hpoint : ∀ n, μ (W ⊓ pf n) ≤
+        (μ W - outerFilter μ F) + μ (W ⊓ pf n ⊓ pg n) := by
+      intro n
+      obtain ⟨hu, _⟩ := uniform_of_measureCongrRel (hpartial n) hW hWfin
+      simpa [pf, pg, inf_assoc, inf_left_comm, inf_comm] using
+        (tsub_le_iff_right.mp hu)
+    calc
+      ⨆ n, μ (W ⊓ pf n) ≤ ⨆ n, ((μ W - outerFilter μ F) + μ (W ⊓ pf n ⊓ pg n)) := by
+            apply _root_.iSup_le
+            intro n
+            exact le_iSup_of_le n (hpoint n)
+      _ = (μ W - outerFilter μ F) + ⨆ n, μ (W ⊓ pf n ⊓ pg n) := by
+            simpa using
+              (ENNReal.iSup_add_iSup_of_monotone
+                (f := fun _ : ℕ => μ W - outerFilter μ F)
+                (g := fun n => μ (W ⊓ pf n ⊓ pg n))
+                monotone_const hmono_c).symm
+  · rw [hμg, hμfg]
+    rw [tsub_le_iff_right]
+    have hmono_c : Monotone (fun n => μ (W ⊓ pf n ⊓ pg n)) := by
+      intro n m hnm
+      exact μ.mono (by simpa [inf_assoc] using inf_le_inf_left W (hdiagmono hnm))
+    have hpoint : ∀ n, μ (W ⊓ pg n) ≤
+        (μ W - outerFilter μ F) + μ (W ⊓ pf n ⊓ pg n) := by
+      intro n
+      obtain ⟨_, hv⟩ := uniform_of_measureCongrRel (hpartial n) hW hWfin
+      simpa [pf, pg, inf_assoc, inf_left_comm, inf_comm] using
+        (tsub_le_iff_right.mp hv)
+    calc
+      ⨆ n, μ (W ⊓ pg n) ≤ ⨆ n, ((μ W - outerFilter μ F) + μ (W ⊓ pf n ⊓ pg n)) := by
+            apply _root_.iSup_le
+            intro n
+            exact le_iSup_of_le n (hpoint n)
+      _ = (μ W - outerFilter μ F) + ⨆ n, μ (W ⊓ pf n ⊓ pg n) := by
+            simpa using
+              (ENNReal.iSup_add_iSup_of_monotone
+                (f := fun _ : ℕ => μ W - outerFilter μ F)
+                (g := fun n => μ (W ⊓ pf n ⊓ pg n))
+                monotone_const hmono_c).symm
 
 /-! ### The bundled σ-congruence -/
 
