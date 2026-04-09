@@ -207,19 +207,65 @@ noncomputable def restrictedMeasure (μ : SigmaValuation α)
     -- Y ⊔ ((openSub U) ⊓ (openSub V)) = (Y ⊔ openSub U) ⊓ (Y ⊔ openSub V) [sup_inf_left']
     -- Rearranging: (openSub U ⊓ Y) ⊔ (openSub V ⊓ Y) = (openSub U ⊔ openSub V) ⊓ Y
     have hsup : (openSub U ⊓ Y) ⊔ (openSub V ⊓ Y) = openSub (U ⊔ V) ⊓ Y := by
-      sorry
+      let f : ℕ → α := fun
+        | 0 => U
+        | _ + 1 => V
+      have hiSup_pair :
+          SigmaCongr.iSup (fun i => Y ⊓ openSub (f i)) =
+            (Y ⊓ openSub U) ⊔ (Y ⊓ openSub V) := by
+        ext a b
+        constructor
+        · intro h
+          exact ⟨h 0, h 1⟩
+        · intro h i
+          cases i with
+          | zero => exact h.1
+          | succ _ => exact h.2
+      have hσSup : SigmaCompleteLattice.σSup f = U ⊔ V := by
+        simpa [f] using (SigmaCompleteLattice.sup_eq_σSup U V).symm
+      calc
+        (openSub U ⊓ Y) ⊔ (openSub V ⊓ Y)
+            = (Y ⊓ openSub U) ⊔ (Y ⊓ openSub V) := by
+                rw [inf_comm (openSub U) Y, inf_comm (openSub V) Y]
+        _ = SigmaCongr.iSup (fun i => Y ⊓ openSub (f i)) := by
+              rw [hiSup_pair]
+        _ = Y ⊓ openSub (SigmaCompleteLattice.σSup f) := by
+              symm
+              exact inf_openSub_σSup Y f
+        _ = Y ⊓ openSub (U ⊔ V) := by rw [hσSup]
+        _ = openSub (U ⊔ V) ⊓ Y := by rw [inf_comm]
     -- (openSub U ⊓ Y) ⊓ (openSub V ⊓ Y) = (openSub U ⊓ openSub V) ⊓ Y
     --                                      = openSub (U ⊓ V) ⊓ Y
     have hinf : (openSub U ⊓ Y) ⊓ (openSub V ⊓ Y) = openSub (U ⊓ V) ⊓ Y := by
-      sorry
+      calc
+        (openSub U ⊓ Y) ⊓ (openSub V ⊓ Y)
+            = (openSub U ⊓ openSub V) ⊓ Y := by
+                grind [inf_assoc, inf_comm, inf_left_comm, inf_idem]
+        _ = openSub (U ⊓ V) ⊓ Y := by rw [openSub_inf]
     rw [← hsup, ← hinf]
     exact SigmaValuation.outerSub_modular μ hfit _ _
   σcontinuous' f hf := by
     show SigmaValuation.outerSub μ (relativeOpen Y (σSup f)) =
       ⨆ i, SigmaValuation.outerSub μ (relativeOpen Y (f i))
-    -- relativeOpen Y (σSup f) = openSub (σSup f) ⊓ Y
-    -- = iSup (openSub (f ·)) ⊓ Y  [openSub preserves σSup]
-    -- = iSup (openSub (f ·) ⊓ Y)  [Prop 3.10.2-like]
-    sorry
+    have hiSup_eq_σSup (Z : ℕ → SigmaCongr α) :
+        SigmaCongr.iSup Z = SigmaCompleteLattice.σSup Z := by
+      rw [SigmaCongr.iSup_eq_sSup]
+      rfl
+    have hmono : Monotone (fun i => Y ⊓ openSub (f i)) := by
+      intro i j hij
+      exact inf_le_inf_left Y (openSub_mono (hf hij))
+    calc
+      SigmaValuation.outerSub μ (relativeOpen Y (σSup f))
+          = SigmaValuation.outerSub μ (Y ⊓ openSub (σSup f)) := by
+              simp [relativeOpen, inf_comm]
+      _ = SigmaValuation.outerSub μ (SigmaCongr.iSup (fun i => Y ⊓ openSub (f i))) := by
+            rw [inf_openSub_σSup]
+      _ = SigmaValuation.outerSub μ (SigmaCompleteLattice.σSup (fun i => Y ⊓ openSub (f i))) := by
+            rw [hiSup_eq_σSup]
+      _ = ⨆ i, SigmaValuation.outerSub μ (Y ⊓ openSub (f i)) := by
+            exact SigmaValuation.outerSub_σcontinuous μ hmono
+      _ = ⨆ i, SigmaValuation.outerSub μ (relativeOpen Y (f i)) := by
+            congr with i
+            simp [relativeOpen, inf_comm]
 
 end SigmaCongr
