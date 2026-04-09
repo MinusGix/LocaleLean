@@ -7,3 +7,4 @@ import LocaleLean.OpenFilter
 import LocaleLean.Measure.OuterMeasure
 import LocaleLean.Measure.MeasureCongr
 import LocaleLean.Random
+import LocaleLean.SublocaleOfSublocale

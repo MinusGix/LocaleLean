@@ -1,0 +1,115 @@
+/-
+Copyright (c) 2026 LocaleLean contributors. All rights reserved.
+Released under Apache 2.0 license.
+-/
+import LocaleLean.SigmaSublocale
+
+/-!
+# Sublocales of sublocales (MRS Proposition 3.12)
+
+For a σ-sublocale `Y` of `X`, the lattice `S(Y)` of σ-sublocales of `Y` is
+isomorphic to the down-set `{Z ∈ S(X) | Z ≤ Y}`.
+
+## Main results
+
+* `relativeOpen` — the open sublocale of `Y` at `U`: `openSub U ⊓ Y`
+* `relativeOpen_congr` — depends only on the `Y`-class of `U` (Prop 3.12.1)
+* Down-set closure: `sup_le_of_le`, `inf_le_of_le`, `sInf_le_of_all_le`
+
+## References
+
+* [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], Proposition 3.12
+-/
+
+universe u
+
+open SigmaCompleteLattice SigmaCongr
+
+namespace SigmaCongr
+
+variable {α : Type u} [SigmaFrame α]
+
+/-! ### Relative opens (Prop 3.12.1) -/
+
+/-- The open sublocale of `Y` determined by `U`: `openSub U ⊓ Y`. -/
+def relativeOpen (Y : SigmaCongr α) (U : α) : SigmaCongr α := openSub U ⊓ Y
+
+theorem relativeOpen_le (Y : SigmaCongr α) (U : α) : relativeOpen Y U ≤ Y :=
+  inf_le_right
+
+/-- The relative open only depends on the `Y`-class of `U`. -/
+theorem relativeOpen_congr (Y : SigmaCongr α) {U V : α} (h : U ≡ V [σmod Y]) :
+    relativeOpen Y U = relativeOpen Y V := by
+  ext a b; simp only [relativeOpen, openSub_inf_rel]
+  constructor
+  · intro hab
+    exact Y.trans (Y.trans (Y.inf_congr (Y.refl a) (Y.symm h)) hab)
+      (Y.inf_congr (Y.refl b) h)
+  · intro hab
+    exact Y.trans (Y.trans (Y.inf_congr (Y.refl a) h) hab)
+      (Y.inf_congr (Y.refl b) (Y.symm h))
+
+@[simp] theorem relativeOpen_top (Y : SigmaCongr α) :
+    relativeOpen Y ⊤ = Y := by
+  change openSub ⊤ ⊓ Y = Y; rw [openSub_top, top_inf_eq]
+
+@[simp] theorem relativeOpen_bot (Y : SigmaCongr α) :
+    relativeOpen Y ⊥ = ⊥ := by
+  change openSub ⊥ ⊓ Y = ⊥; rw [openSub_bot, bot_inf_eq]
+
+/-- `relativeOpen Y` is monotone. -/
+theorem relativeOpen_mono (Y : SigmaCongr α) {U V : α} (h : U ≤ V) :
+    relativeOpen Y U ≤ relativeOpen Y V :=
+  inf_le_inf_right Y (openSub_mono h)
+
+/-! ### Down-set closure (Prop 3.12.2) -/
+
+/-- `{Z | Z ≤ Y}` is closed under `⊔`. -/
+theorem sup_le_of_le {Y Z₁ Z₂ : SigmaCongr α} (h₁ : Z₁ ≤ Y) (h₂ : Z₂ ≤ Y) :
+    Z₁ ⊔ Z₂ ≤ Y :=
+  sup_le h₁ h₂
+
+/-- `{Z | Z ≤ Y}` is closed under `⊓`. -/
+theorem inf_le_of_le {Y Z₁ Z₂ : SigmaCongr α} (h₁ : Z₁ ≤ Y) (_h₂ : Z₂ ≤ Y) :
+    Z₁ ⊓ Z₂ ≤ Y :=
+  le_trans inf_le_left h₁
+
+/-- `{Z | Z ≤ Y}` is closed under `sSup`. -/
+theorem sSup_le_of_all_le {Y : SigmaCongr α} {S : Set (SigmaCongr α)}
+    (h : ∀ Z ∈ S, Z ≤ Y) :
+    SupSet.sSup S ≤ Y :=
+  sSup_le fun Z hZ => h Z hZ
+
+/-- `{Z | Z ≤ Y}` is closed under nonempty `sInf`. -/
+theorem sInf_le_of_all_le {Y : SigmaCongr α} {S : Set (SigmaCongr α)}
+    (hne : S.Nonempty) (h : ∀ Z ∈ S, Z ≤ Y) :
+    InfSet.sInf S ≤ Y := by
+  obtain ⟨Z, hZ⟩ := hne
+  exact le_trans (SigmaCongr.sInf_le hZ) (h Z hZ)
+
+/-! ### Relative open sublocales characterize the quotient frame O(Y) -/
+
+/-- The relative open is injective on Y-classes: if `openSub U ⊓ Y = openSub V ⊓ Y`,
+then `U ≡ V [σmod Y]`. Together with `relativeOpen_congr`, this shows the map
+`[U]_Y ↦ openSub U ⊓ Y` is an injection from `O(Y)` into `S(X)`. -/
+theorem relativeOpen_injective (Y : SigmaCongr α) {U V : α}
+    (h : relativeOpen Y U = relativeOpen Y V) : U ≡ V [σmod Y] := by
+  -- Take a = ⊤, b = U in the equality of congruences
+  have hUU : (relativeOpen Y U).rel ⊤ U := by
+    rw [relativeOpen, openSub_inf_rel, top_inf_eq, inf_idem]; exact Y.refl U
+  rw [h] at hUU
+  -- (openSub V ⊓ Y).rel ⊤ U means ⊤ ⊓ V ≡ U ⊓ V [σmod Y], i.e., V ≡ U ⊓ V [σmod Y]
+  rw [relativeOpen, openSub_inf_rel] at hUU
+  simp only [top_inf_eq] at hUU
+  -- Similarly, take a = ⊤, b = V in the other direction
+  have hVV : (relativeOpen Y V).rel ⊤ V := by
+    rw [relativeOpen, openSub_inf_rel, top_inf_eq, inf_idem]; exact Y.refl V
+  rw [← h] at hVV
+  rw [relativeOpen, openSub_inf_rel] at hVV
+  simp only [top_inf_eq] at hVV
+  -- hUU : V ≡ U ⊓ V [σmod Y], hVV : U ≡ V ⊓ U [σmod Y]
+  -- So U ≡ V ⊓ U = U ⊓ V ≡ V⁻¹ ≡ V [σmod Y]
+  have : V ⊓ U = U ⊓ V := by grind
+  exact Y.trans (this ▸ hVV) (Y.symm hUU)
+
+end SigmaCongr
