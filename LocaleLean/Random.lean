@@ -119,12 +119,98 @@ theorem ran_eq_sInf_openSub (hfit : SigmaCongr.IsFitted α) :
         _ = μ W := outerSub_openSub μ W)
     exact SigmaCongr.sInf_le ⟨W, this, rfl⟩
 
+/-! ### The full-measure filter F_M -/
+
+/-- The filter `F_M = {W ∈ O(X) | μ(W) = μ(⊤)}` of full-measure opens. -/
+def fullMeasureFilter : OpenFilter α where
+  mem W := μ W = μ ⊤
+  top_mem' := rfl
+  upward' {U V} hU hle := le_antisymm (μ.le_map_top V)
+    (hU ▸ μ.mono hle)
+  inf_mem' {U V} hU hV := by
+    apply le_antisymm (μ.le_map_top _)
+    have hmod := μ.modular U V
+    rw [hU, hV] at hmod
+    -- hmod : μ ⊤ + μ ⊤ = μ (U ⊔ V) + μ (U ⊓ V)
+    -- μ(U ⊔ V) ≤ μ ⊤, so μ(U ⊓ V) ≥ μ ⊤
+    by_contra h; push_neg at h
+    have hlt : μ (U ⊓ V) < μ ⊤ := h
+    have hle_sup : μ (U ⊔ V) ≤ μ ⊤ := μ.le_map_top _
+    have hne : μ (U ⊔ V) ≠ ⊤ :=
+      ne_top_of_le_ne_top IsFiniteValuation.measure_top_lt_top hle_sup
+    exact lt_irrefl (μ ⊤ + μ ⊤) (calc
+      μ ⊤ + μ ⊤ = μ (U ⊔ V) + μ (U ⊓ V) := hmod
+      _ < μ ⊤ + μ ⊤ := ENNReal.add_lt_add_of_le_of_lt hne hle_sup hlt)
+
+/-- `outerFilter μ F_M = μ(⊤)`: the outer measure of the full-measure filter is M. -/
+theorem outerFilter_fullMeasureFilter :
+    outerFilter μ (fullMeasureFilter μ) = μ ⊤ := by
+  apply le_antisymm
+  · exact outerFilter_le_of_mem (show (fullMeasureFilter μ).mem ⊤ from rfl)
+  · apply _root_.le_iInf; intro W; apply _root_.le_iInf
+    intro (hW : μ W = μ ⊤); exact hW.symm.le
+
+theorem fullMeasureFilter_lt_top :
+    outerFilter μ (fullMeasureFilter μ) < ⊤ := by
+  rw [outerFilter_fullMeasureFilter]; exact measure_lt_top μ ⊤
+
+/-- `Ran(μ) = r(F_M)`: the random sublocale equals the measure-induced congruence
+of the full-measure filter. -/
+theorem ran_eq_measureCongr (hfit : SigmaCongr.IsFitted α) :
+    ran μ = measureCongr μ (fullMeasureFilter μ) (fullMeasureFilter_lt_top μ) := by
+  apply le_antisymm
+  · exact SigmaCongr.sInf_le (show outerSub μ (measureCongr μ _ _) = μ ⊤ by
+      rw [outerSub_measureCongr, outerFilter_fullMeasureFilter])
+  · calc measureCongr μ _ _
+        ≤ filterMeet (fullMeasureFilter μ) := measureCongr_le_filterMeet μ _
+      _ = ran μ := by
+          rw [ran_eq_sInf_openSub μ hfit]
+          apply le_antisymm
+          · apply SigmaCongr.le_sInf; intro Y hY
+            obtain ⟨W, hW, rfl⟩ := hY
+            exact filterMeet_le_openSub hW
+          · apply le_filterMeet; intro W hW
+            exact SigmaCongr.sInf_le ⟨W, hW, rfl⟩
+
 /-! ### Prop 6.1: congruence characterization -/
 
-/-- **Prop 6.1**: `U =_{Ran(μ)} V ↔ μ(U) = μ(U ⊓ V) ∧ μ(V) = μ(U ⊓ V)`. -/
+/-- **Prop 6.1**: `U =_{Ran(μ)} V ↔ μ(U) = μ(U ⊓ V) ∧ μ(V) = μ(U ⊓ V)`.
+
+Proof: Ran(μ) = r(F_M) where F_M = {W | μ(W) = M}. By Lemma 5.4, for any W ∈ F_M
+with μ(W) = M < ∞: μ(W ⊓ U) - μ(W ⊓ U ⊓ V) ≤ μ(W) - μ°(F_M) = M - M = 0.
+Taking W = ⊤: μ(U) - μ(U ⊓ V) = 0, so μ(U) = μ(U ⊓ V). Similarly μ(V) = μ(U ⊓ V). -/
 theorem ran_rel_iff (hfit : SigmaCongr.IsFitted α) (U V : α) :
     (ran μ).rel U V ↔ (μ U = μ (U ⊓ V) ∧ μ V = μ (U ⊓ V)) := by
-  sorry
+  rw [ran_eq_measureCongr μ hfit]
+  constructor
+  · intro hrel
+    have hW : (fullMeasureFilter μ).mem ⊤ := rfl
+    obtain ⟨h₁, h₂⟩ := uniform_of_measureCongrRel hrel hW (measure_lt_top μ ⊤)
+    rw [outerFilter_fullMeasureFilter, tsub_self] at h₁ h₂
+    simp only [top_inf_eq] at h₁ h₂
+    -- h₁ : μ U - μ (U ⊓ V) ≤ 0, so μ U ≤ μ (U ⊓ V)
+    constructor
+    · exact le_antisymm (tsub_eq_zero_iff_le.mp (le_zero_iff.mp h₁)) (μ.mono inf_le_left)
+    · have h₂' : μ V - μ (V ⊓ U) ≤ 0 := by rwa [show V ⊓ U = U ⊓ V from by grind]
+      rw [show U ⊓ V = V ⊓ U from by grind]
+      exact le_antisymm (tsub_eq_zero_iff_le.mp (le_zero_iff.mp h₂')) (μ.mono inf_le_left)
+  · intro ⟨hU, hV⟩
+    apply measureCongrRel_of_uniform (fullMeasureFilter_lt_top μ)
+    intro W hW hWfin
+    rw [outerFilter_fullMeasureFilter, show μ W = μ ⊤ from hW, tsub_self]
+    -- Both components: μ(W ⊓ ?) - μ(W ⊓ ? ⊓ ?) ≤ μ(?) - μ(? ⊓ ?) = 0
+    have hfin_uv : μ (U ⊓ V) < ⊤ := measure_lt_top μ _
+    refine ⟨?_, ?_⟩
+    · -- Lemma 2.5: μ(W ⊓ U) - μ(W ⊓ U ⊓ V) ≤ μ(U) - μ(U ⊓ V) = 0
+      have h := μ.modular_sub (x := W) (y := U) (y' := U ⊓ V) inf_le_left hfin_uv
+      rw [show W ⊓ (U ⊓ V) = W ⊓ U ⊓ V from by grind] at h
+      rw [hU, tsub_self] at h; exact h
+    · -- Lemma 2.5: μ(W ⊓ V) - μ(W ⊓ V ⊓ U) ≤ μ(V) - μ(V ⊓ U) = 0
+      have h := μ.modular_sub (x := W) (y := V) (y' := V ⊓ U) inf_le_left
+        (by rw [show V ⊓ U = U ⊓ V from by grind]; exact hfin_uv)
+      rw [show W ⊓ (V ⊓ U) = W ⊓ U ⊓ V from by grind,
+          show V ⊓ U = U ⊓ V from by grind] at h
+      rw [hV, tsub_self] at h; exact h
 
 /-! ### Prop 6.3 + Def 6.4 -/
 
@@ -134,7 +220,29 @@ def IsFaithful : Prop := ∀ U V : α, U ≤ V → μ U = μ V → U = V
 /-- **Prop 6.3**: `Ran(μ) = ⊤ ↔ μ is faithful`. -/
 theorem ran_eq_top_iff (hfit : SigmaCongr.IsFitted α) :
     ran μ = ⊤ ↔ IsFaithful μ := by
-  sorry
+  constructor
+  · -- →: Ran(μ) = ⊤ → faithful
+    intro hran U V hle hμ
+    -- U ≤ V and μ(U) = μ(V). Then μ(U) = μ(U ⊓ V) = μ(V) since U ⊓ V = U.
+    have : (ran μ).rel U V := by
+      rw [ran_rel_iff μ hfit]
+      rw [inf_eq_left.mpr hle]; exact ⟨rfl, hμ.symm⟩
+    -- Ran(μ) = ⊤ means (⊤ : SigmaCongr).rel U V, i.e., U = V
+    rwa [hran] at this
+  · -- ←: faithful → Ran(μ) = ⊤
+    intro hfaith
+    -- Need: ⊤ ≤ Ran(μ), i.e., (ran μ).rel U V → (⊤ : SigmaCongr).rel U V (= U = V)
+    -- By Prop 6.1: (ran μ).rel U V → μ(U) = μ(U ⊓ V) = μ(V)
+    -- Since U ⊓ V ≤ U and μ(U ⊓ V) = μ(U): faithfulness gives U ⊓ V = U, so U ≤ V.
+    -- Similarly V ≤ U. So U = V.
+    apply le_antisymm le_top
+    intro U V hrel
+    rw [ran_rel_iff μ hfit] at hrel
+    -- hrel.1 : μ U = μ (U ⊓ V), hrel.2 : μ V = μ (U ⊓ V)
+    have hUV : U ⊓ V = U := hfaith _ _ inf_le_left hrel.1.symm
+    have hVU : V ⊓ U = V := hfaith _ _ inf_le_left
+      (show μ (V ⊓ U) = μ V by rw [show V ⊓ U = U ⊓ V from by grind]; exact hrel.2.symm)
+    exact le_antisymm (hUV ▸ inf_le_right) (hVU ▸ inf_le_right)
 
 /-- X is *random* (Def 6.4) if `Ran(μ) = ⊤`. -/
 def IsRandom : Prop := ran μ = ⊤
