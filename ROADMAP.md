@@ -205,9 +205,13 @@ The technical heart of the paper.
 - **Prop 3.12**: `S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}` — sublocales of sublocales.
   Relative opens, down-set closure, fittedness characterization, Corollary 1.
 
+**IN PROGRESS:**
+- **Prop 3.11**: `pullback f Z = sInf {openSub (f U) | Z ≤ openSub U}`.
+  Done: definition, `pullback_openSub`, mono, ⊤/⊥, easy directions of ⊔/sInf.
+  2 sorrys: hard direction of ⊔-preservation (needs coframe law over arbitrary sInf),
+  hard direction of sInf-preservation.
+
 **OPEN (in priority order for extensions):**
-- **Prop 3.11**: inverse image on sublocales for σ-continuous `f : X → Y`.
-  `f⁻¹ : S(Y) → S(X)` preserving arbitrary meets and finite joins.
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
 - **Prop 2.4**: σ-complete boolean algebra ↔ countably additive (routine, deferred).
 - **Regular** (Def 3.14): implies fitted.
