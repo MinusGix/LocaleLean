@@ -867,4 +867,22 @@ theorem closedSub_sup (W₁ W₂ : α) :
   change _ ⊔ (W₁ ⊔ W₂) = _ ⊔ (W₁ ⊔ W₂) ↔ (_ ⊔ W₁) ⊔ W₂ = (_ ⊔ W₁) ⊔ W₂
   simp [sup_assoc]
 
+/-! ### Complementarity equalities -/
+
+/-- **Prop 3.9.1**: `openSub W ⊔ closedSub W = ⊤`. -/
+theorem openSub_sup_closedSub (W : α) : openSub W ⊔ closedSub W = ⊤ :=
+  le_antisymm le_top (top_le_openSub_sup_closedSub W)
+
+/-- **Prop 3.9.1**: `openSub W ⊓ closedSub W = ⊥`. -/
+theorem openSub_inf_closedSub_eq_bot (W : α) : openSub W ⊓ closedSub W = ⊥ :=
+  le_antisymm
+    (fun a b _ => openSub_inf_closedSub W _ inf_le_left inf_le_right a b)
+    bot_le
+
+/-- When `W' ≤ W`, `openSub W ⊔ closedSub W' = ⊤`. -/
+theorem openSub_sup_closedSub_of_le {W W' : α} (h : W' ≤ W) :
+    openSub W ⊔ closedSub W' = ⊤ :=
+  le_antisymm le_top
+    (le_trans (top_le_openSub_sup_closedSub W) (sup_le_sup_left (closedSub_anti h) _))
+
 end SigmaCongr

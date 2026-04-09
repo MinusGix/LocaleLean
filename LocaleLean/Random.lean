@@ -249,25 +249,6 @@ def IsRandom : Prop := ran μ = ⊤
 
 /-! ### Prop 6.2: null symmetric difference characterization -/
 
-/-- Complementarity: `openSub W ⊔ closedSub W = ⊤`. -/
-private theorem openSub_sup_closedSub_eq (W : α) :
-    openSub W ⊔ closedSub W = ⊤ :=
-  le_antisymm le_top (SigmaCongr.top_le_openSub_sup_closedSub W)
-
-/-- Complementarity: `openSub W ⊓ closedSub W = ⊥`. -/
-private theorem openSub_inf_closedSub_eq (W : α) :
-    openSub W ⊓ closedSub W = ⊥ :=
-  le_antisymm
-    (fun a b _ => SigmaCongr.openSub_inf_closedSub W _ inf_le_left inf_le_right a b)
-    bot_le
-
-/-- When `W' ≤ W`, `openSub W ⊔ closedSub W' = ⊤` (closed gets bigger). -/
-private theorem openSub_sup_closedSub_of_le {W W' : α} (h : W' ≤ W) :
-    openSub W ⊔ closedSub W' = ⊤ :=
-  le_antisymm le_top
-    (le_trans (SigmaCongr.top_le_openSub_sup_closedSub W)
-      (sup_le_sup_left (SigmaCongr.closedSub_anti h) _))
-
 /-- The "symmetric difference sublocale" `openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)` has
 outer measure `μ(U ⊔ V) - μ(U ⊓ V)`.
 
@@ -278,12 +259,12 @@ theorem outerSub_openSub_inf_closedSub (hfit : SigmaCongr.IsFitted α) (U V : α
       outerSub μ (openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)) := by
   -- eq1: from modularity of μ* on (openSub(U⊔V), closedSub(U⊓V))
   have eq1 := outerSub_modular μ hfit (openSub (U ⊔ V)) (closedSub (U ⊓ V))
-  rw [openSub_sup_closedSub_of_le (inf_le_sup : U ⊓ V ≤ U ⊔ V),
+  rw [SigmaCongr.openSub_sup_closedSub_of_le (inf_le_sup : U ⊓ V ≤ U ⊔ V),
       outerSub_top, outerSub_openSub] at eq1
   -- eq1 : μ(U⊔V) + outerSub(closedSub(U⊓V)) = μ(⊤) + outerSub(symm_diff)
   -- eq2: from modularity of μ* on (openSub(U⊓V), closedSub(U⊓V))
   have eq2 := outerSub_modular μ hfit (openSub (U ⊓ V)) (closedSub (U ⊓ V))
-  rw [openSub_sup_closedSub_eq, openSub_inf_closedSub_eq,
+  rw [SigmaCongr.openSub_sup_closedSub, SigmaCongr.openSub_inf_closedSub_eq_bot,
       outerSub_top, outerSub_bot, outerSub_openSub] at eq2
   -- eq2 : μ(U⊓V) + outerSub(closedSub(U⊓V)) = μ(⊤) + 0
   rw [add_zero] at eq2

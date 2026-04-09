@@ -712,6 +712,17 @@ theorem outerSub_σcontinuous (μ : SigmaValuation α) {Y : ℕ → SigmaCongr �
   rw [this]
   exact outerFilter_σcontinuous μ hNmono
 
+/-- `μ*(closedSub W) = μ(⊤) - μ(W)`. From complementarity and modularity. -/
+theorem outerSub_closedSub (μ : SigmaValuation α) [IsFiniteValuation μ]
+    (hfit : SigmaCongr.IsFitted α) (W : α) :
+    outerSub μ (closedSub W) = μ ⊤ - μ W := by
+  have hmod := outerSub_modular μ hfit (openSub W) (closedSub W)
+  rw [SigmaCongr.openSub_sup_closedSub, SigmaCongr.openSub_inf_closedSub_eq_bot,
+      outerSub_top, outerSub_bot, outerSub_openSub, add_zero] at hmod
+  -- hmod : μ W + outerSub μ (closedSub W) = μ ⊤
+  exact WithTop.add_left_cancel (ne_top_of_lt (measure_lt_top μ W))
+    (hmod.trans (add_tsub_cancel_of_le (μ.le_map_top W)).symm)
+
 /-- **Theorem 1**: On a fitted σ-locale, the outer measure `μ*` is a σ-valuation
 on `S(X)`. -/
 noncomputable def outerSubValuation (μ : SigmaValuation α)
