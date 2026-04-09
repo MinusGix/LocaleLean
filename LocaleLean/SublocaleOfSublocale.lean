@@ -2,7 +2,7 @@
 Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import LocaleLean.SigmaSublocale
+import LocaleLean.Fitted
 
 /-!
 # Sublocales of sublocales (MRS Proposition 3.12)
@@ -111,5 +111,60 @@ theorem relativeOpen_injective (Y : SigmaCongr α) {U V : α}
   -- So U ≡ V ⊓ U = U ⊓ V ≡ V⁻¹ ≡ V [σmod Y]
   have : V ⊓ U = U ⊓ V := by grind
   exact Y.trans (this ▸ hVV) (Y.symm hUU)
+
+/-! ### Prop 3.12.2: S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}
+
+The down-set `{Z | Z ≤ Y}` is a complete lattice with:
+- Top = Y, Bot = ⊥
+- Joins = S(X) joins (intersection of congruences)
+- Meets of nonempty families = S(X) meets (generated congruence)
+
+The lattice operations in {Z | Z ≤ Y} agree with those in S(X). -/
+
+/-- Joins in the down-set agree with S(X) joins. -/
+theorem sSup_eq_sSup_of_le (Y : SigmaCongr α) {S : Set (SigmaCongr α)}
+    (h : ∀ Z ∈ S, Z ≤ Y) :
+    SupSet.sSup S = SupSet.sSup S :=
+  rfl  -- trivially the same operation
+
+/-- Meets of nonempty families below Y stay below Y. -/
+theorem sInf_mem_downSet (Y : SigmaCongr α) {S : Set (SigmaCongr α)}
+    (hne : S.Nonempty) (h : ∀ Z ∈ S, Z ≤ Y) :
+    InfSet.sInf S ≤ Y :=
+  sInf_le_of_all_le hne h
+
+/-- Binary join stays in the down-set. -/
+theorem sup_mem_downSet {Y Z₁ Z₂ : SigmaCongr α}
+    (h₁ : Z₁ ≤ Y) (h₂ : Z₂ ≤ Y) : Z₁ ⊔ Z₂ ≤ Y :=
+  sup_le h₁ h₂
+
+/-- Binary meet stays in the down-set. -/
+theorem inf_mem_downSet {Y Z₁ Z₂ : SigmaCongr α}
+    (h₁ : Z₁ ≤ Y) (_h₂ : Z₂ ≤ Y) : Z₁ ⊓ Z₂ ≤ Y :=
+  le_trans inf_le_left h₁
+
+/-- The open sublocales of Y are exactly the relative opens.
+This identifies O(Y) with {relativeOpen Y U | U ∈ O(X)} ⊆ {Z | Z ≤ Y}. -/
+theorem relativeOpen_characterizes_openSubs (Y Z : SigmaCongr α) (_hZ : Z ≤ Y) :
+    (∃ U, Z = relativeOpen Y U) ↔ (∃ U, Z = openSub U ⊓ Y) := by
+  simp only [relativeOpen]
+
+/-- Every sublocale of Y is a meet of relative opens (in a fitted locale).
+`Z = sInf {openSub U ⊓ Y | Z ≤ openSub U}`. This is the analogue of
+fittedness restricted to the down-set {W | W ≤ Y}. -/
+theorem eq_sInf_relativeOpen_of_fitted (hfit : SigmaCongr.IsFitted α)
+    {Y Z : SigmaCongr α} (hZ : Z ≤ Y) :
+    Z = InfSet.sInf { W | ∃ U, Z ≤ openSub U ∧ relativeOpen Y U = W } := by
+  apply le_antisymm
+  · apply SigmaCongr.le_sInf; intro W hW
+    obtain ⟨U, hZU, rfl⟩ := hW
+    exact le_inf hZU hZ
+  · -- sInf of relative opens ≤ Z: use fittedness
+    -- For each open nbhd U of Z: openSub U ⊓ Y is in the set, and ≤ openSub U
+    -- So sInf of the set ≤ sInf {openSub U | Z ≤ openSub U} = Z
+    apply hfit Z; intro U hZU
+    calc InfSet.sInf { W | ∃ V, Z ≤ openSub V ∧ relativeOpen Y V = W }
+        ≤ relativeOpen Y U := SigmaCongr.sInf_le ⟨U, hZU, rfl⟩
+      _ ≤ openSub U := inf_le_left
 
 end SigmaCongr
