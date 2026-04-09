@@ -410,6 +410,13 @@ theorem filterMeet_iInf {ι : Sort*} (F : ι → OpenFilter α) :
     filterMeet (⨅ i, F i) = ⨅ i, filterMeet (F i) :=
   neighFilterGC.u_iInf
 
+/-- `filterMeet` preserves binary meets. -/
+theorem filterMeet_inf (F G : OpenFilter α) :
+    filterMeet (F ⊓ G) = filterMeet F ⊓ filterMeet G := by
+  have h := filterMeet_iInf (fun b : Bool => bif b then F else G)
+  simp only [iInf_bool_eq] at h
+  exact h
+
 /-- `neighFilter` preserves arbitrary joins. -/
 theorem neighFilter_sSup (S : Set (SigmaCongr α)) :
     neighFilter (SupSet.sSup S) = ⨆ Y ∈ S, neighFilter Y :=

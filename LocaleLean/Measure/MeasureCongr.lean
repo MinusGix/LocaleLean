@@ -625,4 +625,102 @@ theorem outerSub_measureCongr (μ : SigmaValuation α)
       _ ≤ μ (W ⊓ V) + ↑ε := by gcongr
       _ ≤ μ V + ↑ε := by gcongr; exact μ.mono inf_le_right
 
+/-! ### Prop 5.6.2: μ*(⋂F) = μ°(F) -/
+
+/-- **Prop 5.6.2**: `μ*(⋂F) = μ°(F)` for finite-measure F.
+Note: this does NOT require fittedness.
+- ≤: `⋂F ≤ openSub W` for W ∈ F, so `outerSub μ (⋂F) ≤ outerFilter μ F`.
+- ≥: `r(F) ≤ ⋂F` and `μ*(r(F)) = μ°(F)`, so `μ°(F) ≤ μ*(⋂F)`. -/
+theorem outerSub_filterMeet (μ : SigmaValuation α)
+    {F : OpenFilter α} (hfin : outerFilter μ F < ⊤) :
+    outerSub μ (filterMeet F) = outerFilter μ F := by
+  apply le_antisymm
+  · -- outerSub μ (⋂F) = outerFilter μ (N(⋂F)) ≤ outerFilter μ F
+    exact outerFilter_mono μ (neighFilter_le_neighFilter_filterMeet F)
+  · -- μ°(F) = μ*(r(F)) ≤ μ*(⋂F) by monotonicity of outerSub
+    rw [← outerSub_measureCongr μ hfin]
+    exact outerSub_mono μ (measureCongr_le_filterMeet μ hfin)
+
+/-! ### Theorem 1: μ* is a measure on S(X) for fitted X -/
+
+/-- **Theorem 1** (modularity): For fitted X,
+`outerSub μ Y + outerSub μ Z = outerSub μ (Y ⊔ Z) + outerSub μ (Y ⊓ Z)`. -/
+theorem outerSub_modular (μ : SigmaValuation α) (hfit : SigmaCongr.IsFitted α)
+    (Y Z : SigmaCongr α) :
+    outerSub μ Y + outerSub μ Z = outerSub μ (Y ⊔ Z) + outerSub μ (Y ⊓ Z) := by
+  -- If either is ∞, both sides are ∞ (since Y ⊔ Z ≤ Y ≤ Y ⊓ Z)
+  by_cases hY : outerSub μ Y = ⊤
+  · -- Y ≤ Y ⊔ Z, so μ*(Y ⊔ Z) = ⊤
+    have h1 : outerSub μ (Y ⊔ Z) = ⊤ :=
+      top_le_iff.mp (hY ▸ outerSub_mono μ le_sup_left)
+    simp [hY, h1]
+  by_cases hZ : outerSub μ Z = ⊤
+  · have h1 : outerSub μ (Y ⊔ Z) = ⊤ :=
+      top_le_iff.mp (hZ ▸ outerSub_mono μ le_sup_right)
+    simp [hZ, h1]
+  -- Both finite. Use the chain:
+  -- μ*(Y) + μ*(Z) = μ°(N(Y)) + μ°(N(Z))
+  --              = μ°(N(Y) ⊔ N(Z)) + μ°(N(Y) ⊓ N(Z))     [Prop 5.2]
+  --              = μ°(N(Y ⊔ Z)) + μ°(N(Y) ⊓ N(Z))         [N preserves ⊔]
+  --              = μ*(Y ⊔ Z) + μ°(N(Y) ⊓ N(Z))
+  -- And μ°(N(Y) ⊓ N(Z)) = μ*(⋂(N(Y) ⊓ N(Z)))              [Prop 5.6.2]
+  --                       = μ*(⋂N(Y) ⊓ ⋂N(Z))              [⋂ preserves ⊓]
+  --                       = μ*(Y ⊓ Z)                        [fitted]
+  have hYfin : outerSub μ Y < ⊤ := lt_top_iff_ne_top.mpr hY
+  -- Modularity of μ° (Prop 5.2)
+  have step1 := outerFilter_modular μ (neighFilter Y) (neighFilter Z)
+  -- step1 : outerFilter(N(Y)) + outerFilter(N(Z)) = outerFilter(N(Y) ⊔ N(Z)) + outerFilter(N(Y) ⊓ N(Z))
+  -- N preserves ⊔: N(Y ⊔ Z) = N(Y) ⊔ N(Z)
+  rw [← neighFilter_sup] at step1
+  -- step1 : ... = outerFilter(N(Y ⊔ Z)) + outerFilter(N(Y) ⊓ N(Z))
+  -- outerFilter(N(Y) ⊓ N(Z)) = outerSub(Y ⊓ Z) via Prop 5.6.2 + ⋂ preserves ⊓ + fitted
+  have hfin_inf : outerFilter μ (neighFilter Y ⊓ neighFilter Z) < ⊤ :=
+    lt_of_le_of_lt (outerFilter_mono μ inf_le_left) hYfin
+  have step2 : outerFilter μ (neighFilter Y ⊓ neighFilter Z) = outerSub μ (Y ⊓ Z) := by
+    rw [← outerSub_filterMeet μ hfin_inf, filterMeet_inf,
+        SigmaCongr.filterMeet_neighFilter hfit Y,
+        SigmaCongr.filterMeet_neighFilter hfit Z]
+  exact step2 ▸ step1
+
+/-- **Theorem 1** (σ-continuity): For ascending `Y`,
+`outerSub μ (σSup Y) = ⨆ i, outerSub μ (Y i)`. -/
+theorem outerSub_σcontinuous (μ : SigmaValuation α) {Y : ℕ → SigmaCongr α}
+    (hY : Monotone Y) :
+    outerSub μ (SigmaCompleteLattice.σSup Y) = ⨆ i, outerSub μ (Y i) := by
+  -- outerSub μ (σSup Y) = outerFilter μ (N(σSup Y))
+  --                      = outerFilter μ (σSup (N ∘ Y))    [N preserves σSup]
+  --                      = ⨆ i, outerFilter μ (N(Y i))     [Prop 5.2]
+  --                      = ⨆ i, outerSub μ (Y i)
+  show outerFilter μ (neighFilter (SigmaCompleteLattice.σSup Y)) = _
+  rw [neighFilter_σSup Y]
+  -- Need: outerFilter μ (σSupFilter (N ∘ Y)) = ⨆ i, outerFilter μ (N(Y i))
+  -- σSupFilter F = σSup F on OpenFilter (both are the intersection)
+  have hNmono : Monotone (neighFilter ∘ Y) := fun _ _ h => neighFilter_mono (hY h)
+  -- σSupFilter = sSup ∘ range, and σSup on CompleteLattice = sSup ∘ range
+  have : σSupFilter (neighFilter ∘ Y) = SigmaCompleteLattice.σSup (neighFilter ∘ Y) := by
+    ext U; simp only [σSupFilter_mem, Function.comp]
+    constructor
+    · intro h
+      change (sSup (Set.range (neighFilter ∘ Y))).mem U
+      rw [sSup_mem_iff]; intro F hF
+      obtain ⟨i, rfl⟩ := Set.mem_range.mp hF
+      exact h i
+    · intro h i
+      have : (sSup (Set.range (neighFilter ∘ Y))).mem U := h
+      rw [sSup_mem_iff] at this
+      exact this (neighFilter (Y i)) (Set.mem_range.mpr ⟨i, rfl⟩)
+  rw [this]
+  exact outerFilter_σcontinuous μ hNmono
+
+/-- **Theorem 1**: On a fitted σ-locale, the outer measure `μ*` is a σ-valuation
+on `S(X)`. -/
+noncomputable def outerSubValuation (μ : SigmaValuation α)
+    (hfit : SigmaCongr.IsFitted α) :
+    SigmaValuation (SigmaCongr α) where
+  toFun := outerSub μ
+  map_bot' := outerSub_bot μ
+  monotone' := fun _ _ h => outerSub_mono μ h
+  modular' Y Z := outerSub_modular μ hfit Y Z
+  σcontinuous' _Y hY := outerSub_σcontinuous μ hY
+
 end SigmaValuation
