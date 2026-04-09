@@ -192,8 +192,11 @@ The technical heart of the paper.
 - **Corollary 1**: `restrictedMeasure μ Y` — restricted measure μ|_Y on sublocale Y.
   Uses Prop 3.10.2, binary coframe distributivity (`sup_inf_left'`), `outerSub_modular/σcontinuous`.
 
+**DONE:**
+- **Prop 6.2**: `ran_rel_iff_null_symm_diff` — `U =_{Ran} V ↔ μ*(openSub(U⊔V) ⊓ closedSub(U⊓V)) = 0`.
+  Key lemma: `outerSub_openSub_inf_closedSub` decomposes μ(U⊔V) = μ(U⊓V) + μ*(symm diff).
+
 **OPEN:**
-- **Prop 6.2**: null symmetric difference characterization. Needs `closedSub` interaction with μ*.
 - **Example 6.5**: locale of random sequences on `2^ω`. Needs concrete σ-frame construction.
 
 ## 8. Remaining infrastructure (MRS Sections 3-4)
