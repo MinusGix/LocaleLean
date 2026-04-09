@@ -5,3 +5,5 @@ import LocaleLean.SigmaSublocale
 import LocaleLean.Fitted
 import LocaleLean.OpenFilter
 import LocaleLean.Measure.OuterMeasure
+import LocaleLean.Measure.MeasureCongr
+import LocaleLean.Random

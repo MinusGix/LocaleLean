@@ -170,25 +170,39 @@ The technical heart of the paper.
   finite-measure filtered subsets of S(X).
 
 **OPEN:**
-- **Theorem 1.3**: If μ is σ-finite, μ* is stably σ-continuous.
-  Uses `stablySigmaContinuous_of_exhaustion` with openSub exhaustion + Props 3.10.1/3.10.2.
-- `SigmaCompleteLattice` on `SigmaCongr` now derived from `CompleteLattice`
-  (single instance, no defeq issues). Cocontinuity uses `IsCocontinuousOnFinite` directly.
+**DONE:**
+- `outerSubValuation_stablySigmaContinuous` — **Theorem 1.3**: stable σ-continuity for σ-finite μ.
+- `SigmaCompleteLattice` on `SigmaCongr` derived from `CompleteLattice` (single instance).
 
-## 9. Random sigma-sublocales (MRS Section 6)
+## 7. Random sigma-sublocales (MRS Section 6)
 
-The main payoff.
+**DONE** (in `Random.lean`):
+- `fullMeasureSet` — filter properties: ⊤ ∈, upward closed, ⊓-closed, directed.
+- `fullMeasureFilter` — F_M = {W | μ(W) = M} as `OpenFilter`.
+- `ran` — `Ran(μ) = sInf {Y | μ*(Y) = M}`.
+- `ran_measure` — **Theorem 2.1**: `μ*(Ran(μ)) = M`.
+- `ran_le_openSub_iff` — **Corollary 2**: `Ran(μ) ≤ openSub W ↔ μ(W) = M`.
+- `ran_eq_sInf_openSub` — characterization via full-measure opens.
+- `ran_eq_measureCongr` — `Ran(μ) = r(F_M)`.
+- `ran_rel_iff` — **Prop 6.1**: `U =_{Ran} V ↔ μ(U) = μ(U ⊓ V) = μ(V)`.
+- `ran_eq_top_iff` — **Prop 6.3**: `Ran(μ) = ⊤ ↔ μ faithful`.
+- `IsFaithful`, `IsRandom` — **Def 6.4**.
 
-- **Theorem 2**: for finite measure `μ(X) = M`, the set `{Y ∈ S(X) | μ*(Y) = M}` is a filter,
-  and its meet `Ran(μ)` is the smallest sigma-sublocale of measure M.
-  `Ran(μ) = ⋂{W open | μ(W) = M}`.
-- **Congruence characterization** (Prop 6.1): `U =_{Ran(μ)} V ⟺ μ(U) = μ(U ∩ V) = μ(V)`.
-- **Prop 6.2**: `U =_{Ran(μ)} V` iff `μ*((U ∪ V) ∩ (U ∩ V)ᶜ) = 0` (null symmetric difference).
-- **Prop 6.3**: `Ran(μ) = X` iff μ is faithful (`U ⊆ V, μ(U) = μ(V) ⟹ U = V`).
-- **Def 6.4**: X is **random** if `Ran(μ) = X`.
-- **Example 6.5**: the locale of random sequences `Ran` — smallest measure-1 sublocale of `2^ω`
-  under uniform probability. Pointless, countably based, zero-dimensional, random.
-- **Corollary 1**: measure restricts to sublocales. `μ|_Y` on `O(Y)` and `μ*|_Y` on `S(Y)` are measures.
+**OPEN:**
+- **Prop 6.2**: null symmetric difference characterization. Needs `closedSub` interaction with μ*.
+- **Example 6.5**: locale of random sequences on `2^ω`. Needs concrete σ-frame construction.
+- **Corollary 1**: measure restricts to sublocales. Needs Prop 3.12 (sublocales of sublocales).
+
+## 8. Remaining infrastructure (MRS Sections 3-4)
+
+**OPEN (in priority order for Corollary 1 and extensions):**
+- **Prop 3.12**: `S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}` — sublocales of sublocales.
+  Needed for Corollary 1 (measure restriction to sublocales).
+- **Prop 3.11**: inverse image on sublocales for σ-continuous `f : X → Y`.
+  `f⁻¹ : S(Y) → S(X)` preserving arbitrary meets and finite joins.
+- **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
+- **Prop 2.4**: σ-complete boolean algebra ↔ countably additive (routine, deferred).
+- **Regular** (Def 3.14): implies fitted.
 
 ## 10. Constructivization (MRS Section 7, future work)
 
