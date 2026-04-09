@@ -112,7 +112,7 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
   Sigma-sublocale meets distribute over countable open joins (Prop 3.10.2).
 - **Inverse image on sublocales**: for sigma-continuous `f : X → Y`,
   `f⁻¹ : S(Y) → S(X)` preserving arbitrary meets and finite joins (Prop 3.11).
-- **Sublocales of sublocales** (Prop 3.12): `S(Y) ≅ {Z ∈ S(X) | Z ⊆ Y}`.
+- ~~**Sublocales of sublocales** (Prop 3.12): `S(Y) ≅ {Z ∈ S(X) | Z ⊆ Y}`.~~ DONE
 
 ## 5. Separation properties and bases (MRS Section 3)
 
@@ -188,16 +188,21 @@ The technical heart of the paper.
 - `ran_eq_top_iff` — **Prop 6.3**: `Ran(μ) = ⊤ ↔ μ faithful`.
 - `IsFaithful`, `IsRandom` — **Def 6.4**.
 
+**DONE:**
+- **Corollary 1**: `restrictedMeasure μ Y` — restricted measure μ|_Y on sublocale Y.
+  Uses Prop 3.10.2, binary coframe distributivity (`sup_inf_left'`), `outerSub_modular/σcontinuous`.
+
 **OPEN:**
 - **Prop 6.2**: null symmetric difference characterization. Needs `closedSub` interaction with μ*.
 - **Example 6.5**: locale of random sequences on `2^ω`. Needs concrete σ-frame construction.
-- **Corollary 1**: measure restricts to sublocales. Needs Prop 3.12 (sublocales of sublocales).
 
 ## 8. Remaining infrastructure (MRS Sections 3-4)
 
-**OPEN (in priority order for Corollary 1 and extensions):**
+**DONE:**
 - **Prop 3.12**: `S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}` — sublocales of sublocales.
-  Needed for Corollary 1 (measure restriction to sublocales).
+  Relative opens, down-set closure, fittedness characterization, Corollary 1.
+
+**OPEN (in priority order for extensions):**
 - **Prop 3.11**: inverse image on sublocales for σ-continuous `f : X → Y`.
   `f⁻¹ : S(Y) → S(X)` preserving arbitrary meets and finite joins.
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
