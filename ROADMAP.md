@@ -151,33 +151,30 @@ The technical heart of the paper.
 - **Prop 5.2 (complete, sorry-free)**: μ° is a (co)continuous measure on Fil(O(X)).
   `outerFilter_bot`, `outerFilter_mono`, `outerFilter_modular`, `outerFilter_σcontinuous`.
 
-**OPEN (in priority order):**
-- (a) `SigmaValuation` instance for μ° on `OpenFilter` — package Prop 5.2 axioms.
-- (b) **⋂ function**: `filterMeet F = sInf {openSub U | F.mem U}` mapping Fil → S(X).
-- (c) **Adjunction N ⊣ ⋂** (Prop 5.6.1): `N(Y) ≥ F ↔ Y ≤ ⋂F`.
-  N preserves joins (done), ⋂ preserves meets, ⋂ preserves finite joins.
-- (d) **Prop 5.5 (measure-induced congruence r(F))**: the crux construction.
-  Uses Lemmas 2.5-2.6. Shows r(F) ⊆ ⋂F and μ*(r(F)) = μ°(F).
-- (e) **Prop 5.6.2**: `μ*(⋂F) = μ°(F)` for finite-measure F (from Prop 5.5 + fittedness).
-- (f) **Theorem 1**: μ* is a measure on S(X) for fitted X.
+**DONE:**
+- `outerFilterValuation` — `SigmaValuation` instance for μ° on `OpenFilter` (Prop 5.2).
+- `filterMeet F` — `sInf {openSub U | F.mem U}` mapping Fil → S(X).
+- `neighFilterGC` — Galois connection N ⊣ ⋂ (Prop 5.6.1).
+  N preserves all joins, ⋂ preserves all meets.
+  `filterMeet_principalFilter`, `neighFilter_openSub_eq`, `filterMeet_inf`.
+- `filterMeet_neighFilter` — fitted round-trip: `⋂(N(Y)) = Y` for fitted X.
+- `filterMeet_sInf_neighFilter_le` — key inequality for cocontinuity transfer.
+- `measureCongrRel` / `measureCongr` — Prop 5.5, measure-induced congruence r(F).
+  Lemma 5.4 (both directions), r(F) ≤ ⋂F, μ*(r(F)) = μ°(F).
+- `outerSub_filterMeet` — Prop 5.6.2: μ*(⋂F) = μ°(F). Does NOT need fittedness.
+- `outerSubValuation` — **Theorem 1.1**: μ* is a σ-valuation on S(X) for fitted X.
+  Only modularity needs fittedness; σ-continuity does not.
+- `outerFilter_isCocontinuousOnFinite` — Prop 5.2 cocontinuity of μ° on filtered sets.
+  Key lemma: `FilterGen_mem_of_directed`.
+- `outerSub_isCocontinuousOnFinite` — **Theorem 1.2**: μ* is cocontinuous on
+  finite-measure filtered subsets of S(X).
 
-## 7. Congruence from measure (MRS Section 5)
-
-- **Measure-induced congruence** `=_{r(F)}` on `O(X)` for finite-measure filter `F` (Def after 5.3):
-  `U =_{r(F)} V` iff for all `ε > 0`, exists finite-measure `W ∈ F` with
-  `μ(W ∩ U) - μ(W ∩ U ∩ V) < ε` and symmetrically.
-- **Lemma 5.4**: equivalent characterization via uniform bounds.
-- **Prop 5.5**: `=_{r(F)}` is a congruence; `r(F) ⊆ ⋂F`; `μ*(r(F)) = μ°(F)`.
-- This is the crux: constructing a sublocale from a filter whose outer measure matches.
-
-## 8. Theorem 1: outer measure is a measure (MRS Section 5 + Theorem 1)
-
-- On a **fitted** sigma-locale X with measure μ:
-  1. `μ*` is a measure on `S(X)`.
-  2. `μ*` is cocontinuous on finite-measure filtered subsets of `S(X)`.
-  3. If μ is sigma-finite, then `μ*` is stably sigma-continuous.
-- Proof uses the filter machinery (Sections 6-7 above) and the fittedness assumption
-  to transfer measure properties from `Fil(O(X))` to `S(X)`.
+**OPEN:**
+- **Theorem 1.3**: If μ is σ-finite, μ* is stably σ-continuous.
+  Uses `stablySigmaContinuous_of_exhaustion` with openSub exhaustion + Props 3.10.1/3.10.2.
+- **Known issue**: `SigmaCongr` has two non-defeq `SigmaCompleteLattice` instances
+  (direct vs via `CompleteLattice`), preventing use of `IsCocontinuousOnFinite` typeclass
+  directly on `outerSubValuation`. Cocontinuity stated as raw `∀` instead.
 
 ## 9. Random sigma-sublocales (MRS Section 6)
 

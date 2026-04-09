@@ -110,4 +110,16 @@ theorem filterMeet_neighFilter (hfit : IsFitted α) (Y : SigmaCongr α) :
     exact OpenFilter.filterMeet_le_openSub hYU
   · exact OpenFilter.le_filterMeet_neighFilter Y
 
+/-- In a fitted σ-locale, `filterMeet (sInf (N '' C)) ≤ sInf C`:
+the filter-meet of the infimum of neighbourhood filters refines the sublocale
+infimum. This is the key inequality for transferring cocontinuity. -/
+theorem filterMeet_sInf_neighFilter_le (hfit : IsFitted α)
+    (C : Set (SigmaCongr α)) :
+    OpenFilter.filterMeet (InfSet.sInf (OpenFilter.neighFilter '' C)) ≤ InfSet.sInf C := by
+  apply SigmaCongr.le_sInf; intro Y hY
+  rw [← filterMeet_neighFilter hfit Y]
+  exact OpenFilter.filterMeet_mono (_root_.sInf_le
+    (show OpenFilter.neighFilter Y ∈ OpenFilter.neighFilter '' C from
+      Set.mem_image_of_mem _ hY))
+
 end SigmaCongr

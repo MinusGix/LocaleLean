@@ -427,4 +427,26 @@ theorem neighFilter_iSup {ι : Sort*} (Y : ι → SigmaCongr α) :
     neighFilter (⨆ i, Y i) = ⨆ i, neighFilter (Y i) :=
   neighFilterGC.l_iSup
 
+/-! ### FilterGen from filtered families -/
+
+/-- For a filtered family of filters, any element of the generated filter
+(`sInf C`) belongs to some single filter in `C`.
+
+`DirectedOn (· ≥ ·) C` means: ∀ x y ∈ C, ∃ z ∈ C, x ≥ z ∧ y ≥ z,
+i.e., z ≤ x ∧ z ≤ y. In the ⊇ order: z ⊇ x and z ⊇ y. -/
+theorem FilterGen_mem_of_directed {C : Set (OpenFilter α)}
+    (hdir : DirectedOn (· ≥ ·) C) (hne : C.Nonempty)
+    {W : α} (hW : FilterGen C W) : ∃ G ∈ C, G.mem W := by
+  induction hW with
+  | base F hF U hU => exact ⟨F, hF, hU⟩
+  | top => obtain ⟨F, hF⟩ := hne; exact ⟨F, hF, F.top_mem'⟩
+  | inf _ _ ih₁ ih₂ =>
+    obtain ⟨G₁, hG₁, hU⟩ := ih₁
+    obtain ⟨G₂, hG₂, hV⟩ := ih₂
+    obtain ⟨G, hG, hGG₁, hGG₂⟩ := hdir G₁ hG₁ G₂ hG₂
+    exact ⟨G, hG, G.inf_mem' (hGG₁ _ hU) (hGG₂ _ hV)⟩
+  | upward _ hle ih =>
+    obtain ⟨G, hG, hU⟩ := ih
+    exact ⟨G, hG, G.upward' hU hle⟩
+
 end OpenFilter
