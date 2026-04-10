@@ -27,7 +27,7 @@ This is Simpson's Example 6.5: no individual sequence is random in the measure-t
 universe u
 
 open TopologicalSpace MeasureTheory SigmaCompleteLattice ENNReal
-open SigmaCongr Random
+open SigmaCongr SigmaValuation Random
 
 namespace CantorSpace
 
@@ -60,24 +60,41 @@ theorem cantorValuation_openCompl (x : ℕ → Bool) :
 
 /-! ### Pointlessness of Ran(λ) -/
 
-/-- `Ran(λ)` identifies `⊤` with the open complement of any singleton. -/
-theorem ran_rel_top_openCompl
-    (hfit : SigmaCongr.IsFitted (Opens (ℕ → Bool))) (x : ℕ → Bool) :
+/-- The open complement of a singleton is a full-measure sublocale. -/
+theorem openSub_openCompl_mem_fullMeasureSet (x : ℕ → Bool) :
+    openSub (openCompl x) ∈ fullMeasureSet cantorValuation := by
+  change outerSub cantorValuation (openSub (openCompl x)) = cantorValuation ⊤
+  rw [outerSub_openSub, cantorValuation_openCompl,
+      SigmaValuation.IsProbabilityValuation.measure_top]
+
+/-- `Ran(λ)` identifies `⊤` with the open complement of any singleton.
+
+This follows directly from the definition of `ran` as `sInf(fullMeasureSet)`:
+since `openSub(openCompl x)` has full measure, `ran ≤ openSub(openCompl x)`,
+and `openSub(openCompl x)` trivially identifies `⊤` with `openCompl x`. -/
+theorem ran_rel_top_openCompl (x : ℕ → Bool) :
     (ran cantorValuation).rel ⊤ (openCompl x) := by
-  rw [ran_rel_iff cantorValuation hfit]
-  constructor <;> simp only [top_inf_eq]
-  rw [SigmaValuation.IsProbabilityValuation.measure_top, cantorValuation_openCompl]
+  -- ran ≤ openSub(openCompl x) since openSub(openCompl x) has full measure
+  have hle : ran cantorValuation ≤ openSub (openCompl x) :=
+    SigmaCongr.sInf_le (openSub_openCompl_mem_fullMeasureSet x)
+  -- openSub(openCompl x) identifies ⊤ and openCompl x
+  -- openSub(openCompl x).rel ⊤ (openCompl x) is: ⊤ ⊓ openCompl x = openCompl x ⊓ openCompl x
+  have : (openSub (openCompl x)).rel ⊤ (openCompl x) := by
+    change ⊤ ⊓ openCompl x = openCompl x ⊓ openCompl x
+    rw [top_inf_eq, inf_idem]
+  exact hle ⊤ (openCompl x) this
 
 /-- **Example 6.5** (Simpson): No spatial point lives in `Ran(λ)` on Cantor space.
 
 For any `x : ℕ → Bool`, the sublocale `Ran(cantorValuation)` identifies `⊤` with the
 open complement of `{x}` (since `{x}` has measure zero). But `x ∈ ⊤` while `x ∉ {x}ᶜ`,
-so no evaluation point respects this identification. -/
-theorem ran_has_no_points
-    (hfit : SigmaCongr.IsFitted (Opens (ℕ → Bool))) (x : ℕ → Bool) :
+so no evaluation point respects this identification.
+
+Note: this proof does NOT require fittedness (`IsFitted`). The key observation is that
+`ran ≤ openSub(openCompl x)` follows directly from `sInf_le`, bypassing `ran_rel_iff`. -/
+theorem ran_has_no_points (x : ℕ → Bool) :
     ¬ PointLivesIn x (ran cantorValuation) := by
   intro h
-  have hrel := ran_rel_top_openCompl hfit x
-  exact not_mem_openCompl x ((h ⊤ (openCompl x) hrel).mp trivial)
+  exact not_mem_openCompl x ((h ⊤ (openCompl x) (ran_rel_top_openCompl x)).mp trivial)
 
 end CantorSpace

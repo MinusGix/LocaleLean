@@ -207,17 +207,18 @@ The technical heart of the paper.
      - `cantorMeasure_singleton`: `cantorMeasure {x} = 0` for all `x : ℕ → Bool`
        (via `infinitePi_singleton` and `∏' i, 1/2 = 0`)
 
-  2. `CantorRandom.lean` — Ran(λ) and pointlessness (sorry-free, modulo fittedness):
+  2. `CantorRandom.lean` — Ran(λ) and pointlessness (sorry-free, **no fittedness needed**):
      - `PointLivesIn x Y`: spatial point `x` respects congruence `Y`
      - `cantorValuation_openCompl`: `cantorValuation ({x}ᶜ) = 1`
+     - `openSub_openCompl_mem_fullMeasureSet`: `openSub({x}ᶜ)` has full measure
      - `ran_rel_top_openCompl`: `Ran(λ)` identifies `⊤` with `{x}ᶜ`
+       (via `sInf_le` + `outerSub_openSub`, bypassing `ran_rel_iff`)
      - `ran_has_no_points`: no `x : ℕ → Bool` lives in `Ran(cantorValuation)`
-     - All theorems assume `IsFitted (Opens (ℕ → Bool))` as a hypothesis
 
-**OPEN:**
-  3. `CantorFitted.lean` — Fittedness:
-     - Prove `IsFitted (Opens (ℕ → Bool))` (compact Hausdorff → regular → fitted)
-     - Needed to discharge the `hfit` assumption in `ran_has_no_points`
+  **Key insight**: The pointlessness proof does NOT require fittedness (`IsFitted`).
+  Instead of using `ran_rel_iff` (which needs fittedness), we go directly through
+  `sInf_le`: since `openSub({x}ᶜ)` is full-measure, `ran ≤ openSub({x}ᶜ)`, and
+  `openSub({x}ᶜ)` trivially identifies `⊤` with `{x}ᶜ`.
 
 ## 8. Remaining infrastructure (MRS Sections 3-4)
 
