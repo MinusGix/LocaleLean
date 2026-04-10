@@ -196,8 +196,41 @@ The technical heart of the paper.
 - **Prop 6.2**: `ran_rel_iff_null_symm_diff` — `U =_{Ran} V ↔ μ*(openSub(U⊔V) ⊓ closedSub(U⊓V)) = 0`.
   Key lemma: `outerSub_openSub_inf_closedSub` decomposes μ(U⊔V) = μ(U⊓V) + μ*(symm diff).
 
-**OPEN:**
-- **Example 6.5**: locale of random sequences on `2^ω`. Needs concrete σ-frame construction.
+**IN PROGRESS:**
+- **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.
+
+  **Goal**: Construct the uniform probability measure λ on Cantor space as a `SigmaValuation`,
+  instantiate `Ran(λ)` (the smallest measure-1 σ-sublocale), and prove **Ran has no points**
+  (the locale-theoretic statement that no individual sequence is random).
+
+  **Architecture** (3 files):
+
+  1. `CantorSpace.lean` — σ-frame and measure:
+     - Type: `ℕ → Bool` with product topology (automatic from Mathlib)
+     - σ-frame: `Opens (ℕ → Bool)` via `Frame → SigmaFrame` bridge (automatic)
+     - Measure bridge: `Measure α → SigmaValuation (Opens α)` for any topological space
+       - Modularity from `measure_union_add_inter`
+       - σ-continuity from `tendsto_measure_iUnion`
+     - Uniform measure: `Measure.infinitePi (fun _ => uniform_Bool)` wrapped as `SigmaValuation`
+     - `IsProbabilityValuation` from `IsProbabilityMeasure`
+
+  2. `CantorFitted.lean` — Fittedness:
+     - Prove `IsFitted (Opens (ℕ → Bool))` (compact Hausdorff → fitted, or direct for Cantor)
+     - Needed for Theorem 2 (existence of smallest measure-M sublocale)
+
+  3. `CantorRandom.lean` — Ran(λ) and pointlessness:
+     - Define σ-frame points: `SigmaFrameHom α Prop` (or `α → Bool`)
+     - Points of `Opens (ℕ → Bool)` correspond to elements `x : ℕ → Bool` via `x ∈ U.carrier`
+     - Pointlessness proof: for each `x`, the open `X \ {x}` has measure 1 (since
+       singletons have measure 0 in the uniform product measure), so `Ran(λ).rel X (X \ {x})`
+       by `ran_rel_iff`, but `x ∈ X` and `x ∉ X \ {x}`. No point lives in Ran.
+
+  **Mathlib infrastructure used**:
+  - `cantorSetHomeomorphNatToBool` (Cantor space homeomorphism)
+  - `Measure.infinitePi` (infinite product measures, `Probability/ProductMeasure.lean`)
+  - `Opens α` + `Frame` instance (`Topology/Sets/Opens.lean`)
+  - `PiNat.cylinder` (cylinder sets, `Topology/MetricSpace/PiNat.lean`)
+  - `IsProbabilityMeasure (infinitePi μ)` (automatic)
 
 ## 8. Remaining infrastructure (MRS Sections 3-4)
 
@@ -206,10 +239,45 @@ The technical heart of the paper.
   Relative opens, down-set closure, fittedness characterization, Corollary 1.
 
 **IN PROGRESS:**
-- **Prop 3.11**: `pullback f Z = sInf {openSub (f U) | Z ≤ openSub U}`.
-  Done: definition, `pullback_openSub`, mono, ⊤/⊥, easy directions of ⊔/sInf.
-  2 sorrys: hard direction of ⊔-preservation (needs coframe law over arbitrary sInf),
-  hard direction of sInf-preservation.
+- **Prop 3.11**: Pullback `f⁻¹ : S(Y) → S(X)` for σ-continuous `f : X → Y`.
+  Done: definition (`PullbackRel` inductive), `pullback_openSub` (Prop 3.11.1),
+  monotonicity, ⊤/⊥ preservation, `pullback_sInf` (Prop 3.11.3, sorry-free).
+  Principal congruences: `principalCongr`, `pullback_principalCongr`, `eq_sInf_principalCongr`.
+  **1 sorry**: `pullbackRel_median` base case (hard direction of `⊔`-preservation).
+
+  **The `pullback_sup` problem (detailed analysis, 2026-04-09):**
+
+  The hard direction is: `pullback f Z₁ ⊔ pullback f Z₂ ≤ pullback f (Z₁ ⊔ Z₂)`.
+  Equivalently: if both pullback congruences identify `a` with `b`, so does the
+  pullback of their intersection.
+
+  The Jónsson median approach (mirroring `generatedRelSet_median` for the coframe law)
+  works for all inductive cases except the **base case**: given `Z₁.rel U V` and
+  `PullbackRel f Z₂ x y`, show `PullbackRel f (Z₁ ⊔ Z₂) (median x (f U) y) (median x (f V) y)`.
+  The obstruction is that `x, y ∈ α` are arbitrary (not necessarily `f`-images), so the
+  median can't be lifted to β for `PullbackRel.base`. An inner induction on `PullbackRel f Z₂ x y`
+  fails at the `trans` case because the outer median arguments shift.
+
+  **Approaches investigated:**
+  - **Principal congruence + sInf monotonicity**: sInf monotonicity goes the wrong direction.
+  - **PIP (Principal Intersection Property)**: PIP ≤ is easy via median specialization, but
+    PIP ≥ requires extracting `W.rel a b` from `W.rel (median a b c) (median a b d)`, which
+    doesn't follow without Heyting implication.
+  - **Johnstone (Stone Spaces)**: Requires Heyting implication for closed congruences.
+  - **Manuell (docs/manuell_congruence_frames.pdf)**: Proves the congruence lattice of a
+    κ-frame is itself a **frame** (Cor 2.52), even when the κ-frame isn't. This gives Heyting
+    implication at the congruence level, enabling the argument. But building the full frame
+    structure on `SigmaCongr α` is substantial infrastructure.
+
+  **Resolution options:**
+  1. **Assume fittedness** (current plan): Under `IsFitted`, `pullback f Z = sInf {openSub (f U) | Z ≤ openSub U}`,
+     and `⊔`-preservation follows from the coframe law on open sublocales. This suffices for
+     Simpson's main results (Theorems 1-2 assume fittedness anyway).
+  2. **Build frame structure on `SigmaCongr`** (Manuell's approach): Formalize enough of
+     Manuell's paper to get `Frame (SigmaCongr α)`, then prove `pullback_sup` there.
+     This would be independently valuable for locale theory.
+  3. **Variety-level Jónsson theorem**: Prove meet-preservation for congruence pushforwards
+     in congruence-distributive varieties as a general theorem, then instantiate.
 
 **OPEN (in priority order for extensions):**
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).

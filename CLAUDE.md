@@ -11,6 +11,7 @@ Constructivity is preferred throughout — avoid classical axioms (choice, LEM, 
 - `docs/mrs.pdf` — *Measure, Randomness, and Sublocales* (Alex Simpson). Primary target.
 - `docs/StoneSpaces.pdf` — *Stone Spaces* (Peter Johnstone). Classical reference on frames/locales.
 - `docs/FramesAndLocales.pdf` — *Frames and Locales* (Picado & Pultr). Modern treatment of pointfree topology.
+- `docs/manuell_congruence_frames.pdf` — *Congruence frames of frames and κ-frames* (Graham Manuell). κ-frame congruence theory; proves congruence lattice of κ-frame is a frame (Cor 2.52). Key for `pullback_sup` without fittedness.
 
 ## Build
 
@@ -33,8 +34,11 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/SigmaFrame.lean` — `SigmaCompleteLattice` (σSup), `SigmaFrame` (σ-distributive law)
 - `LocaleLean/SigmaFrameHom.lean` — `SigmaFrameHom` (→σ), `SigmaFrameHomClass`, FrameHom bridge
 - `LocaleLean/SigmaSublocale.lean` — `SigmaCongr` (σ-sublocales via congruences), open/closed sublocales
+- `LocaleLean/PullbackCongr.lean` — Pullback of σ-sublocales along σ-frame homs (Prop 3.11)
 - `LocaleLean/Fitted.lean` — `IsFitted` (Def 4.3, separation property for Theorem 1)
 - `LocaleLean/OpenFilter.lean` — `OpenFilter` (filters on σ-frames), neighbourhood filter `neighFilter`
+- `LocaleLean/Measure/` — `SigmaValuation`, outer measure, cocontinuity (Sections 2, 5)
+- `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)
 
 ## Key Design Decisions
 

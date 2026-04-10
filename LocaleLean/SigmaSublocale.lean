@@ -657,7 +657,7 @@ open SigmaFrame (median median_self_left median_self_right median_self_outer
   median_inf_mid median_σSup_mid)
 
 /-- A congruence relates `median x a y` to `median x b y` when it relates `a` to `b`. -/
-private theorem congr_median_mid (Y : SigmaCongr α) (x y : α)
+theorem congr_median_mid (Y : SigmaCongr α) (x y : α)
     {a b : α} (hab : a ≡ b [σmod Y]) : median x a y ≡ median x b y [σmod Y] :=
   Y.sup_congr (Y.sup_congr (Y.inf_congr (Y.refl x) hab) (Y.inf_congr hab (Y.refl y)))
     (Y.refl (x ⊓ y))
@@ -665,7 +665,7 @@ private theorem congr_median_mid (Y : SigmaCongr α) (x y : α)
 /-- A congruence relates `median x a y` to `y` when it relates `x` to `y`.
 This follows because `median y a y = y` and the median is a congruence in
 the outer arguments. -/
-private theorem congr_median_outer (Y : SigmaCongr α) (a : α)
+theorem congr_median_outer (Y : SigmaCongr α) (a : α)
     {x y : α} (hxy : x ≡ y [σmod Y]) : median x a y ≡ y [σmod Y] := by
   have h : median x a y ≡ median y a y [σmod Y] :=
     Y.sup_congr (Y.sup_congr (Y.inf_congr hxy (Y.refl a)) (Y.refl (a ⊓ y)))
@@ -723,6 +723,61 @@ Joins distribute over indexed meets in `S(X)`. -/
 theorem sup_iInf (Y : SigmaCongr α) (Z : ℕ → SigmaCongr α) :
     Y ⊔ iInf Z = iInf (fun i => Y ⊔ Z i) :=
   le_antisymm (sup_iInf_le Y Z) (le_sup_iInf Y Z)
+
+/-! ### Set-indexed coframe law
+
+Generalizes `sup_iInf` from ℕ-indexed families to arbitrary sets.
+Uses the same Jónsson median argument, adapted to `GeneratedRelSet`. -/
+
+/-- Key lemma (Set-indexed): if the generated congruence from `S` relates `a` to `b`,
+then for any congruence `Y` with `Y.rel x y`, the generated congruence from
+`{(Y ⊔ Z).rel | Z ∈ S}` relates `median(x, a, y)` to `median(x, b, y)`.
+Generalizes `generatedRel_median` from ℕ-indexed to Set-indexed. -/
+theorem generatedRelSet_median
+    (Y : SigmaCongr α) (S : Set (SigmaCongr α))
+    {a b : α} (h : (SigmaCongr.sInf S).rel a b) :
+    ∀ x y, x ≡ y [σmod Y] →
+      (SigmaCongr.sInf (Set.image (Y ⊔ ·) S)).rel (median x a y) (median x b y) := by
+  induction h with
+  | @base r hr _ _ hab =>
+    intro x y hxy
+    obtain ⟨Z, hZ, rfl⟩ := Set.mem_setOf.mp hr
+    exact GeneratedRelSet.base
+      (Set.mem_setOf.mpr ⟨Y ⊔ Z, Set.mem_image_of_mem _ hZ, rfl⟩)
+      ⟨Y.trans (congr_median_outer Y _ hxy) (Y.symm (congr_median_outer Y _ hxy)),
+       congr_median_mid Z x y hab⟩
+  | refl => intro _ _ _; exact GeneratedRelSet.refl _
+  | symm _ ih => intro x y hxy; exact GeneratedRelSet.symm (ih x y hxy)
+  | trans _ _ ih₁ ih₂ =>
+    intro x y hxy; exact GeneratedRelSet.trans (ih₁ x y hxy) (ih₂ x y hxy)
+  | inf_congr _ _ ih₁ ih₂ =>
+    intro x y hxy
+    rw [median_inf_mid, median_inf_mid]
+    exact GeneratedRelSet.inf_congr (ih₁ x y hxy) (ih₂ x y hxy)
+  | σSup_congr _ ih =>
+    intro x y hxy
+    rw [median_σSup_mid, median_σSup_mid]
+    exact GeneratedRelSet.σSup_congr (fun i => ih i x y hxy)
+
+/-- ≤ direction of the Set-indexed coframe law: `Y ⊔ sInf S ≤ sInf ((Y ⊔ ·) '' S)`. -/
+theorem sup_sInf_le (Y : SigmaCongr α) (S : Set (SigmaCongr α)) :
+    Y ⊔ InfSet.sInf S ≤ InfSet.sInf (Set.image (Y ⊔ ·) S) := by
+  apply SigmaCongr.le_sInf
+  rintro _ ⟨Z, hZ, rfl⟩
+  exact sup_le_sup_left (SigmaCongr.sInf_le hZ) Y
+
+/-- ≥ direction of the Set-indexed coframe law: `sInf ((Y ⊔ ·) '' S) ≤ Y ⊔ sInf S`. -/
+theorem le_sup_sInf (Y : SigmaCongr α) (S : Set (SigmaCongr α)) :
+    InfSet.sInf (Set.image (Y ⊔ ·) S) ≤ Y ⊔ InfSet.sInf S := by
+  intro a b ⟨hy, hz⟩
+  have h := generatedRelSet_median Y S hz a b hy
+  rwa [median_self_left, median_self_right] at h
+
+/-- **Set-indexed coframe law**: `Y ⊔ sInf S = sInf ((Y ⊔ ·) '' S)`.
+Generalizes `sup_iInf` from ℕ-indexed meets to arbitrary meets. -/
+theorem sup_sInf (Y : SigmaCongr α) (S : Set (SigmaCongr α)) :
+    Y ⊔ InfSet.sInf S = InfSet.sInf (Set.image (Y ⊔ ·) S) :=
+  le_antisymm (sup_sInf_le Y S) (le_sup_sInf Y S)
 
 /-! ## Meet of open sublocale with any σ-congruence
 
