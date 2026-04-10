@@ -6,6 +6,9 @@ import LocaleLean.Measure.SigmaValuation
 import Mathlib.Topology.Sets.Opens
 import Mathlib.MeasureTheory.Measure.MeasureSpace
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+import Mathlib.Probability.ProductMeasure
+import Mathlib.Probability.UniformOn
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Measure-to-SigmaValuation bridge and Cantor space
@@ -65,3 +68,59 @@ def ofMeasure [BorelSpace α] (μ : Measure α) :
   σcontinuous' := fun f hf => measure_σSup_eq μ f hf
 
 end SigmaValuation
+
+/-! ## Uniform probability measure on Cantor space `ℕ → Bool` -/
+
+namespace CantorSpace
+
+open ProbabilityTheory MeasureTheory Measure SigmaValuation
+
+/-- The fair coin measure on `Bool`: uniform distribution giving each value probability `1/2`. -/
+noncomputable def fairCoin : Measure Bool := uniformOn Set.univ
+
+instance fairCoin_isProbabilityMeasure : IsProbabilityMeasure fairCoin :=
+  uniformOn_isProbabilityMeasure Set.finite_univ ⟨true, Set.mem_univ _⟩
+
+/-- The uniform probability measure on Cantor space `ℕ → Bool`:
+the infinite product of fair coin flips. -/
+noncomputable def cantorMeasure : Measure (ℕ → Bool) :=
+  Measure.infinitePi (fun _ => fairCoin)
+
+instance : IsProbabilityMeasure cantorMeasure :=
+  show IsProbabilityMeasure (Measure.infinitePi (fun _ => fairCoin)) from inferInstance
+
+/-- The Cantor space σ-valuation: restriction of the uniform measure to opens. -/
+noncomputable def cantorValuation : SigmaValuation (Opens (ℕ → Bool)) :=
+  SigmaValuation.ofMeasure cantorMeasure
+
+instance : SigmaValuation.IsProbabilityValuation cantorValuation where
+  measure_top := by
+    change cantorMeasure (⊤ : Opens (ℕ → Bool)) = 1
+    rw [Opens.coe_top]
+    exact measure_univ
+
+/-! ### Singleton measure zero -/
+
+private theorem fairCoin_singleton (b : Bool) : fairCoin {b} = 2⁻¹ := by
+  change uniformOn Set.univ {b} = 2⁻¹
+  rw [uniformOn_univ, Measure.count_singleton, Fintype.card_bool]
+  simp
+
+/-- Every singleton `{x}` in Cantor space has measure zero under the uniform measure. -/
+theorem cantorMeasure_singleton (x : ℕ → Bool) : cantorMeasure {x} = 0 := by
+  change Measure.infinitePi (fun _ => fairCoin) {x} = 0
+  rw [Measure.infinitePi_singleton]
+  simp_rw [fairCoin_singleton]
+  -- Goal: ∏' i : ℕ, (2⁻¹ : ℝ≥0∞) = 0
+  apply le_antisymm _ (zero_le _)
+  -- ∀ n, (∏' i : ℕ, 2⁻¹) ≤ 2⁻¹ ^ n
+  have h_le : ∀ n : ℕ, (∏' _ : ℕ, (2⁻¹ : ℝ≥0∞)) ≤ 2⁻¹ ^ n := by
+    intro n
+    rw [ENNReal.tprod_eq_iInf_prod (fun _ => ENNReal.inv_le_one.mpr (by norm_num))]
+    exact iInf_le_of_le (Finset.range n) (by simp [Finset.prod_const, Finset.card_range])
+  -- 2⁻¹ ^ n → 0 since 2⁻¹ < 1
+  exact ge_of_tendsto'
+    (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (ENNReal.inv_lt_one.mpr (by norm_num)))
+    h_le
+
+end CantorSpace

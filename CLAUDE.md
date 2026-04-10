@@ -39,6 +39,8 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/OpenFilter.lean` — `OpenFilter` (filters on σ-frames), neighbourhood filter `neighFilter`
 - `LocaleLean/Measure/` — `SigmaValuation`, outer measure, cocontinuity (Sections 2, 5)
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)
+- `LocaleLean/CantorSpace.lean` — `ofMeasure` bridge, Cantor space measure, singleton zero (Example 6.5)
+- `LocaleLean/CantorRandom.lean` — Pointlessness of Ran(λ) on Cantor space (Example 6.5)
 
 ## Key Design Decisions
 

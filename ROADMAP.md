@@ -196,41 +196,28 @@ The technical heart of the paper.
 - **Prop 6.2**: `ran_rel_iff_null_symm_diff` — `U =_{Ran} V ↔ μ*(openSub(U⊔V) ⊓ closedSub(U⊓V)) = 0`.
   Key lemma: `outerSub_openSub_inf_closedSub` decomposes μ(U⊔V) = μ(U⊓V) + μ*(symm diff).
 
-**IN PROGRESS:**
+**DONE:**
 - **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.
 
-  **Goal**: Construct the uniform probability measure λ on Cantor space as a `SigmaValuation`,
-  instantiate `Ran(λ)` (the smallest measure-1 σ-sublocale), and prove **Ran has no points**
-  (the locale-theoretic statement that no individual sequence is random).
+  1. `CantorSpace.lean` — σ-frame and measure (sorry-free):
+     - `SigmaValuation.ofMeasure`: bridges `Measure α → SigmaValuation (Opens α)` for Borel spaces
+     - `fairCoin`: uniform probability measure on `Bool` via `uniformOn Set.univ`
+     - `cantorMeasure`: `Measure.infinitePi (fun _ => fairCoin)` on `ℕ → Bool`
+     - `cantorValuation`: `ofMeasure cantorMeasure`, with `IsProbabilityValuation`
+     - `cantorMeasure_singleton`: `cantorMeasure {x} = 0` for all `x : ℕ → Bool`
+       (via `infinitePi_singleton` and `∏' i, 1/2 = 0`)
 
-  **Architecture** (3 files):
+  2. `CantorRandom.lean` — Ran(λ) and pointlessness (sorry-free, modulo fittedness):
+     - `PointLivesIn x Y`: spatial point `x` respects congruence `Y`
+     - `cantorValuation_openCompl`: `cantorValuation ({x}ᶜ) = 1`
+     - `ran_rel_top_openCompl`: `Ran(λ)` identifies `⊤` with `{x}ᶜ`
+     - `ran_has_no_points`: no `x : ℕ → Bool` lives in `Ran(cantorValuation)`
+     - All theorems assume `IsFitted (Opens (ℕ → Bool))` as a hypothesis
 
-  1. `CantorSpace.lean` — σ-frame and measure:
-     - Type: `ℕ → Bool` with product topology (automatic from Mathlib)
-     - σ-frame: `Opens (ℕ → Bool)` via `Frame → SigmaFrame` bridge (automatic)
-     - Measure bridge: `Measure α → SigmaValuation (Opens α)` for any topological space
-       - Modularity from `measure_union_add_inter`
-       - σ-continuity from `tendsto_measure_iUnion`
-     - Uniform measure: `Measure.infinitePi (fun _ => uniform_Bool)` wrapped as `SigmaValuation`
-     - `IsProbabilityValuation` from `IsProbabilityMeasure`
-
-  2. `CantorFitted.lean` — Fittedness:
-     - Prove `IsFitted (Opens (ℕ → Bool))` (compact Hausdorff → fitted, or direct for Cantor)
-     - Needed for Theorem 2 (existence of smallest measure-M sublocale)
-
-  3. `CantorRandom.lean` — Ran(λ) and pointlessness:
-     - Define σ-frame points: `SigmaFrameHom α Prop` (or `α → Bool`)
-     - Points of `Opens (ℕ → Bool)` correspond to elements `x : ℕ → Bool` via `x ∈ U.carrier`
-     - Pointlessness proof: for each `x`, the open `X \ {x}` has measure 1 (since
-       singletons have measure 0 in the uniform product measure), so `Ran(λ).rel X (X \ {x})`
-       by `ran_rel_iff`, but `x ∈ X` and `x ∉ X \ {x}`. No point lives in Ran.
-
-  **Mathlib infrastructure used**:
-  - `cantorSetHomeomorphNatToBool` (Cantor space homeomorphism)
-  - `Measure.infinitePi` (infinite product measures, `Probability/ProductMeasure.lean`)
-  - `Opens α` + `Frame` instance (`Topology/Sets/Opens.lean`)
-  - `PiNat.cylinder` (cylinder sets, `Topology/MetricSpace/PiNat.lean`)
-  - `IsProbabilityMeasure (infinitePi μ)` (automatic)
+**OPEN:**
+  3. `CantorFitted.lean` — Fittedness:
+     - Prove `IsFitted (Opens (ℕ → Bool))` (compact Hausdorff → regular → fitted)
+     - Needed to discharge the `hfit` assumption in `ran_has_no_points`
 
 ## 8. Remaining infrastructure (MRS Sections 3-4)
 
