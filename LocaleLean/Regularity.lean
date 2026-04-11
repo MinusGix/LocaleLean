@@ -6,6 +6,7 @@ import LocaleLean.Fitted
 import Mathlib.Topology.Sets.Opens
 import Mathlib.Topology.Separation.Regular
 import Mathlib.Topology.Bases
+import Mathlib.Topology.Separation.Profinite
 
 /-!
 # Regularity and fittedness
@@ -220,9 +221,52 @@ theorem closedSub_eq_sInf_openNeighbours [RegularSpace X] [SecondCountableTopolo
           exact le_trans hSC fun a b hab => closedSub_rel_implies_openSub_rel hVC hab
       simpa [hσSup] using hsInf_le
 
-/-- **Simpson Prop 4.2**: `Opens α` is fitted for any regular second-countable space. -/
+/-- **Simpson Prop 4.2**: `Opens α` is fitted for any regular second-countable space.
+
+The full proof requires nucleus infrastructure (`j(a) = sSup {b | Y.rel a b}`) to decompose
+arbitrary congruences into open pieces. See `isFitted_of_profinite` for the zero-dimensional
+case which avoids the nucleus. -/
 theorem isFitted_of_regularSpace [RegularSpace X] [SecondCountableTopology X] :
     IsFitted (Opens X) := by
   sorry
 
 end RegularFitted
+
+/-! ### Zero-dimensional case: profinite spaces -/
+
+namespace ProfiniteFitted
+
+open SigmaCongr
+
+variable {X : Type u} [TopologicalSpace X]
+
+/-- For a clopen set `V` in a frame `Opens X`, the closed sublocale `closedSub V`
+equals the open sublocale on the complement `Vᶜ`. -/
+theorem closedSub_clopen_eq_openSub_compl
+    {V : Set X} (hV : IsClopen V) :
+    closedSub (⟨V, hV.isOpen⟩ : Opens X) = openSub (⟨Vᶜ, hV.compl.isOpen⟩ : Opens X) := by
+  -- closedSub W ≤ openSub U ↔ U ⊔ W = ⊤, and openSub U ≤ closedSub W follows from U ⊓ W = ⊥
+  let W : Opens X := ⟨V, hV.isOpen⟩
+  let U : Opens X := ⟨Vᶜ, hV.compl.isOpen⟩
+  have hUW : U ⊔ W = ⊤ := by
+    apply Opens.ext; simp [Opens.coe_sup, Opens.coe_top]; exact Set.compl_union_self V
+  have hWU : W ⊓ U = ⊥ := by
+    apply Opens.ext; simp [Opens.coe_inf, Opens.coe_bot]; exact Set.inter_compl_self V
+  apply le_antisymm
+  · exact closedSub_le_openSub_of_sup_eq_top hUW
+  · -- openSub U ≤ closedSub W: from W ⊓ U = ⊥
+    intro a b hab
+    exact closedSub_rel_implies_openSub_rel hWU hab
+
+end ProfiniteFitted
+
+/-- **IsFitted for profinite spaces**: `Opens Y` is fitted when `Y` is compact Hausdorff,
+totally disconnected, and second-countable. -/
+theorem isFitted_of_profinite {Y : Type u} [TopologicalSpace Y]
+    [CompactSpace Y] [T2Space Y] [TotallyDisconnectedSpace Y] [SecondCountableTopology Y] :
+    SigmaCongr.IsFitted (Opens Y) := by
+  sorry
+
+/-- **IsFitted for Cantor space** `ℕ → Bool`. -/
+theorem isFitted_cantorSpace : SigmaCongr.IsFitted (Opens (ℕ → Bool)) :=
+  isFitted_of_profinite
