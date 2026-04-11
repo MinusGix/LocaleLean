@@ -119,7 +119,106 @@ theorem closedSub_eq_sInf_openNeighbours [RegularSpace X] [SecondCountableTopolo
     (W : Opens X) :
     closedSub W =
       SigmaCongr.sInf { Y | ∃ U : Opens X, closedSub W ≤ openSub U ∧ Y = openSub U } := by
-  sorry
+  classical
+  let S : Set (SigmaCongr (Opens X)) :=
+    { Y | ∃ U : Opens X, closedSub W ≤ openSub U ∧ Y = openSub U }
+  by_cases hW : W = ⊥
+  · subst hW
+    have hS : S = {openSub (⊤ : Opens X)} := by
+      ext Y
+      constructor
+      · intro hY
+        rcases hY with ⟨U, hU, rfl⟩
+        have hU_top : U = ⊤ := by
+          have : U ⊔ (⊥ : Opens X) = ⊤ := (closedSub_le_openSub_iff.mp hU)
+          simpa using this
+        simp [hU_top]
+      · intro hY
+        rcases Set.mem_singleton_iff.mp hY with rfl
+        exact ⟨⊤, (closedSub_le_openSub_iff.mpr <| by simp), rfl⟩
+    calc
+      closedSub (⊥ : Opens X) = openSub (⊤ : Opens X) := by
+        ext U V
+        change U ⊔ (⊥ : Opens X) = V ⊔ (⊥ : Opens X) ↔ U ⊓ (⊤ : Opens X) = V ⊓ (⊤ : Opens X)
+        simp
+      _ = SigmaCongr.sInf S := by
+        rw [hS]
+        apply le_antisymm
+        · exact SigmaCongr.le_sInf fun Y hY => by
+            rcases Set.mem_singleton_iff.mp hY with rfl
+            exact le_rfl
+        · have hmem :
+              openSub (⊤ : Opens X) ∈ ({openSub (⊤ : Opens X)} : Set (SigmaCongr (Opens X))) :=
+              Set.mem_singleton _
+          exact SigmaCongr.sInf_le hmem
+  · have hWne : (W : Set X).Nonempty := by
+      by_contra hWne
+      apply hW
+      apply Opens.ext
+      exact Set.eq_empty_iff_forall_notMem.mpr fun x hx => hWne ⟨x, hx⟩
+    choose V hVmem hVWI using fun x : W => exists_wellInside_of_mem W x.2
+    have hVle : ∀ x : W, V x ≤ W := by
+      intro x
+      rcases hVWI x with ⟨C, hVC, hWC⟩
+      have hEq : V x = V x ⊓ W := by
+        calc
+          V x = V x ⊓ ⊤ := by rw [inf_top_eq]
+          _ = V x ⊓ (W ⊔ C) := by rw [hWC]
+          _ = (V x ⊓ W) ⊔ (V x ⊓ C) := by rw [inf_sup_left]
+          _ = (V x ⊓ W) ⊔ ⊥ := by rw [hVC]
+          _ = V x ⊓ W := by rw [sup_bot_eq]
+      exact hEq.le.trans inf_le_right
+    have hcover : (⋃ x : W, ((V x : Opens X) : Set X)) = (W : Set X) := by
+      apply Set.Subset.antisymm
+      · intro y hy
+        rcases Set.mem_iUnion.mp hy with ⟨x, hx⟩
+        exact hVle x hx
+      · intro y hy
+        exact Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hVmem ⟨y, hy⟩⟩
+    obtain ⟨T, hTc, hTcover⟩ :=
+      isOpen_iUnion_countable (fun x : W => ((V x : Opens X) : Set X)) fun x => (V x).isOpen
+    have hTne : T.Nonempty := by
+      rcases hWne with ⟨x, hx⟩
+      have : x ∈ ⋃ y ∈ T, ((V y : Opens X) : Set X) := by
+        rw [hTcover, hcover]
+        exact hx
+      rcases (by simpa only [Set.mem_iUnion, exists_prop] using this) with ⟨y, hyT, _⟩
+      exact ⟨y, hyT⟩
+    obtain ⟨g, hg⟩ : ∃ g : ℕ → W, T = Set.range g := Set.Countable.exists_eq_range hTc hTne
+    have hσSup : SigmaCompleteLattice.σSup (fun n => V (g n)) = W := by
+      change (iSup fun n => V (g n) : Opens X) = W
+      apply Opens.ext
+      rw [Opens.coe_iSup]
+      calc
+        (⋃ n, ((V (g n) : Opens X) : Set X)) = ⋃ y ∈ T, ((V y : Opens X) : Set X) := by
+          ext x
+          constructor
+          · intro hx
+            rcases Set.mem_iUnion.mp hx with ⟨n, hx⟩
+            refine Set.mem_iUnion.mpr ⟨g n, Set.mem_iUnion.mpr ?_⟩
+            refine ⟨by rw [hg]; exact Set.mem_range_self n, hx⟩
+          · intro hx
+            rcases Set.mem_iUnion.mp hx with ⟨y, hx⟩
+            rcases Set.mem_iUnion.mp hx with ⟨hyT, hx⟩
+            rw [hg] at hyT
+            rcases Set.mem_range.mp hyT with ⟨n, rfl⟩
+            exact Set.mem_iUnion.mpr ⟨n, hx⟩
+        _ = (W : Set X) := hTcover.trans hcover
+    apply le_antisymm
+    · apply SigmaCongr.le_sInf
+      intro Y hY
+      rcases hY with ⟨U, hU, rfl⟩
+      exact hU
+    · have hsInf_le :
+          SigmaCongr.sInf S ≤ closedSub (SigmaCompleteLattice.σSup (fun n => V (g n))) :=
+        le_closedSub_σSup (fun n => V (g n)) (SigmaCongr.sInf S) fun n => by
+          rcases hVWI (g n) with ⟨C, hVC, hWC⟩
+          have hCW : closedSub W ≤ openSub C := by
+            exact closedSub_le_openSub_iff.mpr (by simpa [sup_comm] using hWC)
+          have hSC : SigmaCongr.sInf S ≤ openSub C :=
+            SigmaCongr.sInf_le ⟨C, hCW, rfl⟩
+          exact le_trans hSC fun a b hab => closedSub_rel_implies_openSub_rel hVC hab
+      simpa [hσSup] using hsInf_le
 
 /-- **Simpson Prop 4.2**: `Opens α` is fitted for any regular second-countable space. -/
 theorem isFitted_of_regularSpace [RegularSpace X] [SecondCountableTopology X] :
