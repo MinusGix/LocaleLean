@@ -8,3 +8,7 @@ import LocaleLean.Measure.OuterMeasure
 import LocaleLean.Measure.MeasureCongr
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
+import LocaleLean.PullbackCongr
+import LocaleLean.CantorSpace
+import LocaleLean.CantorRandom
+import LocaleLean.Regularity
