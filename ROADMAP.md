@@ -131,6 +131,24 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 - `isFitted_le_iff`, `isFitted_eq_iff`: characterization of ≤ and = via open neighbourhoods.
 - `isFitted_iff_eq_sInf`: equivalent to Simpson's literal `Y = ⋂ N(Y)` via `CompleteLattice.sInf`.
 
+**DONE (in `Regularity.lean`, sorry-free):**
+- `closedSub_le_openSub_iff`: `closedSub W ≤ openSub U ↔ U ⊔ W = ⊤`.
+- `closedSub_rel_implies_openSub_rel`: `V ⊓ C = ⊥ → closedSub V` implies `openSub C`.
+- `WellInside V W`: frame-theoretic well-inside (∃ C, V ⊓ C = ⊥ ∧ W ⊔ C = ⊤).
+- `exists_wellInside_of_mem`: regularity gives well-inside opens for each point.
+- `closedSub_eq_sInf_openNeighbours` (**Condition 2**, Prop 4.2.2): every closed sublocale
+  of a regular second-countable space equals the sInf of its open neighbourhoods.
+- `closedSub_clopen_eq_openSub_compl`: for clopens, `closedSub V = openSub Vᶜ`.
+- Nucleus infrastructure (commented out, sorry-free): `nucleus`, `le_nucleus`,
+  `nucleus_self_rel`, `rel_iff_nucleus_eq`.
+
+**BLOCKED (on Manuell congruence frame):**
+- `le_openSub_nucleus`: `C ≤ openSub(j(a))` — requires nucleus meet-preservation,
+  which needs Heyting implication on `SigmaCongr α`. Will follow from Manuell's
+  result that `SigmaCongr α` is a frame (Cor 2.52).
+- `isFitted_of_profinite` / `isFitted_of_regularSpace` / `isFitted_cantorSpace`:
+  all depend on `le_openSub_nucleus`.
+
 ## 6. Filters of opens and outer measure (MRS Section 5)
 
 The technical heart of the paper.
@@ -257,20 +275,22 @@ The technical heart of the paper.
     implication at the congruence level, enabling the argument. But building the full frame
     structure on `SigmaCongr α` is substantial infrastructure.
 
-  **Resolution options:**
-  1. **Assume fittedness** (current plan): Under `IsFitted`, `pullback f Z = sInf {openSub (f U) | Z ≤ openSub U}`,
-     and `⊔`-preservation follows from the coframe law on open sublocales. This suffices for
-     Simpson's main results (Theorems 1-2 assume fittedness anyway).
-  2. **Build frame structure on `SigmaCongr`** (Manuell's approach): Formalize enough of
-     Manuell's paper to get `Frame (SigmaCongr α)`, then prove `pullback_sup` there.
-     This would be independently valuable for locale theory.
-  3. **Variety-level Jónsson theorem**: Prove meet-preservation for congruence pushforwards
-     in congruence-distributive varieties as a general theorem, then instantiate.
+  **Resolution: Manuell's congruence frame (next priority)**
+
+  Formalizing Manuell's result that `SigmaCongr α` is a frame (Cor 2.52) would resolve
+  both remaining sorrys in the project:
+  1. **`pullback_sup`** (1 sorry in PullbackCongr.lean): the base case of the median
+     argument needs Heyting implication on congruences.
+  2. **`le_openSub_nucleus`** (blocked in Regularity.lean): nucleus meet-preservation
+     follows from the frame structure on `SigmaCongr α`, which then gives
+     `isFitted_of_profinite`, `isFitted_of_regularSpace`, and `isFitted_cantorSpace`.
+
+  This is substantial infrastructure but independently valuable for locale theory.
 
 **OPEN (in priority order for extensions):**
+- **Manuell congruence frame** (`Frame (SigmaCongr α)`): resolves both remaining sorrys.
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
 - **Prop 2.4**: σ-complete boolean algebra ↔ countably additive (routine, deferred).
-- **Regular** (Def 3.14): implies fitted.
 
 ## 10. Constructivization (MRS Section 7, future work)
 
