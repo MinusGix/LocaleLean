@@ -260,12 +260,190 @@ theorem closedSub_clopen_eq_openSub_compl
 
 end ProfiniteFitted
 
+section Nucleus
+
+open SigmaCongr
+
+variable {X : Type u} [TopologicalSpace X]
+
+namespace SigmaCongr
+
+/-- The nucleus associated to a σ-congruence on `Opens X`. -/
+noncomputable def nucleus (C : SigmaCongr (Opens X)) (a : Opens X) : Opens X :=
+  ⨆ b : {b : Opens X // C.rel a b}, (b : Opens X)
+
+theorem le_nucleus (C : SigmaCongr (Opens X)) (a : Opens X) :
+    a ≤ SigmaCongr.nucleus C a :=
+  by
+    exact _root_.le_iSup (fun b : {b : Opens X // C.rel a b} => (b : Opens X)) ⟨a, C.refl a⟩
+
+theorem nucleus_self_rel [SecondCountableTopology X]
+    (C : SigmaCongr (Opens X)) (a : Opens X) :
+    C.rel a (SigmaCongr.nucleus C a) := by
+  classical
+  let S : Set (Opens X) := {b | C.rel a b}
+  have hcover :
+      (SigmaCongr.nucleus C a : Set X) = ⋃ b : S, ((b : Opens X) : Set X) := by
+    ext x
+    simp [SigmaCongr.nucleus, S]
+  obtain ⟨T, hTc, hTcover⟩ :=
+    isOpen_iUnion_countable (fun b : S => ((b : Opens X) : Set X)) fun b => (b : Opens X).isOpen
+  let aS : S := ⟨a, C.refl a⟩
+  let T' : Set S := insert aS T
+  have hT'c : T'.Countable := hTc.insert aS
+  have hT'ne : T'.Nonempty := ⟨aS, Set.mem_insert _ _⟩
+  have ha_subset :
+      (a : Set X) ⊆ ⋃ b ∈ T, ((b : Opens X) : Set X) := by
+    intro x hx
+    have hx' : x ∈ (SigmaCongr.nucleus C a : Set X) := by
+      rw [hcover]
+      exact Set.mem_iUnion.mpr ⟨aS, hx⟩
+    rw [hTcover, ← hcover]
+    exact hx'
+  have hT'cover :
+      (⋃ b ∈ T', ((b : Opens X) : Set X)) = ⋃ b ∈ T, ((b : Opens X) : Set X) := by
+    ext x
+    constructor
+    · intro hx
+      rcases Set.mem_iUnion.mp hx with ⟨b, hx⟩
+      rcases Set.mem_iUnion.mp hx with ⟨hb, hxb⟩
+      rcases Set.mem_insert_iff.mp hb with rfl | hb
+      · exact ha_subset hxb
+      · exact Set.mem_iUnion.mpr ⟨b, Set.mem_iUnion.mpr ⟨hb, hxb⟩⟩
+    · intro hx
+      rcases Set.mem_iUnion.mp hx with ⟨b, hx⟩
+      rcases Set.mem_iUnion.mp hx with ⟨hb, hxb⟩
+      have hb' : b ∈ T' := by
+        dsimp [T']
+        exact Set.mem_insert_iff.mpr (Or.inr hb)
+      exact Set.mem_iUnion.mpr ⟨b, Set.mem_iUnion.mpr ⟨hb', hxb⟩⟩
+  obtain ⟨g, hg⟩ : ∃ g : ℕ → S, T' = Set.range g := Set.Countable.exists_eq_range hT'c hT'ne
+  let p : ℕ → Opens X := Nat.rec (g 0 : Opens X) (fun n pn => pn ⊔ (g (n + 1) : Opens X))
+  have hp_zero : p 0 = (g 0 : Opens X) := rfl
+  have hp_succ : ∀ n, p (n + 1) = p n ⊔ (g (n + 1) : Opens X) := fun _ => rfl
+  have hp_rel : ∀ n, C.rel a (p n) := by
+    intro n
+    induction n with
+    | zero =>
+        exact (g 0).property
+    | succ n ih =>
+        have hsup : C.rel (a ⊔ a) (p n ⊔ (g (n + 1) : Opens X)) :=
+          C.sup_congr ih (g (n + 1)).property
+        simpa [hp_succ, sup_idem] using hsup
+  have hg_le_p : ∀ n, (g n : Opens X) ≤ p n := by
+    intro n
+    induction n with
+    | zero =>
+        simp [hp_zero]
+    | succ n ih =>
+        rw [hp_succ]
+        exact le_sup_right
+  have hp_le_gsup : ∀ n, p n ≤ SigmaCompleteLattice.σSup (fun n => (g n : Opens X)) := by
+    intro n
+    induction n with
+    | zero =>
+        simpa [hp_zero] using SigmaCompleteLattice.le_σSup (fun n => (g n : Opens X)) 0
+    | succ n ih =>
+        rw [hp_succ]
+        exact sup_le ih (SigmaCompleteLattice.le_σSup (fun n => (g n : Opens X)) (n + 1))
+  have hσSup_gp :
+      SigmaCompleteLattice.σSup (fun n => (g n : Opens X)) =
+        SigmaCompleteLattice.σSup p := by
+    apply le_antisymm
+    · exact SigmaCompleteLattice.σSup_le _ _ fun n =>
+        le_trans (hg_le_p n) (SigmaCompleteLattice.le_σSup p n)
+    · exact SigmaCompleteLattice.σSup_le _ _ hp_le_gsup
+  have hσSup_p :
+      SigmaCompleteLattice.σSup p = SigmaCongr.nucleus C a := by
+    have hσSup_g :
+        SigmaCompleteLattice.σSup (fun n => (g n : Opens X)) = SigmaCongr.nucleus C a := by
+      apply Opens.ext
+      change ((⨆ n, (g n : Opens X) : Opens X) : Set X) = (SigmaCongr.nucleus C a : Set X)
+      rw [Opens.coe_iSup]
+      calc
+        (⋃ n, (((g n : S) : Opens X) : Set X)) = ⋃ b ∈ T', ((b : Opens X) : Set X) := by
+          ext x
+          constructor
+          · intro hx
+            rcases Set.mem_iUnion.mp hx with ⟨n, hxn⟩
+            have hgn : g n ∈ T' := by
+              rw [hg]
+              exact Set.mem_range_self n
+            exact Set.mem_iUnion.mpr ⟨g n, Set.mem_iUnion.mpr ⟨hgn, hxn⟩⟩
+          · intro hx
+            rcases Set.mem_iUnion.mp hx with ⟨b, hx⟩
+            rcases Set.mem_iUnion.mp hx with ⟨hb, hxb⟩
+            have hb' : b ∈ Set.range g := by rwa [hg] at hb
+            rcases Set.mem_range.mp hb' with ⟨n, rfl⟩
+            exact Set.mem_iUnion.mpr ⟨n, hxb⟩
+        _ = ⋃ b ∈ T, ((b : Opens X) : Set X) := hT'cover
+        _ = (SigmaCongr.nucleus C a : Set X) := by rw [hTcover, hcover]
+    rw [← hσSup_gp, hσSup_g]
+  have hσ : C.rel (SigmaCompleteLattice.σSup (fun _ : ℕ => a)) (SigmaCompleteLattice.σSup p) :=
+    C.σSup_congr hp_rel
+  simpa [SigmaCompleteLattice.σSup_const, hσSup_p] using hσ
+
+theorem rel_iff_nucleus_eq [SecondCountableTopology X]
+    (C : SigmaCongr (Opens X)) (a b : Opens X) :
+    C.rel a b ↔ SigmaCongr.nucleus C a = SigmaCongr.nucleus C b := by
+  constructor
+  · intro hab
+    have hset : {c : Opens X | C.rel a c} = {c : Opens X | C.rel b c} := by
+      ext c
+      constructor
+      · intro hac
+        exact C.trans (C.symm hab) hac
+      · intro hbc
+        exact C.trans hab hbc
+    apply Opens.ext
+    ext x
+    constructor
+    · intro hx
+      rcases (by simpa [SigmaCongr.nucleus] using hx) with ⟨c, hac, hxc⟩
+      let c' : {d : Opens X // C.rel b d} := ⟨c, by
+        have : c ∈ ({d : Opens X | C.rel a d} : Set (Opens X)) := hac
+        rw [hset] at this
+        exact this⟩
+      change x ∈ (⨆ d : {d : Opens X // C.rel b d}, (d : Opens X))
+      exact Opens.mem_iSup.mpr ⟨c', hxc⟩
+    · intro hx
+      rcases (by simpa [SigmaCongr.nucleus] using hx) with ⟨c, hbc, hxc⟩
+      let c' : {d : Opens X // C.rel a d} := ⟨c, by
+        have : c ∈ ({d : Opens X | C.rel b d} : Set (Opens X)) := hbc
+        rw [← hset] at this
+        exact this⟩
+      change x ∈ (⨆ d : {d : Opens X // C.rel a d}, (d : Opens X))
+      exact Opens.mem_iSup.mpr ⟨c', hxc⟩
+  · intro h
+    have ha : C.rel a (SigmaCongr.nucleus C a) := SigmaCongr.nucleus_self_rel C a
+    have hb : C.rel b (SigmaCongr.nucleus C b) := SigmaCongr.nucleus_self_rel C b
+    rw [← h] at hb
+    exact C.trans ha (C.symm hb)
+
+theorem le_openSub_nucleus [SecondCountableTopology X]
+    (C : SigmaCongr (Opens X)) (a : Opens X) :
+    C ≤ SigmaCongr.openSub (SigmaCongr.nucleus C a) := by
+  sorry
+
+end SigmaCongr
+
+end Nucleus
+
 /-- **IsFitted for profinite spaces**: `Opens Y` is fitted when `Y` is compact Hausdorff,
 totally disconnected, and second-countable. -/
 theorem isFitted_of_profinite {Y : Type u} [TopologicalSpace Y]
     [CompactSpace Y] [T2Space Y] [TotallyDisconnectedSpace Y] [SecondCountableTopology Y] :
     SigmaCongr.IsFitted (Opens Y) := by
-  sorry
+  intro C Z hCZ a b hab
+  let j : Opens Y := SigmaCongr.nucleus C a
+  have hCj : C ≤ SigmaCongr.openSub j := SigmaCongr.le_openSub_nucleus C a
+  have hZj : Z ≤ SigmaCongr.openSub j := hCZ j hCj
+  have hja : a ≤ j := SigmaCongr.le_nucleus C a
+  have hjb : b ≤ j := by
+    simpa [j, (SigmaCongr.rel_iff_nucleus_eq C a b).mp hab] using SigmaCongr.le_nucleus C b
+  have hrelj : SigmaCongr.openSub j |>.rel a b := by
+    sorry
+  exact hZj _ _ hrelj
 
 /-- **IsFitted for Cantor space** `ℕ → Bool`. -/
 theorem isFitted_cantorSpace : SigmaCongr.IsFitted (Opens (ℕ → Bool)) :=
