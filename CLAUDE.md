@@ -33,8 +33,8 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 
 - `LocaleLean/SigmaFrame.lean` — `SigmaCompleteLattice` (σSup), `SigmaFrame` (σ-distributive law)
 - `LocaleLean/SigmaFrameHom.lean` — `SigmaFrameHom` (→σ), `SigmaFrameHomClass`, FrameHom bridge
-- `LocaleLean/SigmaSublocale.lean` — `SigmaCongr` (σ-sublocales via congruences), open/closed sublocales
-- `LocaleLean/PullbackCongr.lean` — Pullback of σ-sublocales along σ-frame homs (Prop 3.11)
+- `LocaleLean/SigmaSublocale.lean` — `SigmaSublocale` (σ-sublocales as congruences), open/closed sublocales, Order.Coframe
+- `LocaleLean/PullbackSublocale.lean` — Pullback of σ-sublocales along σ-frame homs (Prop 3.11)
 - `LocaleLean/Fitted.lean` — `IsFitted` (Def 4.3, separation property for Theorem 1)
 - `LocaleLean/OpenFilter.lean` — `OpenFilter` (filters on σ-frames), neighbourhood filter `neighFilter`
 - `LocaleLean/Measure/` — `SigmaValuation`, outer measure, cocontinuity (Sections 2, 5)

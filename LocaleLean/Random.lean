@@ -18,7 +18,7 @@ smallest σ-sublocale of measure `M` — the *random σ-sublocale*.
 
 universe u
 
-open SigmaCompleteLattice SigmaCongr OpenFilter ENNReal SigmaValuation
+open SigmaCompleteLattice SigmaSublocale OpenFilter ENNReal SigmaValuation
 
 namespace Random
 
@@ -27,20 +27,20 @@ variable {α : Type u} [SigmaFrame α] (μ : SigmaValuation α)
 /-! ### The full-measure set -/
 
 /-- The set of full-measure sublocales: `{Y | μ*(Y) = μ(⊤)}`. -/
-def fullMeasureSet : Set (SigmaCongr α) :=
+def fullMeasureSet : Set (SigmaSublocale α) :=
   { Y | outerSub μ Y = μ ⊤ }
 
 variable [IsFiniteValuation μ]
 
-theorem top_mem_fullMeasureSet : (⊤ : SigmaCongr α) ∈ fullMeasureSet μ :=
+theorem top_mem_fullMeasureSet : (⊤ : SigmaSublocale α) ∈ fullMeasureSet μ :=
   outerSub_top μ
 
-theorem fullMeasureSet_upward {Y Z : SigmaCongr α}
+theorem fullMeasureSet_upward {Y Z : SigmaSublocale α}
     (hY : Y ∈ fullMeasureSet μ) (hle : Y ≤ Z) : Z ∈ fullMeasureSet μ :=
   le_antisymm ((outerSub_top μ) ▸ outerSub_mono μ le_top)
     (hY ▸ outerSub_mono μ hle)
 
-theorem fullMeasureSet_inf (hfit : SigmaCongr.IsFitted α) {Y Z : SigmaCongr α}
+theorem fullMeasureSet_inf (hfit : SigmaSublocale.IsFitted α) {Y Z : SigmaSublocale α}
     (hY : Y ∈ fullMeasureSet μ) (hZ : Z ∈ fullMeasureSet μ) :
     Y ⊓ Z ∈ fullMeasureSet μ := by
   have hmod := outerSub_modular μ hfit Y Z
@@ -56,7 +56,7 @@ theorem fullMeasureSet_inf (hfit : SigmaCongr.IsFitted α) {Y Z : SigmaCongr α}
     μ ⊤ + μ ⊤ = outerSub μ (Y ⊔ Z) + outerSub μ (Y ⊓ Z) := hmod
     _ < μ ⊤ + μ ⊤ := ENNReal.add_lt_add_of_le_of_lt hne hle_sup hlt)
 
-theorem fullMeasureSet_directed (hfit : SigmaCongr.IsFitted α) :
+theorem fullMeasureSet_directed (hfit : SigmaSublocale.IsFitted α) :
     DirectedOn (· ≥ ·) (fullMeasureSet μ) :=
   fun Y hY Z hZ => ⟨Y ⊓ Z, fullMeasureSet_inf μ hfit hY hZ, inf_le_left, inf_le_right⟩
 
@@ -66,11 +66,11 @@ theorem fullMeasureSet_nonempty : (fullMeasureSet μ).Nonempty :=
 /-! ### Definition of Ran(μ) -/
 
 /-- `Ran(μ) = sInf {Y | μ*(Y) = μ(⊤)}`: the smallest full-measure sublocale. -/
-noncomputable def ran : SigmaCongr α := InfSet.sInf (fullMeasureSet μ)
+noncomputable def ran : SigmaSublocale α := InfSet.sInf (fullMeasureSet μ)
 
 /-! ### Theorem 2.1: μ*(Ran(μ)) = M -/
 
-theorem ran_measure (hfit : SigmaCongr.IsFitted α) : outerSub μ (ran μ) = μ ⊤ := by
+theorem ran_measure (hfit : SigmaSublocale.IsFitted α) : outerSub μ (ran μ) = μ ⊤ := by
   have hcocon := outerSubValuation_isCocontinuousOnFinite μ hfit
     (fullMeasureSet μ)
     (fullMeasureSet_directed μ hfit)
@@ -91,7 +91,7 @@ theorem ran_measure (hfit : SigmaCongr.IsFitted α) : outerSub μ (ran μ) = μ 
 
 /-! ### Corollary 2: Ran(μ) ≤ openSub W ↔ μ(W) = M -/
 
-theorem ran_le_openSub_iff (hfit : SigmaCongr.IsFitted α) (W : α) :
+theorem ran_le_openSub_iff (hfit : SigmaSublocale.IsFitted α) (W : α) :
     ran μ ≤ openSub W ↔ μ W = μ ⊤ := by
   constructor
   · intro h
@@ -100,24 +100,24 @@ theorem ran_le_openSub_iff (hfit : SigmaCongr.IsFitted α) (W : α) :
       _ ≤ outerSub μ (openSub W) := outerSub_mono μ h
       _ = μ W := outerSub_openSub μ W
   · intro h
-    exact SigmaCongr.sInf_le (show openSub W ∈ fullMeasureSet μ by
+    exact SigmaSublocale.sInf_le (show openSub W ∈ fullMeasureSet μ by
       show outerSub μ (openSub W) = μ ⊤; rw [outerSub_openSub]; exact h)
 
 /-! ### Ran(μ) = sInf {openSub W | μ(W) = M} -/
 
-theorem ran_eq_sInf_openSub (hfit : SigmaCongr.IsFitted α) :
+theorem ran_eq_sInf_openSub (hfit : SigmaSublocale.IsFitted α) :
     ran μ = InfSet.sInf { Y | ∃ W, μ W = μ ⊤ ∧ openSub W = Y } := by
   apply le_antisymm
-  · apply SigmaCongr.le_sInf; intro Y hY
+  · apply SigmaSublocale.le_sInf; intro Y hY
     obtain ⟨W, hW, rfl⟩ := hY
     exact (ran_le_openSub_iff μ hfit W).mpr hW
-  · apply SigmaCongr.le_sInf; intro Y hY
+  · apply SigmaSublocale.le_sInf; intro Y hY
     apply hfit Y; intro W hYW
     have : μ W = μ ⊤ := le_antisymm (μ.le_map_top W)
       (calc μ ⊤ = outerSub μ Y := hY.symm
         _ ≤ outerSub μ (openSub W) := outerSub_mono μ hYW
         _ = μ W := outerSub_openSub μ W)
-    exact SigmaCongr.sInf_le ⟨W, this, rfl⟩
+    exact SigmaSublocale.sInf_le ⟨W, this, rfl⟩
 
 /-! ### The full-measure filter F_M -/
 
@@ -156,21 +156,21 @@ theorem fullMeasureFilter_lt_top :
 
 /-- `Ran(μ) = r(F_M)`: the random sublocale equals the measure-induced congruence
 of the full-measure filter. -/
-theorem ran_eq_measureCongr (hfit : SigmaCongr.IsFitted α) :
+theorem ran_eq_measureCongr (hfit : SigmaSublocale.IsFitted α) :
     ran μ = measureCongr μ (fullMeasureFilter μ) (fullMeasureFilter_lt_top μ) := by
   apply le_antisymm
-  · exact SigmaCongr.sInf_le (show outerSub μ (measureCongr μ _ _) = μ ⊤ by
+  · exact SigmaSublocale.sInf_le (show outerSub μ (measureCongr μ _ _) = μ ⊤ by
       rw [outerSub_measureCongr, outerFilter_fullMeasureFilter])
   · calc measureCongr μ _ _
         ≤ filterMeet (fullMeasureFilter μ) := measureCongr_le_filterMeet μ _
       _ = ran μ := by
           rw [ran_eq_sInf_openSub μ hfit]
           apply le_antisymm
-          · apply SigmaCongr.le_sInf; intro Y hY
+          · apply SigmaSublocale.le_sInf; intro Y hY
             obtain ⟨W, hW, rfl⟩ := hY
             exact filterMeet_le_openSub hW
           · apply le_filterMeet; intro W hW
-            exact SigmaCongr.sInf_le ⟨W, hW, rfl⟩
+            exact SigmaSublocale.sInf_le ⟨W, hW, rfl⟩
 
 /-! ### Prop 6.1: congruence characterization -/
 
@@ -179,7 +179,7 @@ theorem ran_eq_measureCongr (hfit : SigmaCongr.IsFitted α) :
 Proof: Ran(μ) = r(F_M) where F_M = {W | μ(W) = M}. By Lemma 5.4, for any W ∈ F_M
 with μ(W) = M < ∞: μ(W ⊓ U) - μ(W ⊓ U ⊓ V) ≤ μ(W) - μ°(F_M) = M - M = 0.
 Taking W = ⊤: μ(U) - μ(U ⊓ V) = 0, so μ(U) = μ(U ⊓ V). Similarly μ(V) = μ(U ⊓ V). -/
-theorem ran_rel_iff (hfit : SigmaCongr.IsFitted α) (U V : α) :
+theorem ran_rel_iff (hfit : SigmaSublocale.IsFitted α) (U V : α) :
     (ran μ).rel U V ↔ (μ U = μ (U ⊓ V) ∧ μ V = μ (U ⊓ V)) := by
   rw [ran_eq_measureCongr μ hfit]
   constructor
@@ -218,7 +218,7 @@ theorem ran_rel_iff (hfit : SigmaCongr.IsFitted α) (U V : α) :
 def IsFaithful : Prop := ∀ U V : α, U ≤ V → μ U = μ V → U = V
 
 /-- **Prop 6.3**: `Ran(μ) = ⊤ ↔ μ is faithful`. -/
-theorem ran_eq_top_iff (hfit : SigmaCongr.IsFitted α) :
+theorem ran_eq_top_iff (hfit : SigmaSublocale.IsFitted α) :
     ran μ = ⊤ ↔ IsFaithful μ := by
   constructor
   · -- →: Ran(μ) = ⊤ → faithful
@@ -227,11 +227,11 @@ theorem ran_eq_top_iff (hfit : SigmaCongr.IsFitted α) :
     have : (ran μ).rel U V := by
       rw [ran_rel_iff μ hfit]
       rw [inf_eq_left.mpr hle]; exact ⟨rfl, hμ.symm⟩
-    -- Ran(μ) = ⊤ means (⊤ : SigmaCongr).rel U V, i.e., U = V
+    -- Ran(μ) = ⊤ means (⊤ : SigmaSublocale).rel U V, i.e., U = V
     rwa [hran] at this
   · -- ←: faithful → Ran(μ) = ⊤
     intro hfaith
-    -- Need: ⊤ ≤ Ran(μ), i.e., (ran μ).rel U V → (⊤ : SigmaCongr).rel U V (= U = V)
+    -- Need: ⊤ ≤ Ran(μ), i.e., (ran μ).rel U V → (⊤ : SigmaSublocale).rel U V (= U = V)
     -- By Prop 6.1: (ran μ).rel U V → μ(U) = μ(U ⊓ V) = μ(V)
     -- Since U ⊓ V ≤ U and μ(U ⊓ V) = μ(U): faithfulness gives U ⊓ V = U, so U ≤ V.
     -- Similarly V ≤ U. So U = V.
@@ -254,17 +254,17 @@ outer measure `μ(U ⊔ V) - μ(U ⊓ V)`.
 
 Key step: from complementarity modularity applied to both `(U ⊔ V, U ⊓ V)` and `(U ⊓ V, U ⊓ V)`,
 we get `μ(U ⊔ V) = μ(U ⊓ V) + outerSub μ (symm_diff)`. -/
-theorem outerSub_openSub_inf_closedSub (hfit : SigmaCongr.IsFitted α) (U V : α) :
+theorem outerSub_openSub_inf_closedSub (hfit : SigmaSublocale.IsFitted α) (U V : α) :
     μ (U ⊔ V) = μ (U ⊓ V) +
       outerSub μ (openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)) := by
   -- eq1: from modularity of μ* on (openSub(U⊔V), closedSub(U⊓V))
   have eq1 := outerSub_modular μ hfit (openSub (U ⊔ V)) (closedSub (U ⊓ V))
-  rw [SigmaCongr.openSub_sup_closedSub_of_le (inf_le_sup : U ⊓ V ≤ U ⊔ V),
+  rw [SigmaSublocale.openSub_sup_closedSub_of_le (inf_le_sup : U ⊓ V ≤ U ⊔ V),
       outerSub_top, outerSub_openSub] at eq1
   -- eq1 : μ(U⊔V) + outerSub(closedSub(U⊓V)) = μ(⊤) + outerSub(symm_diff)
   -- eq2: from modularity of μ* on (openSub(U⊓V), closedSub(U⊓V))
   have eq2 := outerSub_modular μ hfit (openSub (U ⊓ V)) (closedSub (U ⊓ V))
-  rw [SigmaCongr.openSub_sup_closedSub, SigmaCongr.openSub_inf_closedSub_eq_bot,
+  rw [SigmaSublocale.openSub_sup_closedSub, SigmaSublocale.openSub_inf_closedSub_eq_bot,
       outerSub_top, outerSub_bot, outerSub_openSub] at eq2
   -- eq2 : μ(U⊓V) + outerSub(closedSub(U⊓V)) = μ(⊤) + 0
   rw [add_zero] at eq2
@@ -279,7 +279,7 @@ theorem outerSub_openSub_inf_closedSub (hfit : SigmaCongr.IsFitted α) (U V : α
 
 /-- **Prop 6.2**: `U =_{Ran(μ)} V` iff the "symmetric difference" sublocale
 `openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)` has outer measure zero. -/
-theorem ran_rel_iff_null_symm_diff (hfit : SigmaCongr.IsFitted α) (U V : α) :
+theorem ran_rel_iff_null_symm_diff (hfit : SigmaSublocale.IsFitted α) (U V : α) :
     (ran μ).rel U V ↔
       outerSub μ (openSub (U ⊔ V) ⊓ closedSub (U ⊓ V)) = 0 := by
   rw [ran_rel_iff μ hfit]

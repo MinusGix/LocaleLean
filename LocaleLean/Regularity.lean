@@ -23,7 +23,7 @@ universe u
 
 open TopologicalSpace SigmaCompleteLattice
 
-namespace SigmaCongr
+namespace SigmaSublocale
 
 variable {α : Type u} [SigmaFrame α]
 
@@ -78,13 +78,13 @@ theorem closedSub_rel_implies_openSub_rel {V C : α}
 /-- `V` is *well-inside* `W` if there exists `C` with `V ⊓ C = ⊥` and `W ⊔ C = ⊤`. -/
 def WellInside (V W : α) : Prop := ∃ C, V ⊓ C = ⊥ ∧ W ⊔ C = ⊤
 
-end SigmaCongr
+end SigmaSublocale
 
 /-! ### Regularity bridge -/
 
 namespace RegularFitted
 
-open SigmaCongr
+open SigmaSublocale
 
 variable {X : Type u} [TopologicalSpace X]
 
@@ -119,9 +119,9 @@ sInf ≤ closedSub W. -/
 theorem closedSub_eq_sInf_openNeighbours [RegularSpace X] [SecondCountableTopology X]
     (W : Opens X) :
     closedSub W =
-      SigmaCongr.sInf { Y | ∃ U : Opens X, closedSub W ≤ openSub U ∧ Y = openSub U } := by
+      SigmaSublocale.sInf { Y | ∃ U : Opens X, closedSub W ≤ openSub U ∧ Y = openSub U } := by
   classical
-  let S : Set (SigmaCongr (Opens X)) :=
+  let S : Set (SigmaSublocale (Opens X)) :=
     { Y | ∃ U : Opens X, closedSub W ≤ openSub U ∧ Y = openSub U }
   by_cases hW : W = ⊥
   · subst hW
@@ -142,16 +142,16 @@ theorem closedSub_eq_sInf_openNeighbours [RegularSpace X] [SecondCountableTopolo
         ext U V
         change U ⊔ (⊥ : Opens X) = V ⊔ (⊥ : Opens X) ↔ U ⊓ (⊤ : Opens X) = V ⊓ (⊤ : Opens X)
         simp
-      _ = SigmaCongr.sInf S := by
+      _ = SigmaSublocale.sInf S := by
         rw [hS]
         apply le_antisymm
-        · exact SigmaCongr.le_sInf fun Y hY => by
+        · exact SigmaSublocale.le_sInf fun Y hY => by
             rcases Set.mem_singleton_iff.mp hY with rfl
             exact le_rfl
         · have hmem :
-              openSub (⊤ : Opens X) ∈ ({openSub (⊤ : Opens X)} : Set (SigmaCongr (Opens X))) :=
+              openSub (⊤ : Opens X) ∈ ({openSub (⊤ : Opens X)} : Set (SigmaSublocale (Opens X))) :=
               Set.mem_singleton _
-          exact SigmaCongr.sInf_le hmem
+          exact SigmaSublocale.sInf_le hmem
   · have hWne : (W : Set X).Nonempty := by
       by_contra hWne
       apply hW
@@ -206,18 +206,18 @@ theorem closedSub_eq_sInf_openNeighbours [RegularSpace X] [SecondCountableTopolo
             exact Set.mem_iUnion.mpr ⟨n, hx⟩
         _ = (W : Set X) := hTcover.trans hcover
     apply le_antisymm
-    · apply SigmaCongr.le_sInf
+    · apply SigmaSublocale.le_sInf
       intro Y hY
       rcases hY with ⟨U, hU, rfl⟩
       exact hU
     · have hsInf_le :
-          SigmaCongr.sInf S ≤ closedSub (SigmaCompleteLattice.σSup (fun n => V (g n))) :=
-        le_closedSub_σSup (fun n => V (g n)) (SigmaCongr.sInf S) fun n => by
+          SigmaSublocale.sInf S ≤ closedSub (SigmaCompleteLattice.σSup (fun n => V (g n))) :=
+        le_closedSub_σSup (fun n => V (g n)) (SigmaSublocale.sInf S) fun n => by
           rcases hVWI (g n) with ⟨C, hVC, hWC⟩
           have hCW : closedSub W ≤ openSub C := by
             exact closedSub_le_openSub_iff.mpr (by simpa [sup_comm] using hWC)
-          have hSC : SigmaCongr.sInf S ≤ openSub C :=
-            SigmaCongr.sInf_le ⟨C, hCW, rfl⟩
+          have hSC : SigmaSublocale.sInf S ≤ openSub C :=
+            SigmaSublocale.sInf_le ⟨C, hCW, rfl⟩
           exact le_trans hSC fun a b hab => closedSub_rel_implies_openSub_rel hVC hab
       simpa [hσSup] using hsInf_le
 
@@ -227,7 +227,7 @@ end RegularFitted
 
 namespace ProfiniteFitted
 
-open SigmaCongr
+open SigmaSublocale
 
 variable {X : Type u} [TopologicalSpace X]
 
@@ -252,58 +252,19 @@ theorem closedSub_clopen_eq_openSub_compl
 end ProfiniteFitted
 
 /-!
-### Nucleus and IsFitted (commented out — blocked on `le_openSub_nucleus`)
+### Fittedness for `Opens X` — the nucleus approach does not work
 
-The proof of `IsFitted (Opens X)` for regular/profinite spaces requires the nucleus
-`j(a) = sSup {b | C.rel a b}` and the key lemma `le_openSub_nucleus` which states
-`C ≤ openSub(j(a))`, i.e., `x ⊓ j(a) = y ⊓ j(a) → C.rel x y`.
+An earlier plan proposed proving `IsFitted (Opens X)` (for regular second-countable X)
+via a nucleus `j(a) = ⨆ {b | C.rel a b}` and the lemma `C ≤ openSub(j(a))`. This lemma
+is **false** in general. Concrete counterexample:
+- `α = P({1,2})`, `C = openSub({1})`, `a = ∅`
+- Then `j(∅) = {2}`, but `C ≤ openSub({2})` fails:
+  take `x = {1}, y = ∅`: `x ⊓ {2} = ∅ = y ⊓ {2}` but `x ⊓ {1} = {1} ≠ ∅ = y ⊓ {1}`.
 
-This is equivalent to the nucleus preserving meets: `j(x ⊓ j(a)) = j(x) ⊓ j(a)`.
-The standard proof (Picado-Pultr, Johnstone) has a circular dependency between
-nucleus monotonicity and meet-preservation that requires careful untangling.
+The correct path to fittedness needs a different structural argument (e.g., Simpson's
+Prop 4.2 going through Condition 2 ⇒ Condition 1 via decomposition of arbitrary
+sublocales into opens and closeds). This is left as future work.
 
-**Plan**: Formalize Manuell's result that `SigmaCongr α` is a frame for any σ-frame α
-(docs/manuell_congruence_frames.pdf, Cor 2.52). This gives Heyting implication on
-congruences, from which `le_openSub_nucleus` follows by general frame theory.
-
-Sorry-free infrastructure built here (available for reuse):
-- `nucleus`, `le_nucleus`, `nucleus_self_rel`, `rel_iff_nucleus_eq`
-
-These are commented out pending the Manuell formalization, since they're only useful
-for the fittedness proof.
+What IS proved here (sorry-free): `closedSub_eq_sInf_openNeighbours` (Prop 4.2 Condition 2)
+for regular second-countable spaces.
 -/
-
--- section Nucleus
---
--- open SigmaCongr
---
--- variable {X : Type u} [TopologicalSpace X]
---
--- namespace SigmaCongr
---
--- noncomputable def nucleus (C : SigmaCongr (Opens X)) (a : Opens X) : Opens X :=
---   ⨆ b : {b : Opens X // C.rel a b}, (b : Opens X)
---
--- theorem le_nucleus (C : SigmaCongr (Opens X)) (a : Opens X) :
---     a ≤ SigmaCongr.nucleus C a :=
---   _root_.le_iSup (fun b : {b : Opens X // C.rel a b} => (b : Opens X)) ⟨a, C.refl a⟩
---
--- theorem nucleus_self_rel [SecondCountableTopology X]
---     (C : SigmaCongr (Opens X)) (a : Opens X) :
---     C.rel a (SigmaCongr.nucleus C a) := by ...
---
--- theorem rel_iff_nucleus_eq [SecondCountableTopology X]
---     (C : SigmaCongr (Opens X)) (a b : Opens X) :
---     C.rel a b ↔ SigmaCongr.nucleus C a = SigmaCongr.nucleus C b := by ...
---
--- theorem le_openSub_nucleus [SecondCountableTopology X]
---     (C : SigmaCongr (Opens X)) (a : Opens X) :
---     C ≤ SigmaCongr.openSub (SigmaCongr.nucleus C a) := by
---   sorry -- Blocked: needs nucleus meet-preservation (Manuell)
---
--- end SigmaCongr
---
--- end Nucleus
---
--- theorem isFitted_of_profinite ... := by sorry
--- theorem isFitted_cantorSpace ... := isFitted_of_profinite

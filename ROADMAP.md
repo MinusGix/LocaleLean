@@ -89,9 +89,9 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 - `closedSub_sup`: `closedSub (W₁ ⊔ W₂) = closedSub W₁ ⊓ closedSub W₂` (dual)
 
 **OPEN:**
-- ~~`openSub` preserves σSup (Prop 3.9.2): needs indexed ⊔ on `SigmaCongr`.~~ DONE
+- ~~`openSub` preserves σSup (Prop 3.9.2): needs indexed ⊔ on `SigmaSublocale`.~~ DONE
 - ~~`openSub` / `closedSub` interaction with `⊓` / `⊔` via relational composition.~~ DONE
-- ~~`closedSub` sends σSup to joins in S(X) (Prop 3.9.3): needs Inf on `SigmaCongr`.~~ DONE
+- ~~`closedSub` sends σSup to joins in S(X) (Prop 3.9.3): needs Inf on `SigmaSublocale`.~~ DONE
 
 ## 4. Sublocale lattice structure (MRS Section 3)
 
@@ -139,22 +139,23 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
 - `closedSub_eq_sInf_openNeighbours` (**Condition 2**, Prop 4.2.2): every closed sublocale
   of a regular second-countable space equals the sInf of its open neighbourhoods.
 - `closedSub_clopen_eq_openSub_compl`: for clopens, `closedSub V = openSub Vᶜ`.
-- Nucleus infrastructure (commented out, sorry-free): `nucleus`, `le_nucleus`,
-  `nucleus_self_rel`, `rel_iff_nucleus_eq`.
 
-**BLOCKED (on Manuell congruence frame):**
-- `le_openSub_nucleus`: `C ≤ openSub(j(a))` — requires nucleus meet-preservation,
-  which needs Heyting implication on `SigmaCongr α`. Will follow from Manuell's
-  result that `SigmaCongr α` is a frame (Cor 2.52).
+**KNOWN FALSE (2026-04-12, removed from codebase):**
+- `le_openSub_nucleus`: `C ≤ openSub(j(a))` was proposed as a route to fittedness
+  but is **false in general**. Counterexample: `α = P({1,2})`, `C = openSub({1})`,
+  `a = ∅`. Nucleus `j(∅) = {2}`, but `C ≤ openSub({2})` fails.
+
+**OPEN (requires a different approach):**
 - `isFitted_of_profinite` / `isFitted_of_regularSpace` / `isFitted_cantorSpace`:
-  all depend on `le_openSub_nucleus`.
+  need a non-nucleus route. Likely Simpson's Prop 4.2 Condition 2 ⇒ 1 via
+  sublocale decomposition, or direct spatial argument.
 
 ## 6. Filters of opens and outer measure (MRS Section 5)
 
 The technical heart of the paper.
 
 **DONE:**
-- `CompleteLattice` on `SigmaCongr` (arbitrary joins/meets via `GeneratedRelSet`).
+- `CompleteLattice` on `SigmaSublocale` (arbitrary joins/meets via `GeneratedRelSet`).
   Compatibility: `iSup_eq_sSup`, `iInf_eq_sInf`, `sSup_pair`, `sInf_pair`.
 - `OpenFilter α`: structure for filters on a σ-frame, with `Lattice`, `BoundedOrder`,
   and `CompleteLattice` instances. Ordering by reverse inclusion (⊇).
@@ -190,7 +191,7 @@ The technical heart of the paper.
 **OPEN:**
 **DONE:**
 - `outerSubValuation_stablySigmaContinuous` — **Theorem 1.3**: stable σ-continuity for σ-finite μ.
-- `SigmaCompleteLattice` on `SigmaCongr` derived from `CompleteLattice` (single instance).
+- `SigmaCompleteLattice` on `SigmaSublocale` derived from `CompleteLattice` (single instance).
 
 ## 7. Random sigma-sublocales (MRS Section 6)
 
@@ -271,24 +272,38 @@ The technical heart of the paper.
     doesn't follow without Heyting implication.
   - **Johnstone (Stone Spaces)**: Requires Heyting implication for closed congruences.
   - **Manuell (docs/manuell_congruence_frames.pdf)**: Proves the congruence lattice of a
-    κ-frame is itself a **frame** (Cor 2.52), even when the κ-frame isn't. This gives Heyting
-    implication at the congruence level, enabling the argument. But building the full frame
-    structure on `SigmaCongr α` is substantial infrastructure.
+    κ-frame is itself a **frame** (Cor 2.52).
 
-  **Resolution: Manuell's congruence frame (next priority)**
+  **Correction (2026-04-11)**: Manuell's "frame" is in the **inclusion** ordering. Our
+  `SigmaSublocale` uses the **reversed** ordering (finer = larger), so Manuell's result
+  translates to `Order.Coframe (SigmaSublocale α)` — which we already proved as `sup_sInf`
+  via the Jónsson median argument.
 
-  Formalizing Manuell's result that `SigmaCongr α` is a frame (Cor 2.52) would resolve
-  both remaining sorrys in the project:
-  1. **`pullback_sup`** (1 sorry in PullbackCongr.lean): the base case of the median
-     argument needs Heyting implication on congruences.
-  2. **`le_openSub_nucleus`** (blocked in Regularity.lean): nucleus meet-preservation
-     follows from the frame structure on `SigmaCongr α`, which then gives
-     `isFitted_of_profinite`, `isFitted_of_regularSpace`, and `isFitted_cantorSpace`.
+  `Order.Frame (SigmaSublocale α)` is in fact **false** in general. Counterexample: the
+  ideal frame of `P(ω)` is a frame but not a coframe, so the dual ordering is not a frame.
+  Manuell's result gives us `sdiff` (co-Heyting), not `himp` (Heyting).
 
-  This is substantial infrastructure but independently valuable for locale theory.
+  **Resolution: Fittedness + coframe law**
+
+  - `Order.Coframe (SigmaSublocale α)` is now registered (SigmaSublocale.lean).
+  - `pullback_sup_of_fitted` is proved (PullbackSublocale.lean): given `IsFitted β`,
+    `pullback f (Z₁ ⊔ Z₂) = pullback f Z₁ ⊔ pullback f Z₂`. Uses the sInf characterization
+    `pullback_eq_sInf_openSub_of_fitted` + the coframe law on `SigmaSublocale α`.
+  - The **unconditional** `pullback_sup` sorry remains open: requires either proving
+    fittedness holds for the relevant σ-frames, or a genuinely different approach.
+  - `le_openSub_nucleus` as originally stated is **false**. Counterexample:
+    `C = openSub({1})`, `a = ∅` on `P({1,2})`: nucleus `j(∅) = {2}`, but
+    `C ≤ openSub({2})` fails (x = {1}, y = ∅ satisfy openSub({2}) but not C).
+    The fittedness proof for regular spaces needs a different route (possibly via
+    Simpson's Prop 4.2 Condition 3 → 1, or direct spatial decomposition).
 
 **OPEN (in priority order for extensions):**
-- **Manuell congruence frame** (`Frame (SigmaCongr α)`): resolves both remaining sorrys.
+- **Fittedness for regular 2nd-countable spaces** (Simpson Prop 4.2, Condition 2 ⇒ 1):
+  would unblock `pullback_sup_of_fitted` for the relevant cases, and
+  `isFitted_cantorSpace`. Not via the nucleus approach (false as shown above).
+- **Targeted Manuell formalization** (independently useful): Lemma 2.17 principal
+  congruence = `closedSub b ⊔ openSub a`, Cor 2.18 structure theorem, dense
+  congruences (§2.6) for Booleanization support.
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
 - **Prop 2.4**: σ-complete boolean algebra ↔ countably additive (routine, deferred).
 

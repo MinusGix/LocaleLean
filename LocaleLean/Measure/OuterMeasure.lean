@@ -27,7 +27,7 @@ Given a σ-valuation `μ` on a σ-frame `O(X)`, we define:
 
 universe u
 
-open SigmaCompleteLattice SigmaCongr OpenFilter ENNReal
+open SigmaCompleteLattice SigmaSublocale OpenFilter ENNReal
 
 namespace SigmaValuation
 
@@ -306,12 +306,12 @@ noncomputable def outerFilterValuation (μ : SigmaValuation α) :
 /-! ### Outer measure on sublocales -/
 
 /-- The outer measure on sublocales: `μ*(Y) = μ°(N(Y))`. -/
-noncomputable def outerSub (μ : SigmaValuation α) (Y : SigmaCongr α) : ℝ≥0∞ :=
+noncomputable def outerSub (μ : SigmaValuation α) (Y : SigmaSublocale α) : ℝ≥0∞ :=
   outerFilter μ (neighFilter Y)
 
 /-- `μ*` is monotone: `Y ≤ Z → μ*(Y) ≤ μ*(Z)`.
 Smaller sublocales have more open neighbourhoods, smaller infimum. -/
-theorem outerSub_mono (μ : SigmaValuation α) {Y Z : SigmaCongr α}
+theorem outerSub_mono (μ : SigmaValuation α) {Y Z : SigmaSublocale α}
     (h : Y ≤ Z) : outerSub μ Y ≤ outerSub μ Z :=
   outerFilter_mono μ (neighFilter_mono h)
 
@@ -335,13 +335,13 @@ theorem outerSub_bot (μ : SigmaValuation α) : outerSub μ ⊥ = 0 := by
     _ = 0 := μ.map_bot
 
 /-- `μ*(Y) ≤ μ(U)` for any open neighbourhood `U` of `Y`. -/
-theorem outerSub_le_of_le (μ : SigmaValuation α) {Y : SigmaCongr α}
+theorem outerSub_le_of_le (μ : SigmaValuation α) {Y : SigmaSublocale α}
     {U : α} (h : Y ≤ openSub U) : outerSub μ Y ≤ μ U := by
   change outerFilter μ (neighFilter Y) ≤ _
   exact iInf₂_le U h
 
 /-- `μ*(Y) ≤ μ(⊤)` for any sublocale. -/
-theorem outerSub_le_top (μ : SigmaValuation α) (Y : SigmaCongr α) :
+theorem outerSub_le_top (μ : SigmaValuation α) (Y : SigmaSublocale α) :
     outerSub μ Y ≤ μ ⊤ :=
   outerSub_le_of_le μ (le_trans le_top le_openSub_top)
 

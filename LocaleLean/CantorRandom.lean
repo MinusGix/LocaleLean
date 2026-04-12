@@ -27,7 +27,7 @@ This is Simpson's Example 6.5: no individual sequence is random in the measure-t
 universe u
 
 open TopologicalSpace MeasureTheory SigmaCompleteLattice ENNReal
-open SigmaCongr SigmaValuation Random
+open SigmaSublocale SigmaValuation Random
 
 namespace CantorSpace
 
@@ -36,7 +36,7 @@ namespace CantorSpace
 /-- A spatial point `x` *lives in* a σ-sublocale `Y` of a topological space if the
 evaluation `U ↦ (x ∈ U)` respects the congruence `Y`: whenever `Y` identifies two
 opens `U` and `V`, then `x ∈ U ↔ x ∈ V`. -/
-def PointLivesIn {α : Type u} [TopologicalSpace α] (x : α) (Y : SigmaCongr (Opens α)) : Prop :=
+def PointLivesIn {α : Type u} [TopologicalSpace α] (x : α) (Y : SigmaSublocale (Opens α)) : Prop :=
   ∀ U V : Opens α, Y.rel U V → (x ∈ U ↔ x ∈ V)
 
 /-! ### The open complement of a singleton -/
@@ -76,7 +76,7 @@ theorem ran_rel_top_openCompl (x : ℕ → Bool) :
     (ran cantorValuation).rel ⊤ (openCompl x) := by
   -- ran ≤ openSub(openCompl x) since openSub(openCompl x) has full measure
   have hle : ran cantorValuation ≤ openSub (openCompl x) :=
-    SigmaCongr.sInf_le (openSub_openCompl_mem_fullMeasureSet x)
+    SigmaSublocale.sInf_le (openSub_openCompl_mem_fullMeasureSet x)
   -- openSub(openCompl x) identifies ⊤ and openCompl x
   -- openSub(openCompl x).rel ⊤ (openCompl x) is: ⊤ ⊓ openCompl x = openCompl x ⊓ openCompl x
   have : (openSub (openCompl x)).rel ⊤ (openCompl x) := by

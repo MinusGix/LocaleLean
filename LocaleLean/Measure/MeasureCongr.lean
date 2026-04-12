@@ -25,7 +25,7 @@ Proposition 5.5 states:
 
 universe u
 
-open SigmaCompleteLattice SigmaCongr OpenFilter ENNReal
+open SigmaCompleteLattice SigmaSublocale OpenFilter ENNReal
 
 namespace SigmaValuation
 
@@ -563,7 +563,7 @@ theorem measureCongrRel_σSup_congr {μ : SigmaValuation α} {F : OpenFilter α}
 /-- **Proposition 5.5**: The measure-induced congruence `r(F)` for a finite-measure
 filter `F`. -/
 noncomputable def measureCongr (μ : SigmaValuation α)
-    (F : OpenFilter α) (hfin : outerFilter μ F < ⊤) : SigmaCongr α where
+    (F : OpenFilter α) (hfin : outerFilter μ F < ⊤) : SigmaSublocale α where
   rel := measureCongrRel μ F
   equiv := ⟨measureCongrRel_refl hfin,
     fun h => measureCongrRel_symm h,
@@ -645,8 +645,8 @@ theorem outerSub_filterMeet (μ : SigmaValuation α)
 
 /-- **Theorem 1** (modularity): For fitted X,
 `outerSub μ Y + outerSub μ Z = outerSub μ (Y ⊔ Z) + outerSub μ (Y ⊓ Z)`. -/
-theorem outerSub_modular (μ : SigmaValuation α) (hfit : SigmaCongr.IsFitted α)
-    (Y Z : SigmaCongr α) :
+theorem outerSub_modular (μ : SigmaValuation α) (hfit : SigmaSublocale.IsFitted α)
+    (Y Z : SigmaSublocale α) :
     outerSub μ Y + outerSub μ Z = outerSub μ (Y ⊔ Z) + outerSub μ (Y ⊓ Z) := by
   -- If either is ∞, both sides are ∞ (since Y ⊔ Z ≤ Y ≤ Y ⊓ Z)
   by_cases hY : outerSub μ Y = ⊤
@@ -678,13 +678,13 @@ theorem outerSub_modular (μ : SigmaValuation α) (hfit : SigmaCongr.IsFitted α
     lt_of_le_of_lt (outerFilter_mono μ inf_le_left) hYfin
   have step2 : outerFilter μ (neighFilter Y ⊓ neighFilter Z) = outerSub μ (Y ⊓ Z) := by
     rw [← outerSub_filterMeet μ hfin_inf, filterMeet_inf,
-        SigmaCongr.filterMeet_neighFilter hfit Y,
-        SigmaCongr.filterMeet_neighFilter hfit Z]
+        SigmaSublocale.filterMeet_neighFilter hfit Y,
+        SigmaSublocale.filterMeet_neighFilter hfit Z]
   exact step2 ▸ step1
 
 /-- **Theorem 1** (σ-continuity): For ascending `Y`,
 `outerSub μ (σSup Y) = ⨆ i, outerSub μ (Y i)`. -/
-theorem outerSub_σcontinuous (μ : SigmaValuation α) {Y : ℕ → SigmaCongr α}
+theorem outerSub_σcontinuous (μ : SigmaValuation α) {Y : ℕ → SigmaSublocale α}
     (hY : Monotone Y) :
     outerSub μ (SigmaCompleteLattice.σSup Y) = ⨆ i, outerSub μ (Y i) := by
   -- outerSub μ (σSup Y) = outerFilter μ (N(σSup Y))
@@ -714,10 +714,10 @@ theorem outerSub_σcontinuous (μ : SigmaValuation α) {Y : ℕ → SigmaCongr �
 
 /-- `μ*(closedSub W) = μ(⊤) - μ(W)`. From complementarity and modularity. -/
 theorem outerSub_closedSub (μ : SigmaValuation α) [IsFiniteValuation μ]
-    (hfit : SigmaCongr.IsFitted α) (W : α) :
+    (hfit : SigmaSublocale.IsFitted α) (W : α) :
     outerSub μ (closedSub W) = μ ⊤ - μ W := by
   have hmod := outerSub_modular μ hfit (openSub W) (closedSub W)
-  rw [SigmaCongr.openSub_sup_closedSub, SigmaCongr.openSub_inf_closedSub_eq_bot,
+  rw [SigmaSublocale.openSub_sup_closedSub, SigmaSublocale.openSub_inf_closedSub_eq_bot,
       outerSub_top, outerSub_bot, outerSub_openSub, add_zero] at hmod
   -- hmod : μ W + outerSub μ (closedSub W) = μ ⊤
   exact WithTop.add_left_cancel (ne_top_of_lt (measure_lt_top μ W))
@@ -726,8 +726,8 @@ theorem outerSub_closedSub (μ : SigmaValuation α) [IsFiniteValuation μ]
 /-- **Theorem 1**: On a fitted σ-locale, the outer measure `μ*` is a σ-valuation
 on `S(X)`. -/
 noncomputable def outerSubValuation (μ : SigmaValuation α)
-    (hfit : SigmaCongr.IsFitted α) :
-    SigmaValuation (SigmaCongr α) where
+    (hfit : SigmaSublocale.IsFitted α) :
+    SigmaValuation (SigmaSublocale α) where
   toFun := outerSub μ
   map_bot' := outerSub_bot μ
   monotone' := fun _ _ h => outerSub_mono μ h
@@ -768,9 +768,9 @@ Proof: μ*(sInf C) = μ*(⋂(sInf (N '' C)))   [fitted: sInf = filterMeet ∘ sI
                    = inf{μ°(N(Y)) | Y ∈ C}    [cocontinuity of μ°]
                    = inf{μ*(Y) | Y ∈ C}       [def] -/
 theorem outerSubValuation_isCocontinuousOnFinite (μ : SigmaValuation α)
-    (hfit : SigmaCongr.IsFitted α) :
+    (hfit : SigmaSublocale.IsFitted α) :
     IsCocontinuousOnFinite (outerSubValuation μ hfit) := by
-  show ∀ (C : Set (SigmaCongr α)), DirectedOn (· ≥ ·) C → C.Nonempty →
+  show ∀ (C : Set (SigmaSublocale α)), DirectedOn (· ≥ ·) C → C.Nonempty →
       (∃ Y ∈ C, outerSub μ Y < ⊤) →
         outerSub μ (InfSet.sInf C) = ⨅ Y ∈ C, outerSub μ Y
   intro C hdir hne hfin
@@ -778,7 +778,7 @@ theorem outerSubValuation_isCocontinuousOnFinite (μ : SigmaValuation α)
   apply le_antisymm
   · -- ≤: sInf C ≤ Y for each Y ∈ C
     exact _root_.le_iInf fun Y => _root_.le_iInf fun hY =>
-      outerSub_mono μ (SigmaCongr.sInf_le hY)
+      outerSub_mono μ (SigmaSublocale.sInf_le hY)
   · -- ≥: Use cocontinuity of μ° on N '' C
     -- N '' C is filtered and nonempty
     have hne' : (neighFilter '' C).Nonempty := Set.Nonempty.image _ hne
@@ -795,7 +795,7 @@ theorem outerSubValuation_isCocontinuousOnFinite (μ : SigmaValuation α)
       lt_of_le_of_lt (outerFilter_mono μ (_root_.sInf_le
         (Set.mem_image_of_mem _ hY₀))) hY₀fin
     have h_le : filterMeet (sInf (neighFilter '' C)) ≤ InfSet.sInf C :=
-      SigmaCongr.filterMeet_sInf_neighFilter_le hfit C
+      SigmaSublocale.filterMeet_sInf_neighFilter_le hfit C
     calc ⨅ Y ∈ C, outerSub μ Y
         = ⨅ Y ∈ C, outerFilter μ (neighFilter Y) := rfl
       _ = ⨅ F ∈ neighFilter '' C, outerFilter μ F := by rw [iInf_image]
@@ -807,11 +807,11 @@ theorem outerSubValuation_isCocontinuousOnFinite (μ : SigmaValuation α)
 
 /-! ### Theorem 1.3: stable σ-continuity for σ-finite measures -/
 
-/-- Bridge: `SigmaCongr.iSup Y = σSup Y` (the ℕ-indexed pointwise iSup equals
+/-- Bridge: `SigmaSublocale.iSup Y = σSup Y` (the ℕ-indexed pointwise iSup equals
 the σSup derived from CompleteLattice). -/
-private theorem iSup_eq_σSup (Y : ℕ → SigmaCongr α) :
-    SigmaCongr.iSup Y = SigmaCompleteLattice.σSup Y := by
-  rw [SigmaCongr.iSup_eq_sSup]; rfl
+private theorem iSup_eq_σSup (Y : ℕ → SigmaSublocale α) :
+    SigmaSublocale.iSup Y = SigmaCompleteLattice.σSup Y := by
+  rw [SigmaSublocale.iSup_eq_sSup]; rfl
 
 /-- **Theorem 1.3**: If μ is σ-finite, then μ* is stably σ-continuous.
 
@@ -822,7 +822,7 @@ Uses `stablySigmaContinuous_of_exhaustion` with `u i = openSub (U i)` where
 - Cover (Prop 3.10.2): `Y ⊓ openSub (σSup U) = Y` gives the exhaustion
 - Distributivity (Prop 3.10.1): `openSub W ⊓ iSup Y = iSup (openSub W ⊓ Y ·)` -/
 theorem outerSubValuation_stablySigmaContinuous (μ : SigmaValuation α)
-    (hfit : SigmaCongr.IsFitted α) [IsSigmaFiniteValuation μ] :
+    (hfit : SigmaSublocale.IsFitted α) [IsSigmaFiniteValuation μ] :
     StablySigmaContinuous (outerSubValuation μ hfit) := by
   obtain ⟨u, hu_mono, hu_top, hu_fin⟩ := IsSigmaFiniteValuation.exists_cover (μ := μ)
   apply stablySigmaContinuous_of_exhaustion (outerSubValuation μ hfit)

@@ -30,7 +30,7 @@ sublocale lattice `S(X)` to `Fil(O(X))`.
 
 universe u
 
-open SigmaCompleteLattice SigmaCongr
+open SigmaCompleteLattice SigmaSublocale
 
 /-- A filter on a σ-frame `α`. This is an upper set closed under binary meets
 containing `⊤`, ordered by reverse inclusion. -/
@@ -212,18 +212,18 @@ For a σ-sublocale `Y`, the *neighbourhood filter* `N(Y)` consists of all opens
 `U` such that `Y ≤ openSub U` (i.e., `Y ⊆ openSub U` as sublocales). -/
 
 /-- The neighbourhood filter `N(Y) = {U ∈ O(X) | Y ≤ openSub U}`. -/
-def neighFilter (Y : SigmaCongr α) : OpenFilter α where
+def neighFilter (Y : SigmaSublocale α) : OpenFilter α where
   mem U := Y ≤ openSub U
-  top_mem' := le_trans (le_top : Y ≤ (⊤ : SigmaCongr α)) le_openSub_top
+  top_mem' := le_trans (le_top : Y ≤ (⊤ : SigmaSublocale α)) le_openSub_top
   upward' hU hle := le_trans hU (openSub_mono hle)
   inf_mem' hU hV := (openSub_inf (α := α) _ _) ▸ le_inf hU hV
 
-@[simp] theorem neighFilter_mem (Y : SigmaCongr α) (U : α) :
+@[simp] theorem neighFilter_mem (Y : SigmaSublocale α) (U : α) :
     (neighFilter Y).mem U ↔ Y ≤ openSub U := Iff.rfl
 
 /-- `N` is monotone: `Y ≤ Z → N(Y) ≤ N(Z)` (in the ⊇ order on filters).
 Smaller sublocales have more open neighbourhoods. -/
-theorem neighFilter_mono {Y Z : SigmaCongr α} (h : Y ≤ Z) :
+theorem neighFilter_mono {Y Z : SigmaSublocale α} (h : Y ≤ Z) :
     neighFilter Y ≤ neighFilter Z :=
   fun U (hU : Z ≤ openSub U) => le_trans h hU
 
@@ -241,19 +241,19 @@ theorem neighFilter_openSub (W U : α) :
 
 /-- `neighFilter ⊤ = ⊤` (the trivial filter `{⊤}`).
 `X` itself is contained only in `openSub ⊤ = X`. -/
-theorem neighFilter_top : neighFilter (⊤ : SigmaCongr α) = ⊤ := by
+theorem neighFilter_top : neighFilter (⊤ : SigmaSublocale α) = ⊤ := by
   ext U; simp only [neighFilter_mem, top_mem_iff]
   constructor
   · intro h
     have hrel : (openSub U).rel ⊤ U := by change ⊤ ⊓ U = U ⊓ U; simp
     exact (h ⊤ U hrel) ▸ le_refl _
   · intro h
-    exact le_trans (le_top : (⊤ : SigmaCongr α) ≤ ⊤)
+    exact le_trans (le_top : (⊤ : SigmaSublocale α) ≤ ⊤)
       (le_openSub_top.trans (openSub_mono h))
 
 /-- `neighFilter ⊥ = ⊥` (the improper filter).
 The empty sublocale is contained in every open. -/
-theorem neighFilter_bot : neighFilter (⊥ : SigmaCongr α) = ⊥ := by
+theorem neighFilter_bot : neighFilter (⊥ : SigmaSublocale α) = ⊥ := by
   ext U; simp only [neighFilter_mem, bot_mem_iff]
   exact ⟨fun _ => trivial, fun _ => bot_le⟩
 
@@ -263,7 +263,7 @@ In the sublocale lattice, `Y ⊔ Z` has `(Y ⊔ Z).rel = Y.rel ∩ Z.rel`. In th
 lattice, `F ⊔ G` has `(F ⊔ G).mem U = F.mem U ∧ G.mem U`. These align perfectly. -/
 
 /-- `N` preserves binary joins: `N(Y ⊔ Z) = N(Y) ⊔ N(Z)`. -/
-theorem neighFilter_sup (Y Z : SigmaCongr α) :
+theorem neighFilter_sup (Y Z : SigmaSublocale α) :
     neighFilter (Y ⊔ Z) = neighFilter Y ⊔ neighFilter Z := by
   ext U; simp only [neighFilter_mem, sup_mem_iff]
   constructor
@@ -271,7 +271,7 @@ theorem neighFilter_sup (Y Z : SigmaCongr α) :
   · intro ⟨hY, hZ⟩ a b hab; exact ⟨hY a b hab, hZ a b hab⟩
 
 /-- `N` preserves countable joins: `N(σSup Y) = σSupFilter (N ∘ Y)`. -/
-theorem neighFilter_σSup (Y : ℕ → SigmaCongr α) :
+theorem neighFilter_σSup (Y : ℕ → SigmaSublocale α) :
     neighFilter (SigmaCompleteLattice.σSup Y) = σSupFilter (neighFilter ∘ Y) := by
   ext U; simp only [neighFilter_mem, σSupFilter_mem, Function.comp]
   -- σSup Y = iSup Y = sSup (range Y) via CompleteLattice
@@ -314,17 +314,17 @@ For a filter `F`, `filterMeet F = sInf {openSub U | F.mem U}` is the greatest su
 contained in every open neighbourhood of `F`. -/
 
 /-- `⋂F = sInf {openSub U | F.mem U}`: the meet of all open sublocales in the filter. -/
-noncomputable def filterMeet (F : OpenFilter α) : SigmaCongr α :=
-  SigmaCongr.sInf { Y : SigmaCongr α | ∃ U, F.mem U ∧ openSub U = Y }
+noncomputable def filterMeet (F : OpenFilter α) : SigmaSublocale α :=
+  SigmaSublocale.sInf { Y : SigmaSublocale α | ∃ U, F.mem U ∧ openSub U = Y }
 
 theorem filterMeet_le_openSub {F : OpenFilter α} {U : α} (hU : F.mem U) :
     filterMeet F ≤ openSub U :=
-  SigmaCongr.sInf_le (show openSub U ∈ { Y | ∃ V, F.mem V ∧ openSub V = Y } from
+  SigmaSublocale.sInf_le (show openSub U ∈ { Y | ∃ V, F.mem V ∧ openSub V = Y } from
     ⟨U, hU, rfl⟩)
 
-theorem le_filterMeet {F : OpenFilter α} {Z : SigmaCongr α}
+theorem le_filterMeet {F : OpenFilter α} {Z : SigmaSublocale α}
     (h : ∀ U, F.mem U → Z ≤ openSub U) : Z ≤ filterMeet F :=
-  SigmaCongr.le_sInf fun Y hY => by
+  SigmaSublocale.le_sInf fun Y hY => by
     obtain ⟨U, hU, rfl⟩ := hY
     exact h U hU
 
@@ -335,24 +335,24 @@ connection between `S(X)` and `Fil(O(X))`. In the ⊇ order on filters,
 `F ⊆ N(Y)` becomes `neighFilter Y ≤ F`. -/
 
 /-- Forward: if `F ⊆ N(Y)` (every open in F is a neighbourhood of Y), then `Y ≤ ⋂F`. -/
-theorem le_filterMeet_of_neighFilter_le {Y : SigmaCongr α} {F : OpenFilter α}
+theorem le_filterMeet_of_neighFilter_le {Y : SigmaSublocale α} {F : OpenFilter α}
     (h : neighFilter Y ≤ F) : Y ≤ filterMeet F :=
   le_filterMeet fun U hU => h U hU
 
 /-- Backward: if `Y ≤ ⋂F`, then `F ⊆ N(Y)`. -/
-theorem neighFilter_le_of_le_filterMeet {Y : SigmaCongr α} {F : OpenFilter α}
+theorem neighFilter_le_of_le_filterMeet {Y : SigmaSublocale α} {F : OpenFilter α}
     (h : Y ≤ filterMeet F) : neighFilter Y ≤ F :=
   fun _ hU => le_trans h (filterMeet_le_openSub hU)
 
 /-- **Prop 5.6.1**: `F ⊆ N(Y) ↔ Y ≤ ⋂F` (Galois connection). -/
-theorem neighFilter_filterMeet_gc (F : OpenFilter α) (Y : SigmaCongr α) :
+theorem neighFilter_filterMeet_gc (F : OpenFilter α) (Y : SigmaSublocale α) :
     neighFilter Y ≤ F ↔ Y ≤ filterMeet F :=
   ⟨le_filterMeet_of_neighFilter_le, neighFilter_le_of_le_filterMeet⟩
 
 /-! ### Basic properties of filterMeet -/
 
 /-- `Y ≤ ⋂(N(Y))`: every sublocale is below the meet of its neighbourhood filter. -/
-theorem le_filterMeet_neighFilter (Y : SigmaCongr α) :
+theorem le_filterMeet_neighFilter (Y : SigmaSublocale α) :
     Y ≤ filterMeet (neighFilter Y) :=
   le_filterMeet_of_neighFilter_le (le_refl _)
 
@@ -404,7 +404,7 @@ theorem neighFilter_openSub_eq (W : α) :
 
 /-- The Galois connection `neighFilter ⊣ filterMeet`. -/
 def neighFilterGC : GaloisConnection
-    (neighFilter : SigmaCongr α → OpenFilter α) filterMeet :=
+    (neighFilter : SigmaSublocale α → OpenFilter α) filterMeet :=
   fun Y F => neighFilter_filterMeet_gc F Y
 
 /-- `filterMeet` preserves binary meets (⊓ in OpenFilter = generated filter). -/
@@ -425,12 +425,12 @@ theorem filterMeet_inf (F G : OpenFilter α) :
   exact h
 
 /-- `neighFilter` preserves arbitrary joins. -/
-theorem neighFilter_sSup (S : Set (SigmaCongr α)) :
+theorem neighFilter_sSup (S : Set (SigmaSublocale α)) :
     neighFilter (SupSet.sSup S) = ⨆ Y ∈ S, neighFilter Y :=
   neighFilterGC.l_sSup
 
 /-- `neighFilter` preserves indexed joins. -/
-theorem neighFilter_iSup {ι : Sort*} (Y : ι → SigmaCongr α) :
+theorem neighFilter_iSup {ι : Sort*} (Y : ι → SigmaSublocale α) :
     neighFilter (⨆ i, Y i) = ⨆ i, neighFilter (Y i) :=
   neighFilterGC.l_iSup
 
