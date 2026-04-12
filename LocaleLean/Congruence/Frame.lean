@@ -183,37 +183,107 @@ theorem IsCompl.sup {Y₁ Y₂ Y₁' Y₂' : SigmaSublocale α}
     IsCompl (Y₁ ⊔ Y₂) (Y₁' ⊓ Y₂') :=
   (IsCompl.inf h₁.symm h₂.symm).symm
 
-/-- The set of complemented σ-sublocales of `α`: a Boolean sublattice of
-`SigmaSublocale α` containing `closedSub a` and `openSub a` for every `a ∈ α`. -/
-def BooleanSub (α : Type*) [SigmaFrame α] : Set (SigmaSublocale α) :=
-  {Y | ∃ Y', IsCompl Y Y'}
+/-- The type of complemented σ-sublocales of `α`. A Boolean sublattice of
+`SigmaSublocale α` containing `closedSub a` and `openSub a` for every `a ∈ α`.
+-/
+def BooleanSub (α : Type*) [SigmaFrame α] : Type _ :=
+  {Y : SigmaSublocale α // ∃ Y', IsCompl Y Y'}
 
-theorem bot_mem_booleanSub : (⊥ : SigmaSublocale α) ∈ BooleanSub α :=
-  ⟨⊤, isCompl_bot_top⟩
+namespace BooleanSub
 
-theorem top_mem_booleanSub : (⊤ : SigmaSublocale α) ∈ BooleanSub α :=
-  ⟨⊥, isCompl_top_bot⟩
+variable {α : Type*} [SigmaFrame α]
 
-theorem closedSub_mem_booleanSub (a : α) : closedSub a ∈ BooleanSub α :=
-  ⟨openSub a, closedSub_isCompl_openSub a⟩
+instance : Coe (BooleanSub α) (SigmaSublocale α) := ⟨Subtype.val⟩
 
-theorem openSub_mem_booleanSub (a : α) : openSub a ∈ BooleanSub α :=
-  ⟨closedSub a, openSub_isCompl_closedSub a⟩
+@[ext] theorem ext {Y Z : BooleanSub α} (h : (Y : SigmaSublocale α) = Z) : Y = Z :=
+  Subtype.ext h
 
-theorem principalCongr_mem_booleanSub (a b : α) : principalCongr a b ∈ BooleanSub α :=
-  ⟨openSub (a ⊔ b) ⊓ closedSub (a ⊓ b), principalCongr_isCompl_general a b⟩
+theorem coe_injective : Function.Injective ((↑) : BooleanSub α → SigmaSublocale α) :=
+  Subtype.val_injective
 
-theorem inf_mem_booleanSub {Y Z : SigmaSublocale α}
-    (hY : Y ∈ BooleanSub α) (hZ : Z ∈ BooleanSub α) : Y ⊓ Z ∈ BooleanSub α :=
-  let ⟨Y', hY'⟩ := hY; let ⟨Z', hZ'⟩ := hZ
-  ⟨Y' ⊔ Z', IsCompl.inf hY' hZ'⟩
+instance : PartialOrder (BooleanSub α) := Subtype.partialOrder _
 
-theorem sup_mem_booleanSub {Y Z : SigmaSublocale α}
-    (hY : Y ∈ BooleanSub α) (hZ : Z ∈ BooleanSub α) : Y ⊔ Z ∈ BooleanSub α :=
-  let ⟨Y', hY'⟩ := hY; let ⟨Z', hZ'⟩ := hZ
-  ⟨Y' ⊓ Z', IsCompl.sup hY' hZ'⟩
+@[simp] theorem coe_le_coe {Y Z : BooleanSub α} :
+    (Y : SigmaSublocale α) ≤ Z ↔ Y ≤ Z := Iff.rfl
 
-/-- Complementation maps `BooleanSub α` to itself. -/
-theorem compl_mem_booleanSub {Y Y' : SigmaSublocale α} (h : IsCompl Y Y') :
-    Y' ∈ BooleanSub α :=
-  ⟨Y, h.symm⟩
+/-- The unique complement of a complemented σ-sublocale, packaged as `BooleanSub α`. -/
+noncomputable def compl (Y : BooleanSub α) : BooleanSub α :=
+  ⟨Classical.choose Y.2, Y.1, (Classical.choose_spec Y.2).symm⟩
+
+@[simp] theorem isCompl_self_compl (Y : BooleanSub α) :
+    IsCompl (Y : SigmaSublocale α) (compl Y : SigmaSublocale α) :=
+  Classical.choose_spec Y.2
+
+instance : Bot (BooleanSub α) := ⟨⟨⊥, ⊤, isCompl_bot_top⟩⟩
+instance : Top (BooleanSub α) := ⟨⟨⊤, ⊥, isCompl_top_bot⟩⟩
+instance : Min (BooleanSub α) :=
+  ⟨fun Y Z => ⟨Y.1 ⊓ Z.1, let ⟨Y', hY⟩ := Y.2; let ⟨Z', hZ⟩ := Z.2; ⟨Y' ⊔ Z', IsCompl.inf hY hZ⟩⟩⟩
+instance : Max (BooleanSub α) :=
+  ⟨fun Y Z => ⟨Y.1 ⊔ Z.1, let ⟨Y', hY⟩ := Y.2; let ⟨Z', hZ⟩ := Z.2; ⟨Y' ⊓ Z', IsCompl.sup hY hZ⟩⟩⟩
+noncomputable instance : HasCompl (BooleanSub α) := ⟨compl⟩
+
+@[simp] theorem coe_bot : ((⊥ : BooleanSub α) : SigmaSublocale α) = ⊥ := rfl
+@[simp] theorem coe_top : ((⊤ : BooleanSub α) : SigmaSublocale α) = ⊤ := rfl
+@[simp] theorem coe_inf (Y Z : BooleanSub α) :
+    ((Y ⊓ Z : BooleanSub α) : SigmaSublocale α) = Y ⊓ Z := rfl
+@[simp] theorem coe_sup (Y Z : BooleanSub α) :
+    ((Y ⊔ Z : BooleanSub α) : SigmaSublocale α) = Y ⊔ Z := rfl
+@[simp] theorem coe_compl (Y : BooleanSub α) :
+    ((Yᶜ : BooleanSub α) : SigmaSublocale α) = compl Y := rfl
+
+instance : Lattice (BooleanSub α) where
+  sup := (· ⊔ ·)
+  le_sup_left Y Z := show (Y : SigmaSublocale α) ≤ Y ⊔ Z from le_sup_left
+  le_sup_right Y Z := show (Z : SigmaSublocale α) ≤ Y ⊔ Z from le_sup_right
+  sup_le Y Z W hY hZ := show (Y ⊔ Z : SigmaSublocale α) ≤ W from sup_le hY hZ
+  inf := (· ⊓ ·)
+  inf_le_left Y Z := show (Y ⊓ Z : SigmaSublocale α) ≤ Y from inf_le_left
+  inf_le_right Y Z := show (Y ⊓ Z : SigmaSublocale α) ≤ Z from inf_le_right
+  le_inf Y Z W hY hZ := show (Y : SigmaSublocale α) ≤ Z ⊓ W from le_inf hY hZ
+
+instance : DistribLattice (BooleanSub α) where
+  le_sup_inf Y Z W := by
+    show ((Y ⊔ Z) ⊓ (Y ⊔ W) : SigmaSublocale α) ≤ Y ⊔ Z ⊓ W
+    exact le_sup_inf
+
+instance : BoundedOrder (BooleanSub α) where
+  le_top Y := show (Y : SigmaSublocale α) ≤ ⊤ from le_top
+  bot_le Y := show (⊥ : SigmaSublocale α) ≤ Y from bot_le
+
+noncomputable instance : BooleanAlgebra (BooleanSub α) :=
+  { (inferInstance : DistribLattice (BooleanSub α)),
+    (inferInstance : BoundedOrder (BooleanSub α)),
+    (inferInstance : HasCompl (BooleanSub α)) with
+    inf_compl_le_bot := fun Y => by
+      show ((Y : SigmaSublocale α) ⊓ compl Y) ≤ ⊥
+      exact (isCompl_self_compl Y).disjoint.le_bot
+    top_le_sup_compl := fun Y => by
+      show (⊤ : SigmaSublocale α) ≤ Y ⊔ compl Y
+      exact (isCompl_self_compl Y).codisjoint.top_le
+    sdiff := fun Y Z => Y ⊓ Zᶜ
+    sdiff_eq := fun _ _ => rfl
+    himp := fun Y Z => Z ⊔ Yᶜ
+    himp_eq := fun _ _ => rfl }
+
+/-! ### Embedding of `α` via `closedSub` and `openSub` -/
+
+/-- `α → BooleanSub α` sending `a` to `closedSub a` (Manuell's `∇_a`). -/
+def ofClosed (a : α) : BooleanSub α := ⟨closedSub a, openSub a, closedSub_isCompl_openSub a⟩
+
+/-- `α → BooleanSub α` sending `a` to `openSub a` (Manuell's `△_a`). -/
+def ofOpen (a : α) : BooleanSub α := ⟨openSub a, closedSub a, openSub_isCompl_closedSub a⟩
+
+@[simp] theorem coe_ofClosed (a : α) : (ofClosed a : SigmaSublocale α) = closedSub a := rfl
+@[simp] theorem coe_ofOpen (a : α) : (ofOpen a : SigmaSublocale α) = openSub a := rfl
+
+theorem ofClosed_compl (a : α) : (ofClosed a)ᶜ = ofOpen a := by
+  apply coe_injective
+  show (compl (ofClosed a) : SigmaSublocale α) = openSub a
+  exact (isCompl_self_compl (ofClosed a)).right_unique (closedSub_isCompl_openSub a)
+
+theorem ofOpen_compl (a : α) : (ofOpen a)ᶜ = ofClosed a := by
+  apply coe_injective
+  show (compl (ofOpen a) : SigmaSublocale α) = closedSub a
+  exact (isCompl_self_compl (ofOpen a)).right_unique (openSub_isCompl_closedSub a)
+
+end BooleanSub
