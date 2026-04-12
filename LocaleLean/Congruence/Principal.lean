@@ -25,7 +25,7 @@ translation:
 TODO: generalize to κ-frames. Currently σ-frame (κ = ω₁) only.
 -/
 
-namespace SigmaSublocale
+open SigmaSublocale
 
 variable {α : Type*} [SigmaFrame α]
 
@@ -149,4 +149,3 @@ theorem closedSub_σSup_iInf (f : ℕ → α) :
     intro i
     exact SigmaSublocale.iInf_le (closedSub ∘ f) i
 
-end SigmaSublocale

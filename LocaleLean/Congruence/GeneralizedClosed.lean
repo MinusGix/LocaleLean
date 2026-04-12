@@ -19,7 +19,7 @@ We define σ-ideals directly (no reliance on `Order.Ideal`), covering the κ = �
 case of Manuell's κ-ideals. TODO: generalize to κ-ideals.
 -/
 
-namespace SigmaSublocale
+open SigmaSublocale
 
 variable {α : Type*} [SigmaFrame α]
 
@@ -114,9 +114,32 @@ instance : Inhabited (SigmaIdeal α) := ⟨⊥⟩
 @[simp] theorem mem_top (a : α) : a ∈ (⊤ : SigmaIdeal α) :=
   (le_top : principal a ≤ ⊤) (mem_principal.mpr le_rfl)
 
+theorem mem_inf {I J : SigmaIdeal α} {a : α} : a ∈ I ⊓ J ↔ a ∈ I ∧ a ∈ J := by
+  refine ⟨fun h => ⟨(inf_le_left : I ⊓ J ≤ I) h, (inf_le_right : I ⊓ J ≤ J) h⟩, ?_⟩
+  rintro ⟨hI, hJ⟩
+  intro K hK
+  rcases Set.mem_insert_iff.mp hK with rfl | hK
+  · exact hI
+  · cases Set.mem_singleton_iff.mp hK; exact hJ
+
 end SigmaIdeal
 
 /-! ### Generalized closed congruence -/
+
+namespace SigmaSublocale
+
+/-- `closedSub ⊥ = ⊤`: the closed congruence for `⊥` is the identity (no
+identifications). -/
+@[simp] theorem closedSub_bot : closedSub (⊥ : α) = ⊤ := by
+  apply SigmaSublocale.ext
+  intro a b
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · change a ⊔ ⊥ = b ⊔ ⊥ at h
+    simpa using h
+  · change a ⊔ ⊥ = b ⊔ ⊥
+    cases h; rfl
+
+end SigmaSublocale
 
 /-- The generalized closed congruence associated with a σ-ideal `I`. In Manuell's
 congruence order this is `⋁_{a ∈ I} ∇_a`; in our sublocale order this is the
@@ -216,4 +239,159 @@ theorem generalizedClosed_rel (I : SigmaIdeal α) (x y : α) :
     -- generalizedClosed ≤ closedSub a, so closedSub a.rel ⊆ generalizedClosed.rel.
     exact generalizedClosed_le_closedSub ha x y hxa
 
-end SigmaSublocale
+/-! ### Lemma 2.25 — `generalizedClosed` is injective and lattice-preserving -/
+
+/-- The defining recovery: `a ∈ I` iff `generalizedClosed I` relates `⊥` to `a`. -/
+theorem mem_iff_rel_bot {I : SigmaIdeal α} {a : α} :
+    a ∈ I ↔ (generalizedClosed I).rel ⊥ a := by
+  rw [generalizedClosed_rel]
+  refine ⟨fun ha => ⟨a, ha, by rw [bot_sup_eq, sup_idem]⟩, ?_⟩
+  rintro ⟨b, hb, hbot⟩
+  -- ⊥ ⊔ b = a ⊔ b ⇒ b = a ⊔ b ⇒ a ≤ b, so a ∈ I by down-closure
+  rw [bot_sup_eq] at hbot
+  exact I.down_closed (le_sup_left.trans hbot.ge) hb
+
+/-- **Manuell Lemma 2.25 (injectivity).** The map `generalizedClosed` is injective.
+An ideal can be recovered from its generalized closed congruence via
+`a ∈ I ↔ (generalizedClosed I).rel ⊥ a`. -/
+theorem generalizedClosed_injective :
+    Function.Injective (generalizedClosed : SigmaIdeal α → SigmaSublocale α) := by
+  intro I J h
+  apply SetLike.ext
+  intro a
+  rw [mem_iff_rel_bot, mem_iff_rel_bot, h]
+
+/-- **Manuell Lemma 2.25 (meet preservation).** `generalizedClosed` sends ideal
+intersections to sublocale joins (corresponding to congruence-meets in Manuell's
+dual order). -/
+theorem generalizedClosed_inf (I J : SigmaIdeal α) :
+    generalizedClosed (I ⊓ J) = generalizedClosed I ⊔ generalizedClosed J := by
+  apply SigmaSublocale.ext
+  intro x y
+  rw [sup_rel, generalizedClosed_rel, generalizedClosed_rel, generalizedClosed_rel]
+  constructor
+  · rintro ⟨a, haIJ, hxya⟩
+    rw [SigmaIdeal.mem_inf] at haIJ
+    exact ⟨⟨a, haIJ.1, hxya⟩, ⟨a, haIJ.2, hxya⟩⟩
+  · rintro ⟨⟨a, haI, hxya⟩, ⟨b, hbJ, hxyb⟩⟩
+    refine ⟨a ⊓ b, ?_, ?_⟩
+    · rw [SigmaIdeal.mem_inf]
+      exact ⟨I.down_closed inf_le_left haI, J.down_closed inf_le_right hbJ⟩
+    -- (x ⊔ a) ⊓ (x ⊔ b) = (y ⊔ a) ⊓ (y ⊔ b) → x ⊔ (a ⊓ b) = y ⊔ (a ⊓ b)
+    have hx : x ⊔ (a ⊓ b) = (x ⊔ a) ⊓ (x ⊔ b) := sup_inf_left ..
+    have hy : y ⊔ (a ⊓ b) = (y ⊔ a) ⊓ (y ⊔ b) := sup_inf_left ..
+    rw [hx, hy, hxya, hxyb]
+
+/-- **Manuell Lemma 2.25 (arbitrary join preservation).** `generalizedClosed`
+sends arbitrary ideal sSups to sublocale sInfs (which are congruence sSups in
+Manuell's dual order). -/
+theorem generalizedClosed_sSup (S : Set (SigmaIdeal α)) :
+    generalizedClosed (SupSet.sSup S)
+      = SigmaSublocale.sInf (generalizedClosed '' S) := by
+  apply le_antisymm
+  · -- ≤ (in sublocale order): sInf is a lower bound. For each I ∈ S we need
+    --   generalizedClosed (sSup S) ≤ generalizedClosed I, i.e. monotonicity.
+    refine SigmaSublocale.le_sInf ?_
+    rintro _ ⟨I, hI, rfl⟩
+    refine generalizedClosed_mono ?_
+    intro a ha
+    have hILe : I ≤ SupSet.sSup S := le_sSup hI
+    exact hILe ha
+  · -- ≥: the set `T := {a | closedSub a ≥ sInf (generalizedClosed '' S)}` is a
+    --   σ-ideal containing every I ∈ S, hence containing `sSup S`. Then every
+    --   `a ∈ sSup S` satisfies `closedSub a ≥ sInf (gC '' S)`, so taking the
+    --   meet over all `a ∈ sSup S` gives `generalizedClosed (sSup S) ≥ sInf (…)`.
+    set bound := SigmaSublocale.sInf (generalizedClosed '' S)
+    let T : SigmaIdeal α :=
+      { carrier := {a | bound ≤ closedSub a}
+        down_closed := fun _ _ hab ha => le_trans ha (closedSub_anti hab)
+        bot_mem := by
+          show bound ≤ closedSub ⊥
+          simp [closedSub_bot]
+        σSup_mem := fun f hf => by
+          show bound ≤ closedSub (SigmaCompleteLattice.σSup f)
+          rw [closedSub_σSup_iInf]
+          refine SigmaSublocale.le_iInf _ _ (fun i => hf i) }
+    have hST : ∀ I ∈ S, I ≤ T := by
+      intro I hI a ha
+      show bound ≤ closedSub a
+      calc bound ≤ generalizedClosed I := SigmaSublocale.sInf_le ⟨I, hI, rfl⟩
+        _ ≤ closedSub a := generalizedClosed_le_closedSub ha
+    have hsup : SupSet.sSup S ≤ T := sSup_le hST
+    refine le_generalizedClosed ?_
+    intro a ha
+    exact hsup ha
+
+/-! ### Galois connection and closure operator `cℓ`
+
+`generalizedClosed` has a right adjoint `generalizedClosedStar` sending
+a σ-sublocale `C` to the largest σ-ideal `I` with `C ≤ generalizedClosed I`.
+In Manuell's order this is the usual Galois adjunction from Lemma 2.25's
+preservation of joins; in our dual order, `generalizedClosed` is antitone, and
+the adjunction is `I ≤ generalizedClosedStar C ↔ C ≤ generalizedClosed I`.
+
+Composing gives the generalized closure operator `cℓ C = generalizedClosed
+(generalizedClosedStar C)`: it is extensive, monotone and idempotent (a
+Kuratowski-style closure operator on `SigmaSublocale α`).
+-/
+
+/-- Right adjoint to `generalizedClosed`: the largest σ-ideal `I` satisfying
+`C ≤ generalizedClosed I`. Well-defined because `generalizedClosed` sends ideal
+`sSup` to sublocale `sInf` (Lemma 2.25), so the candidate set is closed under
+`sSup` in `SigmaIdeal α`. -/
+def generalizedClosedStar (C : SigmaSublocale α) : SigmaIdeal α :=
+  SupSet.sSup {I | C ≤ generalizedClosed I}
+
+/-- The Galois "counit" inequality: `C ≤ generalizedClosed (generalizedClosedStar C)`. -/
+theorem le_generalizedClosed_generalizedClosedStar (C : SigmaSublocale α) :
+    C ≤ generalizedClosed (generalizedClosedStar C) := by
+  rw [generalizedClosedStar, generalizedClosed_sSup]
+  refine SigmaSublocale.le_sInf ?_
+  rintro _ ⟨I, hI, rfl⟩
+  exact hI
+
+/-- The Galois "unit" inequality: `I ≤ generalizedClosedStar (generalizedClosed I)`. -/
+theorem le_generalizedClosedStar_generalizedClosed (I : SigmaIdeal α) :
+    I ≤ generalizedClosedStar (generalizedClosed I) :=
+  le_sSup (by show generalizedClosed I ≤ generalizedClosed I; exact le_refl _)
+
+/-- Galois adjunction: `I ≤ generalizedClosedStar C ↔ C ≤ generalizedClosed I`. -/
+theorem generalizedClosedStar_galois {I : SigmaIdeal α} {C : SigmaSublocale α} :
+    I ≤ generalizedClosedStar C ↔ C ≤ generalizedClosed I := by
+  refine ⟨fun h => ?_, fun h => le_sSup h⟩
+  exact le_trans (le_generalizedClosed_generalizedClosedStar C)
+    (generalizedClosed_mono h)
+
+theorem generalizedClosedStar_mono {C D : SigmaSublocale α} (h : C ≤ D) :
+    generalizedClosedStar D ≤ generalizedClosedStar C := by
+  refine generalizedClosedStar_galois.mpr ?_
+  exact le_trans h (le_generalizedClosed_generalizedClosedStar D)
+
+/-- The generalized closure operator `cℓ` on σ-sublocales. In Manuell's order
+this sends a congruence `C` to the largest generalized closed congruence
+contained in `C`; in our dual order, it sends `C` to the smallest generalized
+closed σ-sublocale containing `C`. -/
+def genClosure (C : SigmaSublocale α) : SigmaSublocale α :=
+  generalizedClosed (generalizedClosedStar C)
+
+@[inherit_doc]
+notation "cℓ" => genClosure
+
+theorem le_genClosure (C : SigmaSublocale α) : C ≤ genClosure C :=
+  le_generalizedClosed_generalizedClosedStar C
+
+theorem genClosure_mono {C D : SigmaSublocale α} (h : C ≤ D) :
+    genClosure C ≤ genClosure D :=
+  generalizedClosed_mono (generalizedClosedStar_mono h)
+
+theorem genClosure_idempotent (C : SigmaSublocale α) :
+    genClosure (genClosure C) = genClosure C := by
+  apply le_antisymm
+  · -- cℓ(cℓ C) ≤ cℓ C: using injectivity of generalizedClosed it suffices to show
+    -- generalizedClosedStar (cℓ C) ≥ generalizedClosedStar C, then antitonicity of gC.
+    -- Equivalently: apply the Galois unit to gc* C.
+    refine generalizedClosed_mono ?_
+    refine generalizedClosedStar_galois.mpr ?_
+    exact le_refl _
+  · exact le_genClosure _
+
