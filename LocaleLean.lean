@@ -12,6 +12,7 @@ import LocaleLean.PullbackSublocale
 import LocaleLean.Congruence.Principal
 import LocaleLean.Congruence.GeneralizedClosed
 import LocaleLean.Congruence.Dense
+import LocaleLean.Congruence.Frame
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
