@@ -109,4 +109,17 @@ noncomputable def pointEquiv : Point (CongruenceFrame α) ≃ Point α where
   left_inv := extendPoint_restrictPoint
   right_inv := restrictPoint_extendPoint
 
+/-- **Composing `pointEquiv` with `Point.kernelEquiv`** yields the bijection at
+the heart of Manuell Lemma 4.9: σ-frame homs `𝔠L → Prop` correspond bijectively
+to prime σ-ideals of `L`.
+
+Manuell's statement is "prime *elements* of `𝔠L`" rather than σ-frame homs;
+those agree in the standard frame-theoretic sense (a prime element `p` ↔ the
+frame hom sending `x ≤ p` to `⊥` and the rest to `⊤`), but our σ-frame
+`CongruenceFrame α` is not in general a complete lattice, so we phrase the
+result via `Point` to remain on solid σ-frame ground. -/
+noncomputable def primeIdealEquiv :
+    Point (CongruenceFrame α) ≃ {P : SigmaIdeal α // P.IsPrime} :=
+  pointEquiv.trans Point.kernelEquiv
+
 end CongruenceFrame
