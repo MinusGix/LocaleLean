@@ -312,8 +312,6 @@ theorem lift_eq_joinOver (φ : S → M) (hφ : Monotone φ) (I : DownSetSigma S)
   apply joinOver_eq_of_generates φ hφ
   rw [← hI.2, heq]
 
-variable [InfTopHomClass (InfTopHom S M) S M]
-
 private theorem hom_monotone (φ : InfTopHom S M) : Monotone (φ : S → M) := fun _ _ h =>
   inf_eq_left.mp (by rw [← map_inf]; exact congrArg φ (inf_eq_left.mpr h))
 

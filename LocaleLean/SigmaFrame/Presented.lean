@@ -54,15 +54,15 @@ noncomputable def unit (g : G) : Presented G R :=
   SigmaSublocale.Quotient.mk _ (FreeσFrame.unit g)
 
 /-- The unit identifies `R`-related elements. -/
-theorem unit_eq_of_R {a b : G} (h : R a b) : (unit a : Presented G R) = unit b :=
+@[simp] theorem unit_eq_of_R {a b : G} (h : R a b) : (unit a : Presented G R) = unit b :=
   SigmaSublocale.Quotient.mk_eq_mk.mpr
     (SigmaSublocale.rel_generated ⟨a, b, h, rfl, rfl⟩)
 
 variable {M : Type v} [SigmaFrame M]
 
-/-- Helper: `FreeσFrame.lift f` respects the `generated (relation R)` congruence
-when `f` respects `R`. -/
-private theorem lift_respects (f : G → M) (h : ∀ {a b}, R a b → f a = f b) :
+/-- `FreeσFrame.lift f` respects the `generated (relation R)` congruence whenever
+`f` respects `R`. -/
+theorem lift_respects (f : G → M) (h : ∀ {a b}, R a b → f a = f b) :
     ∀ {a b : FreeσFrame G},
       (SigmaSublocale.generated (relation R)).rel a b →
       FreeσFrame.lift f a = FreeσFrame.lift f b := fun {_ _} hab => by
@@ -99,5 +99,26 @@ theorem lift_unique (f : G → M) (h : ∀ {a b}, R a b → f a = f b)
     exact hφ g
   exact SigmaSublocale.Quotient.descend_unique (FreeσFrame.lift f) (lift_respects f h) φ
     (fun a => DFunLike.congr_fun hcomp a)
+
+/-! ### Sanity examples -/
+
+section Examples
+
+/-- Reflexive R: `unit a = unit a`. Sanity-checks elaboration. -/
+example (G : Type) [DecidableEq G] (R : G → G → Prop) (a : G) (h : R a a) :
+    (unit a : Presented G R) = unit a := unit_eq_of_R h
+
+/-- `lift` extends along `unit` and is unique. -/
+example {G : Type} [DecidableEq G] {R : G → G → Prop}
+    {M : Type} [SigmaFrame M] (f : G → M) (h : ∀ {a b}, R a b → f a = f b)
+    (φ : Presented G R →σ M) (hφ : ∀ g, φ (unit g) = f g) :
+    φ = lift f h := lift_unique f h φ hφ
+
+/-- `lift_unit` reduces correctly under simp. -/
+example {G : Type} [DecidableEq G] {R : G → G → Prop}
+    {M : Type} [SigmaFrame M] (f : G → M) (h : ∀ {a b}, R a b → f a = f b) (g : G) :
+    lift f h (unit g) = f g := by simp
+
+end Examples
 
 end Presented

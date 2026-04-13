@@ -57,6 +57,23 @@ variable {G : Type u} [DecidableEq G]
 /-- The unit of the free-σ-frame adjunction. -/
 def unit (g : G) : FreeσFrame G := DownSetSigma.principal (MeetGen.gen g)
 
+/-- The σ-frame element corresponding to a finite subset of generators: their meet. -/
+def ofFinset (s : Finset G) : FreeσFrame G := DownSetSigma.principal (MeetGen.ofFinset s)
+
+@[simp] theorem ofFinset_empty : (ofFinset ∅ : FreeσFrame G) = ⊤ := by
+  unfold ofFinset; rw [MeetGen.ofFinset_empty, DownSetSigma.principal_top]
+
+@[simp] theorem ofFinset_singleton (g : G) : ofFinset ({g} : Finset G) = unit g := rfl
+
+@[simp] theorem ofFinset_union (s t : Finset G) :
+    (ofFinset (s ∪ t) : FreeσFrame G) = ofFinset s ⊓ ofFinset t := by
+  unfold ofFinset
+  rw [MeetGen.ofFinset_union, DownSetSigma.principal_inf]
+
+@[simp] theorem unit_inf_unit (g g' : G) :
+    (unit g ⊓ unit g' : FreeσFrame G) = ofFinset {g, g'} := by
+  rw [show ({g, g'} : Finset G) = {g} ∪ {g'} from rfl, ofFinset_union]; rfl
+
 /-! ### Lift / universal property
 
 For any σ-frame `M` and any `f : G → M`, there is a unique σ-frame homomorphism

@@ -234,6 +234,12 @@ noncomputable def mkHom (Y : SigmaSublocale α) : α →σ Y.Quotient where
 
 @[simp] theorem mkHom_apply (Y : SigmaSublocale α) (a : α) : mkHom Y a = mk Y a := rfl
 
+@[simp] theorem mkHom_inf (Y : SigmaSublocale α) (a b : α) :
+    mkHom Y (a ⊓ b) = mkHom Y a ⊓ mkHom Y b := (mk_inf a b).symm
+
+@[simp] theorem mkHom_sup (Y : SigmaSublocale α) (a b : α) :
+    mkHom Y (a ⊔ b) = mkHom Y a ⊔ mkHom Y b := (mk_sup a b).symm
+
 /-! ### Universal property -/
 
 variable {M : Type v} [SigmaFrame M]
