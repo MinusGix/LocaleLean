@@ -373,6 +373,64 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
   synonyms over `def`, since instance resolution unfolds abbrevs.
 - `Finset` lattice/union instances require `[DecidableEq G]`; propagate it.
 
+## 9b. Manuell (full formalization plan)
+
+Manuell, *Congruence frames of frames and κ-frames* — we currently have §2.5
+(principal congruences), §2.6 (dense/clear), §2.7 (𝔠L via Presented), and
+Thm 2.51 σ-frame-hom bridge into `(SigmaSublocale α)ᵒᵈ`.
+
+### Status-by-section
+
+- **§2 Congruence frames of κ-frames** — 95% done. Missing: Lemma 2.27
+  (quotient behaviour), §2.8 (congruence tower).
+- **§2.8 Congruence tower** — σ-frame level, feasible without new infra.
+  Lemma 2.47 (∇ epi), Lemma 2.49 (∇ mono = `nablaHom` injective), Prop 2.56
+  (𝔠 on closed quotients), Lemma 2.57 + Cor 2.58 (kernel-closure formulas).
+- **§2.9 Clear congruences on frames** — needs `Order.Frame` + pseudocomplement
+  (Heyting implication). Mathlib has `Order.Frame`, `Order.HeytingAlgebra`, so
+  infra exists. Key results: Lemma 2.42 (clear ↔ distinct principal ideals have
+  distinct pseudocomplements), Cor 2.43 (clear frame ↔ Boolean), Thm 2.44 (κ-frame
+  clear ↔ quotient of Boolean), Lemma 2.60 (bridge clear ↔ cL structure).
+- **§2.10 Boolean congruence frames** — needs §2.9 + rare congruences. Results
+  characterizing when cL is Boolean (Cor 2.67, Lemma 2.68, 2.69).
+- **§3 Strictly zero-dim biframes** — needs biframe infrastructure (no Mathlib).
+  Substantial independent project.
+  - §3.1-3.4 Structure theory, coreflection functor ℭ : Frm → StrODBiFrm
+  - §3.5 **Skula biframe** (Def 3.32, Prop 3.33) — bridges Top ↔ biframes.
+    Genuinely useful for relating formal locales back to classical topology.
+  - §3.6-3.7 Morphisms and clear elements of biframes.
+- **§4 Reflections/coreflections** — highest MRS payoff.
+  - §4.1 Spatial reflection: Def 4.4, Lemma 4.9-4.11, Thm 4.15
+    (Ω(L/C) ≅ L/σ(C)). Prime κ-ideals as new structure.
+  - §4.2 **κ-Lindelöfication (Thm 4.21)** — for κ=ω₁, this is σ-Lindelöfication;
+    *directly feeds Simpson §3 Def 3.3* (strongly Lindelöf) — biggest MRS unlock.
+  - §4.3 κ-coherent frames (Def 4.31), Thm 4.36 universal κ-Lindelöfication.
+
+### Unlock map (what each section pays back)
+
+| Section | Pays back |
+|---|---|
+| §2.8 | completes Thm 2.51 (nabla is mono+epi), enables kernel computations |
+| §2.9 | Boolean characterization; prereq for §2.10, §3.4 |
+| §2.10 | when cL = cL (tower stabilization), rarely load-bearing |
+| §3.1-3.4 | categorical closure — elegant, not critical for MRS |
+| §3.5 Skula | topology ↔ biframe bridge; useful for spatial examples |
+| §4.1 spatial reflection | "does L have enough points?" — relevant everywhere in MRS |
+| §4.2 σ-Lindelöfication | **directly unlocks Simpson §3 strongly Lindelöf** |
+| §4.3 κ-coherent | compact-locale-adjacent machinery |
+
+### Priority ordering (MRS-oriented)
+
+1. §2.8 + Lemma 2.27 — close §2 cleanly.
+2. §4.1 + §4.2 — spatial reflection & σ-Lindelöfication, direct MRS payoff.
+3. §3.5 Skula (if biframe infra built) — topology bridge.
+4. §2.9 + §2.10 — polish/completeness.
+5. §3.1-3.4 StrZDBif structure — categorical closure.
+6. §4.3 κ-coherent — final polish.
+
+Realistic scoping: §2.8 + Lemma 2.27 in 1 session; §4.1 in 1-2; §4.2 in 2-3;
+biframe infra + §3.5 in 3-5; remainder 3-5 sessions. Total ≥ 10 sessions.
+
 ## 10. Constructivization (MRS Section 7, future work)
 
 Simpson notes the paper is classical (ZF+DC) and flags constructivization as future work.

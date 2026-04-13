@@ -13,6 +13,10 @@ import LocaleLean.Congruence.Principal
 import LocaleLean.Congruence.GeneralizedClosed
 import LocaleLean.Congruence.Dense
 import LocaleLean.Congruence.Frame
+import LocaleLean.Congruence.CongruenceFrame
+import LocaleLean.SigmaSublocale.Dual
+import LocaleLean.Congruence.Thm251
+import LocaleLean.Congruence.Tower
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
