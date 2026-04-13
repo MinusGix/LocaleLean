@@ -153,6 +153,14 @@ noncomputable instance : Order.Frame (SigmaIdeal α) :=
 /-- `SigmaIdeal α` is a σ-frame, derived from the frame structure. -/
 noncomputable instance : SigmaFrame (SigmaIdeal α) := inferInstance
 
+/-! ### Principal ideals: order/membership characterization -/
+
+/-- A principal σ-ideal is contained in `P` iff its generator is in `P`. -/
+@[simp] theorem principal_le_iff {a : α} {P : SigmaIdeal α} :
+    principal a ≤ P ↔ a ∈ P :=
+  ⟨fun h => h (mem_principal.mpr le_rfl),
+   fun ha _ hx => P.down_closed' (mem_principal.mp hx) ha⟩
+
 /-! ### `principal` as a σ-frame homomorphism -/
 
 @[simp] theorem principal_bot : principal (⊥ : α) = ⊥ := by

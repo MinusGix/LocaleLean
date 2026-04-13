@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 -/
 import LocaleLean.Congruence.GeneralizedClosed
 import LocaleLean.Congruence.Dense
+import LocaleLean.SigmaIdealFrame
 
 /-!
 # Manuell §4.1 — Spatial σ-frames and prime σ-ideals (foundational layer)
@@ -180,17 +181,7 @@ our `sSup`) and using Lemma 4.10 (`clearCongr_rel_of_prime`), this becomes:
 the σ-sublocales `clearCongr P` for prime `P` jointly *separate* points of
 `L` — i.e., their `sSup` is `⊤` (the total congruence). -/
 
-namespace SigmaIdeal
-
-variable {α : Type u} [SigmaFrame α]
-
-/-- A principal σ-ideal is contained in `P` iff its generator is in `P`. -/
-@[simp] theorem principal_le_iff {a : α} {P : SigmaIdeal α} :
-    principal a ≤ P ↔ a ∈ P :=
-  ⟨fun h => h (mem_principal.mpr le_rfl),
-   fun ha _ hx => P.down_closed' (mem_principal.mp hx) ha⟩
-
-end SigmaIdeal
+-- (`SigmaIdeal.principal_le_iff` moved to `LocaleLean/SigmaIdealFrame.lean`.)
 
 namespace IsSpatialσFrame
 
