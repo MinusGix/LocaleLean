@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Congruence.GeneralizedClosed
+import LocaleLean.Congruence.Dense
 
 /-!
 # Manuell §4.1 — Spatial σ-frames and prime σ-ideals (foundational layer)
@@ -139,3 +140,34 @@ theorem mem_forall_prime_iff_le (h : IsSpatialσFrame α) (a x : α) :
   exact SigmaIdeal.mem_principal.mp hxmem
 
 end IsSpatialσFrame
+
+/-! ### Lemma 4.10 — `clearCongr P` for prime `P`
+
+For a prime σ-ideal `P`, the "clear congruence" `∂_P = clearCongr P` simplifies:
+it identifies `x` and `y` exactly when they have the same `P`-membership status.
+This is the technical core of Lemma 4.10 and a prerequisite for Lemma 4.9. -/
+
+namespace SigmaSublocale
+
+variable {α : Type u} [SigmaFrame α]
+
+/-- **Manuell Lemma 4.10.** When `P` is prime, `clearCongr P` relates `x, y` iff
+`x ∈ P ↔ y ∈ P`. -/
+theorem clearCongr_rel_of_prime {P : SigmaIdeal α} (hP : SigmaIdeal.IsPrime P)
+    (x y : α) : (clearCongr P).rel x y ↔ (x ∈ P ↔ y ∈ P) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · -- Instantiate `h` at `z = ⊤` and use `x ⊓ ⊤ = x`, `y ⊓ ⊤ = y`.
+    have := h ⊤
+    simpa using this
+  · -- Suppose `x ∈ P ↔ y ∈ P`. Show `∀ z, x ⊓ z ∈ P ↔ y ⊓ z ∈ P` using primeness.
+    intro z
+    refine ⟨fun hxz => ?_, fun hyz => ?_⟩
+    · -- `x ⊓ z ∈ P`. Primeness: `x ∈ P ∨ z ∈ P`.
+      rcases hP.mem_or_mem hxz with hx | hz
+      · exact P.down_closed' inf_le_left (h.mp hx)
+      · exact P.down_closed' inf_le_right hz
+    · rcases hP.mem_or_mem hyz with hy | hz
+      · exact P.down_closed' inf_le_left (h.mpr hy)
+      · exact P.down_closed' inf_le_right hz
+
+end SigmaSublocale
