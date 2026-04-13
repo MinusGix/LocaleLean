@@ -137,4 +137,31 @@ theorem lift_unique (f : G → M) (φ : FreeσFrame G →σ M)
     change f g₀ ⊓ t'.inf f = (insert g₀ t').inf f
     rw [Finset.inf_insert]
 
+/-! ### Functoriality
+
+`FreeσFrame` is a functor from `Set ↪ DecidableEq` to σ-frames: a function
+`G → H` lifts to a σ-frame homomorphism `FreeσFrame G →σ FreeσFrame H`. -/
+
+variable {H : Type*} [DecidableEq H]
+
+/-- The σ-frame hom induced on free σ-frames by a function on generators. -/
+noncomputable def map (f : G → H) : FreeσFrame G →σ FreeσFrame H :=
+  lift (fun g => unit (f g))
+
+@[simp] theorem map_unit (f : G → H) (g : G) : map f (unit g) = unit (f g) :=
+  lift_unit _ g
+
+theorem map_id : map (id : G → G) = SigmaFrameHom.id := by
+  symm
+  apply lift_unique
+  intro g; rfl
+
+theorem map_comp {K : Type*} [DecidableEq K] (g : H → K) (f : G → H) :
+    map (g ∘ f) = (map g).comp (map f) := by
+  symm
+  apply lift_unique
+  intro a
+  change map g (map f (unit a)) = unit (g (f a))
+  rw [map_unit, map_unit]
+
 end FreeσFrame

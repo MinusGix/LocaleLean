@@ -100,6 +100,28 @@ theorem lift_unique (f : G → M) (h : ∀ {a b}, R a b → f a = f b)
   exact SigmaSublocale.Quotient.descend_unique (FreeσFrame.lift f) (lift_respects f h) φ
     (fun a => DFunLike.congr_fun hcomp a)
 
+/-! ### Functoriality
+
+A function `G → H` that maps `R`-related pairs to `R'`-related pairs induces a
+σ-frame hom `Presented G R →σ Presented H R'`. Specializes to the "refining"
+case (G = H, f = id, R ⊆ R') giving a quotient between presentations. -/
+
+variable {H : Type u} [DecidableEq H] {R' : H → H → Prop}
+
+/-- The σ-frame hom on presentations induced by a relation-respecting function. -/
+noncomputable def map (f : G → H) (hf : ∀ {a b}, R a b → R' (f a) (f b)) :
+    Presented G R →σ Presented H R' :=
+  lift (fun g => unit (f g)) (fun {_ _} hab => unit_eq_of_R (hf hab))
+
+@[simp] theorem map_unit (f : G → H) (hf : ∀ {a b}, R a b → R' (f a) (f b)) (g : G) :
+    map f hf (unit g) = unit (f g) :=
+  lift_unit _ _ g
+
+/-- Refining a presentation by adding more relations gives a quotient hom. -/
+noncomputable def ofLe {R₁ R₂ : G → G → Prop} (h : ∀ {a b}, R₁ a b → R₂ a b) :
+    Presented G R₁ →σ Presented G R₂ :=
+  map id h
+
 /-! ### Sanity examples -/
 
 section Examples
