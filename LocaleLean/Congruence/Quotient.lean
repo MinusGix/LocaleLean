@@ -112,3 +112,83 @@ theorem closedSub_mk_rel_eq_inf (Y : SigmaSublocale α) (a x y : α) :
         (SigmaSublocale.Quotient.mkHom Y x) (SigmaSublocale.Quotient.mkHom Y y) ↔
       (Y ⊓ closedSub a).rel x y := by
   rw [closedSub_mk_rel, inf_comm, manuell_2_16_closed]
+
+/-! ### Lemma 2.27 — full σ-frame isomorphism
+
+We now build the σ-frame iso `(α/Y) / closedSub [a] ≅ α/(Y ⊓ closedSub a)`
+explicitly, as two mutually inverse σ-frame homomorphisms. -/
+
+namespace Lemma_2_27
+
+open SigmaSublocale.Quotient
+
+variable (Y : SigmaSublocale α) (a : α)
+
+/-- The closed σ-sublocale of `Y.Quotient` cut out by `[a]`. -/
+abbrev closedSubMk : SigmaSublocale Y.Quotient := closedSub (mkHom Y a)
+
+/-- The composite `α →σ Y.Quotient →σ (closedSubMk Y a).Quotient`. -/
+noncomputable def composite : α →σ (closedSubMk Y a).Quotient :=
+  (mkHom (closedSubMk Y a)).comp (mkHom Y)
+
+theorem composite_apply (x : α) :
+    composite Y a x = mk _ (mk Y x) := rfl
+
+/-- The composite respects the `Y ⊓ closedSub a`-relation, so descends to a
+σ-frame hom out of `(Y ⊓ closedSub a).Quotient`. -/
+theorem composite_respects {x y : α} (hxy : (Y ⊓ closedSub a).rel x y) :
+    composite Y a x = composite Y a y := by
+  show mk _ (mk Y x) = mk _ (mk Y y)
+  rw [mk_eq_mk]
+  exact (closedSub_mk_rel_eq_inf Y a x y).mpr hxy
+
+/-- Forward direction of Lemma 2.27. -/
+noncomputable def forward : (Y ⊓ closedSub a).Quotient →σ (closedSubMk Y a).Quotient :=
+  descend (composite Y a) (composite_respects Y a)
+
+@[simp] theorem forward_mk (x : α) :
+    forward Y a (mk _ x) = mk _ (mk Y x) := rfl
+
+/-- The single-quotient hom `α →σ (Y ⊓ closedSub a).Quotient` respects `Y`'s
+relation (since `Y ⊓ closedSub a ≤ Y` makes `Y.rel` a subset of the bigger
+relation), so descends to a σ-frame hom out of `Y.Quotient`. -/
+noncomputable def fromQuotient : Y.Quotient →σ (Y ⊓ closedSub a).Quotient :=
+  descend (mkHom (Y ⊓ closedSub a))
+    (fun {x y} h => mk_eq_mk.mpr ((inf_le_left : Y ⊓ closedSub a ≤ Y) x y h))
+
+@[simp] theorem fromQuotient_mk (x : α) :
+    fromQuotient Y a (mk Y x) = mk _ x := rfl
+
+/-- The hom `Y.Quotient →σ (Y ⊓ closedSub a).Quotient` respects the
+`closedSubMk Y a`-relation (the iterated-quotient relation matches the
+single-quotient one by `closedSub_mk_rel_eq_inf`). -/
+theorem fromQuotient_respects {u v : Y.Quotient}
+    (huv : (closedSubMk Y a).rel u v) : fromQuotient Y a u = fromQuotient Y a v := by
+  revert huv
+  refine u.ind (fun x => ?_)
+  refine v.ind (fun y => ?_)
+  intro h
+  show mk _ x = mk _ y
+  rw [mk_eq_mk]
+  exact (closedSub_mk_rel_eq_inf Y a x y).mp h
+
+/-- Backward direction of Lemma 2.27. -/
+noncomputable def backward : (closedSubMk Y a).Quotient →σ (Y ⊓ closedSub a).Quotient :=
+  descend (fromQuotient Y a) (fromQuotient_respects Y a)
+
+@[simp] theorem backward_mk_mk (x : α) :
+    backward Y a (mk _ (mk Y x)) = mk _ x := rfl
+
+/-- The two homs are mutually inverse. -/
+theorem backward_forward (q : (Y ⊓ closedSub a).Quotient) :
+    backward Y a (forward Y a q) = q := by
+  refine q.ind (fun x => ?_)
+  rw [forward_mk, backward_mk_mk]
+
+theorem forward_backward (q : (closedSubMk Y a).Quotient) :
+    forward Y a (backward Y a q) = q := by
+  refine q.ind (fun u => ?_)
+  refine u.ind (fun x => ?_)
+  rw [backward_mk_mk, forward_mk]
+
+end Lemma_2_27
