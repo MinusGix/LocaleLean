@@ -185,4 +185,48 @@ instance : DistribLattice (DownSetSigma S) where
       · exact Or.inl h'
       · exact Or.inr ⟨h, h'⟩
 
+/-! ### σSup
+
+The σ-join is just the union of carriers; the work is showing it remains
+countably generated. This uses `Classical.choice` (via `choose`) to extract a
+countable generator from each member of the family. -/
+
+open SigmaCompleteLattice in
+noncomputable instance : SigmaCompleteLattice (DownSetSigma S) where
+  σSup f :=
+  { carrier := {s | ∃ n, s ∈ (f n).carrier}
+    isLower := fun _ _ hab => fun ⟨n, hb⟩ => ⟨n, (f n).isLower hab hb⟩
+    countGen := by
+      choose C hCcount hCeq using fun n => (f n).countGen
+      refine ⟨⋃ n, C n, Set.countable_iUnion hCcount, ?_⟩
+      ext s
+      constructor
+      · rintro ⟨n, hs⟩
+        rw [hCeq n] at hs
+        obtain ⟨c, hc, h⟩ := hs
+        exact ⟨c, Set.mem_iUnion.mpr ⟨n, hc⟩, h⟩
+      · rintro ⟨c, hc, h⟩
+        obtain ⟨n, hc⟩ := Set.mem_iUnion.mp hc
+        refine ⟨n, ?_⟩
+        rw [hCeq n]
+        exact ⟨c, hc, h⟩ }
+  le_σSup f i := by rw [le_def]; intro s hs; exact ⟨i, hs⟩
+  σSup_le f x h := by rw [le_def]; rintro s ⟨n, hs⟩; exact h n hs
+
+@[simp] theorem carrier_σSup (f : ℕ → DownSetSigma S) :
+    (SigmaCompleteLattice.σSup f).carrier = {s | ∃ n, s ∈ (f n).carrier} := rfl
+
+/-! ### σ-frame instance
+
+σ-distributivity reduces to the set-theoretic identity
+`A ∩ ⋃ n B n = ⋃ n (A ∩ B n)`, which holds for any sets — no choice needed here. -/
+
+noncomputable instance : SigmaFrame (DownSetSigma S) where
+  inf_σSup_le I f := by
+    rw [le_def]
+    intro s hs
+    simp only [carrier_inf, carrier_σSup, Set.mem_inter_iff, Set.mem_setOf_eq] at hs
+    obtain ⟨hI, n, hn⟩ := hs
+    exact ⟨n, by simp [carrier_inf, hI, hn]⟩
+
 end DownSetSigma
