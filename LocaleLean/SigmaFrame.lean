@@ -219,6 +219,30 @@ instance (priority := 100) Order.Frame.toSigmaFrame {α : Type u} [Order.Frame �
     change x ⊓ (⨆ i, f i) ≤ ⨆ i, x ⊓ f i
     rw [inf_iSup_eq]
 
+/-! ### σiSup distributivity -/
+
+namespace SigmaCompleteLattice
+
+variable {α : Type u} [SigmaFrame α]
+
+/-- σ-distributive law for `σiSup` (right form). -/
+theorem σiSup_inf_eq {ι : Type*} [Encodable ι] (f : ι → α) (x : α) :
+    σiSup f ⊓ x = σiSup (fun i => f i ⊓ x) := by
+  unfold σiSup
+  rw [SigmaFrame.σSup_inf_eq]
+  congr 1; ext n
+  rcases Encodable.decode (α := ι) n with _ | i
+  · simp
+  · simp
+
+/-- σ-distributive law for `σiSup` (left form). -/
+theorem inf_σiSup_eq {ι : Type*} [Encodable ι] (x : α) (f : ι → α) :
+    x ⊓ σiSup f = σiSup (fun i => x ⊓ f i) := by
+  rw [inf_comm, σiSup_inf_eq]
+  congr 1; ext i; rw [inf_comm]
+
+end SigmaCompleteLattice
+
 /-! ## Median (majority) term
 
 The *median* operation `median(x, a, y) = (x ⊓ a) ⊔ (a ⊓ y) ⊔ (x ⊓ y)` is a majority

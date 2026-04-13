@@ -256,4 +256,225 @@ theorem principal_le {s : S} {I : DownSetSigma S} (hs : s ∈ I.carrier) :
     principal s ≤ I := by
   rw [le_def]; intro t ht; exact I.isLower ht hs
 
+/-! ### Universal property
+
+For any σ-frame `M` and any `⊓,⊤`-preserving map `φ : S → M`, there is a unique
+σ-frame homomorphism `DownSetSigma S →σ M` extending `φ` along `principal`.
+
+The construction picks a countable generator for each lower set (Classical.choice)
+and joins its image; we prove this is independent of generator choice. -/
+
+section UniversalProperty
+
+variable {M : Type v} [SigmaFrame M]
+
+open SigmaCompleteLattice
+
+/-- σ-join of `φ` over a countable subset `C ⊆ S`, indexed by the subtype `↑C`
+through `Set.Countable.toEncodable`. -/
+private noncomputable def joinOver (φ : S → M) (C : Set S) (hC : C.Countable) : M :=
+  letI : Encodable C := hC.toEncodable
+  σiSup (fun (c : C) => φ c.val)
+
+private theorem le_joinOver (φ : S → M) {C : Set S} (hC : C.Countable) {c : S}
+    (hc : c ∈ C) : φ c ≤ joinOver φ C hC := by
+  letI : Encodable C := hC.toEncodable
+  exact le_σiSup (fun (c' : C) => φ c'.val) ⟨c, hc⟩
+
+private theorem joinOver_le (φ : S → M) {C : Set S} (hC : C.Countable) (x : M)
+    (h : ∀ c ∈ C, φ c ≤ x) : joinOver φ C hC ≤ x := by
+  letI : Encodable C := hC.toEncodable
+  exact σiSup_le _ x (fun c => h c.val c.property)
+
+/-- The lift of `φ : S → M` to a function on `DownSetSigma S`. -/
+noncomputable def lift (φ : S → M) (I : DownSetSigma S) : M :=
+  joinOver φ (Classical.choose I.countGen) (Classical.choose_spec I.countGen).1
+
+private theorem joinOver_eq_of_generates (φ : S → M) (hφ : Monotone φ)
+    {C D : Set S} (hC : C.Countable) (hD : D.Countable)
+    (hCD : {s | ∃ c ∈ C, s ≤ c} = {s | ∃ d ∈ D, s ≤ d}) :
+    joinOver φ C hC = joinOver φ D hD := by
+  apply le_antisymm
+  · apply joinOver_le; intro c hc
+    have : c ∈ {s | ∃ d ∈ D, s ≤ d} := hCD ▸ ⟨c, hc, le_refl _⟩
+    obtain ⟨d, hd, hcd⟩ := this
+    exact (hφ hcd).trans (le_joinOver φ hD hd)
+  · apply joinOver_le; intro d hd
+    have : d ∈ {s | ∃ c ∈ C, s ≤ c} := hCD ▸ ⟨d, hd, le_refl _⟩
+    obtain ⟨c, hc, hdc⟩ := this
+    exact (hφ hdc).trans (le_joinOver φ hC hc)
+
+theorem lift_eq_joinOver (φ : S → M) (hφ : Monotone φ) (I : DownSetSigma S)
+    {C : Set S} (hC : C.Countable) (heq : I.carrier = {s | ∃ c ∈ C, s ≤ c}) :
+    lift φ I = joinOver φ C hC := by
+  unfold lift
+  set hI := Classical.choose_spec I.countGen
+  apply joinOver_eq_of_generates φ hφ
+  rw [← hI.2, heq]
+
+variable [InfTopHomClass (InfTopHom S M) S M]
+
+private theorem hom_monotone (φ : InfTopHom S M) : Monotone (φ : S → M) := fun _ _ h =>
+  inf_eq_left.mp (by rw [← map_inf]; exact congrArg φ (inf_eq_left.mpr h))
+
+variable (φ : InfTopHom S M)
+
+@[simp] theorem lift_principal (s : S) : lift (φ : S → M) (principal s) = φ s := by
+  rw [lift_eq_joinOver _ (hom_monotone φ) _ (Set.countable_singleton s) (by ext t; simp)]
+  apply le_antisymm
+  · exact joinOver_le _ _ _ (fun c hc => by
+      rw [Set.mem_singleton_iff] at hc; subst hc; rfl)
+  · exact le_joinOver (φ : S → M) (Set.countable_singleton s) rfl
+
+@[simp] theorem lift_top : lift (φ : S → M) ⊤ = ⊤ := by
+  have : (⊤ : DownSetSigma S) = principal ⊤ := principal_top.symm
+  rw [this, lift_principal, map_top]
+
+@[simp] theorem lift_bot : lift (φ : S → M) ⊥ = ⊥ := by
+  rw [lift_eq_joinOver _ (hom_monotone φ) _ Set.countable_empty (by ext; simp)]
+  apply le_antisymm
+  · exact joinOver_le _ _ _ (fun c hc => absurd hc (Set.notMem_empty c))
+  · exact bot_le
+
+theorem lift_sup (I J : DownSetSigma S) :
+    lift (φ : S → M) (I ⊔ J) = lift (φ : S → M) I ⊔ lift (φ : S → M) J := by
+  obtain ⟨C, hC, hCeq⟩ := I.countGen
+  obtain ⟨D, hD, hDeq⟩ := J.countGen
+  have hUeq : (I ⊔ J).carrier = {s | ∃ x ∈ C ∪ D, s ≤ x} := by
+    ext s
+    simp only [carrier_sup, Set.mem_union, hCeq, hDeq, Set.mem_setOf_eq]
+    constructor
+    · rintro (⟨c, hc, h⟩ | ⟨d, hd, h⟩)
+      · exact ⟨c, Or.inl hc, h⟩
+      · exact ⟨d, Or.inr hd, h⟩
+    · rintro ⟨x, hx | hx, h⟩
+      · exact Or.inl ⟨x, hx, h⟩
+      · exact Or.inr ⟨x, hx, h⟩
+  rw [lift_eq_joinOver _ (hom_monotone φ) I hC hCeq,
+      lift_eq_joinOver _ (hom_monotone φ) J hD hDeq,
+      lift_eq_joinOver _ (hom_monotone φ) (I ⊔ J) (hC.union hD) hUeq]
+  apply le_antisymm
+  · apply joinOver_le; intro x hx
+    rcases hx with hx | hx
+    · exact (le_joinOver (φ : S → M) hC hx).trans le_sup_left
+    · exact (le_joinOver (φ : S → M) hD hx).trans le_sup_right
+  · refine sup_le ?_ ?_
+    · exact joinOver_le _ _ _ (fun c hc => le_joinOver (φ : S → M) (hC.union hD) (Or.inl hc))
+    · exact joinOver_le _ _ _ (fun d hd => le_joinOver (φ : S → M) (hC.union hD) (Or.inr hd))
+
+theorem lift_σSup (f : ℕ → DownSetSigma S) :
+    lift (φ : S → M) (σSup f) = σSup (fun n => lift (φ : S → M) (f n)) := by
+  choose C hC hCeq using fun n => (f n).countGen
+  have hUnion : (⋃ n, C n).Countable := Set.countable_iUnion hC
+  have hσeq : (σSup f).carrier = {s | ∃ c ∈ ⋃ n, C n, s ≤ c} := by
+    ext s
+    simp only [carrier_σSup, Set.mem_setOf_eq, Set.mem_iUnion]
+    constructor
+    · rintro ⟨n, hs⟩
+      rw [hCeq n] at hs
+      obtain ⟨c, hc, h⟩ := hs
+      exact ⟨c, ⟨n, hc⟩, h⟩
+    · rintro ⟨c, ⟨n, hc⟩, h⟩
+      exact ⟨n, by rw [hCeq n]; exact ⟨c, hc, h⟩⟩
+  have hLift : ∀ n, lift (φ : S → M) (f n) = joinOver (φ : S → M) (C n) (hC n) :=
+    fun n => lift_eq_joinOver _ (hom_monotone φ) (f n) (hC n) (hCeq n)
+  rw [lift_eq_joinOver _ (hom_monotone φ) (σSup f) hUnion hσeq]
+  apply le_antisymm
+  · apply joinOver_le; intro c hc
+    obtain ⟨n, hcn⟩ := Set.mem_iUnion.mp hc
+    refine le_trans ?_ (le_σSup _ n)
+    rw [hLift n]; exact le_joinOver (φ : S → M) (hC n) hcn
+  · refine σSup_le _ _ (fun n => ?_)
+    rw [hLift n]
+    exact joinOver_le _ _ _ (fun c hc =>
+      le_joinOver (φ : S → M) hUnion (Set.mem_iUnion.mpr ⟨n, hc⟩))
+
+theorem lift_inf (I J : DownSetSigma S) :
+    lift (φ : S → M) (I ⊓ J) = lift (φ : S → M) I ⊓ lift (φ : S → M) J := by
+  obtain ⟨C, hC, hCeq⟩ := I.countGen
+  obtain ⟨D, hD, hDeq⟩ := J.countGen
+  set CD : Set S := {x | ∃ c ∈ C, ∃ d ∈ D, x = c ⊓ d}
+  have hCD : CD.Countable := by
+    have h1 : (C ×ˢ D).Countable := hC.prod hD
+    refine (h1.image (fun p => p.1 ⊓ p.2)).mono ?_
+    rintro x ⟨c, hc, d, hd, rfl⟩; exact ⟨(c, d), ⟨hc, hd⟩, rfl⟩
+  have hIJeq : (I ⊓ J).carrier = {s | ∃ x ∈ CD, s ≤ x} := by
+    ext s
+    simp only [carrier_inf, Set.mem_inter_iff, hCeq, hDeq, Set.mem_setOf_eq]
+    constructor
+    · rintro ⟨⟨c, hc, hsc⟩, d, hd, hsd⟩
+      exact ⟨c ⊓ d, ⟨c, hc, d, hd, rfl⟩, le_inf hsc hsd⟩
+    · rintro ⟨x, ⟨c, hc, d, hd, rfl⟩, h⟩
+      exact ⟨⟨c, hc, h.trans inf_le_left⟩, d, hd, h.trans inf_le_right⟩
+  rw [lift_eq_joinOver _ (hom_monotone φ) I hC hCeq,
+      lift_eq_joinOver _ (hom_monotone φ) J hD hDeq,
+      lift_eq_joinOver _ (hom_monotone φ) (I ⊓ J) hCD hIJeq]
+  apply le_antisymm
+  · apply joinOver_le; rintro x ⟨c, hc, d, hd, rfl⟩
+    rw [map_inf]
+    exact inf_le_inf (le_joinOver (φ : S → M) hC hc) (le_joinOver (φ : S → M) hD hd)
+  · letI : Encodable C := hC.toEncodable
+    letI : Encodable D := hD.toEncodable
+    change σiSup _ ⊓ σiSup _ ≤ joinOver (φ : S → M) CD hCD
+    rw [σiSup_inf_eq]
+    refine σiSup_le _ _ (fun c => ?_)
+    rw [inf_σiSup_eq]
+    refine σiSup_le _ _ (fun d => ?_)
+    rw [← map_inf]
+    exact le_joinOver (φ : S → M) hCD ⟨c.val, c.property, d.val, d.property, rfl⟩
+
+/-- The σ-frame homomorphism induced by a `⊓,⊤`-preserving map `S → M`. -/
+noncomputable def liftHom : DownSetSigma S →σ M where
+  toFun := lift (φ : S → M)
+  map_inf' := lift_inf φ
+  map_top' := lift_top φ
+  map_bot' := lift_bot φ
+  map_σSup' := lift_σSup φ
+
+@[simp] theorem liftHom_apply (I : DownSetSigma S) :
+    liftHom φ I = lift (φ : S → M) I := rfl
+
+@[simp] theorem liftHom_principal (s : S) : liftHom φ (principal s) = φ s :=
+  lift_principal φ s
+
+theorem liftHom_unique (g : DownSetSigma S →σ M) (h : ∀ s, g (principal s) = φ s) :
+    g = liftHom φ := by
+  ext I
+  obtain ⟨C, hC, hCeq⟩ := I.countGen
+  rw [liftHom_apply, lift_eq_joinOver _ (hom_monotone φ) I hC hCeq]
+  letI : Encodable C := hC.toEncodable
+  have hIeq : I = SigmaCompleteLattice.σiSup (fun (c : C) => principal c.val) := by
+    apply SetLike.coe_injective
+    change I.carrier = (SigmaCompleteLattice.σiSup
+      (fun (c : C) => principal c.val)).carrier
+    rw [hCeq]
+    unfold SigmaCompleteLattice.σiSup
+    rw [carrier_σSup]
+    ext s
+    simp only [Set.mem_setOf_eq]
+    constructor
+    · rintro ⟨c, hc, hsc⟩
+      refine ⟨Encodable.encode (⟨c, hc⟩ : C), ?_⟩
+      have heq : (Encodable.decode (α := C) (Encodable.encode (⟨c, hc⟩ : C))) =
+          some ⟨c, hc⟩ := Encodable.encodek _
+      rw [heq]; exact hsc
+    · rintro ⟨n, hn⟩
+      generalize hd : Encodable.decode (α := C) n = x at hn
+      cases x with
+      | none => exact absurd hn (Set.notMem_empty s)
+      | some c => exact ⟨c.val, c.property, hn⟩
+  rw [hIeq]
+  change g (SigmaCompleteLattice.σiSup _) = joinOver (φ : S → M) C hC
+  unfold SigmaCompleteLattice.σiSup
+  change g.toFun (σSup _) = joinOver (φ : S → M) C hC
+  rw [g.map_σSup']
+  unfold joinOver SigmaCompleteLattice.σiSup
+  congr 1; ext n
+  generalize Encodable.decode (α := C) n = x
+  cases x with
+  | none => change g.toFun ⊥ = ⊥; exact g.map_bot'
+  | some c => change g.toFun (principal c.val) = φ c.val; exact h c.val
+
+end UniversalProperty
+
 end DownSetSigma
