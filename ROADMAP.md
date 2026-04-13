@@ -373,63 +373,156 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
   synonyms over `def`, since instance resolution unfolds abbrevs.
 - `Finset` lattice/union instances require `[DecidableEq G]`; propagate it.
 
-## 9b. Manuell (full formalization plan)
+## 9b. Manuell (sequential plan — top-down through the paper)
 
-Manuell, *Congruence frames of frames and κ-frames* — we currently have §2.5
-(principal congruences), §2.6 (dense/clear), §2.7 (𝔠L via Presented), and
-Thm 2.51 σ-frame-hom bridge into `(SigmaSublocale α)ᵒᵈ`.
+We commit to working through Manuell, *Congruence frames of frames and
+κ-frames*, **in paper order**, refusing to skip ahead. Past sessions tried
+to reach §4 corollaries on top of partial §1/§2 foundations, repeatedly hit
+"this needs the right adjoint / `ℌ_κ L` as a frame / a points object that
+isn't built yet", and patched around it. This roadmap stops that pattern.
 
-### Status-by-section
+Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
 
-- **§2 Congruence frames of κ-frames** — 95% done. Missing: Lemma 2.27
-  (quotient behaviour), §2.8 (congruence tower).
-- **§2.8 Congruence tower** — σ-frame level, feasible without new infra.
-  Lemma 2.47 (∇ epi), Lemma 2.49 (∇ mono = `nablaHom` injective), Prop 2.56
-  (𝔠 on closed quotients), Lemma 2.57 + Cor 2.58 (kernel-closure formulas).
-- **§2.9 Clear congruences on frames** — needs `Order.Frame` + pseudocomplement
-  (Heyting implication). Mathlib has `Order.Frame`, `Order.HeytingAlgebra`, so
-  infra exists. Key results: Lemma 2.42 (clear ↔ distinct principal ideals have
-  distinct pseudocomplements), Cor 2.43 (clear frame ↔ Boolean), Thm 2.44 (κ-frame
-  clear ↔ quotient of Boolean), Lemma 2.60 (bridge clear ↔ cL structure).
-- **§2.10 Boolean congruence frames** — needs §2.9 + rare congruences. Results
-  characterizing when cL is Boolean (Cor 2.67, Lemma 2.68, 2.69).
-- **§3 Strictly zero-dim biframes** — needs biframe infrastructure (no Mathlib).
-  Substantial independent project.
-  - §3.1-3.4 Structure theory, coreflection functor ℭ : Frm → StrODBiFrm
-  - §3.5 **Skula biframe** (Def 3.32, Prop 3.33) — bridges Top ↔ biframes.
-    Genuinely useful for relating formal locales back to classical topology.
-  - §3.6-3.7 Morphisms and clear elements of biframes.
-- **§4 Reflections/coreflections** — highest MRS payoff.
-  - §4.1 Spatial reflection: Def 4.4, Lemma 4.9-4.11, Thm 4.15
-    (Ω(L/C) ≅ L/σ(C)). Prime κ-ideals as new structure.
-  - §4.2 **κ-Lindelöfication (Thm 4.21)** — for κ=ω₁, this is σ-Lindelöfication;
-    *directly feeds Simpson §3 Def 3.3* (strongly Lindelöf) — biggest MRS unlock.
-  - §4.3 κ-coherent frames (Def 4.31), Thm 4.36 universal κ-Lindelöfication.
+### §1 Background — load-bearing prerequisites
 
-### Unlock map (what each section pays back)
+- ✅ §1.1 Frames / κ-frames — `LocaleLean/SigmaFrame.lean`, `SigmaFrameHom.lean`.
+- ⏳ §1.2 Regular / completely regular κ-frames — `≺` (rather below), `≺≺`
+  (completely below), regularity, complete regularity. Needed for §1.6
+  Lindelöf and §4.2.
+- ⏳ §1.3 **Heyting algebras and right adjoints**. The single biggest gap.
+  - Pseudocomplement `a*` on σ-frames (when defined).
+  - Right adjoint `f_* : M → L` of any σ-frame hom `f : L →σ M` (via
+    `f_*(y) = sSup {x | f x ≤ y}`).
+  - Manuell uses these for `cℓ = ∇̃_• ∘ (∇̃_•)_*`, the Galois adjunctions
+    `ℌ_κ L ⇄ 𝔠L`, the closure operator on biframes, and `χ_*` in §3.
+- ⏳ §1.4 **Σ ⊣ Ω adjunction** between κ-spaces and κ-frames.
+  - The two-element σ-frame `𝟚`.
+  - Points: σ-frame homs `L →σ 𝟚` ↔ prime σ-ideals.
+  - `ΣL = Hom(L, 𝟚)` topologized, `ΩX = τ` for κ-space `(X, τ)`.
+  - `σ_L : L → ΩΣL` (spatial reflection map), `sob` (sobrification).
+  - Currently `IsSpatialσFrame` is defined via Prop 4.5 to dodge needing
+    `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the real adjunction.
+- 🚧 §1.5 **Frames of σ-ideals `ℌ_κ L`**. We have `SigmaIdeal α` as
+  a `CompleteLattice`; missing the `SigmaFrame` instance, the principal
+  embedding `α →σ ℌ_κ α`, and the universal-property characterization as
+  the free σ-frame on the underlying meet-semilattice (= quotient of
+  `DownSetSigma` by directed-join saturation). Essentially every Manuell
+  statement uses this.
+- ⏳ §1.6 Compact / κ-Lindelöf σ-frames. Need: `IsCompact`, `Isκ-Lindelöf`,
+  Noetherian, complemented elements ⇒ Lindelöf elements. Strong-inclusion
+  `⊳`, compactifications. Prereq for §4.2 σ-Lindelöfication.
+- ⏳ §1.7 **Cozero elements** of a completely regular frame. Sub-σ-frame
+  `Coz L`. Lindelöf-style characterizations in `ℌ_κ L`. Needed for §4.2.
+- ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
+- ⏳ §1.9 Biframes — only needed for §3 onward.
 
-| Section | Pays back |
-|---|---|
-| §2.8 | completes Thm 2.51 (nabla is mono+epi), enables kernel computations |
-| §2.9 | Boolean characterization; prereq for §2.10, §3.4 |
-| §2.10 | when cL = cL (tower stabilization), rarely load-bearing |
-| §3.1-3.4 | categorical closure — elegant, not critical for MRS |
-| §3.5 Skula | topology ↔ biframe bridge; useful for spatial examples |
-| §4.1 spatial reflection | "does L have enough points?" — relevant everywhere in MRS |
-| §4.2 σ-Lindelöfication | **directly unlocks Simpson §3 strongly Lindelöf** |
-| §4.3 κ-coherent | compact-locale-adjacent machinery |
+### §2 Frames of congruences
 
-### Priority ordering (MRS-oriented)
+- ⏳ §2.1 Congruences (general) — equivalence relations preserving structure.
+  Lattice of congruences as a complete lattice. We have `SigmaSublocale` directly
+  as a CompleteLattice + Coframe; need to retrofit the §2.1 narrative
+  (general congruences before the σ-frame specialization).
+- ⏳ §2.2 Lattice congruences — distributive lattice case. Mostly absorbed into
+  our σ-frame setup but the "generated congruence" theory of §2.2 (the explicit
+  description) is worth having.
+- ⏳ §2.3 Frame congruences — what makes a lattice congruence a frame
+  congruence (preserves arbitrary joins). Connects to nuclei.
+- ⏳ §2.4 Frame congruences ↔ subspaces / quotient frames. The functorial
+  picture `L → L/C` and its equivalence with sublocales.
+- ✅ §2.5 Closed/open congruences — `Principal.lean` (Lemma 2.13, 2.17,
+  Cor 2.18/2.19, Lemma 2.21).
+- ⏳ **Lemma 2.16** (binary join `∇_a ⊔ C` and `Δ_a ⊔ C` for arbitrary `C`).
+  Used in §2.6, 2.7. Currently missing.
+- ⏳ **Lemma 2.27** (quotient by `∇_[a]`: `(L/C)/∇_[a] ≅ L/(C ∨ ∇_a)`). Used
+  in §3.4 and Cor 2.30.
+- ⏳ Cor 2.28, Cor 2.30 (closure in `𝔠(L/C)`).
+- ✅ §2.6 Dense congruences — `Dense.lean` (`densestSub`, `clearCongr`,
+  Cor 2.36, maximality). 🚧 Cor 2.37 (`∂_I` via Heyting arrow in `ℌ_κ I`)
+  needs §1.3.
+- 🚧 §2.7 Congruence κ-frames — `CongruenceFrame.lean`, `Tower.lean`,
+  `Thm251.lean` give 𝔠L, ∇/Δ generators, complementarity, universal
+  property `lift`, `nabla` mono+epi (Lemmas 2.47, 2.49), and `toSub`
+  embedding `𝔠L →σ (SigmaSublocale α)ᵒᵈ`. Missing pieces:
+  - Prop 2.55 — clean restatement using the iso form.
+  - **Prop 2.56** (𝔠 on closed quotients: `𝔠(L/C) ≅ ↑C ⊆ 𝔠L`).
+  - **Lemma 2.57**, **Cor 2.58** (kernel/closure formulas: needs §1.3).
+  - The intrinsic closure operator `cℓ : 𝔠L → 𝔠L` and `∂_I` *as an element
+    of 𝔠L* (currently `clearCongr` is in `SigmaSublocale α`). Requires
+    §1.3 + §1.5.
+- ⏳ §2.8 Congruence tower — beyond Lemma 2.49 already in `Tower.lean`,
+  Lemma 2.59 (𝔠L iso ↔ Boolean), tower stabilization for κ-frames.
+- ⛔ §2.9 Clear congruences on frames — needs Heyting (§1.3) plus the fact
+  that we're working with full frames not just σ-frames.
+- ⛔ §2.10 Boolean congruence frames — needs §2.9 + rare congruences.
 
-1. §2.8 + Lemma 2.27 — close §2 cleanly.
-2. §4.1 + §4.2 — spatial reflection & σ-Lindelöfication, direct MRS payoff.
-3. §3.5 Skula (if biframe infra built) — topology bridge.
-4. §2.9 + §2.10 — polish/completeness.
-5. §3.1-3.4 StrZDBif structure — categorical closure.
-6. §4.3 κ-coherent — final polish.
+### §3 Strictly zero-dimensional biframes
 
-Realistic scoping: §2.8 + Lemma 2.27 in 1 session; §4.1 in 1-2; §4.2 in 2-3;
-biframe infra + §3.5 in 3-5; remainder 3-5 sessions. Total ≥ 10 sessions.
+⛔ blocked on §1.9 (biframes). Substantial independent project. Internal order:
+§3.1 → §3.2 → §3.3 → §3.4 → §3.5 (Skula) → §3.6 → §3.7. Skula (§3.5) is the
+genuine MRS-payoff piece (bridges classical topology back to formal locales).
+
+### §4 Reflections / coreflections of congruence frames
+
+- 🚧 §4.1 Spatial congruences. Have: Def 4.2 (`IsPrime`), Lemma 4.3, Def 4.4
+  via Prop 4.5 (`IsSpatialσFrame`), Lemma 4.10 (`clearCongr_rel_of_prime`),
+  Lemma 4.11 (algebraic + sublocale forms). Missing in their stated form:
+  - **Lemma 4.9** (primes of 𝔠L ↔ ∂_P) — needs §1.4 (`𝟚`, points) plus
+    intrinsic `∂_I ∈ 𝔠L` (§2.7 cleanup).
+  - **Cor 4.12, 4.13** — follow once Lemma 4.9 is in place.
+  - **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`) — needs §1.4 in earnest.
+- ⛔ §4.2 σ-Lindelöfication (Thm 4.21). Needs §1.6, §1.7.
+  *Direct MRS unlock for Simpson §3 Def 3.3 (strongly Lindelöf σ-locales).*
+- ⛔ §4.3 κ-coherent frames, Thm 4.36. Needs §1.8.
+
+### Sequential execution order (no jumping)
+
+The rule: each step's prerequisites are all ✅. No branching to chase a
+"shiny" later result.
+
+1. **§1.5 `ℌ_κ L` as σ-frame** — `SigmaIdeal α : SigmaFrame`, `principal`
+   as `α →σ ℌ_κ α`, free-σ-frame-on-meet-semilattice characterization.
+2. **§1.3 right adjoints** — `SigmaFrameHom.rightAdjoint` and Galois
+   connection lemmas; pseudocomplements where they exist.
+3. **§1.4 points + 𝟚** — define 𝟚, show `Hom(L, 𝟚) ↔ prime σ-ideals`,
+   build `ΣL` as a κ-space, `Ω`, `σ_L`. Just enough for §4.1 needs.
+4. **§2.1–2.4 retrofit** — port the general/lattice/frame congruence
+   exposition; make sure our `SigmaSublocale` story matches paper notation.
+5. **§2.5 gap: Lemma 2.16** — binary join with arbitrary congruence.
+6. **§2.5 gap: Lemma 2.27 + Cor 2.28, 2.30** — quotient by `∇_[a]`.
+7. **§2.6 fill: Cor 2.37** — `∂_I` via Heyting arrow (uses §1.3).
+8. **§2.7 cleanup: cℓ on 𝔠L, ∂_I as element of 𝔠L** — uses §1.3 + §1.5.
+9. **§2.7 finish: Prop 2.56, Lemma 2.57, Cor 2.58**.
+10. **§2.8 finish: Lemma 2.59 + tower stabilization**.
+11. **§4.1 finish: Lemma 4.9, Cor 4.12, 4.13, Thm 4.15** — uses §1.4, §2.7
+    cleanup.
+12. **§1.2 + §1.6 + §1.7** — regularity, Lindelöf, cozero (background for §4.2).
+13. **§4.2 σ-Lindelöfication** — Lemma 4.18, 4.24, 4.27, Thm 4.21.
+14. **§2.9 + §2.10** — clear/Boolean congruence frames (full-frame setting).
+15. **§1.9 biframes + §3** — separate substantial project.
+16. **§1.8 + §4.3 κ-coherent** — final polish.
+
+### Realistic scoping
+
+Foundations (1–3): 3–4 sessions.
+§2 cleanup (4–10): 4–5 sessions.
+§4.1 finish (11): 1–2 sessions.
+§4.2 (12–13): 3–4 sessions.
+§2.9–2.10 (14): 1–2 sessions.
+§3 (15): 5+ sessions.
+§4.3 (16): 1–2 sessions.
+
+**Total: ~20 sessions to fully cover Manuell.** First MRS payoff (§4.2
+unlocks Simpson §3 strongly Lindelöf) lands around session 12–13 — sooner
+than the previous "skip ahead" plan, because we stop redoing patched
+infrastructure.
+
+### Discipline rule
+
+When a step's lemma seems doable "without" a listed prerequisite, that
+means we're about to define a parallel object (e.g. `clearCongr` in
+`SigmaSublocale α` instead of `∂_I` in 𝔠L). Don't. Build the prerequisite
+first. The whole point of this rewrite is to stop accumulating shadow
+versions of Manuell's vocabulary.
 
 ## 10. Constructivization (MRS Section 7, future work)
 

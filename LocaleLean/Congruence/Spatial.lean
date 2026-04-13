@@ -171,3 +171,96 @@ theorem clearCongr_rel_of_prime {P : SigmaIdeal α} (hP : SigmaIdeal.IsPrime P)
       · exact P.down_closed' inf_le_right hz
 
 end SigmaSublocale
+
+/-! ### Lemma 4.11 — spatiality via clear congruences of primes
+
+Manuell's Lemma 4.11 says `L` is spatial iff `⋀_{P prime} ∂_P = 0` in `𝔠L`.
+Translating across the order convention (Manuell `0` = our `⊤`, Manuell `⋀` =
+our `sSup`) and using Lemma 4.10 (`clearCongr_rel_of_prime`), this becomes:
+the σ-sublocales `clearCongr P` for prime `P` jointly *separate* points of
+`L` — i.e., their `sSup` is `⊤` (the total congruence). -/
+
+namespace SigmaIdeal
+
+variable {α : Type u} [SigmaFrame α]
+
+/-- A principal σ-ideal is contained in `P` iff its generator is in `P`. -/
+@[simp] theorem principal_le_iff {a : α} {P : SigmaIdeal α} :
+    principal a ≤ P ↔ a ∈ P :=
+  ⟨fun h => h (mem_principal.mpr le_rfl),
+   fun ha _ hx => P.down_closed' (mem_principal.mp hx) ha⟩
+
+end SigmaIdeal
+
+namespace IsSpatialσFrame
+
+variable {α : Type u} [SigmaFrame α]
+
+/-- **Manuell Lemma 4.11** (algebraic form). A σ-frame `α` is spatial iff
+elements are determined by their membership in prime σ-ideals. -/
+theorem iff_forall_prime_iff :
+    IsSpatialσFrame α ↔
+      ∀ a b : α, (∀ P : SigmaIdeal α, SigmaIdeal.IsPrime P → (a ∈ P ↔ b ∈ P)) →
+        a = b := by
+  refine ⟨fun hspat a b h => ?_, fun h a => ?_⟩
+  · -- Spatial ⇒ membership in primes determines elements: show a ≤ b and b ≤ a.
+    have hab : a ≤ b := by
+      rw [← hspat.mem_forall_prime_iff_le b a]
+      intro P hP hPb
+      exact (h P hP).mpr (hPb (SigmaIdeal.mem_principal.mpr le_rfl))
+    have hba : b ≤ a := by
+      rw [← hspat.mem_forall_prime_iff_le a b]
+      intro P hP hPa
+      exact (h P hP).mp (hPa (SigmaIdeal.mem_principal.mpr le_rfl))
+    exact le_antisymm hab hba
+  · -- Converse: every principal σ-ideal is the meet of primes containing it.
+    apply le_antisymm
+    · -- `principal a ≤ sInf {P prime | principal a ≤ P}`.
+      exact le_sInf (fun _ hP => hP.2)
+    · -- For the reverse, take `x` in the meet. Show `x ≤ a` via the hypothesis
+      -- applied to `a` and `a ⊔ x`.
+      intro x hx
+      rw [SigmaIdeal.mem_principal]
+      have hax : a = a ⊔ x := by
+        apply h
+        intro P hP
+        refine ⟨fun haP => ?_, fun haxP => P.down_closed' le_sup_left haxP⟩
+        -- `a ∈ P` ⇒ `principal a ≤ P` ⇒ `x ∈ P` (since `x` is in the meet)
+        --        ⇒ `a ⊔ x ∈ P`.
+        have hprinc : SigmaIdeal.principal a ≤ P :=
+          SigmaIdeal.principal_le_iff.mpr haP
+        have hxP : x ∈ P := hx P ⟨hP, hprinc⟩
+        exact P.sup_mem haP hxP
+      -- `a = a ⊔ x` gives `x ≤ a`.
+      exact le_sup_right.trans hax.symm.le
+
+end IsSpatialσFrame
+
+/-- Sublocale-level form of Lemma 4.11 (using Lemma 4.10): `α` is spatial iff
+the σ-sublocales `clearCongr P` for prime `P` jointly equal `⊤` (the total
+congruence, identifying nothing). In Manuell's order this is `⋀_{P prime} ∂_P = 0`. -/
+theorem isSpatialσFrame_iff_sSup_clearCongr_prime {α : Type u} [SigmaFrame α] :
+    IsSpatialσFrame α ↔
+      SigmaSublocale.sSup
+        {Y : SigmaSublocale α | ∃ P : SigmaIdeal α,
+          SigmaIdeal.IsPrime P ∧ Y = clearCongr P} = ⊤ := by
+  rw [IsSpatialσFrame.iff_forall_prime_iff]
+  refine ⟨fun h => ?_, fun h a b hab => ?_⟩
+  · -- Forward: show the sSup equals `total` by extensionality on its relation.
+    apply SigmaSublocale.ext
+    intro a b
+    refine ⟨fun hab => h a b (fun P hP => ?_), fun hab _ ⟨P, hP, hYP⟩ => ?_⟩
+    · have := hab (clearCongr P) ⟨P, hP, rfl⟩
+      exact (SigmaSublocale.clearCongr_rel_of_prime hP a b).mp this
+    · subst hYP; subst hab
+      exact (clearCongr P).refl a
+  · -- Converse: `sSup = ⊤` means equality of relations, so `Eq` holds.
+    have hrel : (SigmaSublocale.sSup
+        {Y : SigmaSublocale α | ∃ P : SigmaIdeal α,
+          SigmaIdeal.IsPrime P ∧ Y = clearCongr P}).rel a b := by
+      intro Y ⟨P, hP, hYP⟩
+      subst hYP
+      exact (SigmaSublocale.clearCongr_rel_of_prime hP a b).mpr (hab P hP)
+    -- After rewriting via h, the relation is `Eq`, so a = b.
+    have : (⊤ : SigmaSublocale α).rel a b := h ▸ hrel
+    exact this
