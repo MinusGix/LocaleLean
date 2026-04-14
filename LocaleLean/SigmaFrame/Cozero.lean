@@ -60,7 +60,7 @@ theorem σSup {f : ℕ → α} (hf : ∀ n, IsCozero (f n)) :
   choose g hCB hEq using hf
   -- Reindex via Nat.unpair to get an ℕ-indexed family covering σSup f.
   refine ⟨fun n => g n.unpair.1 n.unpair.2, fun n => ?_, ?_⟩
-    exact (hCB n.unpair.1 n.unpair.2).le_of_le_right
+  · exact (hCB n.unpair.1 n.unpair.2).le_of_le_right
       (SigmaCompleteLattice.le_σSup f n.unpair.1)
   · -- `σSup f = σSup_n (g n.unpair.1 n.unpair.2)`.
     apply le_antisymm

@@ -82,6 +82,60 @@ theorem self_top {a : α} : RatherBelow a ⊤ := ⟨⊥, by simp, by simp⟩
 
 end RatherBelow
 
+namespace RatherBelow
+
+variable [DistribLattice α] [BoundedOrder α]
+
+/-- `≺σ` is compatible with binary meets. -/
+theorem inf_congr {a b a' b' : α}
+    (h : RatherBelow a b) (h' : RatherBelow a' b') :
+    RatherBelow (a ⊓ a') (b ⊓ b') := by
+  obtain ⟨z₁, hinf₁, hsup₁⟩ := h
+  obtain ⟨z₂, hinf₂, hsup₂⟩ := h'
+  refine ⟨z₁ ⊔ z₂, ?_, ?_⟩
+  · -- (a ⊓ a') ⊓ (z₁ ⊔ z₂) = (a ⊓ a' ⊓ z₁) ⊔ (a ⊓ a' ⊓ z₂) ≤ (a ⊓ z₁) ⊔ (a' ⊓ z₂) = ⊥.
+    rw [inf_sup_left]
+    apply le_antisymm _ bot_le
+    refine sup_le ?_ ?_
+    · calc a ⊓ a' ⊓ z₁ ≤ a ⊓ z₁ := by
+            rw [inf_right_comm]; exact inf_le_left
+        _ = ⊥ := hinf₁
+    · calc a ⊓ a' ⊓ z₂ ≤ a' ⊓ z₂ := by
+            rw [inf_comm a, inf_right_comm]; exact inf_le_left
+        _ = ⊥ := hinf₂
+  · -- (b ⊓ b') ⊔ (z₁ ⊔ z₂) = (b ⊔ z₁ ⊔ z₂) ⊓ (b' ⊔ z₁ ⊔ z₂) ≥ ⊤ ⊓ ⊤ = ⊤.
+    rw [sup_inf_right]
+    apply top_unique
+    refine le_inf ?_ ?_
+    · rw [← sup_assoc, hsup₁, top_sup_eq]
+    · rw [sup_comm z₁ z₂, ← sup_assoc, hsup₂, top_sup_eq]
+
+/-- `≺σ` is compatible with binary joins. -/
+theorem sup_congr {a b a' b' : α}
+    (h : RatherBelow a b) (h' : RatherBelow a' b') :
+    RatherBelow (a ⊔ a') (b ⊔ b') := by
+  obtain ⟨z₁, hinf₁, hsup₁⟩ := h
+  obtain ⟨z₂, hinf₂, hsup₂⟩ := h'
+  refine ⟨z₁ ⊓ z₂, ?_, ?_⟩
+  · -- (a ⊔ a') ⊓ (z₁ ⊓ z₂) = (a ⊓ z₁ ⊓ z₂) ⊔ (a' ⊓ z₁ ⊓ z₂) ≤ (a ⊓ z₁) ⊔ (a' ⊓ z₂) = ⊥.
+    rw [inf_sup_right]
+    apply le_antisymm _ bot_le
+    refine sup_le ?_ ?_
+    · calc a ⊓ (z₁ ⊓ z₂) ≤ a ⊓ z₁ := by
+            rw [← inf_assoc]; exact inf_le_left
+        _ = ⊥ := hinf₁
+    · calc a' ⊓ (z₁ ⊓ z₂) ≤ a' ⊓ z₂ := by
+            rw [inf_comm z₁, ← inf_assoc]; exact inf_le_left
+        _ = ⊥ := hinf₂
+  · -- (b ⊔ b') ⊔ (z₁ ⊓ z₂) = (b ⊔ b' ⊔ z₁) ⊓ (b ⊔ b' ⊔ z₂) ≥ ⊤ ⊓ ⊤ = ⊤.
+    rw [sup_inf_left]
+    apply top_unique
+    refine le_inf ?_ ?_
+    · rw [sup_assoc, sup_comm b' z₁, ← sup_assoc, hsup₁, top_sup_eq]
+    · rw [sup_assoc, hsup₂, sup_top_eq]
+
+end RatherBelow
+
 /-! ### Regular σ-frames -/
 
 /-- A σ-frame is *regular* if every element is a countable join of elements
@@ -225,21 +279,58 @@ theorem le_of_le_right {a b c : α} (hab : CompletelyBelow a b) (hbc : b ≤ c) 
 /-- `⊥ ≺≺σ a` for any `a`. -/
 theorem bot {a : α} : CompletelyBelow (⊥ : α) a :=
   ⟨fun u _ => u = ⊥, rfl,
-    fun x _ hx => hx ▸ RatherBelow.bot,
+    fun _ _ hx => hx ▸ RatherBelow.bot,
     fun _ _ hx => ⟨⊥, hx, rfl⟩⟩
 
 /-- `a ≺≺σ ⊤` for any `a`. -/
 theorem self_top {a : α} : CompletelyBelow a (⊤ : α) :=
   ⟨fun _ v => v = ⊤, rfl,
-    fun _ y hy => hy ▸ RatherBelow.self_top,
+    fun _ _ hy => hy ▸ RatherBelow.self_top,
     fun _ _ hy => ⟨⊤, rfl, hy⟩⟩
 
 end CompletelyBelow
 
-/-- Rather-below implies `≤` in any distributive lattice (corollary). -/
-theorem CompletelyBelow.le [DistribLattice α] [BoundedOrder α]
-    {a b : α} (h : CompletelyBelow a b) : a ≤ b :=
+namespace CompletelyBelow
+
+variable [DistribLattice α] [BoundedOrder α]
+
+/-- `CompletelyBelow` implies `≤` (corollary of `ratherBelow`). -/
+theorem le {a b : α} (h : CompletelyBelow a b) : a ≤ b :=
   h.ratherBelow.le_of_distrib
+
+/-- `≺≺σ` is compatible with binary meets. -/
+theorem inf_congr {a b a' b' : α}
+    (h : CompletelyBelow a b) (h' : CompletelyBelow a' b') :
+    CompletelyBelow (a ⊓ a') (b ⊓ b') := by
+  obtain ⟨R₁, hab₁, hsub₁, hint₁⟩ := h
+  obtain ⟨R₂, hab₂, hsub₂, hint₂⟩ := h'
+  refine ⟨fun u v => ∃ x y x' y', R₁ x y ∧ R₂ x' y' ∧ u = x ⊓ x' ∧ v = y ⊓ y',
+    ⟨a, b, a', b', hab₁, hab₂, rfl, rfl⟩, ?_, ?_⟩
+  · rintro u v ⟨x, y, x', y', hR₁, hR₂, rfl, rfl⟩
+    exact (hsub₁ x y hR₁).inf_congr (hsub₂ x' y' hR₂)
+  · rintro u v ⟨x, y, x', y', hR₁, hR₂, rfl, rfl⟩
+    obtain ⟨z, hxz, hzy⟩ := hint₁ x y hR₁
+    obtain ⟨z', hxz', hzy'⟩ := hint₂ x' y' hR₂
+    exact ⟨z ⊓ z', ⟨x, z, x', z', hxz, hxz', rfl, rfl⟩,
+                    ⟨z, y, z', y', hzy, hzy', rfl, rfl⟩⟩
+
+/-- `≺≺σ` is compatible with binary joins. -/
+theorem sup_congr {a b a' b' : α}
+    (h : CompletelyBelow a b) (h' : CompletelyBelow a' b') :
+    CompletelyBelow (a ⊔ a') (b ⊔ b') := by
+  obtain ⟨R₁, hab₁, hsub₁, hint₁⟩ := h
+  obtain ⟨R₂, hab₂, hsub₂, hint₂⟩ := h'
+  refine ⟨fun u v => ∃ x y x' y', R₁ x y ∧ R₂ x' y' ∧ u = x ⊔ x' ∧ v = y ⊔ y',
+    ⟨a, b, a', b', hab₁, hab₂, rfl, rfl⟩, ?_, ?_⟩
+  · rintro u v ⟨x, y, x', y', hR₁, hR₂, rfl, rfl⟩
+    exact (hsub₁ x y hR₁).sup_congr (hsub₂ x' y' hR₂)
+  · rintro u v ⟨x, y, x', y', hR₁, hR₂, rfl, rfl⟩
+    obtain ⟨z, hxz, hzy⟩ := hint₁ x y hR₁
+    obtain ⟨z', hxz', hzy'⟩ := hint₂ x' y' hR₂
+    exact ⟨z ⊔ z', ⟨x, z, x', z', hxz, hxz', rfl, rfl⟩,
+                    ⟨z, y, z', y', hzy, hzy', rfl, rfl⟩⟩
+
+end CompletelyBelow
 
 /-- A σ-frame is *completely regular* if every element is a countable join of
 completely-below elements. -/
