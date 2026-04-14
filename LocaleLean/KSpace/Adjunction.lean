@@ -113,4 +113,45 @@ theorem unitHom_injective_of_spatial (h : IsSpatialσFrame α) :
     have haP : a ∈ P := hPa (SigmaIdeal.self_mem_principal a)
     exact (hsub P hP).mp haP
 
+/-- **`σ_L` injective implies spatial.** Converse of
+`unitHom_injective_of_spatial`, giving Manuell Lemma 4.4 in full. -/
+theorem spatial_of_unitHom_injective
+    (hinj : Function.Injective (unitHom (α := α))) :
+    IsSpatialσFrame α := by
+  intro a
+  apply le_antisymm
+  · -- `principal a ≤ sInf {P prime | principal a ≤ P}`: every such P contains a.
+    refine le_sInf ?_
+    rintro P ⟨_, hPa⟩
+    exact hPa
+  · -- For the reverse, use the order-reflecting property of the injective σ-frame hom.
+    intro x hx
+    rw [SigmaIdeal.mem_principal]
+    -- We show `x ≤ a` via `sigmaFrameHom_le_iff_of_injective` applied to unitHom,
+    -- reduced to: every prime P with `a ∈ P` has `x ∈ P`.
+    refine (sigmaFrameHom_le_iff_of_injective unitHom hinj).mp ?_
+    -- Goal: `unitHom x ≤ unitHom a`, i.e., `basicOpen α x ⊆ basicOpen α a`.
+    intro f hfx
+    -- `f : Point α` with `f x`; suppose `f a` fails, then `a ∈ kernel f` (prime).
+    -- `hx` applied to `kernel f` gives `x ∈ kernel f`, contradicting `f x`.
+    by_contra hfa
+    have hker_prime := Point.kernel_isPrime f
+    have hprinc_le : SigmaIdeal.principal a ≤ Point.kernel f := by
+      intro y hy
+      rw [SigmaIdeal.mem_principal] at hy
+      rw [Point.mem_kernel]
+      intro hfy
+      exact hfa (f.monotone hy hfy)
+    have hx_mem : x ∈ Point.kernel f := by
+      have := hx (I := Point.kernel f)
+      simp only [Set.mem_setOf_eq] at this
+      exact this ⟨hker_prime, hprinc_le⟩
+    exact (Point.mem_kernel.mp hx_mem) hfx
+
+/-- **Manuell Lemma 4.4** (full equivalence): `σ_L` is injective iff `α` is
+spatial. -/
+theorem unitHom_injective_iff :
+    Function.Injective (unitHom (α := α)) ↔ IsSpatialσFrame α :=
+  ⟨spatial_of_unitHom_injective, unitHom_injective_of_spatial⟩
+
 end Sigma
