@@ -485,29 +485,56 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
 
   **Sub-tickets needed to fully prove:**
 
-  - **(A) Open-sublocale frame `↓a`** — for `a : α` with `α : Order.Frame`,
-    construct `↓a` as an `Order.Frame` and the surjective `FrameHom α →fr ↓a`
-    given by `b ↦ b ⊓ a`. Used for the *reverse direction of Lemma 4.17*
-    (every quotient Lindelöf ⇒ every element Lindelöf, by applying to ↓a).
-    Likely in Mathlib already as `Set.Iic a` order structures; check.
-    *Effort: small (~1 commit).*
+  - ✅ **(A) Open-sublocale frame `↓a`** — `Order.Frame (Set.Iic a)` +
+    `restrictHom : FrameHom α (Set.Iic a)` surjective + Lemma 4.17 reverse
+    direction + full iff. Landed `679bd12`.
 
-  - **(B) Product frames** — `α × β` as `Order.Frame` (Mathlib has it for
-    `Order.Frame.MinimalAxioms` / instances). Used for *2 ⇒ 3*: hereditarily
-    Lindelöf of `L × L` lets us replace arbitrary joins by countable ones,
-    making sub-σ-frames automatically subframes.
-    *Effort: small (~1 commit, possibly free from Mathlib).*
+  - ✅ **(B) Product frames** — `Prod.instFrame` from Mathlib (no wrapper
+    needed).
 
-  - **(C) Cor 2.53 — `𝔠_κL` is κ-Lindelöf** (as a κ-frame). Internal σ-frame
-    statement: every `σSup` over an arbitrary indexing in `SigmaSublocale α`
-    is achieved by countably many summands. Manuell argues this from the
-    structure of `𝔠L`. Used for *3 ⇒ 1*.
-    *Effort: medium (~1-2 commits).*
+  - 🚧 **(C) Cor 2.53 — `CL` is σ-Lindelöf as a frame.**
+    Target: `Frame.IsLindelof ((SigmaSublocale α)ᵒᵈ)`.
 
-  - **(D) Surjectivity hypothesis (3) as a definition** — package
-    `IsℂL_eq_ℂκL α := Function.Surjective (Sublocale.toSigmaSublocale)`.
-    Trivial wrapping.
-    *Effort: trivial.*
+    **Plan (Madden Prop 5.1, `docs/kframesm.pdf` pp. 119–120):**
+
+    - ✅ Core lemma: `Frame.IsLindelof (SigmaIdeal (CongruenceFrame α))`
+      for `Hκ(A')` itself — shipped `3600c33` as
+      `SigmaIdeal.isLindelof_sigmaIdealFrame`. Proof is structural via
+      `InGen.exists_countable`.
+
+    - 🚧 Madden bijection `SigmaSublocale α ≃ SigmaIdeal (CongruenceFrame α)`
+      (`C(A) ≅ Hκ(A')` in Madden's notation; Cor 2.52 second part in
+      Manuell):
+
+      **Forward** `congToIdeal : SigmaSublocale α → SigmaIdeal (CongruenceFrame α)`
+      via `Y ↦ ⟨{Δ_a ⊓ ∇_b | (a, b) ∈ rel_Y}⟩_{σ-ideal}`.
+
+      **Backward** `idealToCong : SigmaIdeal (CongruenceFrame α) →
+      SigmaSublocale α` via Madden's explicit relation
+      `(x, y) ∈ θ(J) ↔ ∃ j ∈ J, x ⊔_{A'} j = y ⊔_{A'} j`, restricted to
+      `α × α` through the injection `∇_• : α ↪ CongruenceFrame α`.
+
+      **Easy direction** `idealToCong ∘ congToIdeal = id`: uses
+      injectivity of `∇_•` + universal mapping property of `A'` (every
+      element of `A` becomes complemented; quotient `A/θ ↪ A'/θ'` still
+      injective).
+
+      **Hard direction** `congToIdeal ∘ idealToCong = id`: show the
+      relation `{(x,y) | ∃ j ∈ J, x ⊔ j = y ⊔ j}` IS a σ-congruence on
+      `A'` and IS the minimal one containing `{(0, j) | j ∈ J}`, hence
+      it equals the generated congruence; then `J(θ(J)) = J` using
+      that every element of `A'` is a σ-sup of `Δ_a ⊓ ∇_b`.
+
+      Order-preserving + frame-hom structure is straightforward from
+      definitions (both sides are frame-hom generators of free things).
+
+    - Transport: with the iso, push `Frame.IsLindelof (SigmaIdeal …)`
+      across to get `Frame.IsLindelof ((SigmaSublocale α)ᵒᵈ)`.
+
+    *Effort remaining: ~300 LOC, 2–4 commits.*
+
+  - ✅ **(D) Surjectivity hypothesis (3) as a definition** —
+    `IsℂL_eq_ℂκL`. Landed `e5b614e`.
 
   Then **assembly of Lemma 4.18 itself** (~1 commit) using (A) for 1⇒2,
   (B) for 2⇒3, (C) for 3⇒1.
