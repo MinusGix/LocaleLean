@@ -435,11 +435,14 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   statement uses this.
 - 🚧 §1.6 Compact / κ-Lindelöf frames — `LocaleLean/SigmaFrame/Lindelof.lean`:
   ✅ `IsCompactElem`, `IsLindelofElem`, `IsCompact`, `IsLindelof`,
-  `IsNoetherian` + basic implications; complemented-element inheritance;
-  order-iso transport; ✅ closure under countable/binary joins
-  (`IsLindelofElem.σSup`, `.sup`, `IsCompactElem.sup`).
-  ⏳ Remaining: strong-inclusion `⊳`, subframe inheritance, Stone-Čech style
-  compactifications (blocks §1.7 `Coz L`).
+  `IsNoetherian`; complemented-element inheritance; frame-level + element-level
+  order-iso transport; closure under countable/binary joins
+  (`IsLindelofElem.σSup`, `.sup`, `IsCompactElem.sup`); subframe inheritance
+  (`IsLindelofElem.of_frameHom_injective`); `Frame.StrongInclusion` structure
+  with all six axioms.
+  ⏳ Remaining: constructing strong inclusions from `≺≺` on completely regular
+  frames (needs interpolation); Stone-Čech style compactifications
+  (substantial; blocks §1.7 `Coz L`).
 - ⏳ §1.7 **Cozero elements** of a completely regular frame. Sub-σ-frame
   `Coz L`. Lindelöf-style characterizations in `ℌ_κ L`. Needed for §4.2.
 - ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
