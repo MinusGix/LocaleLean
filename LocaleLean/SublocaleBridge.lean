@@ -81,3 +81,9 @@ noncomputable def toSigmaSublocale (S : Sublocale α) : SigmaSublocale α :=
   Nucleus.toSigmaSublocale (Sublocale.toNucleus S)
 
 end Sublocale
+
+/-- The hypothesis `ℂL = ℂ_κL` of Manuell Lemma 4.18: every σ-frame congruence
+on `α` arises from a frame congruence (equivalently, `Sublocale.toSigmaSublocale`
+is surjective). -/
+def IsℂL_eq_ℂκL (α : Type u) [Order.Frame α] : Prop :=
+  Function.Surjective (Sublocale.toSigmaSublocale (α := α))
