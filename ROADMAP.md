@@ -406,7 +406,7 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   - ⏳ Pseudocomplement `a*` on σ-frames (when defined); Mathlib already provides
     it on full frames via `HeytingAlgebra`.
   - Later: `ℌ_κ L ⇄ 𝔠L` biframe-side closure, `χ_*` in §3.
-- 🚧 §1.4 **Σ ⊣ Ω adjunction** between κ-spaces and κ-frames.
+- ✅ §1.4 **Σ ⊣ Ω adjunction** between κ-spaces and κ-frames.
   - ✅ `𝟚` via `Prop`; `Point α := α →σ Prop`; `Point α ≃ {P : SigmaIdeal // IsPrime P}`
     (`LocaleLean/Point.lean`).
   - ✅ `KSpace`, `KSpace.Opens` as `SigmaFrame`; `Sigma.toKSpace` with basic
@@ -417,10 +417,8 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     (`LocaleLean/KSpace/Adjunction.lean`).
   - ✅ **Manuell Lemma 4.4** — `unitHom_injective_iff : Function.Injective σ_L ↔
     IsSpatialσFrame α`, both directions.
-  - ⏳ **Sobrification**: `sob X := ΣΩX`; κ-space is sober iff counit is a homeo.
-    Not needed for Thm 4.15 (which uses the adjunction at the σ-frame side).
-    Main content: prove `Σα` is always sober (every `ΩΣα →σ Prop` arises from
-    some `Point α`) — substantial self-contained mini-project.
+  - ✅ **Sobriety** `KSpace.IsSober X := Bijective (counit X)`; `Σα` is always
+    sober (`Sigma.toKSpace_isSober`).
   - Currently `IsSpatialσFrame` is defined via Prop 4.5 to dodge needing
     `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the full adjunction.
 - 🚧 §1.5 **Frames of σ-ideals `ℌ_κ L`**. We have `SigmaIdeal α` as
