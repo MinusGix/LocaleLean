@@ -437,24 +437,17 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
 
 ### §2 Frames of congruences
 
-- ⏳ §2.1 Congruences (general) — equivalence relations preserving structure.
-  Lattice of congruences as a complete lattice. We have `SigmaSublocale` directly
-  as a CompleteLattice + Coframe; need to retrofit the §2.1 narrative
-  (general congruences before the σ-frame specialization).
-- ⏳ §2.2 Lattice congruences — distributive lattice case. Mostly absorbed into
-  our σ-frame setup but the "generated congruence" theory of §2.2 (the explicit
-  description) is worth having.
-- ⏳ §2.3 Frame congruences — what makes a lattice congruence a frame
-  congruence (preserves arbitrary joins). Connects to nuclei.
-- ⏳ §2.4 Frame congruences ↔ subspaces / quotient frames. The functorial
-  picture `L → L/C` and its equivalence with sublocales.
-- ✅ §2.5 Closed/open congruences — `Principal.lean` (Lemma 2.13, 2.17,
+- ✅ §2.1–2.4 covered by `SigmaSublocale`/`CongruenceFrame`/`Congruence/Quotient`
+  infrastructure (no new math; retrofit is naming/narrative only).
+- ✅ §2.5 Closed/open congruences — `Principal.lean` (Lemmas 2.13, 2.17,
   Cor 2.18/2.19, Lemma 2.21).
-- ⏳ **Lemma 2.16** (binary join `∇_a ⊔ C` and `Δ_a ⊔ C` for arbitrary `C`).
-  Used in §2.6, 2.7. Currently missing.
-- ⏳ **Lemma 2.27** (quotient by `∇_[a]`: `(L/C)/∇_[a] ≅ L/(C ∨ ∇_a)`). Used
-  in §3.4 and Cor 2.30.
-- ⏳ Cor 2.28, Cor 2.30 (closure in `𝔠(L/C)`).
+- ✅ **Lemma 2.16** (closed + open halves) — `manuell_2_16_closed/open` in
+  `Congruence/Quotient.lean`, forwarding to `{closed,open}Sub_inf_rel`.
+- ✅ **Lemma 2.27** (quotient by `∇_[a]`) — `Congruence/Quotient.lean`.
+- ✅ **Cor 2.28** — `closedSub_inf_eq_iff_rel`.
+- ⏳ **Cor 2.30** (closure in `𝔠(L/C)`: `cℓ` on `𝔠(L/C)` corresponds to
+  `C ∨ cℓ(A)` in 𝔠L) — requires `SigmaSublocale` ↔ `SigmaSublocale (Quotient)`
+  correspondence, non-trivial.
 - ✅ §2.6 Dense congruences — `Dense.lean` (`densestSub`, `clearCongr`,
   Cor 2.36, maximality). 🚧 Cor 2.37 (`∂_I` via Heyting arrow in `ℌ_κ I`)
   needs §1.3.
@@ -468,8 +461,10 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   - The intrinsic closure operator `cℓ : 𝔠L → 𝔠L` and `∂_I` *as an element
     of 𝔠L* (currently `clearCongr` is in `SigmaSublocale α`). Requires
     §1.3 + §1.5.
-- ⏳ §2.8 Congruence tower — beyond Lemma 2.49 already in `Tower.lean`,
-  Lemma 2.59 (𝔠L iso ↔ Boolean), tower stabilization for κ-frames.
+- 🚧 §2.8 Congruence tower — Lemma 2.47 (`nabla_epi`) + Lemma 2.49
+  (`nabla_injective`) + ✅ **Lemma 2.59**
+  (`nablaHom_bijective_iff_complementedLattice`). Remaining: tower stabilization
+  for κ-frames.
 - ⛔ §2.9 Clear congruences on frames — needs Heyting (§1.3) plus the fact
   that we're working with full frames not just σ-frames.
 - ⛔ §2.10 Boolean congruence frames — needs §2.9 + rare congruences.
