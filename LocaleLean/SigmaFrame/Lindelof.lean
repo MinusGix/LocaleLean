@@ -124,4 +124,22 @@ theorem IsCompactElem.of_isCompl_of_isCompact [Order.Frame α] {a b : α}
     _ = a ⊓ sSup (T ∩ S) := bot_sup_eq _
     _ ≤ sSup (T ∩ S) := inf_le_right
 
+/-! ### Transport along order isomorphisms -/
+
+/-- `IsLindelof` transports along a frame order isomorphism. -/
+theorem IsLindelof.orderIso {β : Type*} [Order.Frame α] [Order.Frame β]
+    (e : α ≃o β) (h : IsLindelof α) : IsLindelof β := by
+  intro S hS
+  have h' : (⊤ : α) ≤ sSup (e.symm '' S) := by
+    rw [← e.symm.map_top, sSup_image, ← e.symm.map_sSup]
+    exact e.symm.monotone hS
+  obtain ⟨T, hTsub, hTcnt, hTcov⟩ := h _ h'
+  refine ⟨e '' T, ?_, hTcnt.image _, ?_⟩
+  · rintro _ ⟨x, hxT, rfl⟩
+    obtain ⟨y, hyS, hy⟩ := hTsub hxT
+    rw [← hy, e.apply_symm_apply]
+    exact hyS
+  · rw [← e.map_top, sSup_image, ← e.map_sSup]
+    exact e.monotone hTcov
+
 end Frame

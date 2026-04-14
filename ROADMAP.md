@@ -515,11 +515,12 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
     given hypothesis 3 (surjective), it's an `OrderIso`, and Lindelöf
     transports via `OrderIso.dual` + `map_sSup` from (C).
 
-  - 🚧 **1 ⇒ 2** — requires `closedSub/openSub : α → Sublocale α` (not in
-    Mathlib), complementarity, `∇_•` as an injective sup-preserving map.
-    Then Manuell's argument: `∇_a` complemented in Lindelöf
-    `(Sublocale α)ᵒᵈ` ⇒ `∇_a` is a Lindelöf element ⇒ `a` is Lindelöf in
-    α (via the injection). *Effort: ~150 LOC.*
+  - ✅ **1 ⇒ 2** — `isHereditarilyLindelof_of_isLindelof_sublocale_dual`.
+    Infrastructure: `Nucleus.closed a := x ↦ a ⊔ x` and
+    `Nucleus.open a := x ↦ a ⇨ x` in `LocaleLean/SublocaleBridge/ClosedOpen.lean`,
+    complementary in `Nucleus α` (pointwise meet = id; sup = ⊤ via nucleus
+    idempotency); `closed` is an injective sSup-preserving order embedding.
+    Transport via `(Sublocale α)ᵒᵈ ≃o Nucleus α`.
 
   - 🚧 **2 ⇒ 3** — hereditary Lindelöf ⇒ `L × L` hereditarily Lindelöf ⇒
     every sub-σ-frame of `L × L` is a subframe ⇒ σ-cong = frame cong.

@@ -4,6 +4,8 @@ Released under Apache 2.0 license.
 -/
 import LocaleLean.SublocaleBridge
 import LocaleLean.SigmaSublocale.Lindelof
+import LocaleLean.SublocaleBridge.ClosedOpen
+import LocaleLean.SigmaFrame.Lindelofification
 
 /-!
 # Lemma 4.18, implication 3 ⇒ 1
@@ -166,5 +168,62 @@ theorem isLindelof_sublocale_dual_of_IsℂL_eq_ℂκL (h : IsℂL_eq_ℂκL α) 
   · -- ⊤ ≤ sSup (e.symm '' T_σ): transport back via e.
     rw [← e.symm.map_top, sSup_image, ← e.symm.map_sSup]
     exact e.symm.monotone hTcov
+
+end Sublocale
+
+/-! ### Lemma 4.18, implication 1 ⇒ 2
+
+`Frame.IsLindelof (Sublocale α)ᵒᵈ` implies `IsHereditarilyLindelof α`.
+
+**Strategy (Manuell §4.2).** By `isHereditarilyLindelof_iff_forall_isLindelofElem`
+it suffices to show every `a : α` is a Lindelöf element. Transport the
+hypothesis to `Frame.IsLindelof (Nucleus α)` via the order iso
+`(Sublocale α)ᵒᵈ ≃o Nucleus α`. The closed nucleus `Nucleus.closed a` is
+complemented (by `Nucleus.open a`), so it is a Lindelöf element. Since
+`Nucleus.closed : α → Nucleus α` is an injective sSup-preserving order
+embedding, Lindelöf-elementhood pulls back to `a`. -/
+
+namespace Sublocale
+
+/-- `(Sublocale α)ᵒᵈ ≃o Nucleus α`, derived by dualizing `nucleusIsoSublocale`. -/
+def orderIsoNucleus : (Sublocale α)ᵒᵈ ≃o Nucleus α :=
+  (nucleusIsoSublocale (X := α)).symm.dual
+
+@[simp] theorem orderIsoNucleus_apply (Y : (Sublocale α)ᵒᵈ) :
+    orderIsoNucleus Y = (OrderDual.ofDual Y).toNucleus := rfl
+
+/-- **Lemma 4.18, 1 ⇒ 2.** If `(Sublocale α)ᵒᵈ` is σ-Lindelöf, then `α` is
+hereditarily Lindelöf. -/
+theorem isHereditarilyLindelof_of_isLindelof_sublocale_dual
+    (h : Frame.IsLindelof (Sublocale α)ᵒᵈ) : IsHereditarilyLindelof α := by
+  -- Transport to `Nucleus α`.
+  have hNuc : Frame.IsLindelof (Nucleus α) :=
+    h.orderIso orderIsoNucleus
+  rw [isHereditarilyLindelof_iff_forall_isLindelofElem]
+  intro a
+  -- `closed a` is complemented in `Nucleus α`, hence a Lindelöf element.
+  have hLelem : Frame.IsLindelofElem (Nucleus.closed a) :=
+    Frame.IsLindelofElem.of_isCompl_of_isLindelof
+      (Nucleus.isCompl_closed_open a) hNuc
+  -- Pull back via injective sSup-preserving `closed : α → Nucleus α`.
+  intro S hS
+  have hcover : Nucleus.closed a ≤ sSup (Nucleus.closed '' S) := by
+    rw [Nucleus.closed_sSup]; exact Nucleus.closed_mono hS
+  obtain ⟨T, hTsub, hTcnt, hTcov⟩ := hLelem _ hcover
+  let T₀ : Set α := S ∩ Nucleus.closed ⁻¹' T
+  have hT₀_img : Nucleus.closed '' T₀ = T := by
+    ext n
+    refine ⟨?_, ?_⟩
+    · rintro ⟨a, ⟨_, haT⟩, rfl⟩; exact haT
+    · intro hnT
+      obtain ⟨b, hbS, rfl⟩ := hTsub hnT
+      exact ⟨b, ⟨hbS, hnT⟩, rfl⟩
+  refine ⟨T₀, Set.inter_subset_left, ?_, ?_⟩
+  · exact (hTcnt.preimage Nucleus.closed_injective).mono Set.inter_subset_right
+  · -- a ≤ sSup T₀: from closed a ≤ sSup (closed '' T₀) = closed (sSup T₀).
+    have : Nucleus.closed a ≤ Nucleus.closed (sSup T₀) := by
+      rw [← Nucleus.closed_sSup, hT₀_img]
+      exact hTcov
+    exact Nucleus.closed_le_closed_iff.mp this
 
 end Sublocale
