@@ -140,4 +140,58 @@ theorem generalizedClosedStar_eq_rightAdjoint (C : SigmaSublocale α) :
     sSup {I | generalizedClosedHom I ≤ OrderDual.toDual C}
   congr 1
 
+/-! ### `∂` as an operator on `ℌ_κ L`
+
+Manuell uses `∂_I ∈ 𝔠L` for the clear closure `cℓ(∇̃_I)` in the congruence frame.
+The intrinsic ℌ_κ L-level counterpart is the closure `(∇̃_•)_* ∘ ∇̃_• : ℌ_κ L → ℌ_κ L`
+— the Galois-theoretic closure operator associated to the adjunction
+`∇̃_• ⊣ (∇̃_•)_*`. We call this `clearIdeal`.
+
+This gives `∂` an intrinsic definition on σ-ideals, matching the blocker noted
+in the roadmap ("`∂_I` as element of `ℌ_κ L`"). The precise identification with
+`clearCongr I` on the sublocale side (Manuell Cor 2.36) is a deeper theorem and
+is *not* proved here.
+-/
+
+/-- **Clear closure of a σ-ideal** (Manuell §2.6). `clearIdeal I := (∇̃_•)_*(∇̃_I)`
+is the closure operator on `ℌ_κ L` induced by the Galois connection
+`∇̃_• ⊣ (∇̃_•)_*`. It is the intrinsic ℌ_κ L-level version of Manuell's `∂_I`. -/
+noncomputable def clearIdeal (I : SigmaIdeal α) : SigmaIdeal α :=
+  generalizedClosedStar (generalizedClosed I)
+
+theorem clearIdeal_def (I : SigmaIdeal α) :
+    clearIdeal I = generalizedClosedStar (generalizedClosed I) := rfl
+
+/-- Unit / extensivity of the Galois closure. -/
+theorem le_clearIdeal (I : SigmaIdeal α) : I ≤ clearIdeal I :=
+  le_generalizedClosedStar_generalizedClosed I
+
+/-- Closure is monotone. The Galois connection here is *contravariant*
+(`generalizedClosed` and `generalizedClosedStar` are both antitone), so their
+composition is monotone. -/
+theorem clearIdeal_mono {I J : SigmaIdeal α} (h : I ≤ J) :
+    clearIdeal I ≤ clearIdeal J :=
+  generalizedClosedStar_mono (generalizedClosed_mono (fun _ ha => h ha))
+
+/-- `∇̃_{clearIdeal I} = ∇̃_I` — the `l ∘ u ∘ l = l` triangle identity of the
+contravariant adjunction. -/
+@[simp] theorem generalizedClosed_clearIdeal (I : SigmaIdeal α) :
+    generalizedClosed (clearIdeal I) = generalizedClosed I := by
+  apply le_antisymm
+  · -- gC (clearIdeal I) = gC (gCS (gC I)) ≤ gC I via antitonicity on unit `I ≤ gCS (gC I)`.
+    exact generalizedClosed_mono (fun _ ha => le_clearIdeal _ ha)
+  · -- gC I ≤ gC (gCS (gC I)) is the counit at `C = gC I`.
+    exact le_generalizedClosed_generalizedClosedStar _
+
+/-- Idempotence: `clearIdeal` is a closure operator. Follows from the triangle
+identity `gC ∘ clearIdeal = gC`. -/
+theorem clearIdeal_idempotent (I : SigmaIdeal α) :
+    clearIdeal (clearIdeal I) = clearIdeal I := by
+  change generalizedClosedStar (generalizedClosed (clearIdeal I)) = clearIdeal I
+  rw [generalizedClosed_clearIdeal]
+
+/-- `clearIdeal ⊤ = ⊤`: the closure of the top ideal. -/
+@[simp] theorem clearIdeal_top : clearIdeal (⊤ : SigmaIdeal α) = ⊤ :=
+  top_unique (le_clearIdeal ⊤)
+
 end SigmaIdeal

@@ -99,4 +99,100 @@ theorem le_rightAdjoint_map [Order.Frame α] [Order.Frame β]
     x ≤ f.rightAdjoint (f x) :=
   (galoisConnection_of_sSup_preserving f h).le_u_l x
 
+/-! ### Standard right-adjoint lemmas
+
+These hold for `rightAdjoint` of any σ-frame hom from a frame source, since
+`rightAdjoint y = sSup {x | f x ≤ y}` is always well-defined. The `⊤` and
+meet/`sInf` preservation laws do not require full `sSup`-preservation of `f`:
+`⊤` preservation is immediate from `f ⊤ = ⊤`, and meet preservation follows
+from `rightAdjoint` being a right adjoint to `f` on the full lattice whenever
+`f` preserves finite meets (which it does as a σ-frame hom). However, the
+cleanest formulation uses the Galois connection, so we state them under the
+same `sSup`-preservation hypothesis. -/
+
+@[simp] theorem rightAdjoint_top [Order.Frame α] [SigmaFrame β]
+    (f : α →σ β) : f.rightAdjoint ⊤ = ⊤ :=
+  top_unique <| le_rightAdjoint (by simp : f ⊤ ≤ ⊤)
+
+/-- Right adjoints preserve binary meets. -/
+theorem rightAdjoint_inf [Order.Frame α] [Order.Frame β]
+    (f : α →σ β) (h : ∀ S : Set α, f (sSup S) = sSup (f '' S)) (y₁ y₂ : β) :
+    f.rightAdjoint (y₁ ⊓ y₂) = f.rightAdjoint y₁ ⊓ f.rightAdjoint y₂ :=
+  (galoisConnection_of_sSup_preserving f h).u_inf
+
+/-- Right adjoints preserve arbitrary infima. -/
+theorem rightAdjoint_sInf [Order.Frame α] [Order.Frame β]
+    (f : α →σ β) (h : ∀ S : Set α, f (sSup S) = sSup (f '' S)) (S : Set β) :
+    f.rightAdjoint (sInf S) = ⨅ y ∈ S, f.rightAdjoint y :=
+  (galoisConnection_of_sSup_preserving f h).u_sInf
+
+/-- Right adjoints preserve indexed infima. -/
+theorem rightAdjoint_iInf [Order.Frame α] [Order.Frame β]
+    (f : α →σ β) (h : ∀ S : Set α, f (sSup S) = sSup (f '' S))
+    {ι : Sort*} (g : ι → β) :
+    f.rightAdjoint (⨅ i, g i) = ⨅ i, f.rightAdjoint (g i) :=
+  (galoisConnection_of_sSup_preserving f h).u_iInf
+
 end SigmaFrameHom
+
+/-! ## `FrameHom` wrapper
+
+A `FrameHom α β` between frames preserves arbitrary `sSup`, so its right
+adjoint Galois connection holds unconditionally. We package this as a
+convenience layer over `SigmaFrameHom.rightAdjoint`. -/
+
+namespace FrameHom
+
+variable {α : Type u} {β : Type v} [Order.Frame α] [Order.Frame β]
+
+/-- The right adjoint of a frame hom: `f_*(y) = sSup {x | f x ≤ y}`. -/
+def rightAdjoint (f : FrameHom α β) (y : β) : α :=
+  (SigmaFrameHom.ofFrameHom f).rightAdjoint y
+
+theorem rightAdjoint_def (f : FrameHom α β) (y : β) :
+    f.rightAdjoint y = sSup {x : α | f x ≤ y} := rfl
+
+/-- A frame hom preserves arbitrary `sSup` (as the image-sup form needed by
+the σ-frame-hom Galois lemmas). -/
+theorem map_sSup_image (f : FrameHom α β) (S : Set α) :
+    (SigmaFrameHom.ofFrameHom f : α → β) (sSup S) =
+      sSup ((SigmaFrameHom.ofFrameHom f : α → β) '' S) :=
+  FrameHomClass.map_sSup f S
+
+/-- Galois connection between a frame hom and its right adjoint. -/
+theorem galoisConnection (f : FrameHom α β) :
+    GaloisConnection (f : α → β) f.rightAdjoint :=
+  SigmaFrameHom.galoisConnection_of_sSup_preserving
+    (SigmaFrameHom.ofFrameHom f) (map_sSup_image f)
+
+theorem le_rightAdjoint (f : FrameHom α β) {x : α} {y : β} (hxy : f x ≤ y) :
+    x ≤ f.rightAdjoint y :=
+  (f.galoisConnection x y).1 hxy
+
+theorem map_rightAdjoint_le (f : FrameHom α β) (y : β) :
+    f (f.rightAdjoint y) ≤ y :=
+  f.galoisConnection.l_u_le y
+
+theorem le_rightAdjoint_map (f : FrameHom α β) (x : α) :
+    x ≤ f.rightAdjoint (f x) :=
+  f.galoisConnection.le_u_l x
+
+theorem rightAdjoint_mono (f : FrameHom α β) : Monotone f.rightAdjoint :=
+  f.galoisConnection.monotone_u
+
+@[simp] theorem rightAdjoint_top (f : FrameHom α β) : f.rightAdjoint ⊤ = ⊤ :=
+  SigmaFrameHom.rightAdjoint_top (SigmaFrameHom.ofFrameHom f)
+
+theorem rightAdjoint_inf (f : FrameHom α β) (y₁ y₂ : β) :
+    f.rightAdjoint (y₁ ⊓ y₂) = f.rightAdjoint y₁ ⊓ f.rightAdjoint y₂ :=
+  f.galoisConnection.u_inf
+
+theorem rightAdjoint_sInf (f : FrameHom α β) (S : Set β) :
+    f.rightAdjoint (sInf S) = ⨅ y ∈ S, f.rightAdjoint y :=
+  f.galoisConnection.u_sInf
+
+theorem rightAdjoint_iInf (f : FrameHom α β) {ι : Sort*} (g : ι → β) :
+    f.rightAdjoint (⨅ i, g i) = ⨅ i, f.rightAdjoint (g i) :=
+  f.galoisConnection.u_iInf
+
+end FrameHom
