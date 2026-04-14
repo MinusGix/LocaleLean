@@ -261,15 +261,99 @@ theorem comap_closedSub_mk (C : SigmaSublocale α) (a : α) :
   rw [show (C ⊓ closedSub a) = (closedSub a ⊓ C) from inf_comm _ _]
   exact (closedSub_inf_rel a C x y).symm
 
-/-! ### Toward Manuell Cor 2.30
+/-! ### `comap` is order-reflecting -/
 
-The full statement
-  `comap C (genClosure (pushforward hAC)) = C ⊓ genClosure A`
-needs a σ-ideal correspondence `SigmaIdeal C.Quotient ↔ {I : SigmaIdeal α | I ⊇ ?}`
-on top of the infrastructure here. The key building blocks are in place:
-`comap_sInf_of_nonempty` reduces to evaluating `comap C` on the `sInf` defining
-`genClosure`; `comap_closedSub_mk` handles the base case `closedSub (mk a)`;
-what remains is tracking how `generalizedClosedStar` commutes with `pushforward`.
-Deferred to a follow-up. -/
+/-- `comap` is an order-embedding (order-reflecting): `comap C B ≤ comap C B' ↔ B ≤ B'`. -/
+theorem comap_le_comap_iff (C : SigmaSublocale α) (B B' : SigmaSublocale C.Quotient) :
+    comap C B ≤ comap C B' ↔ B ≤ B' := by
+  refine ⟨fun h => ?_, fun h => comap_mono C h⟩
+  -- Reflect via pushforward ∘ comap = id.
+  have h₁ := pushforward_comap C B
+  have h₂ := pushforward_comap C B'
+  have h' := pushforward_mono h (comap_le C B) (comap_le C B')
+  rw [h₁, h₂] at h'
+  exact h'
+
+/-! ### σ-ideal correspondence: `mk a ∈ gCS (pushforward hAC) ↔ a ∈ gCS A`
+
+For `A ≤ C`, an element `a : α` witnesses generalised-closedness of `A` iff
+its image `mk C a` witnesses generalised-closedness of `pushforward hAC` on the
+quotient side. This is the key step toward Cor 2.30. -/
+
+private theorem principal_le_iff_α {I : SigmaIdeal α} {b : α} :
+    SigmaIdeal.principal b ≤ I ↔ b ∈ I :=
+  ⟨fun h => h (SigmaIdeal.self_mem_principal b), fun hb _ hab =>
+    I.down_closed (SigmaIdeal.mem_principal.mp hab) hb⟩
+
+private theorem principal_le_iff_Q {C : SigmaSublocale α} {I : SigmaIdeal C.Quotient}
+    {b : C.Quotient} :
+    SigmaIdeal.principal b ≤ I ↔ b ∈ I :=
+  ⟨fun h => h (SigmaIdeal.self_mem_principal b), fun hb _ hab =>
+    I.down_closed (SigmaIdeal.mem_principal.mp hab) hb⟩
+
+private theorem mem_gCS_iff_le_closedSub_α
+    (X : SigmaSublocale α) (b : α) :
+    b ∈ generalizedClosedStar X ↔ X ≤ closedSub b := by
+  rw [← principal_le_iff_α, generalizedClosedStar_galois, generalizedClosed_principal]
+
+private theorem mem_gCS_iff_le_closedSub_Q
+    (C : SigmaSublocale α) (X : SigmaSublocale C.Quotient) (b : C.Quotient) :
+    b ∈ generalizedClosedStar X ↔ X ≤ closedSub b := by
+  rw [← principal_le_iff_Q, generalizedClosedStar_galois, generalizedClosed_principal]
+
+theorem mk_mem_generalizedClosedStar_pushforward_iff
+    {C A : SigmaSublocale α} (hAC : A ≤ C) (a : α) :
+    Quotient.mk C a ∈ generalizedClosedStar (pushforward hAC) ↔
+      a ∈ generalizedClosedStar A := by
+  rw [mem_gCS_iff_le_closedSub_Q, mem_gCS_iff_le_closedSub_α]
+  -- `pushforward hAC ≤ closedSub (mk a) ↔ A ≤ closedSub a` via comap iso + A ≤ C.
+  rw [← comap_le_comap_iff C (pushforward hAC) (closedSub (Quotient.mk C a)),
+      comap_pushforward, comap_closedSub_mk]
+  exact ⟨fun h => le_trans h inf_le_right, fun h => le_inf hAC h⟩
+
+/-! ### Manuell Cor 2.30 -/
+
+/-- **Manuell Corollary 2.30.** For `A ≤ C : SigmaSublocale α`, the closure of
+`A` computed in the quotient `SigmaSublocale C.Quotient` pulls back to
+`C ⊓ genClosure A` in `SigmaSublocale α`. -/
+theorem comap_genClosure_pushforward {C A : SigmaSublocale α} (hAC : A ≤ C) :
+    comap C (genClosure (pushforward hAC)) = C ⊓ genClosure A := by
+  apply le_antisymm
+  · -- ≤: `comap C (gC ph) ≤ C ⊓ genClosure A` via `le_inf (comap_le _) (le_sInf …)`.
+    refine le_inf (comap_le C _) ?_
+    -- Show `comap C (gC ph) ≤ genClosure A = sInf {closedSub a | a ∈ gCS A}`.
+    unfold genClosure generalizedClosed
+    refine le_sInf ?_
+    rintro _ ⟨a, ha, rfl⟩
+    -- a ∈ gCS A ⇒ mk a ∈ gCS (ph) (by the correspondence) ⇒ gC ph ≤ closedSub (mk a).
+    have hmk : Quotient.mk C a ∈ generalizedClosedStar (pushforward hAC) :=
+      (mk_mem_generalizedClosedStar_pushforward_iff hAC a).mpr ha
+    have hclosedQ : genClosure (pushforward hAC) ≤ closedSub (Quotient.mk C a) :=
+      generalizedClosed_le_closedSub hmk
+    -- Pull back via `comap`: `comap C (gC ph) ≤ comap C (closedSub (mk a)) = C ⊓ closedSub a`.
+    have := comap_mono C hclosedQ
+    rw [comap_closedSub_mk] at this
+    exact le_trans this inf_le_right
+  · -- ≥: use the iso. `pushforward (C ⊓ gCA ≤ C) ≤ gC ph` via le_sInf.
+    rw [← comap_pushforward (C := C) (inf_le_left : C ⊓ genClosure A ≤ C)]
+    refine comap_mono C ?_
+    unfold genClosure generalizedClosed
+    refine le_sInf ?_
+    rintro _ ⟨q, hq, rfl⟩
+    -- q ∈ gCS (ph). Pick a = q.out, so q = mk C a. Then a ∈ gCS A (correspondence).
+    -- Then A ≤ closedSub a, so C ⊓ genClosure A ≤ closedSub a.
+    -- Push forward: pushforward ≤ closedSub (mk a) = closedSub q.
+    have hq' : q = Quotient.mk C q.out := (_root_.Quotient.out_eq q).symm
+    have hmk : Quotient.mk C q.out ∈ generalizedClosedStar (pushforward hAC) := hq' ▸ hq
+    have ha : q.out ∈ generalizedClosedStar A :=
+      (mk_mem_generalizedClosedStar_pushforward_iff hAC q.out).mp hmk
+    -- genClosure A ≤ closedSub q.out, so C ⊓ genClosure A ≤ closedSub q.out.
+    have hclosed : C ⊓ genClosure A ≤ closedSub q.out :=
+      le_trans inf_le_right (generalizedClosed_le_closedSub ha)
+    -- Goal: pushforward (inf_le_left) ≤ closedSub q. Use comap order-reflecting.
+    rw [hq']
+    rw [← comap_le_comap_iff C (pushforward _) (closedSub (Quotient.mk C q.out))]
+    rw [comap_pushforward, comap_closedSub_mk]
+    exact le_inf inf_le_left hclosed
 
 end SigmaSublocale
