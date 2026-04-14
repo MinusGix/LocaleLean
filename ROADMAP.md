@@ -470,8 +470,56 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
     intrinsic `∂_I ∈ 𝔠L` (§2.7 cleanup).
   - **Cor 4.12, 4.13** — follow once Lemma 4.9 is in place.
   - **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`) — needs §1.4 in earnest.
-- ⛔ §4.2 σ-Lindelöfication (Thm 4.21). Needs §1.6, §1.7.
+- 🚧 §4.2 σ-Lindelöfication (Thm 4.21). Done: Lemma 4.17 forward direction
+  (`SigmaFrame/Lindelofification.lean`), `Sublocale.toSigmaSublocale` bridge
+  to Mathlib's `Sublocale α` (`SublocaleBridge.lean`).
   *Direct MRS unlock for Simpson §3 Def 3.3 (strongly Lindelöf σ-locales).*
+
+  ### §4.2 next step: Lemma 4.18 (TFAE for hereditary κ-Lindelöf)
+
+  **Statement (TFAE for `α : Order.Frame`):**
+  1. `IsLindelof (Sublocale α)ᵒᵈ` (ℂL is κ-Lindelöf as a frame).
+  2. `IsHereditarilyLindelof α` (every quotient frame is Lindelöf).
+  3. `Sublocale.toSigmaSublocale` is surjective (every σ-frame congruence is
+     a frame congruence; ℂL = ℂ_κL).
+
+  **Sub-tickets needed to fully prove:**
+
+  - **(A) Open-sublocale frame `↓a`** — for `a : α` with `α : Order.Frame`,
+    construct `↓a` as an `Order.Frame` and the surjective `FrameHom α →fr ↓a`
+    given by `b ↦ b ⊓ a`. Used for the *reverse direction of Lemma 4.17*
+    (every quotient Lindelöf ⇒ every element Lindelöf, by applying to ↓a).
+    Likely in Mathlib already as `Set.Iic a` order structures; check.
+    *Effort: small (~1 commit).*
+
+  - **(B) Product frames** — `α × β` as `Order.Frame` (Mathlib has it for
+    `Order.Frame.MinimalAxioms` / instances). Used for *2 ⇒ 3*: hereditarily
+    Lindelöf of `L × L` lets us replace arbitrary joins by countable ones,
+    making sub-σ-frames automatically subframes.
+    *Effort: small (~1 commit, possibly free from Mathlib).*
+
+  - **(C) Cor 2.53 — `𝔠_κL` is κ-Lindelöf** (as a κ-frame). Internal σ-frame
+    statement: every `σSup` over an arbitrary indexing in `SigmaSublocale α`
+    is achieved by countably many summands. Manuell argues this from the
+    structure of `𝔠L`. Used for *3 ⇒ 1*.
+    *Effort: medium (~1-2 commits).*
+
+  - **(D) Surjectivity hypothesis (3) as a definition** — package
+    `IsℂL_eq_ℂκL α := Function.Surjective (Sublocale.toSigmaSublocale)`.
+    Trivial wrapping.
+    *Effort: trivial.*
+
+  Then **assembly of Lemma 4.18 itself** (~1 commit) using (A) for 1⇒2,
+  (B) for 2⇒3, (C) for 3⇒1.
+
+  **Subsequent §4.2 results (after 4.18):**
+  - Lemma 4.19 (`h : ℂ_κL → ℂL` is a dense surjection — biframe
+    Lindelöfication).
+  - Thm 4.21 (universal biframe compactification).
+  - Lemma 4.24 (complemented elements of `ℂ_{ℵ₀}L` ↔ finitely generated
+    congruences).
+  - Lemma 4.27 (cozero of `ℂ_{ℵ₁}L` ↔ countably generated congruences).
+  - Lemma 4.28 (universal Lindelöfication characterization).
 - ⛔ §4.3 κ-coherent frames, Thm 4.36. Needs §1.8.
 
 ### Sequential execution order (no jumping)
