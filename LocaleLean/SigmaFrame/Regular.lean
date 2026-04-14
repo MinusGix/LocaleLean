@@ -136,6 +136,24 @@ theorem sup_congr {a b a' b' : α}
 
 end RatherBelow
 
+namespace RatherBelow
+
+/-- Pseudocomplement flip: `x ≺σ y → yᶜ ≺σ xᶜ`. Witness: take `y` itself,
+using `yᶜ ⊓ y = ⊥` and the fact that the original separator `z` satisfies
+`z ≤ xᶜ`, hence `xᶜ ⊔ y ≥ z ⊔ y = ⊤`. -/
+theorem compl_flip [Order.Frame α] {x y : α} (h : RatherBelow x y) :
+    RatherBelow (yᶜ) (xᶜ) := by
+  obtain ⟨z, hinf, hsup⟩ := h
+  refine ⟨y, compl_inf_self y, ?_⟩
+  have hz : z ≤ xᶜ :=
+    (disjoint_iff.mpr ((inf_comm z x).trans hinf)).le_compl_right
+  apply top_unique
+  calc (⊤ : α) = y ⊔ z := hsup.symm
+    _ = z ⊔ y := sup_comm y z
+    _ ≤ xᶜ ⊔ y := sup_le_sup_right hz y
+
+end RatherBelow
+
 /-! ### Regular σ-frames -/
 
 /-- A σ-frame is *regular* if every element is a countable join of elements
@@ -329,6 +347,24 @@ theorem sup_congr {a b a' b' : α}
     obtain ⟨z', hxz', hzy'⟩ := hint₂ x' y' hR₂
     exact ⟨z ⊔ z', ⟨x, z, x', z', hxz, hxz', rfl, rfl⟩,
                     ⟨z, y, z', y', hzy, hzy', rfl, rfl⟩⟩
+
+end CompletelyBelow
+
+namespace CompletelyBelow
+
+variable [Order.Frame α]
+
+/-- Pseudocomplement flip: `a ≺≺σ b → bᶜ ≺≺σ aᶜ`. -/
+theorem compl_flip {a b : α} (h : CompletelyBelow a b) :
+    CompletelyBelow (bᶜ) (aᶜ) := by
+  obtain ⟨R, hab, hsub, hint⟩ := h
+  refine ⟨fun u v => ∃ p q, R p q ∧ u = qᶜ ∧ v = pᶜ,
+    ⟨a, b, hab, rfl, rfl⟩, ?_, ?_⟩
+  · rintro u v ⟨p, q, hR, rfl, rfl⟩
+    exact (hsub p q hR).compl_flip
+  · rintro u v ⟨p, q, hR, rfl, rfl⟩
+    obtain ⟨z, hpz, hzq⟩ := hint p q hR
+    exact ⟨zᶜ, ⟨z, q, hzq, rfl, rfl⟩, ⟨p, z, hpz, rfl, rfl⟩⟩
 
 end CompletelyBelow
 

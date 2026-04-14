@@ -328,4 +328,32 @@ theorem compl_compl_mono {x y : α} (h : σ.rel x y) : σ.rel (xᶜᶜ) (yᶜᶜ
 
 end StrongInclusion
 
+/-- On a completely regular frame, `≺≺σ` is a strong inclusion. The six
+Manuell axioms follow from: `CompletelyBelow.{ratherBelow, interpolates,
+le_of_le_left, le_of_le_right, bot, self_top, inf_congr, sup_congr,
+compl_flip}`, plus the `IsCompletelyRegularσFrame` witness for `join_covers`. -/
+noncomputable def StrongInclusion.ofCompletelyRegular
+    (α : Type u) [Order.Frame α] [IsCompletelyRegularσFrame α] :
+    StrongInclusion α where
+  rel := CompletelyBelow
+  le_comp hxy hyz hzw :=
+    (hyz.le_of_le_left hxy).le_of_le_right hzw
+  bot_rel_bot := CompletelyBelow.bot
+  top_rel_top := CompletelyBelow.self_top
+  inf_congr := CompletelyBelow.inf_congr
+  sup_congr := CompletelyBelow.sup_congr
+  to_ratherBelow := CompletelyBelow.ratherBelow
+  interpolates := CompletelyBelow.interpolates
+  compl_flip := CompletelyBelow.compl_flip
+  join_covers x := by
+    apply le_antisymm
+    · -- x ≤ sSup {y | y ≺≺σ x}: use the IsCompletelyRegularσFrame witness.
+      obtain ⟨f, hf, hsup⟩ :=
+        IsCompletelyRegularσFrame.exists_completely_below (α := α) x
+      have hx_eq : x = ⨆ n, f n := hsup
+      calc x = ⨆ n, f n := hx_eq
+        _ ≤ sSup {y | CompletelyBelow y x} :=
+          iSup_le (fun n => le_sSup (hf n))
+    · exact sSup_le (fun y hy => hy.le)
+
 end Frame
