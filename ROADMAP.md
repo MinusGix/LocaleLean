@@ -452,8 +452,10 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   `comap_sInf_of_nonempty`, and `mk_mem_generalizedClosedStar_pushforward_iff`
   (σ-ideal correspondence `mk a ∈ gCS (pushforward hAC) ↔ a ∈ gCS A`).
 - ✅ §2.6 Dense congruences — `Dense.lean` (`densestSub`, `clearCongr`,
-  Cor 2.36, maximality). 🚧 Cor 2.37 (`∂_I` via Heyting arrow in `ℌ_κ I`)
-  needs §1.3.
+  maximality); ✅ Cor 2.37 (`clearCongr_iff_principal_himp_eq`);
+  ✅ Def 2.40 + Lemma 2.42 (`IsClear α ↔ principal-pseudocomplement injective`).
+  ⏳ Cor 2.36 (`clearCongr I = genClosure (generalizedClosed I)`) deferred
+  — would unlock Lemma 2.41.
 - 🚧 §2.7 Congruence κ-frames — `CongruenceFrame.lean`, `Tower.lean`,
   `Thm251.lean` give 𝔠L, ∇/Δ generators, complementarity, universal
   property `lift`, `nabla` mono+epi (Lemmas 2.47, 2.49), and `toSub`
