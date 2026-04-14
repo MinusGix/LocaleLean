@@ -415,9 +415,12 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     `Sigma.sigmaMap` functor on morphisms, counit `KSpace.counit : X → ΣΩX`.
   - ✅ **Hom-set bijection** `Sigma.homEquiv : KSpaceMap X (Σα) ≃ α →σ ΩX`
     (`LocaleLean/KSpace/Adjunction.lean`).
-  - 🚧 **σ_L injective ↔ `IsSpatialσFrame`** (Manuell Lemma 4.4). Forward
-    direction `unitHom_injective_of_spatial` shipped; converse deferred.
+  - ✅ **Manuell Lemma 4.4** — `unitHom_injective_iff : Function.Injective σ_L ↔
+    IsSpatialσFrame α`, both directions.
   - ⏳ **Sobrification**: `sob X := ΣΩX`; κ-space is sober iff counit is a homeo.
+    Not needed for Thm 4.15 (which uses the adjunction at the σ-frame side).
+    Main content: prove `Σα` is always sober (every `ΩΣα →σ Prop` arises from
+    some `Point α`) — substantial self-contained mini-project.
   - Currently `IsSpatialσFrame` is defined via Prop 4.5 to dodge needing
     `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the full adjunction.
 - 🚧 §1.5 **Frames of σ-ideals `ℌ_κ L`**. We have `SigmaIdeal α` as
