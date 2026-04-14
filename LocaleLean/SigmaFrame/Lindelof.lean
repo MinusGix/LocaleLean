@@ -34,6 +34,8 @@ universe u
 
 variable {α : Type u}
 
+namespace Frame
+
 /-! ### Compact / Lindelöf elements -/
 
 /-- An element `a` of a frame is *compact* if every cover has a finite subcover. -/
@@ -121,3 +123,5 @@ theorem IsCompactElem.of_isCompl_of_isCompact [Order.Frame α] {a b : α}
     _ = ⊥ ⊔ (a ⊓ sSup (T ∩ S)) := by rw [hcompl.inf_eq_bot]
     _ = a ⊓ sSup (T ∩ S) := bot_sup_eq _
     _ ≤ sSup (T ∩ S) := inf_le_right
+
+end Frame

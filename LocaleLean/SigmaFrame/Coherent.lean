@@ -4,6 +4,8 @@ Released under Apache 2.0 license.
 -/
 import LocaleLean.SigmaFrame.Lindelof
 
+open Frame
+
 /-!
 # Manuell §1.8 — Coherent and κ-coherent frames
 

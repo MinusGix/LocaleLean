@@ -8,6 +8,8 @@ import Mathlib.Order.Hom.CompleteLattice
 import Mathlib.Order.LatticeIntervals
 import Mathlib.Order.CompleteLatticeIntervals
 
+open Frame
+
 /-!
 # Manuell §4.2 — Lindelöfication (start)
 

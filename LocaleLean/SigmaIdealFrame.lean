@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Congruence.GeneralizedClosed
+import LocaleLean.SigmaFrame.Lindelof
 import LocaleLean.SigmaFrameHom
 
 /-!
@@ -215,5 +216,68 @@ def principalHom : α →σ SigmaIdeal α where
   map_σSup' := principal_σSup
 
 @[simp] theorem principalHom_apply (a : α) : principalHom a = principal a := rfl
+
+/-! ### σ-Lindelöf property (Cor 2.53 for `ℌ_κ L`)
+
+Every cover of `⊤` in `SigmaIdeal L` by σ-ideals has a countable subcover. The
+proof is structural: membership in a generated σ-ideal is witnessed by a
+countable subset of the generating set (`InGen.exists_countable`), since every
+derivation uses only countably many base elements. -/
+
+theorem InGen.mono {S T : Set α} (hST : S ⊆ T) {a : α} (ha : InGen S a) :
+    InGen T a := by
+  induction ha with
+  | base hxS => exact InGen.base (hST hxS)
+  | bot => exact InGen.bot
+  | down hab _ ih => exact InGen.down hab ih
+  | σSup f _ ih => exact InGen.σSup f ih
+
+theorem InGen.exists_countable {S : Set α} : ∀ {a : α}, InGen S a →
+    ∃ S₀ ⊆ S, S₀.Countable ∧ InGen S₀ a := by
+  intro a h
+  induction h with
+  | @base a hxS =>
+      exact ⟨{a}, Set.singleton_subset_iff.mpr hxS,
+        Set.countable_singleton _, InGen.base rfl⟩
+  | bot =>
+      exact ⟨∅, Set.empty_subset _, Set.countable_empty, InGen.bot⟩
+  | down hab _ ih =>
+      obtain ⟨S₀, hsub, hcnt, hgen⟩ := ih
+      exact ⟨S₀, hsub, hcnt, InGen.down hab hgen⟩
+  | σSup f _ ih =>
+      choose S' hsub hcnt hgen using ih
+      refine ⟨⋃ n, S' n, Set.iUnion_subset hsub,
+        Set.countable_iUnion hcnt, InGen.σSup f (fun n => ?_)⟩
+      exact InGen.mono (Set.subset_iUnion S' n) (hgen n)
+
+/-- **Manuell Corollary 2.53 for `ℌ_κ L`.** The σ-frame of σ-ideals of a
+σ-frame is σ-Lindelöf: every cover of `⊤` by σ-ideals admits a countable
+subcover. -/
+theorem isLindelof_sigmaIdealFrame : Frame.IsLindelof (SigmaIdeal α) := by
+  classical
+  intro S hS
+  -- ⊤ ≤ sSup S in SigmaIdeal α ⇒ ⊤_α ∈ sSup S.
+  have htop : (⊤ : α) ∈ sSup S := hS (mem_top (⊤ : α))
+  rw [mem_sSup] at htop
+  obtain ⟨S₀, hS₀sub, hS₀cnt, hS₀gen⟩ := InGen.exists_countable htop
+  -- For each a ∈ S₀, pick I ∈ S containing a.
+  have hpre : ∀ p : ↥S₀, ∃ I ∈ S, p.1 ∈ I := by
+    rintro ⟨a, ha⟩
+    obtain ⟨I, hIS, haI⟩ := Set.mem_iUnion₂.mp (hS₀sub ha)
+    exact ⟨I, hIS, haI⟩
+  have : Countable ↥S₀ := hS₀cnt.to_subtype
+  choose ψ hψS hψmem using hpre
+  refine ⟨Set.range ψ, ?_, Set.countable_range ψ, ?_⟩
+  · rintro _ ⟨p, rfl⟩; exact hψS p
+  · -- Need: ⊤ ≤ sSup (range ψ), i.e. every element of α is in sSup (range ψ).
+    have hsub : S₀ ⊆ ⋃ I ∈ Set.range ψ, (I : Set α) := by
+      intro a ha
+      exact Set.mem_iUnion₂.mpr
+        ⟨ψ ⟨a, ha⟩, ⟨⟨a, ha⟩, rfl⟩, hψmem ⟨a, ha⟩⟩
+    have htop' : InGen (⋃ I ∈ Set.range ψ, (I : Set α)) (⊤ : α) :=
+      InGen.mono hsub hS₀gen
+    intro a _
+    rw [mem_sSup]
+    exact InGen.down (le_top : a ≤ ⊤) htop'
 
 end SigmaIdeal
