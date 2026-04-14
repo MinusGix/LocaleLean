@@ -445,9 +445,15 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   `Congruence/Quotient.lean`, forwarding to `{closed,open}Sub_inf_rel`.
 - ✅ **Lemma 2.27** (quotient by `∇_[a]`) — `Congruence/Quotient.lean`.
 - ✅ **Cor 2.28** — `closedSub_inf_eq_iff_rel`.
-- ⏳ **Cor 2.30** (closure in `𝔠(L/C)`: `cℓ` on `𝔠(L/C)` corresponds to
-  `C ∨ cℓ(A)` in 𝔠L) — requires `SigmaSublocale` ↔ `SigmaSublocale (Quotient)`
-  correspondence, non-trivial.
+- 🚧 **Cor 2.30** (closure in `𝔠(L/C)`: `cℓ` on `𝔠(L/C)` corresponds to
+  `C ∨ cℓ(A)` in 𝔠L) — infrastructure landed in
+  `LocaleLean/SigmaSublocale/QuotientEquiv.lean`:
+  - ✅ Prop 3.12 iso core — `comap`, `pushforward`, mutual inverses, `*_mono`.
+  - ✅ Cor 2.30 base case — `comap_closedSub_mk`: closed sublocales of the
+    quotient pull back to `C ⊓ closedSub a`.
+  - ✅ `comap_sInf_of_nonempty` — nonempty-sInf preservation.
+  - ⏳ Remaining: compatibility of `generalizedClosedStar` with `pushforward`
+    (σ-ideal correspondence). Full Cor 2.30 follows in ≈1 commit.
 - ✅ §2.6 Dense congruences — `Dense.lean` (`densestSub`, `clearCongr`,
   Cor 2.36, maximality). 🚧 Cor 2.37 (`∂_I` via Heyting arrow in `ℌ_κ I`)
   needs §1.3.
