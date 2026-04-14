@@ -212,6 +212,47 @@ theorem IsLindelof.orderIso {β : Type*} [Order.Frame α] [Order.Frame β]
 
 end Frame
 
+/-! ### Subframe inheritance
+
+If `α` is a subframe of `β` (via an injective frame hom), then any element of
+`α` whose image in `β` is Lindelöf/compact is itself Lindelöf/compact in `α`. -/
+
+namespace Frame
+
+/-- A frame hom that is injective is order-reflecting. -/
+private theorem FrameHom_le_iff_of_injective {β : Type*} [Order.Frame α] [Order.Frame β]
+    (f : FrameHom α β) (hf : Function.Injective f) {a b : α} : f a ≤ f b ↔ a ≤ b := by
+  refine ⟨fun h => ?_, fun h => OrderHomClass.mono f h⟩
+  have : f (a ⊓ b) = f a := by rw [map_inf, inf_eq_left.mpr h]
+  exact inf_eq_left.mp (hf this)
+
+/-- Subframe inheritance for Lindelöf: an element whose image under an
+injective frame hom is Lindelöf in the codomain is itself Lindelöf. -/
+theorem IsLindelofElem.of_frameHom_injective {β : Type*} [Order.Frame α] [Order.Frame β]
+    (f : FrameHom α β) (hf : Function.Injective f) {a : α}
+    (h : IsLindelofElem (f a)) : IsLindelofElem a := by
+  intro S hS
+  have hfS : f a ≤ sSup (f '' S) := by
+    rw [← FrameHomClass.map_sSup]; exact OrderHomClass.mono f hS
+  obtain ⟨T', hT'sub, hT'cnt, hT'cov⟩ := h _ hfS
+  let T : Set α := {x ∈ S | f x ∈ T'}
+  have hTsub : T ⊆ S := fun _ hx => hx.1
+  have hf_image : f '' T = T' := by
+    ext t
+    refine ⟨fun ⟨x, hx, hxt⟩ => hxt ▸ hx.2, fun ht => ?_⟩
+    obtain ⟨x, hx, rfl⟩ := hT'sub ht
+    exact ⟨x, ⟨hx, ht⟩, rfl⟩
+  refine ⟨T, hTsub, ?_, ?_⟩
+  · -- T is countable: f restricted to T is injective, image is T' countable.
+    exact (hT'cnt.preimage hf).mono (fun x hx => hx.2)
+  · -- a ≤ sSup T: lift via injectivity + f preserves sSup.
+    rw [← (FrameHom_le_iff_of_injective f hf)]
+    calc f a ≤ sSup T' := hT'cov
+      _ = sSup (f '' T) := by rw [hf_image]
+      _ = f (sSup T) := (FrameHomClass.map_sSup f T).symm
+
+end Frame
+
 /-! ### Strong inclusions (Manuell §1.6)
 
 A *strong inclusion* on a frame is a relation `⊳` satisfying six axioms that
