@@ -5,6 +5,8 @@ Released under Apache 2.0 license.
 import LocaleLean.SigmaFrame.Lindelof
 import LocaleLean.SigmaFrameHom.RightAdjoint
 import Mathlib.Order.Hom.CompleteLattice
+import Mathlib.Order.LatticeIntervals
+import Mathlib.Order.CompleteLatticeIntervals
 
 /-!
 # Manuell §4.2 — Lindelöfication (start)
@@ -121,8 +123,111 @@ theorem isHereditarilyLindelof_of_forall_isLindelofElem
       _ ≤ f (sSup T) := f.monotone hT
       _ = sSup (f '' T) := f.map_sSup T
 
--- TODO: reverse direction `IsHereditarilyLindelof → ∀ a, IsLindelofElem a`.
--- Manuell uses the open sublocale `↓a ≅ α/Δ_a` which is Lindelöf by hypothesis;
--- needs `↓a` as a frame quotient with a surjective frame hom from `α`. We
--- have neither generic open-sublocale frames nor the corresponding `FrameHom`
--- yet, so this direction is left as future work.
+/-! ### Open-sublocale frame `↓a` and Lemma 4.17 reverse direction -/
+
+namespace Set.Iic
+
+variable [Order.Frame α] {a : α}
+
+/-- The open sublocale `↓a` is a frame: the inf/sSup structure inherited from
+`α` satisfies frame distributivity, since coercion to `α` preserves `⊓` and
+`sSup` (up to image). -/
+instance instOrderFrame : Order.Frame (Set.Iic a) :=
+  Order.Frame.ofMinimalAxioms
+    { inf_sSup_le_iSup_inf := fun x s => by
+        refine Subtype.coe_le_coe.mp ?_
+        rw [Set.Iic.coe_inf, Set.Iic.coe_sSup, inf_sSup_eq]
+        refine iSup₂_le ?_
+        rintro _ ⟨b, hb, rfl⟩
+        have hle : (x ⊓ b : Set.Iic a) ≤ ⨆ c ∈ s, x ⊓ c :=
+          le_iSup₂ (f := fun c (_ : c ∈ s) => x ⊓ c) b hb
+        have hcoe : ((x ⊓ b : Set.Iic a) : α) = (x : α) ⊓ (b : α) := Set.Iic.coe_inf
+        rw [← hcoe]
+        exact Subtype.coe_le_coe.mpr hle }
+
+/-- Restriction map `α → ↓a` sending `b ↦ b ⊓ a`. This is the canonical
+surjective frame hom onto the open sublocale. -/
+def restrict (a : α) (b : α) : Set.Iic a := ⟨b ⊓ a, inf_le_right⟩
+
+@[simp] theorem restrict_val (b : α) : (restrict a b : α) = b ⊓ a := rfl
+
+theorem restrict_surjective : Function.Surjective (restrict a) := by
+  rintro ⟨y, hy⟩
+  exact ⟨y, Subtype.ext (inf_eq_left.mpr hy)⟩
+
+/-- `α →fr ↓a`, the restriction frame hom. -/
+def restrictHom (a : α) : FrameHom α (Set.Iic a) where
+  toFun := restrict a
+  map_inf' b c := by
+    apply Subtype.ext
+    rw [Set.Iic.coe_inf]
+    change (b ⊓ c) ⊓ a = (b ⊓ a) ⊓ (c ⊓ a)
+    grind
+  map_top' := by
+    apply Subtype.ext
+    rw [Set.Iic.coe_top]
+    change (⊤ : α) ⊓ a = a
+    exact top_inf_eq a
+  map_sSup' S := by
+    apply Subtype.ext
+    rw [Set.Iic.coe_sSup, ← Set.image_comp]
+    change sSup S ⊓ a = sSup ((fun b : α => b ⊓ a) '' S)
+    rw [sSup_image, sSup_inf_eq]
+
+theorem restrictHom_surjective : Function.Surjective (restrictHom a) :=
+  restrict_surjective
+
+end Set.Iic
+
+/-- **Manuell Lemma 4.17 (reverse direction).** A hereditarily Lindelöf frame
+has every element Lindelöf.
+
+Proof: apply the hereditary hypothesis to the surjective frame hom
+`restrictHom : α →fr ↓a`, obtaining `IsLindelof ↓a`. A cover `a ≤ sSup S`
+in `α` restricts to a cover `⊤ ≤ sSup (restrict a '' S)` in `↓a`; extract
+a countable subcover, pull back through `restrict a` by choice. -/
+theorem IsHereditarilyLindelof.forall_isLindelofElem
+    [Order.Frame α] (h : IsHereditarilyLindelof α) :
+    ∀ a : α, IsLindelofElem a := by
+  classical
+  intro a S hS
+  -- The open sublocale ↓a is Lindelöf by the hereditary hypothesis.
+  have hLind : IsLindelof (Set.Iic a) :=
+    h (Set.Iic.restrictHom a) Set.Iic.restrictHom_surjective
+  -- The image `restrict a '' S` covers `⊤_{↓a}` in ↓a.
+  have hcover : (⊤ : Set.Iic a) ≤ sSup (Set.Iic.restrict a '' S) := by
+    refine Subtype.coe_le_coe.mp ?_
+    rw [Set.Iic.coe_top, Set.Iic.coe_sSup, ← Set.image_comp]
+    change a ≤ sSup ((fun b : α => b ⊓ a) '' S)
+    rw [sSup_image, ← sSup_inf_eq]
+    calc a = a ⊓ a := (inf_idem a).symm
+      _ ≤ sSup S ⊓ a := inf_le_inf_right a hS
+  obtain ⟨T, hTsub, hTcount, hT⟩ := hLind _ hcover
+  -- Pick, for each p : ↥T, a preimage ψ p ∈ S with restrict a (ψ p) = p.1.
+  have hpre : ∀ p : ↥T, ∃ b ∈ S, Set.Iic.restrict a b = p.1 := by
+    rintro ⟨t, ht⟩; exact hTsub ht
+  choose ψ hψS hψeq using hpre
+  have : Countable ↥T := hTcount.to_subtype
+  refine ⟨Set.range ψ, ?_, Set.countable_range ψ, ?_⟩
+  · rintro _ ⟨p, rfl⟩; exact hψS p
+  · -- a ≤ sSup (range ψ)
+    have hval : a ≤ sSup ((↑) '' T : Set α) := by
+      have hle : ((⊤ : Set.Iic a) : α) ≤ ((sSup T : Set.Iic a) : α) :=
+        Subtype.coe_le_coe.mpr hT
+      rw [Set.Iic.coe_top, Set.Iic.coe_sSup] at hle
+      exact hle
+    refine hval.trans (sSup_le ?_)
+    rintro _ ⟨t, ht, rfl⟩
+    -- t = restrict a (ψ ⟨t,ht⟩), so t.val = ψ ⟨t,ht⟩ ⊓ a ≤ ψ ⟨t,ht⟩ ∈ range ψ
+    have heq : (t : α) = ψ ⟨t, ht⟩ ⊓ a := by
+      have := congrArg Subtype.val (hψeq ⟨t, ht⟩)
+      simpa [Set.Iic.restrict_val] using this.symm
+    rw [heq]
+    exact (inf_le_left).trans (le_sSup ⟨⟨t, ht⟩, rfl⟩)
+
+/-- **Manuell Lemma 4.17.** A frame is hereditarily Lindelöf iff every element
+is Lindelöf. -/
+theorem isHereditarilyLindelof_iff_forall_isLindelofElem [Order.Frame α] :
+    IsHereditarilyLindelof α ↔ ∀ a : α, IsLindelofElem a :=
+  ⟨IsHereditarilyLindelof.forall_isLindelofElem,
+   isHereditarilyLindelof_of_forall_isLindelofElem⟩
