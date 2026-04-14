@@ -389,12 +389,23 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
 - ⏳ §1.2 Regular / completely regular κ-frames — `≺` (rather below), `≺≺`
   (completely below), regularity, complete regularity. Needed for §1.6
   Lindelöf and §4.2.
-- ⏳ §1.3 **Heyting algebras and right adjoints**. The single biggest gap.
-  - Pseudocomplement `a*` on σ-frames (when defined).
-  - Right adjoint `f_* : M → L` of any σ-frame hom `f : L →σ M` (via
-    `f_*(y) = sSup {x | f x ≤ y}`).
-  - Manuell uses these for `cℓ = ∇̃_• ∘ (∇̃_•)_*`, the Galois adjunctions
-    `ℌ_κ L ⇄ 𝔠L`, the closure operator on biframes, and `χ_*` in §3.
+- 🚧 §1.3 **Heyting algebras and right adjoints**.
+  - ✅ Right adjoint `f_* : M → L` of any σ-frame hom `f : L →σ M` from a frame
+    source (`SigmaFrameHom.rightAdjoint`, `galoisConnection_of_sSup_preserving`,
+    `rightAdjoint_{top,inf,sInf,iInf}`); `FrameHom.rightAdjoint` unconditional
+    Galois wrapper.
+  - ✅ `cℓ = ∇̃_• ∘ (∇̃_•)_* : 𝔠L → 𝔠L` — `genClosure` (extensive, monotone,
+    idempotent) plus `generalizedClosedStar_eq_rightAdjoint` packaging.
+  - ✅ `clearIdeal = (∇̃_•)_* ∘ ∇̃_• : ℌ_κ L → ℌ_κ L` (`∂` operator on the
+    ideal side) — extensive, monotone, idempotent, triangle identity.
+  - ⏳ **Manuell Cor 2.36 — `generalizedClosed (clearIdeal I) = clearCongr I`**.
+    Identifies the meet-iff `clearCongr I : SigmaSublocale α` with
+    `cℓ(∇̃_I)`. Genuinely deep: load-bearing for §2.6↔§2.7 link and for
+    Cor 2.58 / Lemma 4.9 in §4.1.
+  - ⏳ `clearIdeal_bot = ⊥` — trivial follow-up using `generalizedClosed_injective`.
+  - ⏳ Pseudocomplement `a*` on σ-frames (when defined); Mathlib already provides
+    it on full frames via `HeytingAlgebra`.
+  - Later: `ℌ_κ L ⇄ 𝔠L` biframe-side closure, `χ_*` in §3.
 - ⏳ §1.4 **Σ ⊣ Ω adjunction** between κ-spaces and κ-frames.
   - The two-element σ-frame `𝟚`.
   - Points: σ-frame homs `L →σ 𝟚` ↔ prime σ-ideals.
