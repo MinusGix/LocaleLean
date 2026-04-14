@@ -2,7 +2,7 @@
 Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import LocaleLean.SigmaFrame
+import LocaleLean.SigmaFrame.Regular
 import Mathlib.Order.CompleteBooleanAlgebra
 import Mathlib.Data.Set.Countable
 import Mathlib.Data.Set.Finite.Lattice
@@ -162,6 +162,38 @@ theorem IsLindelofElem.sup [Order.Frame α] {a b : α}
 
 /-! ### Transport along order isomorphisms -/
 
+/-- `IsLindelofElem` transports along a frame order isomorphism. -/
+theorem IsLindelofElem.orderIso {β : Type*} [Order.Frame α] [Order.Frame β]
+    (e : α ≃o β) {a : α} (h : IsLindelofElem a) : IsLindelofElem (e a) := by
+  intro S hS
+  have h' : a ≤ sSup (e.symm '' S) := by
+    rw [sSup_image, ← e.symm.map_sSup]
+    have : e.symm (e a) ≤ e.symm (sSup S) := e.symm.monotone hS
+    rwa [e.symm_apply_apply] at this
+  obtain ⟨T, hTsub, hTcnt, hTcov⟩ := h _ h'
+  refine ⟨e '' T, ?_, hTcnt.image _, ?_⟩
+  · rintro _ ⟨x, hxT, rfl⟩
+    obtain ⟨y, hyS, hy⟩ := hTsub hxT
+    rw [← hy, e.apply_symm_apply]; exact hyS
+  · rw [sSup_image, ← e.map_sSup]
+    exact e.monotone hTcov
+
+/-- `IsCompactElem` transports along a frame order isomorphism. -/
+theorem IsCompactElem.orderIso {β : Type*} [Order.Frame α] [Order.Frame β]
+    (e : α ≃o β) {a : α} (h : IsCompactElem a) : IsCompactElem (e a) := by
+  intro S hS
+  have h' : a ≤ sSup (e.symm '' S) := by
+    rw [sSup_image, ← e.symm.map_sSup]
+    have : e.symm (e a) ≤ e.symm (sSup S) := e.symm.monotone hS
+    rwa [e.symm_apply_apply] at this
+  obtain ⟨T, hTsub, hTfin, hTcov⟩ := h _ h'
+  refine ⟨e '' T, ?_, hTfin.image _, ?_⟩
+  · rintro _ ⟨x, hxT, rfl⟩
+    obtain ⟨y, hyS, hy⟩ := hTsub hxT
+    rw [← hy, e.apply_symm_apply]; exact hyS
+  · rw [sSup_image, ← e.map_sSup]
+    exact e.monotone hTcov
+
 /-- `IsLindelof` transports along a frame order isomorphism. -/
 theorem IsLindelof.orderIso {β : Type*} [Order.Frame α] [Order.Frame β]
     (e : α ≃o β) (h : IsLindelof α) : IsLindelof β := by
@@ -177,5 +209,55 @@ theorem IsLindelof.orderIso {β : Type*} [Order.Frame α] [Order.Frame β]
     exact hyS
   · rw [← e.map_top, sSup_image, ← e.map_sSup]
     exact e.monotone hTcov
+
+end Frame
+
+/-! ### Strong inclusions (Manuell §1.6)
+
+A *strong inclusion* on a frame is a relation `⊳` satisfying six axioms that
+abstract the well-below relation of a compactification. Strong inclusions on
+`L` are in one-to-one correspondence with compactifications of `L`. -/
+
+namespace Frame
+
+/-- A **strong inclusion** on a frame `α` (Manuell §1.6). Abstracts the
+well-below relation of a compactification; completely regular frames' `≺≺` is
+a strong inclusion. -/
+structure StrongInclusion (α : Type u) [Order.Frame α] where
+  /-- The underlying relation. -/
+  rel : α → α → Prop
+  /-- Axiom 1: `x ≤ y ⊳ z ≤ w → x ⊳ w`. -/
+  le_comp : ∀ {x y z w}, x ≤ y → rel y z → z ≤ w → rel x w
+  /-- Axiom 2a: `⊥ ⊳ ⊥`. -/
+  bot_rel_bot : rel ⊥ ⊥
+  /-- Axiom 2b: `⊤ ⊳ ⊤`. -/
+  top_rel_top : rel ⊤ ⊤
+  /-- Axiom 2c: `⊳` preserves meets. -/
+  inf_congr : ∀ {a b a' b'}, rel a b → rel a' b' → rel (a ⊓ a') (b ⊓ b')
+  /-- Axiom 2d: `⊳` preserves joins. -/
+  sup_congr : ∀ {a b a' b'}, rel a b → rel a' b' → rel (a ⊔ a') (b ⊔ b')
+  /-- Axiom 3: `⊳ ⊆ ≺` (rather-below). -/
+  to_ratherBelow : ∀ {x y}, rel x y → RatherBelow x y
+  /-- Axiom 4: `⊳` interpolates. -/
+  interpolates : ∀ {x y}, rel x y → ∃ z, rel x z ∧ rel z y
+  /-- Axiom 5: pseudocomplement flip: `x ⊳ y → yᶜ ⊳ xᶜ`. -/
+  compl_flip : ∀ {x y}, rel x y → rel (yᶜ) (xᶜ)
+  /-- Axiom 6: every element is a join of its `⊳`-predecessors. -/
+  join_covers : ∀ x : α, x = sSup {y | rel y x}
+
+namespace StrongInclusion
+
+variable {α : Type u} [Order.Frame α] (σ : StrongInclusion α)
+
+theorem le {x y : α} (h : σ.rel x y) : x ≤ y :=
+  RatherBelow.le_of_distrib (σ.to_ratherBelow h)
+
+theorem bot_rel (x : α) : σ.rel ⊥ x :=
+  σ.le_comp (le_refl ⊥) σ.bot_rel_bot bot_le
+
+theorem rel_top (x : α) : σ.rel x ⊤ :=
+  σ.le_comp le_top σ.top_rel_top (le_refl ⊤)
+
+end StrongInclusion
 
 end Frame
