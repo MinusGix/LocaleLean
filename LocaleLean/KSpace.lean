@@ -224,3 +224,142 @@ theorem unitHom_apply (a : α) : (unitHom a : (Sigma.toKSpace α).Opens) =
     basicOpenInOpens a := rfl
 
 end Sigma
+
+/-! ### Continuous κ-maps and functoriality of Σ, Ω
+
+A *continuous κ-map* `f : X → Y` between κ-spaces is a function on underlying
+sets whose preimage sends κ-opens of `Y` to κ-opens of `X`. This makes `Ω` a
+contravariant functor `KSpace → SigmaFrame` on the morphism level, and lets us
+define `Σ` on morphisms by precomposition.
+
+Manuell uses these maps to state the counit `ε_X : X → ΣΩX` (sobrification)
+and the full Σ ⊣ Ω hom-set bijection.
+-/
+
+/-- A continuous map of κ-spaces: a function whose preimage preserves κ-opens. -/
+structure KSpaceMap (X Y : KSpace.{u}) where
+  /-- The underlying function on points. -/
+  toFun : X.carrier → Y.carrier
+  /-- Preimage of a κ-open is a κ-open. -/
+  preimage_mem : ∀ ⦃V : Set Y.carrier⦄, V ∈ Y.opens → toFun ⁻¹' V ∈ X.opens
+
+namespace KSpaceMap
+
+variable {X Y Z : KSpace.{u}}
+
+instance : FunLike (KSpaceMap X Y) X.carrier Y.carrier where
+  coe f := f.toFun
+  coe_injective' f g h := by
+    cases f; cases g; congr
+
+@[ext] theorem ext {f g : KSpaceMap X Y} (h : ∀ x, f x = g x) : f = g :=
+  DFunLike.ext _ _ h
+
+/-- Identity κ-map. -/
+def id (X : KSpace.{u}) : KSpaceMap X X where
+  toFun := _root_.id
+  preimage_mem _ hV := by simpa using hV
+
+@[simp] theorem id_apply (x : X.carrier) : (id X) x = x := rfl
+
+/-- Composition of κ-maps. -/
+def comp (g : KSpaceMap Y Z) (f : KSpaceMap X Y) : KSpaceMap X Z where
+  toFun := g.toFun ∘ f.toFun
+  preimage_mem _ hV := f.preimage_mem (g.preimage_mem hV)
+
+@[simp] theorem comp_apply (g : KSpaceMap Y Z) (f : KSpaceMap X Y) (x : X.carrier) :
+    (g.comp f) x = g (f x) := rfl
+
+/-- **Ω on morphisms**: preimage as a σ-frame hom `ΩY →σ ΩX`. -/
+noncomputable def Omega (f : KSpaceMap X Y) : Y.Opens →σ X.Opens where
+  toFun V := ⟨f ⁻¹' (V : Set Y.carrier), f.preimage_mem V.2⟩
+  map_inf' U V := SetLike.coe_injective (by
+    show f ⁻¹' ((U : Set Y.carrier) ∩ V) = f ⁻¹' (U : Set Y.carrier) ∩ f ⁻¹' V
+    rfl)
+  map_top' := SetLike.coe_injective (by
+    show f ⁻¹' Set.univ = Set.univ
+    rfl)
+  map_bot' := SetLike.coe_injective (by
+    show f ⁻¹' ∅ = ∅
+    rfl)
+  map_σSup' g := SetLike.coe_injective (by
+    show f ⁻¹' (⋃ n, (g n : Set Y.carrier)) = ⋃ n, f ⁻¹' (g n : Set Y.carrier)
+    exact Set.preimage_iUnion)
+
+@[simp] theorem Omega_coe (f : KSpaceMap X Y) (V : Y.Opens) :
+    ((Omega f V : X.Opens) : Set X.carrier) = f ⁻¹' (V : Set Y.carrier) := rfl
+
+theorem Omega_id (X : KSpace) : Omega (id X) = SigmaFrameHom.id := by
+  ext V; rfl
+
+theorem Omega_comp (g : KSpaceMap Y Z) (f : KSpaceMap X Y) :
+    Omega (g.comp f) = (Omega f).comp (Omega g) := by
+  ext V; rfl
+
+end KSpaceMap
+
+/-! ### Σ on morphisms -/
+
+namespace Sigma
+
+variable {α β : Type u} [SigmaFrame α] [SigmaFrame β]
+
+/-- **Σ on morphisms**: a σ-frame hom `h : α →σ β` yields a continuous κ-map
+`Σh : Σβ → Σα` by precomposition of points. -/
+noncomputable def sigmaMap (h : α →σ β) :
+    KSpaceMap (Sigma.toKSpace β) (Sigma.toKSpace α) where
+  toFun (f : Point β) := f.comp h
+  preimage_mem := by
+    rintro _ ⟨a, rfl⟩
+    refine ⟨h a, ?_⟩
+    ext (f : Point β)
+    change f (h a) ↔ (f.comp h) a
+    rfl
+
+theorem sigmaMap_apply (h : α →σ β) (f : Point β) :
+    (sigmaMap h) f = f.comp h := rfl
+
+end Sigma
+
+/-! ### Counit `ε_X : X → ΣΩX` (sobrification unit) -/
+
+namespace KSpace
+
+variable (X : KSpace.{u})
+
+/-- For a point `x : X`, the map `V ↦ (x ∈ V)` is a σ-frame hom `ΩX →σ Prop`,
+i.e., a `Point ΩX`. -/
+noncomputable def pointAt (x : X.carrier) : Point X.Opens where
+  toFun V := x ∈ (V : Set X.carrier)
+  map_inf' U V := propext (by
+    show x ∈ ((U ⊓ V : X.Opens) : Set X.carrier) ↔ _
+    rw [Opens.coe_inf]; rfl)
+  map_top' := propext (by
+    show x ∈ ((⊤ : X.Opens) : Set X.carrier) ↔ True
+    rw [Opens.coe_top]; exact ⟨fun _ => trivial, fun _ => trivial⟩)
+  map_bot' := propext (by
+    show x ∈ ((⊥ : X.Opens) : Set X.carrier) ↔ False
+    rw [Opens.coe_bot]; exact ⟨fun h => h, fun h => h.elim⟩)
+  map_σSup' f := propext (by
+    change x ∈ ((SigmaCompleteLattice.σSup f : X.Opens) : Set X.carrier) ↔ _
+    constructor
+    · rintro ⟨_, ⟨n, rfl⟩, hx⟩
+      exact (Point.σSup_prop_iff _).mpr ⟨n, hx⟩
+    · intro h
+      obtain ⟨n, hn⟩ := (Point.σSup_prop_iff _).mp h
+      exact ⟨_, ⟨n, rfl⟩, hn⟩)
+
+@[simp] theorem pointAt_apply (x : X.carrier) (V : X.Opens) :
+    pointAt X x V ↔ x ∈ (V : Set X.carrier) := Iff.rfl
+
+/-- **Counit `ε_X : X → ΣΩX`** of the Σ ⊣ Ω adjunction: sends a point of `X`
+to the σ-frame hom `ΩX →σ Prop` of membership. -/
+noncomputable def counit : KSpaceMap X (Sigma.toKSpace X.Opens) where
+  toFun := pointAt X
+  preimage_mem := by
+    rintro _ ⟨V, rfl⟩
+    convert V.2 using 1
+
+@[simp] theorem counit_apply (x : X.carrier) : counit X x = pointAt X x := rfl
+
+end KSpace
