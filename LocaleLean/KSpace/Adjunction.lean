@@ -155,3 +155,45 @@ theorem unitHom_injective_iff :
   ⟨spatial_of_unitHom_injective, unitHom_injective_of_spatial⟩
 
 end Sigma
+
+/-! ### Sobriety: `Σα` is always sober -/
+
+/-- A κ-space `X` is **sober** if the counit `ε_X : X → ΣΩX` is a bijection.
+Equivalently, every σ-frame hom `ΩX →σ Prop` arises as `pointAt x` for a unique
+`x : X`. -/
+def KSpace.IsSober (X : KSpace.{u}) : Prop :=
+  Function.Bijective (fun x : X.carrier => KSpace.counit X x)
+
+namespace Sigma
+
+variable (α : Type u) [SigmaFrame α]
+
+/-- **`Σα` is sober.** The counit `ε_{Σα} : Σα → ΣΩΣα` is a bijection: every
+σ-frame hom `ΩΣα →σ Prop` arises from precomposing `σ_α` into a point. -/
+theorem toKSpace_isSober : (Sigma.toKSpace α).IsSober := by
+  refine ⟨?_, ?_⟩
+  · -- Injectivity
+    intro q₁ q₂ h
+    let q₁' : Point α := q₁
+    let q₂' : Point α := q₂
+    apply SigmaFrameHom.ext (f := q₁') (g := q₂')
+    intro a
+    -- Extract pointwise equality from `h` via `SigmaFrameHom.ext_iff`.
+    have hext : ∀ V, (KSpace.pointAt (Sigma.toKSpace α) q₁') V =
+                     (KSpace.pointAt (Sigma.toKSpace α) q₂') V := by
+      intro V
+      exact congrArg (fun (f : Point _) => f V) h
+    have key := hext (basicOpenInOpens a)
+    change (q₁' a) = (q₂' a) at key
+    exact key
+  · -- Surjectivity
+    intro p
+    refine ⟨(p.comp unitHom : Point α), ?_⟩
+    apply SigmaFrameHom.ext
+    intro V
+    obtain ⟨a, ha⟩ := V.2
+    have hV : V = basicOpenInOpens a := Subtype.ext ha.symm
+    subst hV
+    rfl
+
+end Sigma
