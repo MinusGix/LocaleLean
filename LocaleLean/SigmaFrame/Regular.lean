@@ -130,12 +130,36 @@ def SigmaFrameHom.IsCodense {α β : Type*} [SigmaFrame α] [SigmaFrame β]
     (f : α →σ β) : Prop :=
   ∀ a : α, f a = ⊤ → a = ⊤
 
-theorem SigmaFrameHom.IsDense.injective_on_regular_codomain
-    {α β : Type*} [SigmaFrame α] [SigmaFrame β] [IsRegularσFrame β]
-    (f : α →σ β) (h : f.IsDense) : True := trivial
--- Manuell: dense homs *out of regular codomain* are injective. Stated as a
--- TODO; needs further machinery (the proof uses regularity of β to reduce
--- equality `f x = f y` to `f((x ⊔ y) ⊓ z) = ⊥` for separating `z`).
+/-- **Manuell §1.2.** A codense σ-frame hom out of a regular σ-frame is
+injective.
+
+Proof: for `x ≺σ a`, there is `z` with `x ⊓ z = ⊥` and `a ⊔ z = ⊤`. From
+`f a = f b` we get `f (b ⊔ z) = f (a ⊔ z) = ⊤`, so codensity gives `b ⊔ z = ⊤`.
+Then `x = x ⊓ ⊤ = x ⊓ (b ⊔ z) = (x ⊓ b) ⊔ (x ⊓ z) = x ⊓ b`, so `x ≤ b`.
+Regularity of the domain expresses `a` as a countable join of such `x`s. -/
+theorem SigmaFrameHom.IsCodense.injective_of_regular_domain
+    {α β : Type*} [SigmaFrame α] [IsRegularσFrame α] [SigmaFrame β]
+    (f : α →σ β) (h : f.IsCodense) : Function.Injective f := by
+  suffices hle : ∀ a b : α, f a = f b → a ≤ b by
+    intro a b hab
+    exact le_antisymm (hle a b hab) (hle b a hab.symm)
+  intro a b hfab
+  -- Express `a` as `σSup` of rather-below witnesses and show each is ≤ b.
+  obtain ⟨ι, hι, hsup⟩ := IsRegularσFrame.exists_rather_below (α := α) a
+  rw [hsup]
+  refine SigmaCompleteLattice.σSup_le _ _ (fun n => ?_)
+  obtain ⟨z, hxz, haz⟩ := hι n
+  -- `a ⊔ z = ⊤` pushes through to `b ⊔ z = ⊤` via codensity and `f a = f b`.
+  have hfaz : f a ⊔ f z = ⊤ := by rw [← f.map_sup, haz, map_top]
+  have hfbz : f (b ⊔ z) = ⊤ := by rw [f.map_sup, ← hfab, hfaz]
+  have hbz : b ⊔ z = ⊤ := h _ hfbz
+  -- `ι n ⊓ z = ⊥` + `b ⊔ z = ⊤` + distributivity → `ι n ≤ b`.
+  calc ι n = ι n ⊓ ⊤ := (inf_top_eq _).symm
+    _ = ι n ⊓ (b ⊔ z) := by rw [hbz]
+    _ = (ι n ⊓ b) ⊔ (ι n ⊓ z) := inf_sup_left _ _ _
+    _ = (ι n ⊓ b) ⊔ ⊥ := by rw [hxz]
+    _ = ι n ⊓ b := sup_bot_eq _
+    _ ≤ b := inf_le_right
 
 /-! ### Completely-below relation (κ = ω₁ case)
 
