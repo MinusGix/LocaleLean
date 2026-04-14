@@ -406,13 +406,19 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   - ⏳ Pseudocomplement `a*` on σ-frames (when defined); Mathlib already provides
     it on full frames via `HeytingAlgebra`.
   - Later: `ℌ_κ L ⇄ 𝔠L` biframe-side closure, `χ_*` in §3.
-- ⏳ §1.4 **Σ ⊣ Ω adjunction** between κ-spaces and κ-frames.
-  - The two-element σ-frame `𝟚`.
-  - Points: σ-frame homs `L →σ 𝟚` ↔ prime σ-ideals.
-  - `ΣL = Hom(L, 𝟚)` topologized, `ΩX = τ` for κ-space `(X, τ)`.
-  - `σ_L : L → ΩΣL` (spatial reflection map), `sob` (sobrification).
+- 🚧 §1.4 **Σ ⊣ Ω adjunction** between κ-spaces and κ-frames.
+  - ✅ `𝟚` via `Prop`; `Point α := α →σ Prop`; `Point α ≃ {P : SigmaIdeal // IsPrime P}`
+    (`LocaleLean/Point.lean`).
+  - ✅ `KSpace`, `KSpace.Opens` as `SigmaFrame`; `Sigma.toKSpace` with basic
+    κ-opens; unit `σ_L = Sigma.unitHom : α →σ ΩΣα` (`LocaleLean/KSpace.lean`).
+  - ✅ `KSpaceMap X Y` (continuous κ-maps), `Omega` functor on morphisms,
+    `Sigma.sigmaMap` functor on morphisms, counit `KSpace.counit : X → ΣΩX`.
+  - ⏳ **Hom-set bijection** `KSpaceMap X (Σα) ≃ α →σ ΩX` (the adjunction proper).
+  - ⏳ **σ_L injective ↔ `IsSpatialσFrame`** (Manuell Lemma 4.4 spatial
+    characterization) — bridges to existing `Congruence/Spatial.lean`.
+  - ⏳ **Sobrification**: `sob X := ΣΩX`; κ-space is sober iff counit is a homeo.
   - Currently `IsSpatialσFrame` is defined via Prop 4.5 to dodge needing
-    `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the real adjunction.
+    `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the full adjunction.
 - 🚧 §1.5 **Frames of σ-ideals `ℌ_κ L`**. We have `SigmaIdeal α` as
   a `CompleteLattice`; missing the `SigmaFrame` instance, the principal
   embedding `α →σ ℌ_κ α`, and the universal-property characterization as
