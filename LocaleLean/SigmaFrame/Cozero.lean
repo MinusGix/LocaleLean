@@ -49,11 +49,8 @@ variable [SigmaFrame α]
 
 /-- `⊥` is cozero (with the constant family at `⊥`). -/
 theorem bot : IsCozero (⊥ : α) := by
-  refine ⟨fun _ => ⊥, fun n => ?_, ?_⟩
-  · -- `⊥ ≺≺σ ⊥` via the constant ⊥-sequence (each step is ⊥ ≺σ ⊥, trivially).
-    refine ⟨fun _ => ⊥, rfl, fun _ => ?_, fun _ => le_refl _⟩
-    exact ⟨⊤, by simp, by simp⟩
-  · simp
+  refine ⟨fun _ => ⊥, fun _ => CompletelyBelow.bot, ?_⟩
+  simp
 
 /-- Closure under countable σ-joins: a σSup of cozero elements is cozero. -/
 theorem σSup {f : ℕ → α} (hf : ∀ n, IsCozero (f n)) :
@@ -63,11 +60,8 @@ theorem σSup {f : ℕ → α} (hf : ∀ n, IsCozero (f n)) :
   choose g hCB hEq using hf
   -- Reindex via Nat.unpair to get an ℕ-indexed family covering σSup f.
   refine ⟨fun n => g n.unpair.1 n.unpair.2, fun n => ?_, ?_⟩
-  · -- `g n.unpair.1 n.unpair.2 ≺≺σ f n.unpair.1 ≤ σSup f`. CompletelyBelow is
-    -- monotone in the right argument by inlining its definition.
-    obtain ⟨z, hz0, hstep, hbnd⟩ := hCB n.unpair.1 n.unpair.2
-    exact ⟨z, hz0, hstep,
-      fun k => (hbnd k).trans (SigmaCompleteLattice.le_σSup f n.unpair.1)⟩
+    exact (hCB n.unpair.1 n.unpair.2).le_of_le_right
+      (SigmaCompleteLattice.le_σSup f n.unpair.1)
   · -- `σSup f = σSup_n (g n.unpair.1 n.unpair.2)`.
     apply le_antisymm
     · refine SigmaCompleteLattice.σSup_le _ _ (fun n => ?_)

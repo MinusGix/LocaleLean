@@ -161,45 +161,85 @@ theorem SigmaFrameHom.IsCodense.injective_of_regular_domain
     _ = ι n ⊓ b := sup_bot_eq _
     _ ≤ b := inf_le_right
 
-/-! ### Completely-below relation (κ = ω₁ case)
+/-! ### Completely-below relation
 
-We capture `≺≺` via the existence of an ℕ-indexed interpolating chain such that
-consecutive elements are rather below each other. Manuell's definition uses
-ℚ ∩ [0,1] but, for the σ-frame case under countable choice, the two are
-interchangeable: a ≺≺ b iff there is a sequence `(z_n)_{n : ℕ}` with `z_0 = a`,
-the chain converges (in some sense) to `b`, and consecutive `≺σ` holds.
+Manuell's `≺≺` is the largest interpolating sub-relation of `≺σ`. We encode
+this existentially: `a ≺≺ b` iff there exists some relation `R` with `R a b`
+such that `R ⊆ ≺σ` and `R` interpolates (every `R`-step factors into two).
+This is equivalent to Manuell's ℚ-indexed definition without needing countable
+choice at the definitional level — any ℚ-indexed interpolating family gives
+such an `R`, and conversely `R`'s interpolation property produces a ℚ-indexed
+family under DC. -/
 
-For now we use the simpler "interpolating sequence" form, which suffices for
-the regular-Lindelöf ⇒ completely-regular implication used in §4.2. The
-ℚ-indexed version is `TODO`. -/
-
-/-- `a` is *completely below* `b` if there is a sequence `(z_n)` with `z_0 = a`,
-each `z_n ≺σ z_{n+1}`, and the sequence is bounded above by `b` (specifically
-`z_n ≤ b` for all `n`). The standard ℚ-indexed Manuell definition is
-equivalent under DC; this form is sufficient for σ-frames.
-
-NOTE: This is a working definition. The full Manuell `≺≺` is the largest
-interpolating relation contained in `≺σ`; the present version interpolates only
-"to the right" via a sequence. We will refine if needed. -/
+/-- `a ≺≺σ b` (completely below): there exists an interpolating sub-relation of
+`≺σ` relating `a` to `b`. -/
 def CompletelyBelow [Lattice α] [BoundedOrder α] (a b : α) : Prop :=
-  ∃ z : ℕ → α, z 0 = a ∧ (∀ n, RatherBelow (z n) (z (n + 1))) ∧ ∀ n, z n ≤ b
+  ∃ R : α → α → Prop, R a b ∧ (∀ x y, R x y → RatherBelow x y) ∧
+    (∀ x y, R x y → ∃ z, R x z ∧ R z y)
 
 @[inherit_doc] scoped[SigmaFrame] infix:50 " ≺≺σ " => CompletelyBelow
 
 namespace CompletelyBelow
 
-variable [DistribLattice α] [BoundedOrder α]
+variable [Lattice α] [BoundedOrder α]
 
 theorem ratherBelow {a b : α} (h : CompletelyBelow a b) : RatherBelow a b := by
-  obtain ⟨z, hz0, hstep, hb⟩ := h
-  -- z 0 = a ≺σ z 1 ≤ b, so a ≺σ b by le_of_le_right.
-  rw [← hz0]
-  exact RatherBelow.le_of_le_right (hstep 0) (hb 1)
+  obtain ⟨R, hab, hsub, _⟩ := h
+  exact hsub a b hab
 
-theorem le {a b : α} (h : CompletelyBelow a b) : a ≤ b :=
-  h.ratherBelow.le_of_distrib
+/-- Interpolation: `a ≺≺σ b` factors through some `z` on both sides. -/
+theorem interpolates {a b : α} (h : CompletelyBelow a b) :
+    ∃ z, CompletelyBelow a z ∧ CompletelyBelow z b := by
+  obtain ⟨R, hab, hsub, hint⟩ := h
+  obtain ⟨z, haz, hzb⟩ := hint a b hab
+  exact ⟨z, ⟨R, haz, hsub, hint⟩, ⟨R, hzb, hsub, hint⟩⟩
+
+/-- `≺≺σ` is weakened on the left by `≤`. -/
+theorem le_of_le_left {a b c : α} (hab : a ≤ b) (hbc : CompletelyBelow b c) :
+    CompletelyBelow a c := by
+  obtain ⟨R, hbc', hsub, hint⟩ := hbc
+  refine ⟨fun u v => R u v ∨ (u ≤ b ∧ R b v), Or.inr ⟨hab, hbc'⟩, ?_, ?_⟩
+  · rintro x y (hR | ⟨hxb, hR⟩)
+    · exact hsub x y hR
+    · exact RatherBelow.le_of_le_left hxb (hsub b y hR)
+  · rintro x y (hR | ⟨hxb, hR⟩)
+    · obtain ⟨z, h1, h2⟩ := hint x y hR
+      exact ⟨z, Or.inl h1, Or.inl h2⟩
+    · obtain ⟨z, h1, h2⟩ := hint b y hR
+      exact ⟨z, Or.inr ⟨hxb, h1⟩, Or.inl h2⟩
+
+/-- `≺≺σ` is weakened on the right by `≤`. -/
+theorem le_of_le_right {a b c : α} (hab : CompletelyBelow a b) (hbc : b ≤ c) :
+    CompletelyBelow a c := by
+  obtain ⟨R, hab', hsub, hint⟩ := hab
+  refine ⟨fun u v => R u v ∨ (R u b ∧ v = c), Or.inr ⟨hab', rfl⟩, ?_, ?_⟩
+  · rintro x y (hR | ⟨hR, rfl⟩)
+    · exact hsub x y hR
+    · exact RatherBelow.le_of_le_right (hsub x b hR) hbc
+  · rintro x y (hR | ⟨hR, rfl⟩)
+    · obtain ⟨z, h1, h2⟩ := hint x y hR
+      exact ⟨z, Or.inl h1, Or.inl h2⟩
+    · obtain ⟨z, h1, h2⟩ := hint x b hR
+      exact ⟨z, Or.inl h1, Or.inr ⟨h2, rfl⟩⟩
+
+/-- `⊥ ≺≺σ a` for any `a`. -/
+theorem bot {a : α} : CompletelyBelow (⊥ : α) a :=
+  ⟨fun u _ => u = ⊥, rfl,
+    fun x _ hx => hx ▸ RatherBelow.bot,
+    fun _ _ hx => ⟨⊥, hx, rfl⟩⟩
+
+/-- `a ≺≺σ ⊤` for any `a`. -/
+theorem self_top {a : α} : CompletelyBelow a (⊤ : α) :=
+  ⟨fun _ v => v = ⊤, rfl,
+    fun _ y hy => hy ▸ RatherBelow.self_top,
+    fun _ _ hy => ⟨⊤, rfl, hy⟩⟩
 
 end CompletelyBelow
+
+/-- Rather-below implies `≤` in any distributive lattice (corollary). -/
+theorem CompletelyBelow.le [DistribLattice α] [BoundedOrder α]
+    {a b : α} (h : CompletelyBelow a b) : a ≤ b :=
+  h.ratherBelow.le_of_distrib
 
 /-- A σ-frame is *completely regular* if every element is a countable join of
 completely-below elements. -/
