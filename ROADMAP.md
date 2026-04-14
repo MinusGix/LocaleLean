@@ -439,10 +439,14 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   order-iso transport; closure under countable/binary joins
   (`IsLindelofElem.σSup`, `.sup`, `IsCompactElem.sup`); subframe inheritance
   (`IsLindelofElem.of_frameHom_injective`); `Frame.StrongInclusion` structure
-  with all six axioms.
-  ⏳ Remaining: constructing strong inclusions from `≺≺` on completely regular
-  frames (needs interpolation); Stone-Čech style compactifications
-  (substantial; blocks §1.7 `Coz L`).
+  with all six axioms + API (`mono_left/right`, `rel_inf`, `sup_rel`,
+  `interpolates₂`, `compl_compl_mono`); `≺≺σ` redefined as largest
+  interpolating sub-relation of `≺σ` (Manuell-faithful); `≺σ` and `≺≺σ`
+  closed under `inf_congr`, `sup_congr`, `compl_flip`;
+  `StrongInclusion.ofCompletelyRegular` assembles the canonical strong
+  inclusion on any completely regular frame.
+  ⏳ Remaining: Stone-Čech style compactifications (substantial; blocks §1.7
+  `Coz L`).
 - ⏳ §1.7 **Cozero elements** of a completely regular frame. Sub-σ-frame
   `Coz L`. Lindelöf-style characterizations in `ℌ_κ L`. Needed for §4.2.
 - ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
