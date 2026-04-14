@@ -124,6 +124,42 @@ theorem IsCompactElem.of_isCompl_of_isCompact [Order.Frame α] {a b : α}
     _ = a ⊓ sSup (T ∩ S) := bot_sup_eq _
     _ ≤ sSup (T ∩ S) := inf_le_right
 
+/-! ### Closure under joins -/
+
+/-- A countable join of Lindelöf elements is Lindelöf. -/
+theorem IsLindelofElem.σSup [Order.Frame α] (f : ℕ → α)
+    (h : ∀ n, IsLindelofElem (f n)) : IsLindelofElem (⨆ n, f n) := by
+  intro S hS
+  -- For each n, pick a countable cover `T n ⊆ S` of `f n`.
+  choose T hTsub hTcnt hTcov using
+    (fun n => h n S (le_trans (le_iSup f n) hS))
+  refine ⟨⋃ n, T n, Set.iUnion_subset hTsub,
+         Set.countable_iUnion hTcnt, ?_⟩
+  refine iSup_le (fun n => (hTcov n).trans ?_)
+  exact sSup_le_sSup (Set.subset_iUnion T n)
+
+/-- Binary join of compact elements is compact. -/
+theorem IsCompactElem.sup [Order.Frame α] {a b : α}
+    (ha : IsCompactElem a) (hb : IsCompactElem b) : IsCompactElem (a ⊔ b) := by
+  intro S hS
+  obtain ⟨Ta, hTaS, hTaF, hTa⟩ := ha S (le_sup_left.trans hS)
+  obtain ⟨Tb, hTbS, hTbF, hTb⟩ := hb S (le_sup_right.trans hS)
+  refine ⟨Ta ∪ Tb, Set.union_subset hTaS hTbS, hTaF.union hTbF, ?_⟩
+  refine sup_le ?_ ?_
+  · exact hTa.trans (sSup_le_sSup Set.subset_union_left)
+  · exact hTb.trans (sSup_le_sSup Set.subset_union_right)
+
+/-- Binary join of Lindelöf elements is Lindelöf. -/
+theorem IsLindelofElem.sup [Order.Frame α] {a b : α}
+    (ha : IsLindelofElem a) (hb : IsLindelofElem b) : IsLindelofElem (a ⊔ b) := by
+  intro S hS
+  obtain ⟨Ta, hTaS, hTaC, hTa⟩ := ha S (le_sup_left.trans hS)
+  obtain ⟨Tb, hTbS, hTbC, hTb⟩ := hb S (le_sup_right.trans hS)
+  refine ⟨Ta ∪ Tb, Set.union_subset hTaS hTbS, hTaC.union hTbC, ?_⟩
+  refine sup_le ?_ ?_
+  · exact hTa.trans (sSup_le_sSup Set.subset_union_left)
+  · exact hTb.trans (sSup_le_sSup Set.subset_union_right)
+
 /-! ### Transport along order isomorphisms -/
 
 /-- `IsLindelof` transports along a frame order isomorphism. -/
