@@ -433,9 +433,13 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   the free σ-frame on the underlying meet-semilattice (= quotient of
   `DownSetSigma` by directed-join saturation). Essentially every Manuell
   statement uses this.
-- ⏳ §1.6 Compact / κ-Lindelöf σ-frames. Need: `IsCompact`, `Isκ-Lindelöf`,
-  Noetherian, complemented elements ⇒ Lindelöf elements. Strong-inclusion
-  `⊳`, compactifications. Prereq for §4.2 σ-Lindelöfication.
+- 🚧 §1.6 Compact / κ-Lindelöf frames — `LocaleLean/SigmaFrame/Lindelof.lean`:
+  ✅ `IsCompactElem`, `IsLindelofElem`, `IsCompact`, `IsLindelof`,
+  `IsNoetherian` + basic implications; complemented-element inheritance;
+  order-iso transport; ✅ closure under countable/binary joins
+  (`IsLindelofElem.σSup`, `.sup`, `IsCompactElem.sup`).
+  ⏳ Remaining: strong-inclusion `⊳`, subframe inheritance, Stone-Čech style
+  compactifications (blocks §1.7 `Coz L`).
 - ⏳ §1.7 **Cozero elements** of a completely regular frame. Sub-σ-frame
   `Coz L`. Lindelöf-style characterizations in `ℌ_κ L`. Needed for §4.2.
 - ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
