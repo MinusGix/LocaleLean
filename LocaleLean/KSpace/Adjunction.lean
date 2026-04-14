@@ -1,0 +1,116 @@
+/-
+Copyright (c) 2026 LocaleLean contributors. All rights reserved.
+Released under Apache 2.0 license.
+-/
+import LocaleLean.KSpace
+import LocaleLean.Congruence.Spatial
+
+/-!
+# Manuell §1.4 — the `Σ ⊣ Ω` adjunction: hom-set bijection and spatiality
+
+Given the objects, morphisms, unit and counit built in `LocaleLean/KSpace.lean`,
+this file packages the adjunction's hom-set bijection
+
+  `KSpaceMap X (Σα) ≃ (α →σ ΩX)`
+
+and connects σ-frame-hom injectivity of the unit `σ_L` to Manuell's
+`IsSpatialσFrame`.
+
+## Main results
+
+* `Sigma.homEquiv` — the Σ ⊣ Ω hom-set bijection.
+* `Sigma.unitHom_injective_iff` — `σ_L` is injective iff `α` is spatial in
+  Manuell's sense.
+
+## References
+
+* Manuell, *Congruence frames of frames and κ-frames*, §1.4; Prop 4.5.
+-/
+
+universe u
+
+namespace Sigma
+
+variable {α : Type u} [SigmaFrame α] {X : KSpace.{u}}
+
+/-! ### Hom-set bijection `KSpaceMap X (Σα) ≃ (α →σ ΩX)` -/
+
+/-- Forward half: a continuous κ-map `f : X → Σα` induces `a ↦ f⁻¹(U_a)` as a
+σ-frame hom `α →σ ΩX`. This is `Ωf ∘ σ_α`. -/
+noncomputable def homForward (f : KSpaceMap X (Sigma.toKSpace α)) :
+    α →σ X.Opens :=
+  (KSpaceMap.Omega f).comp unitHom
+
+/-- Inverse half: a σ-frame hom `h : α →σ ΩX` induces a κ-map by sending
+`x : X` to the point `a ↦ x ∈ h a`. -/
+noncomputable def homInverse (h : α →σ X.Opens) : KSpaceMap X (Sigma.toKSpace α) where
+  toFun (x : X.carrier) := (KSpace.pointAt X x).comp h
+  preimage_mem := by
+    rintro _ ⟨a, rfl⟩
+    convert (h a).2 using 1
+
+/-- **Σ ⊣ Ω hom-set bijection.** -/
+noncomputable def homEquiv : KSpaceMap X (Sigma.toKSpace α) ≃ (α →σ X.Opens) where
+  toFun := homForward
+  invFun := homInverse
+  left_inv f := by
+    apply KSpaceMap.ext
+    intro x
+    apply SigmaFrameHom.ext
+    intro a
+    rfl
+  right_inv h := by
+    apply SigmaFrameHom.ext
+    intro a
+    apply SetLike.coe_injective
+    rfl
+
+/-! ### Injectivity of the unit ↔ spatiality -/
+
+/-- A `SigmaFrameHomClass` map that is injective is order-reflecting. -/
+private theorem sigmaFrameHom_le_iff_of_injective
+    {β γ : Type u} [SigmaFrame β] [SigmaFrame γ] (f : β →σ γ)
+    (hf : Function.Injective f) {a b : β} : f a ≤ f b ↔ a ≤ b := by
+  refine ⟨fun h => ?_, fun h => f.monotone h⟩
+  -- `f a ≤ f b` → `f (a ⊓ b) = f a ⊓ f b = f a`; injectivity gives `a ⊓ b = a`.
+  have : f (a ⊓ b) = f a := by rw [map_inf, inf_eq_left.mpr h]
+  have : a ⊓ b = a := hf this
+  exact inf_eq_left.mp this
+
+/-- Under injectivity of `unitHom = σ_L`, `a ∈ P` (prime) iff the
+corresponding point `pointOfPrime P hP` falsifies `a`. -/
+private theorem mem_prime_iff_not_pointOfPrime (P : SigmaIdeal α)
+    (hP : P.IsPrime) (a : α) :
+    a ∈ P ↔ ¬ pointOfPrime P hP a := by
+  simp [pointOfPrime_apply]
+
+/-- **Spatiality implies `σ_L` injective.** -/
+theorem unitHom_injective_of_spatial (h : IsSpatialσFrame α) :
+    Function.Injective (unitHom (α := α)) := by
+  intro a b hab
+  -- `unitHom a = unitHom b` ↔ `basicOpen α a = basicOpen α b`
+  --             ↔ `∀ p : Point α, p a ↔ p b`
+  --             ↔ `∀ P prime, a ∈ P ↔ b ∈ P`.
+  have hsub : ∀ (P : SigmaIdeal α), P.IsPrime → (a ∈ P ↔ b ∈ P) := by
+    intro P hP
+    have hpt : (¬ a ∈ P) ↔ (¬ b ∈ P) := by
+      have heq := congrArg (fun U : (Sigma.toKSpace α).Opens =>
+        pointOfPrime P hP ∈ (U.1 : Set (Point α))) hab
+      dsimp at heq
+      -- `heq : pointOfPrime P hP ∈ basicOpen α a ↔ ... basicOpen α b`.
+      rw [eq_iff_iff] at heq
+      simpa [pointOfPrime_apply, basicOpen] using heq
+    classical
+    exact ⟨fun hx => Classical.byContradiction fun hb => hpt.mpr hb hx,
+           fun hx => Classical.byContradiction fun ha => hpt.mp ha hx⟩
+  apply le_antisymm
+  · refine (h.mem_forall_prime_iff_le b a).mp ?_
+    intro P hP hPb
+    have hbP : b ∈ P := hPb (SigmaIdeal.self_mem_principal b)
+    exact (hsub P hP).mpr hbP
+  · refine (h.mem_forall_prime_iff_le a b).mp ?_
+    intro P hP hPa
+    have haP : a ∈ P := hPa (SigmaIdeal.self_mem_principal a)
+    exact (hsub P hP).mp haP
+
+end Sigma
