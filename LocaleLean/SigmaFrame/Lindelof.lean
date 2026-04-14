@@ -299,6 +299,33 @@ theorem bot_rel (x : α) : σ.rel ⊥ x :=
 theorem rel_top (x : α) : σ.rel x ⊤ :=
   σ.le_comp le_top σ.top_rel_top (le_refl ⊤)
 
+theorem mono_left {x x' y : α} (hx : x ≤ x') (h : σ.rel x' y) : σ.rel x y :=
+  σ.le_comp hx h (le_refl y)
+
+theorem mono_right {x y y' : α} (h : σ.rel x y) (hy : y ≤ y') : σ.rel x y' :=
+  σ.le_comp (le_refl x) h hy
+
+/-- If `x ⊳ y` and `x ⊳ y'`, then `x ⊳ y ⊓ y'`. -/
+theorem rel_inf {x y y' : α} (h : σ.rel x y) (h' : σ.rel x y') :
+    σ.rel x (y ⊓ y') :=
+  σ.le_comp (le_inf le_rfl le_rfl) (σ.inf_congr h h') le_rfl
+
+/-- If `x ⊳ y` and `x' ⊳ y`, then `x ⊔ x' ⊳ y`. -/
+theorem sup_rel {x x' y : α} (h : σ.rel x y) (h' : σ.rel x' y) :
+    σ.rel (x ⊔ x') y :=
+  σ.le_comp le_rfl (σ.sup_congr h h') (sup_le le_rfl le_rfl)
+
+/-- Two-step interpolation: between `x ⊳ y` we can insert two intermediates. -/
+theorem interpolates₂ {x y : α} (h : σ.rel x y) :
+    ∃ z₀ z₁, σ.rel x z₀ ∧ σ.rel z₀ z₁ ∧ σ.rel z₁ y := by
+  obtain ⟨z, hxz, hzy⟩ := σ.interpolates h
+  obtain ⟨w, hzw, hwy⟩ := σ.interpolates hzy
+  exact ⟨z, w, hxz, hzw, hwy⟩
+
+/-- Double pseudocomplement flip: `x ⊳ y → xᶜᶜ ⊳ yᶜᶜ`. -/
+theorem compl_compl_mono {x y : α} (h : σ.rel x y) : σ.rel (xᶜᶜ) (yᶜᶜ) :=
+  σ.compl_flip (σ.compl_flip h)
+
 end StrongInclusion
 
 end Frame
