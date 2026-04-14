@@ -55,3 +55,42 @@ theorem clearCongr_iff_principal_himp_eq (I : SigmaIdeal α) (a b : α) :
     rw [SigmaIdeal.mem_principal_himp, SigmaIdeal.mem_principal_himp] at hx
     rw [inf_comm a x, inf_comm b x]
     exact hx
+
+/-! ### Manuell Def 2.40 and Lemma 2.42 — clear σ-frames
+
+A σ-frame `L` is *clear* when its largest dense congruence `densestSub = DL`
+equals `⊤` in our order (= Manuell's `0` in `CL`). Lemma 2.42 characterizes
+clearness via injectivity of the principal pseudocomplement map. -/
+
+/-- **Manuell Def 2.40.** A σ-frame is *clear* when its largest dense
+congruence is the identity. In our sublocale order this means
+`densestSub = ⊤`. -/
+def IsClear (α : Type u) [SigmaFrame α] : Prop :=
+  (densestSub : SigmaSublocale α) = ⊤
+
+/-- `densestSub = clearCongr ⊥` (from `clearCongr_bot`), hence
+`IsClear α ↔ clearCongr (⊥ : SigmaIdeal α) = ⊤`. -/
+theorem isClear_iff_clearCongr_bot_eq_top :
+    IsClear α ↔ (clearCongr (⊥ : SigmaIdeal α)) = (⊤ : SigmaSublocale α) := by
+  rw [IsClear, clearCongr_bot]
+
+/-- **Manuell Lemma 2.42.** A σ-frame `L` is clear iff no two distinct
+principal ideals on `L` have the same pseudocomplement in `ℌ_κ L` — i.e., the
+map `a ↦ principal a ⇨ ⊥` is injective. -/
+theorem isClear_iff_principal_himp_bot_injective :
+    IsClear α ↔
+      Function.Injective (fun a : α => (SigmaIdeal.principal a ⇨ (⊥ : SigmaIdeal α))) := by
+  rw [isClear_iff_clearCongr_bot_eq_top]
+  refine ⟨fun h a b hab => ?_, fun hinj => ?_⟩
+  · -- From `clearCongr ⊥ = ⊤`: `(clearCongr ⊥).rel a b ↔ a = b`.
+    -- And by Cor 2.37, `(clearCongr ⊥).rel a b ↔ principal a ⇨ ⊥ = principal b ⇨ ⊥`.
+    have : (clearCongr (⊥ : SigmaIdeal α)).rel a b := by
+      rw [clearCongr_iff_principal_himp_eq]; exact hab
+    rw [h] at this
+    exact this
+  · -- `hinj` + Cor 2.37 gives `(clearCongr ⊥).rel a b ↔ a = b`, which is `= ⊤`.
+    apply SigmaSublocale.ext
+    intro a b
+    rw [clearCongr_iff_principal_himp_eq]
+    refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
+    exact hinj h
