@@ -413,9 +413,10 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     κ-opens; unit `σ_L = Sigma.unitHom : α →σ ΩΣα` (`LocaleLean/KSpace.lean`).
   - ✅ `KSpaceMap X Y` (continuous κ-maps), `Omega` functor on morphisms,
     `Sigma.sigmaMap` functor on morphisms, counit `KSpace.counit : X → ΣΩX`.
-  - ⏳ **Hom-set bijection** `KSpaceMap X (Σα) ≃ α →σ ΩX` (the adjunction proper).
-  - ⏳ **σ_L injective ↔ `IsSpatialσFrame`** (Manuell Lemma 4.4 spatial
-    characterization) — bridges to existing `Congruence/Spatial.lean`.
+  - ✅ **Hom-set bijection** `Sigma.homEquiv : KSpaceMap X (Σα) ≃ α →σ ΩX`
+    (`LocaleLean/KSpace/Adjunction.lean`).
+  - 🚧 **σ_L injective ↔ `IsSpatialσFrame`** (Manuell Lemma 4.4). Forward
+    direction `unitHom_injective_of_spatial` shipped; converse deferred.
   - ⏳ **Sobrification**: `sob X := ΣΩX`; κ-space is sober iff counit is a homeo.
   - Currently `IsSpatialσFrame` is defined via Prop 4.5 to dodge needing
     `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the full adjunction.
