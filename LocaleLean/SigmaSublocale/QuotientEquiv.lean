@@ -149,4 +149,23 @@ theorem pushforward_mono {C A₁ A₂ : SigmaSublocale α}
   change A₁.rel x y
   exact h _ _ hxy
 
+/-! ### Base case for Cor 2.30: `comap C (closedSub (mk a)) = C ⊓ closedSub a` -/
+
+/-- Pullback of a closed sublocale of `C.Quotient`. This is the geometric core
+for Cor 2.30: a closed sublocale of the quotient pulls back to `C` meet the
+corresponding closed sublocale of `α`. -/
+theorem comap_closedSub_mk (C : SigmaSublocale α) (a : α) :
+    comap C (closedSub (Quotient.mk C a)) = C ⊓ closedSub a := by
+  apply SigmaSublocale.ext
+  intro x y
+  -- LHS: B.rel (mk x) (mk y) with B = closedSub (mk a), unfolding to
+  --   mk x ⊔ mk a = mk y ⊔ mk a, i.e., mk (x ⊔ a) = mk (y ⊔ a), i.e., C.rel (x ⊔ a) (y ⊔ a).
+  change (closedSub (Quotient.mk C a)).rel (Quotient.mk C x) (Quotient.mk C y) ↔
+         (C ⊓ closedSub a).rel x y
+  change Quotient.mk C x ⊔ Quotient.mk C a = Quotient.mk C y ⊔ Quotient.mk C a ↔ _
+  rw [Quotient.mk_sup, Quotient.mk_sup, Quotient.mk_eq_mk]
+  -- C.rel (x ⊔ a) (y ⊔ a) ↔ (C ⊓ closedSub a).rel x y via Lemma 2.16 closed half.
+  rw [show (C ⊓ closedSub a) = (closedSub a ⊓ C) from inf_comm _ _]
+  exact (closedSub_inf_rel a C x y).symm
+
 end SigmaSublocale
