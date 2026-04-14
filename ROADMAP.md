@@ -386,9 +386,15 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
 ### §1 Background — load-bearing prerequisites
 
 - ✅ §1.1 Frames / κ-frames — `LocaleLean/SigmaFrame.lean`, `SigmaFrameHom.lean`.
-- ⏳ §1.2 Regular / completely regular κ-frames — `≺` (rather below), `≺≺`
-  (completely below), regularity, complete regularity. Needed for §1.6
-  Lindelöf and §4.2.
+- 🚧 §1.2 Regular / completely regular σ-frames — `LocaleLean/SigmaFrame/Regular.lean`:
+  ✅ `RatherBelow` (≺σ), `CompletelyBelow` (≺≺σ, sequential form),
+  `IsRegularσFrame`, `IsCompletelyRegularσFrame`, `IsZeroDimensionalσFrame`
+  (+ implications between them); `SigmaFrameHom.IsDense`, `IsCodense`;
+  ✅ codense hom from regular σ-frame is injective
+  (`IsCodense.injective_of_regular_domain`).
+  ⏳ Remaining: interpolation `a ≺σ b → ∃ c, a ≺σ c ≺σ b` in regular frames;
+  `≺σ` preserved by binary ⊔/⊓; ℚ-indexed `≺≺σ` (current sequential form is
+  working approximation).
 - 🚧 §1.3 **Heyting algebras and right adjoints**.
   - ✅ Right adjoint `f_* : M → L` of any σ-frame hom `f : L →σ M` from a frame
     source (`SigmaFrameHom.rightAdjoint`, `galoisConnection_of_sSup_preserving`,
