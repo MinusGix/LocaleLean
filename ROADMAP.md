@@ -492,52 +492,41 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
   - ✅ **(B) Product frames** — `Prod.instFrame` from Mathlib (no wrapper
     needed).
 
-  - 🚧 **(C) Cor 2.53 — `CL` is σ-Lindelöf as a frame.**
-    Target: `Frame.IsLindelof ((SigmaSublocale α)ᵒᵈ)`.
+  - ✅ **(C) Cor 2.53 — `SigmaSublocale α` dual is σ-Lindelöf.**
+    Landed `43405a2`. Direct structural proof (not via Madden iso):
+    a cover corresponds to `sInf S` having `True` relation, which
+    derives `(⊥, ⊤)`; `GeneratedRelSet.exists_countable` extracts a
+    countable witness, which suffices since `⊥ ≡ ⊤` forces every pair
+    related (`rel_of_rel_bot_top`).
 
-    **Plan (Madden Prop 5.1, `docs/kframesm.pdf` pp. 119–120):**
+    **Bonus infrastructure:** `4fa1dca` shipped the Madden Prop 5.1
+    half-bijection `idealToCong ∘ congToIdeal = id` on its own — still
+    useful for Thm 2.51 / Lemma 4.19.
 
-    - ✅ Core lemma: `Frame.IsLindelof (SigmaIdeal (CongruenceFrame α))`
-      for `Hκ(A')` itself — shipped `3600c33` as
-      `SigmaIdeal.isLindelof_sigmaIdealFrame`. Proof is structural via
-      `InGen.exists_countable`.
-
-    - 🚧 Madden bijection `SigmaSublocale α ≃ SigmaIdeal (CongruenceFrame α)`
-      (`C(A) ≅ Hκ(A')` in Madden's notation; Cor 2.52 second part in
-      Manuell):
-
-      **Forward** `congToIdeal : SigmaSublocale α → SigmaIdeal (CongruenceFrame α)`
-      via `Y ↦ ⟨{Δ_a ⊓ ∇_b | (a, b) ∈ rel_Y}⟩_{σ-ideal}`.
-
-      **Backward** `idealToCong : SigmaIdeal (CongruenceFrame α) →
-      SigmaSublocale α` via Madden's explicit relation
-      `(x, y) ∈ θ(J) ↔ ∃ j ∈ J, x ⊔_{A'} j = y ⊔_{A'} j`, restricted to
-      `α × α` through the injection `∇_• : α ↪ CongruenceFrame α`.
-
-      **Easy direction** `idealToCong ∘ congToIdeal = id`: uses
-      injectivity of `∇_•` + universal mapping property of `A'` (every
-      element of `A` becomes complemented; quotient `A/θ ↪ A'/θ'` still
-      injective).
-
-      **Hard direction** `congToIdeal ∘ idealToCong = id`: show the
-      relation `{(x,y) | ∃ j ∈ J, x ⊔ j = y ⊔ j}` IS a σ-congruence on
-      `A'` and IS the minimal one containing `{(0, j) | j ∈ J}`, hence
-      it equals the generated congruence; then `J(θ(J)) = J` using
-      that every element of `A'` is a σ-sup of `Δ_a ⊓ ∇_b`.
-
-      Order-preserving + frame-hom structure is straightforward from
-      definitions (both sides are frame-hom generators of free things).
-
-    - Transport: with the iso, push `Frame.IsLindelof (SigmaIdeal …)`
-      across to get `Frame.IsLindelof ((SigmaSublocale α)ᵒᵈ)`.
-
-    *Effort remaining: ~300 LOC, 2–4 commits.*
+    Core lemma `Frame.IsLindelof (SigmaIdeal L)` at `3600c33`.
 
   - ✅ **(D) Surjectivity hypothesis (3) as a definition** —
     `IsℂL_eq_ℂκL`. Landed `e5b614e`.
 
-  Then **assembly of Lemma 4.18 itself** (~1 commit) using (A) for 1⇒2,
-  (B) for 2⇒3, (C) for 3⇒1.
+  **Assembly of Lemma 4.18:**
+
+  - ✅ **3 ⇒ 1** — `isLindelof_sublocale_dual_of_IsℂL_eq_ℂκL` at `e7a473a`.
+    Infrastructure: `Sublocale.toSigmaSublocale` is mono + injective;
+    given hypothesis 3 (surjective), it's an `OrderIso`, and Lindelöf
+    transports via `OrderIso.dual` + `map_sSup` from (C).
+
+  - 🚧 **1 ⇒ 2** — requires `closedSub/openSub : α → Sublocale α` (not in
+    Mathlib), complementarity, `∇_•` as an injective sup-preserving map.
+    Then Manuell's argument: `∇_a` complemented in Lindelöf
+    `(Sublocale α)ᵒᵈ` ⇒ `∇_a` is a Lindelöf element ⇒ `a` is Lindelöf in
+    α (via the injection). *Effort: ~150 LOC.*
+
+  - 🚧 **2 ⇒ 3** — hereditary Lindelöf ⇒ `L × L` hereditarily Lindelöf ⇒
+    every sub-σ-frame of `L × L` is a subframe ⇒ σ-cong = frame cong.
+    *Effort: substantial, new infrastructure on `α × α` σ-frame
+    congruences.*
+
+  - 🚧 **TFAE packaging** — once 1⇒2 and 2⇒3 land.
 
   **Subsequent §4.2 results (after 4.18):**
   - Lemma 4.19 (`h : ℂ_κL → ℂL` is a dense surjection — biframe
