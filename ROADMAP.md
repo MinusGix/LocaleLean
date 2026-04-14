@@ -522,12 +522,15 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
     idempotency); `closed` is an injective sSup-preserving order embedding.
     Transport via `(Sublocale α)ᵒᵈ ≃o Nucleus α`.
 
-  - 🚧 **2 ⇒ 3** — hereditary Lindelöf ⇒ `L × L` hereditarily Lindelöf ⇒
-    every sub-σ-frame of `L × L` is a subframe ⇒ σ-cong = frame cong.
-    *Effort: substantial, new infrastructure on `α × α` σ-frame
-    congruences.*
+  - ✅ **2 ⇒ 3** — `isℂL_eq_ℂκL_of_isHereditarilyLindelof` in
+    `LocaleLean/SublocaleBridge/Manuell418_23.lean`. Three-stage proof:
+    (a) under HL, σ-cong Y is closed under arbitrary sSup (Lindelöf applied
+    twice, to fst and snd projections, + σSup_congr on a countable subcover);
+    (b) the nucleus `n_Y(x) := sSup {y | Y.rel y x}` is well-defined
+    (inflationary/monotone/idempotent/preserves binary meets); (c) the
+    induced sublocale recovers Y via `nucleusIsoSublocale`.
 
-  - 🚧 **TFAE packaging** — once 1⇒2 and 2⇒3 land.
+  - ✅ **TFAE packaging** — `Manuell_4_18_TFAE` using Mathlib's `tfae_finish`.
 
   **Subsequent §4.2 results (after 4.18):**
   - Lemma 4.19 (`h : ℂ_κL → ℂL` is a dense surjection — biframe
