@@ -114,4 +114,58 @@ theorem nabla_epi (g h : CongruenceFrame α →σ M)
     lift_unique φ ψ hinf hsup h (fun _ => rfl) (fun _ => rfl)
   rw [hg, hh]
 
+/-! ### Manuell Lemma 2.59 — `nablaHom` is an isomorphism iff `α` is Boolean
+
+"Boolean" here means `ComplementedLattice α` — every element has a complement.
+Combined with the σ-frame's distributive-lattice structure, this is equivalent
+to `α` being a Boolean algebra. -/
+
+/-- **Manuell Lemma 2.59, reverse direction.** If `α` is complemented, then
+`nablaHom` is surjective. Combined with `nablaHom_injective` this gives
+bijectivity. -/
+theorem nablaHom_surjective_of_complemented [ComplementedLattice α] :
+    Function.Surjective (nablaHom : α →σ CongruenceFrame α) := by
+  classical
+  -- Pick a complement function ψ : α → α via choice.
+  choose ψ hψ using fun a : α => exists_isCompl a
+  have hinf : ∀ a, (SigmaFrameHom.id : α →σ α) a ⊓ ψ a = ⊥ := fun a => (hψ a).inf_eq_bot
+  have hsup : ∀ a, (SigmaFrameHom.id : α →σ α) a ⊔ ψ a = ⊤ := fun a => (hψ a).sup_eq_top
+  -- `r : CongruenceFrame α →σ α` with `r ∘ nabla = id` and `r ∘ delta = ψ`.
+  let r : CongruenceFrame α →σ α := lift SigmaFrameHom.id ψ hinf hsup
+  have hrn : ∀ a, r (nabla a) = a := fun a => lift_nabla _ _ _ _ _
+  -- `nablaHom ∘ r = id` on `CongruenceFrame α`, via epi on `∇`.
+  have hround : nablaHom.comp r = SigmaFrameHom.id := by
+    refine nabla_epi _ _ ?_
+    intro a
+    change nabla (r (nabla a)) = nabla a
+    rw [hrn]
+  -- Surjectivity: `c = nablaHom (r c)`.
+  intro c
+  refine ⟨r c, ?_⟩
+  change nablaHom (r c) = c
+  exact DFunLike.congr_fun hround c
+
+/-- **Forward direction.** If `nablaHom` is surjective (equivalently, bijective
+given `nablaHom_injective`), then `α` is complemented. -/
+theorem complementedLattice_of_nablaHom_surjective
+    (hsurj : Function.Surjective (nablaHom : α →σ CongruenceFrame α)) :
+    ComplementedLattice α := by
+  refine ⟨fun a => ?_⟩
+  -- Pull `delta a ∈ CongruenceFrame α` back to some `b : α` with `nabla b = delta a`.
+  obtain ⟨b, hb⟩ := hsurj (delta a)
+  refine ⟨b, ?_⟩
+  -- `IsCompl a b`: check `a ⊓ b = ⊥` and `a ⊔ b = ⊤` by injectivity of `nabla`.
+  have hnabla_b : nabla b = delta a := hb
+  refine ⟨disjoint_iff.mpr ?_, codisjoint_iff.mpr ?_⟩
+  · apply nabla_injective
+    rw [nabla_inf, hnabla_b, nabla_inf_delta, nabla_bot]
+  · apply nabla_injective
+    rw [nabla_sup, hnabla_b, nabla_sup_delta, nabla_top]
+
+/-- **Manuell Lemma 2.59.** `nablaHom` is bijective iff `α` is complemented. -/
+theorem nablaHom_bijective_iff_complementedLattice :
+    Function.Bijective (nablaHom : α →σ CongruenceFrame α) ↔ ComplementedLattice α := by
+  refine ⟨fun h => complementedLattice_of_nablaHom_surjective h.2, fun h => ?_⟩
+  exact ⟨nablaHom_injective, nablaHom_surjective_of_complemented⟩
+
 end CongruenceFrame
