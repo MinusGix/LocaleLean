@@ -19,12 +19,9 @@ sub-σ-frame `Coz L` of `L`, and that `Coz` is a functor with left adjoint
 `ℌ` (the σ-ideal functor). The adjunction induces an equivalence between
 completely regular Lindelöf frames and completely regular σ-frames.
 
-This file builds the basic predicate `IsCozero` and the closure lemma needed
-for §4.2 (Lemma 4.27): `Coz` is closed under countable σ-joins.
-
-Closure under finite meets and the full `Coz L` σ-frame instance are
-TODO — they require additional structural lemmas about `≺≺σ` (notably
-"completely below interpolates" under DC).
+This file builds the basic predicate `IsCozero` and the closure lemmas
+making `Coz L` a sub-σ-frame: closed under `⊥`, `⊤`, finite meets, and
+countable σ-joins.
 
 ## References
 
@@ -51,6 +48,36 @@ variable [SigmaFrame α]
 theorem bot : IsCozero (⊥ : α) := by
   refine ⟨fun _ => ⊥, fun _ => CompletelyBelow.bot, ?_⟩
   simp
+
+/-- `⊤` is cozero (with the constant family at `⊤`). -/
+theorem top : IsCozero (⊤ : α) := by
+  refine ⟨fun _ => ⊤, fun _ => CompletelyBelow.self_top, ?_⟩
+  exact le_antisymm (SigmaCompleteLattice.le_σSup (fun _ => (⊤ : α)) 0) le_top
+
+/-- Closure under binary meets: `a ⊓ b` is cozero whenever `a` and `b` are. -/
+theorem inf {a b : α} (ha : IsCozero a) (hb : IsCozero b) :
+    IsCozero (a ⊓ b) := by
+  obtain ⟨f, hf, hfsup⟩ := ha
+  obtain ⟨g, hg, hgsup⟩ := hb
+  refine ⟨fun n => f n.unpair.1 ⊓ g n.unpair.2, ?_, ?_⟩
+  · intro n
+    exact (hf n.unpair.1).inf_congr (hg n.unpair.2)
+  · apply le_antisymm
+    · -- a ⊓ b ≤ σSup_m (f m.1 ⊓ g m.2): use σ-distributivity twice + reindex.
+      rw [hfsup, hgsup, SigmaFrame.σSup_inf_eq]
+      refine SigmaCompleteLattice.σSup_le _ _ (fun n => ?_)
+      rw [SigmaFrame.inf_σSup_eq]
+      refine SigmaCompleteLattice.σSup_le _ _ (fun k => ?_)
+      have hpair : (Nat.pair n k).unpair = (n, k) := Nat.unpair_pair n k
+      have := SigmaCompleteLattice.le_σSup
+        (fun m : ℕ => f m.unpair.1 ⊓ g m.unpair.2) (Nat.pair n k)
+      rw [hpair] at this; exact this
+    · refine SigmaCompleteLattice.σSup_le _ _ (fun n => ?_)
+      have h1 : f n.unpair.1 ≤ a :=
+        hfsup ▸ SigmaCompleteLattice.le_σSup _ _
+      have h2 : g n.unpair.2 ≤ b :=
+        hgsup ▸ SigmaCompleteLattice.le_σSup _ _
+      exact inf_le_inf h1 h2
 
 /-- Closure under countable σ-joins: a σSup of cozero elements is cozero. -/
 theorem σSup {f : ℕ → α} (hf : ∀ n, IsCozero (f n)) :
