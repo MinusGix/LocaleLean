@@ -537,8 +537,9 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     quotient presentation with decidable equality), (b) lifting
     `comapOrderIso` to the `CongruenceFrame` level, (c) identifying the
     kernel of a quotient map in SigmaSublocale (CongruenceFrame α).
-  - 🚧 **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
-    `P : SigmaIdeal α`) — landed in `LocaleLean/Congruence/Lemma49.lean`.
+  - ✅ **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
+    `P : SigmaIdeal α`) — both directions landed in
+    `LocaleLean/Congruence/Lemma49.lean` as `isManuellPrime_iff_clearCongr`.
     Infrastructure: `IsManuellPrime` (prime of congruence frame in our
     dual-order), `congToIdeal_top`, `idealToCong_top`, `congToIdeal_sup`
     (antitone iso takes joins to meets), `isPrime_iff_isManuellPrime_idealToCong`
@@ -547,24 +548,19 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     CongruenceFrame universal property applied at Prop),
     `kernel_clearHom_comp_nablaHom` (kernel equals `clearCongr P`),
     `mem_generalizedClosedStar_kernel_iff` (for any σ-frame hom,
-    `j ∈ gCS(ker ϕ) ↔ ϕ j = ⊥`), and
+    `j ∈ gCS(ker ϕ) ↔ ϕ j = ⊥`),
     `generalizedClosedStar_kernel_isPrime_of_prop` (primeness of the kernel
     ideal for Prop-valued σ-frame homs, via `⊓ = ⊥` on Prop forcing one side
-    to be ⊥). **Backward direction landed** as `isManuellPrime_clearCongr`.
-    ⏳ Forward direction needs the general "prime element ↔ frame hom to
-    Prop" correspondence (for the frame `(SigmaSublocale α)ᵒᵈ`). Attempted
-    via direct construction `f_C(a) := ¬(C ≤ closedSub a) : α →σ Prop` —
-    this DOES give a σ-frame hom (using Manuell-primeness for `map_inf'`).
-    Its kernel is the σ-ideal `P_C := {a | C ≤ closedSub a}`. Blocker:
-    proving `C = clearCongr P_C`. Reduces (via Lemma 4.10) to
-    `C.rel x y ↔ ((⊥, x) ∈ C ↔ (⊥, y) ∈ C)`. Forward direction holds
-    (transitivity of C). Reverse is not provable from Manuell-primeness
-    alone via direct manipulation — it corresponds to "C's quotient is
-    Boolean 2-element", i.e., C has exactly two equivalence classes.
-    Requires a separate Boolean-quotient argument or the general
-    "prime element ↔ frame-hom-to-2" fact. Left for a follow-up.
-    Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15) once forward
-    direction lands.
+    to be ⊥), and `kernel_eq_clearCongr_pointKernel` (the σ-sublocale kernel
+    of any point `f : α →σ Prop` equals `clearCongr (Point.kernel f)`).
+    **Backward direction**: `isManuellPrime_clearCongr`.
+    **Forward direction** (`clearCongr_of_isManuellPrime`): given Manuell-prime
+    `C`, take `J := congToIdeal C` (prime σ-ideal of `𝔠L` via Madden), then
+    `ψ := pointOfPrime J : 𝔠L →σ Prop` and `f := ψ ∘ ∇_• : α →σ Prop`. Then
+    `Point.kernel f` is prime, and `C = clearCongr (Point.kernel f)` follows
+    from `congToIdeal (kernel f) = generalizedClosedStar (kernel ψ) = J =
+    congToIdeal C` (Lemma 2.57 + classical DNE on Prop) plus Madden injectivity.
+    Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15).
 - 🚧 §2.8 Congruence tower — Lemma 2.47 (`nabla_epi`) + Lemma 2.49
   (`nabla_injective`) + ✅ **Lemma 2.59**
   (`nablaHom_bijective_iff_complementedLattice`). Remaining: tower stabilization
@@ -584,10 +580,10 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
 - 🚧 §4.1 Spatial congruences. Have: Def 4.2 (`IsPrime`), Lemma 4.3, Def 4.4
   via Prop 4.5 (`IsSpatialσFrame`), Lemma 4.10 (`clearCongr_rel_of_prime`),
   Lemma 4.11 (algebraic + sublocale forms). Missing in their stated form:
-  - **Lemma 4.9** (primes of `SigmaSublocale α` ↔ `∂_P`) — uses §1.4
-    (`𝟚`, points) + Madden iso (now landed) + existing `clearCongr`.
-    Flagged in §2.7 A-rev sequence above as A-rev5.
-  - **Cor 4.12, 4.13** — follow once Lemma 4.9 is in place.
+  - ✅ **Lemma 4.9** (primes of `SigmaSublocale α` ↔ `∂_P`) — landed in
+    `LocaleLean/Congruence/Lemma49.lean` as `isManuellPrime_iff_clearCongr`
+    (both directions). See A-rev5 above for details.
+  - **Cor 4.12, 4.13** — follow now that Lemma 4.9 is in place.
   - **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`) — needs §1.4 in earnest.
 - 🚧 §4.2 σ-Lindelöfication (Thm 4.21). Done: Lemma 4.17 forward direction
   (`SigmaFrame/Lindelofification.lean`), `Sublocale.toSigmaSublocale` bridge

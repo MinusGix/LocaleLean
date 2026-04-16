@@ -49,6 +49,24 @@ structure IsManuellPrime (C : SigmaSublocale α) : Prop where
   ne_bot : C ≠ ⊥
   le_sup_imp : ∀ A B : SigmaSublocale α, C ≤ A ⊔ B → C ≤ A ∨ C ≤ B
 
+/-- For any point `f : α →σ Prop`, the σ-sublocale kernel of `f` equals the
+clear congruence of its σ-ideal kernel (which is prime by
+`Point.kernel_isPrime`). This is a sublocale-level analogue of
+`Point.pointOfPrime_kernel`. -/
+theorem kernel_eq_clearCongr_pointKernel (f : α →σ Prop) :
+    SigmaSublocale.kernel f = clearCongr (Point.kernel f) := by
+  classical
+  apply SigmaSublocale.ext
+  intro x y
+  rw [clearCongr_rel_of_prime (Point.kernel_isPrime f)]
+  change (f x = f y) ↔ (x ∈ Point.kernel f ↔ y ∈ Point.kernel f)
+  simp only [Point.mem_kernel]
+  refine ⟨fun heq => by rw [heq], fun hiff => ?_⟩
+  apply propext
+  refine ⟨fun hfx => ?_, fun hfy => ?_⟩
+  · by_contra hfy_neg; exact (hiff.mpr hfy_neg) hfx
+  · by_contra hfx_neg; exact (hiff.mp hfx_neg) hfy
+
 end SigmaSublocale
 
 namespace CongruenceFrame
@@ -336,19 +354,68 @@ theorem isManuellPrime_clearCongr {P : SigmaIdeal α} (hP : P.IsPrime) :
   -- (⊤ : Prop) ≠ ⊥ = False ≠ True? ⊤ = True in Prop.
   simp
 
+/-! ### Forward direction of Lemma 4.9
+
+Given a Manuell-prime `C`, Madden gives a prime σ-ideal `J = congToIdeal C`
+of `𝔠L`. Its associated point `ψ = pointOfPrime J : 𝔠L →σ Prop` composes with
+`nablaHom` to give a point `f := ψ ∘ ∇_• : α →σ Prop`. The σ-ideal
+`Point.kernel f` is prime, and we show `C = clearCongr (Point.kernel f)`:
+
+1. By `kernel_eq_clearCongr_pointKernel`, `clearCongr (Point.kernel f) =
+   SigmaSublocale.kernel f`.
+2. By Madden injectivity, it suffices to show `congToIdeal (kernel f) =
+   congToIdeal C`.
+3. By Lemma 2.57, `congToIdeal (kernel (ψ ∘ ∇_•)) =
+   generalizedClosedStar (kernel ψ)`.
+4. By `mem_generalizedClosedStar_kernel_iff`, `j ∈ generalizedClosedStar
+   (kernel ψ) ↔ ψ j = ⊥ ↔ j ∈ J = congToIdeal C` (using classical DNE on
+   the Boolean target `Prop`).
+-/
+
+/-- **Manuell Lemma 4.9 (forward direction).** Every Manuell-prime σ-sublocale
+of `α` is the clear congruence of some prime σ-ideal of `α`. -/
+theorem clearCongr_of_isManuellPrime {C : SigmaSublocale α}
+    (hC : IsManuellPrime C) :
+    ∃ P : SigmaIdeal α, P.IsPrime ∧ C = clearCongr P := by
+  classical
+  have hJ : (congToIdeal C).IsPrime :=
+    (isManuellPrime_iff_isPrime_congToIdeal C).mp hC
+  refine ⟨Point.kernel ((pointOfPrime (congToIdeal C) hJ).comp nablaHom),
+          Point.kernel_isPrime _, ?_⟩
+  rw [← kernel_eq_clearCongr_pointKernel]
+  -- Goal: C = SigmaSublocale.kernel ((pointOfPrime (congToIdeal C) hJ).comp nablaHom).
+  symm
+  apply congToIdeal_injective
+  rw [← generalizedClosedStar_kernel_eq_congToIdeal
+        (pointOfPrime (congToIdeal C) hJ)]
+  -- Goal: generalizedClosedStar (kernel (pointOfPrime (congToIdeal C) hJ)) = congToIdeal C.
+  apply SetLike.ext
+  intro j
+  rw [mem_generalizedClosedStar_kernel_iff]
+  -- Goal: pointOfPrime (congToIdeal C) hJ j = ⊥ ↔ j ∈ congToIdeal C.
+  change ((j ∉ congToIdeal C) = False) ↔ j ∈ congToIdeal C
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · by_contra hjJ
+    exact (h ▸ hjJ : False)
+  · exact propext ⟨fun hjJ => hjJ h, False.elim⟩
+
+/-- **Manuell Lemma 4.9.** A σ-sublocale `C` of `α` is Manuell-prime (a prime
+element of the congruence frame `(SigmaSublocale α)ᵒᵈ`) iff `C = clearCongr P`
+for some prime σ-ideal `P` of `α`. -/
+theorem isManuellPrime_iff_clearCongr {C : SigmaSublocale α} :
+    IsManuellPrime C ↔ ∃ P : SigmaIdeal α, P.IsPrime ∧ C = clearCongr P :=
+  ⟨clearCongr_of_isManuellPrime,
+   fun ⟨_, hP, hCP⟩ => hCP ▸ isManuellPrime_clearCongr hP⟩
+
 end Backward
 
 /-! ### Status of the full Lemma 4.9
 
-**Backward direction**: landed as `isManuellPrime_clearCongr`.
-
-**Forward direction**: needs the general "prime element ↔ frame hom to Prop"
-correspondence (for the frame `(SigmaSublocale α)ᵒᵈ`). That correspondence is
-a general frame-theoretic fact and left for a follow-up.
-
-Both directions are deferred to a follow-up; the primality transport
-(`isPrime_iff_isManuellPrime_idealToCong`) is the key infrastructure piece
-that makes them tractable once the "prime element ↔ frame hom to 2" fact
-is in place. -/
+**Both directions landed** as `isManuellPrime_iff_clearCongr` (with
+`isManuellPrime_clearCongr` and `clearCongr_of_isManuellPrime` as the two
+halves). The forward direction routes through the chain
+`Manuell-prime C ⟶ prime σ-ideal of 𝔠L (Madden) ⟶ point of 𝔠L
+⟶ point of α (precompose with ∇_•) ⟶ prime σ-ideal of α (Point.kernel)`
+and uses Lemma 2.57 to identify the resulting σ-sublocale kernel with `C`. -/
 
 end CongruenceFrame
