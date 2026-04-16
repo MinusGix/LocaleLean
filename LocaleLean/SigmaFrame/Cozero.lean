@@ -258,3 +258,52 @@ noncomputable instance Coz.instIsCompletelyRegularσFrame
       simp [hsup]
 
 end CozRegularity
+
+/-! ### Frame-level: Coz of a completely regular frame is completely regular
+
+When `α` is a completely regular *frame* (arbitrary joins in the regularity
+axiom, not just countable), `Coz α` is generally a proper sub-σ-frame. The
+key step is: if `c` is cozero and `a ≺≺ c`, then `a` is cozero (Picado–Pultr
+VI.4.2.2). This relies on the sublattice lemma
+`CompletelyBelow.inf_completelyBelow_of_completelyBelow` (PP III.5.5). -/
+
+section CozFrameRegularity
+
+variable [Order.Frame α]
+
+/-- **Cozero inheritance** (Picado–Pultr VI.4.2.2): in a completely regular
+frame, if `c` is cozero and `a ≺≺ c`, then `a` is cozero. -/
+theorem CompletelyBelow.isCozero_of_cozero
+    (hCR : IsCompletelyRegularFrame α) {a c : α}
+    (hac : CompletelyBelow a c) (hc : IsCozero c) : IsCozero a := by
+  obtain ⟨f, hf_cb, hf_eq⟩ := hc
+  have hac_le : a ≤ c := hac.ratherBelow.le_of_distrib
+  refine ⟨fun n => a ⊓ f n,
+    fun n => CompletelyBelow.inf_completelyBelow_left hac (hf_cb n), ?_⟩
+  apply le_antisymm
+  · calc a = a ⊓ c := (inf_eq_left.mpr hac_le).symm
+      _ = a ⊓ SigmaCompleteLattice.σSup f := by rw [hf_eq]
+      _ = SigmaCompleteLattice.σSup (fun n => a ⊓ f n) :=
+          SigmaFrame.inf_σSup_eq a f
+      _ ≤ _ := le_rfl
+  · exact SigmaCompleteLattice.σSup_le _ _ (fun n => inf_le_left)
+
+/-- In a completely regular frame, `Coz α` is a completely regular σ-frame.
+
+The proof requires:
+1. `isCozero_of_cozero` (above) — elements ≺≺ a cozero are cozero.
+2. Lifting `CompletelyBelow` from `α` to `Coz α` — the intermediates in
+   the interpolating relation are cozero (by recursive application of
+   `isCozero_of_cozero`), so the relation restricts to `Coz`.
+3. The sublattice lemma `inf_completelyBelow_of_completelyBelow` (sorry in
+   `Regular.lean`).
+
+Steps (2) and (3) together make this a nontrivial result; see
+`docs/FramesAndLocales.pdf` VI.4.2 for the full argument. -/
+noncomputable instance Coz.instIsCompletelyRegularσFrame_frame
+    (hCR : IsCompletelyRegularFrame α) :
+    IsCompletelyRegularσFrame ↥(Coz α) where
+  exists_completely_below := by
+    sorry
+
+end CozFrameRegularity

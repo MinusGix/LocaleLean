@@ -308,6 +308,14 @@ theorem self_top {a : α} : CompletelyBelow a (⊤ : α) :=
 
 end CompletelyBelow
 
+/-- A frame is *completely regular* if every element is an arbitrary join of
+completely-below elements. This is the frame-level analogue of
+`IsCompletelyRegularσFrame` (which requires countable joins). In a
+completely regular frame, `Coz L ⊊ L` in general — the interesting
+sub-σ-frame of cozero elements. -/
+class IsCompletelyRegularFrame (α : Type u) [Order.Frame α] : Prop where
+  join_completely_below : ∀ a : α, a = sSup {x | CompletelyBelow x a}
+
 namespace CompletelyBelow
 
 variable [DistribLattice α] [BoundedOrder α]
@@ -353,6 +361,34 @@ theorem sup_congr {a b a' b' : α}
     obtain ⟨z', hxz', hzy'⟩ := hint₂ x' y' hR₂
     exact ⟨z ⊔ z', ⟨x, z, x', z', hxz, hxz', rfl, rfl⟩,
                     ⟨z, y, z', y', hzy, hzy', rfl, rfl⟩⟩
+
+end CompletelyBelow
+
+namespace CompletelyBelow
+
+/-- **Sublattice lemma** (Picado–Pultr III.5.5): if `a ≺≺ c` and `b ≺≺ c`,
+then `a ⊓ b ≺≺ a ⊓ c` (= `a` when `a ≤ c`).
+
+The natural candidate relation `S x y := ∃ u v, R_b u v ∧ x = a ⊓ u ∧
+y = a ⊓ v` satisfies `S ⊆ ≺σ` on the first half of the separator
+(`(a ⊓ u) ⊓ s ≤ u ⊓ s = ⊥`) and interpolates trivially. The obstacle
+is the second half: `(a ⊓ v) ⊔ s = ⊤` requires interleaving the scales
+from both `a ≺≺ c` and `b ≺≺ c` — the separator from `b`'s scale must
+be "dominated" by an element in `a`'s scale. This interleaving argument
+is the technical core of Picado–Pultr III.5.4 and requires either a
+ℚ-indexed scale construction or a more elaborate witnessing relation.
+See `docs/FramesAndLocales.pdf` III.5.4–5.5 for the full argument. -/
+theorem inf_completelyBelow_of_completelyBelow [Order.Frame α] {a b c : α}
+    (ha : CompletelyBelow a c) (hb : CompletelyBelow b c) :
+    CompletelyBelow (a ⊓ b) (a ⊓ c) := by
+  sorry
+
+/-- Corollary: if `a ≺≺ c` and `b ≺≺ c` with `a ≤ c`, then `a ⊓ b ≺≺ a`. -/
+theorem inf_completelyBelow_left [Order.Frame α] {a b c : α}
+    (ha : CompletelyBelow a c) (hb : CompletelyBelow b c) :
+    CompletelyBelow (a ⊓ b) a := by
+  have h := inf_completelyBelow_of_completelyBelow ha hb
+  exact h.le_of_le_right inf_le_left
 
 end CompletelyBelow
 
