@@ -271,22 +271,38 @@ section CozFrameRegularity
 
 variable [Order.Frame α]
 
-/-- **Cozero inheritance** (Picado–Pultr VI.4.2.2): in a completely regular
-frame, if `c` is cozero and `a ≺≺ c`, then `a` is cozero. -/
-theorem CompletelyBelow.isCozero_of_cozero
-    (hCR : IsCompletelyRegularFrame α) {a c : α}
-    (hac : CompletelyBelow a c) (hc : IsCozero c) : IsCozero a := by
-  obtain ⟨f, hf_cb, hf_eq⟩ := hc
-  have hac_le : a ≤ c := hac.ratherBelow.le_of_distrib
-  refine ⟨fun n => a ⊓ f n,
-    fun n => CompletelyBelow.inf_completelyBelow_left hac (hf_cb n), ?_⟩
-  apply le_antisymm
-  · calc a = a ⊓ c := (inf_eq_left.mpr hac_le).symm
-      _ = a ⊓ SigmaCompleteLattice.σSup f := by rw [hf_eq]
-      _ = SigmaCompleteLattice.σSup (fun n => a ⊓ f n) :=
-          SigmaFrame.inf_σSup_eq a f
-      _ ≤ _ := le_rfl
-  · exact SigmaCompleteLattice.σSup_le _ _ (fun n => inf_le_left)
+/-- **Cozero interpolation** (Picado–Pultr VI.6.2.4(2)): if `a ≺≺ b` in a
+frame, there exists a **cozero** `c` with `a ≺≺ c ≺≺ b`.
+
+Proof: interpolate `a ≺≺ m ≺≺ b`, then build an ascending chain
+`z₀ ≤ z₁ ≤ z₂ ≤ ⋯ ≤ m` by repeatedly interpolating the right half of
+`[zₙ, m]`. Take `c = ⨆ₙ zₙ`. Then `a ≺≺ z₀ ≤ c` gives `a ≺≺ c`;
+`c ≤ m ≺≺ b` gives `c ≺≺ b`; and each `zₙ ≺≺ zₙ₊₁ ≤ c` gives
+`zₙ ≺≺ c`, so `c = ⨆ₙ zₙ` is cozero. -/
+theorem CompletelyBelow.cozero_interpolation {a b : α}
+    (hab : CompletelyBelow a b) :
+    ∃ c, CompletelyBelow a c ∧ CompletelyBelow c b ∧ IsCozero c := by
+  classical
+  obtain ⟨m, ham, hmb⟩ := hab.interpolates
+  -- Pick interpolation witnesses.
+  choose mid hmid_left hmid_right using
+    (fun x (hxm : CompletelyBelow x m) => hxm.interpolates)
+  -- Build ascending chain via Nat.rec.
+  let chainData : ℕ → {x : α // CompletelyBelow x m} :=
+    Nat.rec ⟨a, ham⟩ (fun _ prev => ⟨mid prev.1 prev.2, hmid_right prev.1 prev.2⟩)
+  let z : ℕ → α := fun n => (chainData n).1
+  have hz_cb_succ : ∀ n, CompletelyBelow (z n) (z (n + 1)) :=
+    fun n => hmid_left (chainData n).1 (chainData n).2
+  have hz_le_m : ∀ n, z n ≤ m :=
+    fun n => (chainData n).2.ratherBelow.le_of_distrib
+  -- c = ⨆ n, z n.
+  refine ⟨⨆ n, z n, ?_, ?_, ?_⟩
+  · -- a ≺≺ c: z 0 = a ≺≺ z 1 ≤ c.
+    exact (hz_cb_succ 0).le_of_le_right (le_iSup z 1)
+  · -- c ≺≺ b: c ≤ m ≺≺ b.
+    exact hmb.le_of_le_left (iSup_le (fun n => hz_le_m n))
+  · -- c is cozero: z n ≺≺ z (n+1) ≤ c, hence z n ≺≺ c; c = σSup z.
+    exact ⟨z, fun n => (hz_cb_succ n).le_of_le_right (le_iSup z (n + 1)), rfl⟩
 
 /-- In a completely regular frame, `Coz α` is a completely regular σ-frame.
 
@@ -298,8 +314,11 @@ The proof requires:
 3. The sublattice lemma `inf_completelyBelow_of_completelyBelow` (sorry in
    `Regular.lean`).
 
-Steps (2) and (3) together make this a nontrivial result; see
-`docs/FramesAndLocales.pdf` VI.4.2 for the full argument. -/
+The remaining obstacle: `CompletelyBelow` in `Coz α` (the sub-σ-frame)
+requires cozero *separators*, which is strictly stronger than
+`CompletelyBelow` in the ambient `α`. Proving that separators can be
+made cozero likely requires the frame of reals `𝔏(ℝ)` infrastructure
+(PP XIV.6.2.1) or an explicit scale construction. -/
 noncomputable instance Coz.instIsCompletelyRegularσFrame_frame
     (hCR : IsCompletelyRegularFrame α) :
     IsCompletelyRegularσFrame ↥(Coz α) where
