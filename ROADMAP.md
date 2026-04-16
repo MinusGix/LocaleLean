@@ -361,6 +361,14 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
   `gen_sup_gen` (R2), `gen_eq_σiSup_interp` (R3), `top_eq_σiSup_gen` (R4),
   `gen_eq_bot_of_ge` (corollary: degenerate pairs are ⊥), plus the universal
   property `lift`/`lift_gen`/`lift_unique`. Sorry-free.
+- **`LocaleLean/Reals/ToOpens.lean`** (2026-04-16) — canonical σ-frame hom
+  `Reals.toOpens : Reals →σ TopologicalSpace.Opens ℝ`, sending each generator
+  `gen p q` to the classical open interval `Set.Ioo (↑p) (↑q)`. Verifies all
+  four relations hold topologically (R1 = `Ioo_inter_Ioo`, R2 = `Ioo_union_Ioo'`,
+  R3 = density of ℚ in ℝ, R4 = every real has rational neighbours). Witnesses
+  that 𝔏(ℝ) models the same open-set data as classical ℝ topology (the map is
+  the spatial comparison, not an isomorphism). Added `SigmaFrameHom.map_σiSup`
+  as a general helper.
 
 **TODO:**
 

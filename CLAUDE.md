@@ -43,6 +43,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/CantorRandom.lean` — Pointlessness of Ran(λ) on Cantor space (Example 6.5)
 - `LocaleLean/SigmaFrame/PresentedRel.lean` — `PresentedRel G R` for `R : FreeσFrame G → FreeσFrame G → Prop`; generalisation of `Presented` to σ-frame-expression relations
 - `LocaleLean/Reals.lean` — 𝔏(ℝ), Banaschewski–Mulvey pointfree frame of reals
+- `LocaleLean/Reals/ToOpens.lean` — canonical `Reals →σ TopologicalSpace.Opens ℝ` spatialization map
 
 ## Key Design Decisions
 

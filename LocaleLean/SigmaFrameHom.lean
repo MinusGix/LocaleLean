@@ -103,6 +103,17 @@ theorem map_sup (f : α →σ β) (a b : α) : f (a ⊔ b) = f a ⊔ f b := by
       SigmaCompleteLattice.sup_eq_σSup (f a) (f b)]
   congr 1; ext i; match i with | 0 => rfl | _ + 1 => rfl
 
+/-- σ-frame homs preserve `σiSup` (countable join indexed by an `Encodable` type). -/
+theorem map_σiSup {ι : Type*} [Encodable ι] (f : α →σ β) (g : ι → α) :
+    f (SigmaCompleteLattice.σiSup g) =
+      SigmaCompleteLattice.σiSup (fun i => f (g i)) := by
+  unfold SigmaCompleteLattice.σiSup
+  rw [map_σSup]
+  congr 1; ext n
+  rcases Encodable.decode (α := ι) n with _ | i
+  · exact map_bot f
+  · rfl
+
 /-- The identity σ-frame homomorphism. -/
 protected def id : α →σ α where
   toInfTopHom := InfTopHom.id α
