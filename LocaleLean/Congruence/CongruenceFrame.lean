@@ -173,6 +173,15 @@ noncomputable def nablaHom : α →σ CongruenceFrame α where
   have h := nabla_inf_delta (⊤ : α)
   rwa [nabla_top, top_inf_eq] at h
 
+/-- `Δ_{a ⊔ b} = Δ_a ⊓ Δ_b`: `Δ` takes finite `⊔` to finite `⊓`. Follows from
+uniqueness of complement in the distributive lattice `𝔠L`. -/
+@[simp] theorem delta_sup (a b : α) : delta (a ⊔ b) = delta a ⊓ delta b := by
+  -- `IsCompl (∇_a ⊔ ∇_b) (Δ_a ⊓ Δ_b)` from `IsCompl.sup_inf`; rewrite `∇_a ⊔ ∇_b = ∇_{a ⊔ b}`.
+  have h : IsCompl (nabla (a ⊔ b)) (delta a ⊓ delta b) := by
+    rw [nabla_sup]
+    exact IsCompl.sup_inf (isCompl_nabla_delta a) (isCompl_nabla_delta b)
+  exact (isCompl_nabla_delta (a ⊔ b)).right_unique h
+
 /-! ### Universal property
 
 Given a σ-frame hom `φ : α →σ M` and a function `ψ : α → M` pointwise
@@ -270,5 +279,104 @@ theorem lift_unique {M : Type v} [SigmaFrame M]
   refine q.ind (fun x => ?_)
   change g (ofFree x) = FreeσFrame.lift (Universal.genFun φ ψ) x
   exact DFunLike.congr_fun hcomp x
+
+/-! ### Normal form for `𝔠L` elements
+
+Every element of `𝔠L` can be written as a countable σ-join of elements of the
+form `∇_a ⊓ Δ_b`. The idea: any element lifts from `FreeσFrame (Gen α)` via
+`ofFree`, which in turn is a `σSup` of principals; each principal is a finite
+meet of generators; and any finite meet of `∇`'s and `Δ`'s collapses to
+`∇_A ⊓ Δ_B` using `nabla_inf` and `delta_sup`. -/
+
+/-- `ofFree (unit (Sum.inl a)) = nabla a`. -/
+@[simp] theorem ofFree_unit_inl (a : α) :
+    ofFree (FreeσFrame.unit (Sum.inl a)) = nabla a := rfl
+
+/-- `ofFree (unit (Sum.inr a)) = delta a`. -/
+@[simp] theorem ofFree_unit_inr (a : α) :
+    ofFree (FreeσFrame.unit (Sum.inr a)) = delta a := rfl
+
+/-- Finite meets of generators in `𝔠L` collapse to the form `∇_A ⊓ Δ_B`. -/
+theorem ofFree_ofFinset_eq_nabla_inf_delta (s : Finset (Gen α)) :
+    ∃ A B : α, ofFree (FreeσFrame.ofFinset s) = nabla A ⊓ delta B := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      refine ⟨⊤, ⊥, ?_⟩
+      rw [FreeσFrame.ofFinset_empty, SigmaFrameHom.map_top,
+          nabla_top, delta_bot, top_inf_eq]
+  | insert g t hgt ih =>
+      obtain ⟨A, B, hAB⟩ := ih
+      rw [Finset.insert_eq, FreeσFrame.ofFinset_union,
+          SigmaFrameHom.map_inf, hAB, FreeσFrame.ofFinset_singleton]
+      cases g with
+      | inl a =>
+          refine ⟨a ⊓ A, B, ?_⟩
+          rw [ofFree_unit_inl, ← inf_assoc, ← nabla_inf]
+      | inr a =>
+          refine ⟨A, a ⊔ B, ?_⟩
+          rw [ofFree_unit_inr, ← inf_assoc, inf_comm (delta a) (nabla A),
+              inf_assoc, ← delta_sup]
+
+/-- **Normal form for `𝔠L`.** Every element of `𝔠L` is a countable σ-join of
+elements of the form `∇_{a_n} ⊓ Δ_{b_n}`. -/
+theorem exists_normalForm (j : CongruenceFrame α) :
+    ∃ f : ℕ → α × α,
+      j = SigmaCompleteLattice.σSup (fun n => nabla (f n).1 ⊓ delta (f n).2) := by
+  classical
+  -- j = ofFree x for some x ∈ FreeσFrame (Gen α).
+  obtain ⟨x, rfl⟩ : ∃ x, ofFree x = j := by
+    refine Quotient.inductionOn j ?_
+    intro x; exact ⟨x, rfl⟩
+  -- x has a countable generator; pick one.
+  obtain ⟨C, hC, hCeq⟩ := x.countGen
+  letI : Encodable C := hC.toEncodable
+  -- x = σiSup (principal ∘ val) over c : C, in `DownSetSigma (MeetGen (Gen α))`.
+  have hx : x = (SigmaCompleteLattice.σiSup
+      (fun (c : C) => DownSetSigma.principal c.val) :
+        DownSetSigma (MeetGen (Gen α))) := by
+    apply SetLike.coe_injective
+    change x.carrier = (SigmaCompleteLattice.σiSup
+      (fun (c : C) => DownSetSigma.principal c.val) :
+        DownSetSigma (MeetGen (Gen α))).carrier
+    rw [hCeq]
+    unfold SigmaCompleteLattice.σiSup
+    rw [DownSetSigma.carrier_σSup]
+    ext s
+    simp only [Set.mem_setOf_eq]
+    constructor
+    · rintro ⟨c, hc, hsc⟩
+      refine ⟨Encodable.encode (⟨c, hc⟩ : C), ?_⟩
+      rw [Encodable.encodek]
+      exact hsc
+    · rintro ⟨n, hn⟩
+      generalize hd : Encodable.decode (α := C) n = y at hn
+      cases y with
+      | none => exact absurd hn (Set.notMem_empty s)
+      | some c => exact ⟨c.val, c.property, hn⟩
+  -- Collapse each `ofFree (principal c.val)` to `∇_{A c} ⊓ Δ_{B c}`.
+  have hprin : ∀ c : C, ∃ A B : α,
+      ofFree (DownSetSigma.principal c.val) = nabla A ⊓ delta B :=
+    fun c => ofFree_ofFinset_eq_nabla_inf_delta (OrderDual.ofDual c.val)
+  choose A B hAB using hprin
+  -- Build the ℕ-indexed sequence using `match` (mirrors σiSup's structure).
+  refine ⟨fun n =>
+      match Encodable.decode (α := C) n with
+      | none => (⊥, ⊥)
+      | some c => (A c, B c), ?_⟩
+  rw [hx]
+  unfold SigmaCompleteLattice.σiSup
+  rw [SigmaFrameHom.map_σSup]
+  congr 1
+  ext n
+  cases h : Encodable.decode (α := C) n with
+  | none =>
+      simp only [h]
+      show (ofFree : FreeσFrame (Gen α) →σ CongruenceFrame α) ⊥ =
+        nabla (⊥ : α) ⊓ delta (⊥ : α)
+      rw [SigmaFrameHom.map_bot, nabla_bot, bot_inf_eq]
+  | some c =>
+      simp only [h]
+      exact hAB c
 
 end CongruenceFrame

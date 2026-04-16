@@ -361,4 +361,104 @@ theorem idealToCong_congToIdeal (Y : SigmaSublocale α) :
     idealToCong (congToIdeal Y) = Y :=
   le_antisymm (idealToCong_congToIdeal_le Y) (le_idealToCong_congToIdeal Y)
 
+/-! ### Missing half: `congToIdeal ∘ idealToCong = id`
+
+For the other direction of Madden's bijection, we show that every σ-ideal
+`J` of `𝔠L` equals `congToIdeal (idealToCong J)`. The `≤` direction
+(`congToIdeal ≤ J`) is an immediate consequence of the "meet trick" analysis
+used in `le_idealToCong_congToIdeal` above. The `≥` direction is the harder
+half: every element of `J` must be expressible inside the σ-ideal generated
+by `{Δ_a ⊓ ∇_b | Y.rel a b}`.
+
+Strategy:
+
+1. **k=1 lemma**: if `∇_a ⊓ Δ_b ∈ J`, then `∇_a ⊓ Δ_b ∈ congToIdeal (idealToCong J)`.
+   Witness `k := ∇_a ⊓ Δ_b` establishes `(b, a ⊔ b) ∈ rel_Y`, whence the
+   generator `Δ_b ⊓ ∇_{a ⊔ b} ≥ ∇_a ⊓ Δ_b` contains it.
+
+2. **Normal form**: every `j ∈ 𝔠L` is a `σSup` of elements of the form
+   `∇_{a_n} ⊓ Δ_{b_n}`. Using `nabla_inf` (∇ is ⊓-hom) and `delta_sup`
+   (Δ takes ⊔ to ⊓), any finite meet of generators collapses to this form.
+
+3. Combine: any `j ∈ J` decomposes by normal form; each summand is `≤ j ∈ J`
+   hence in `J` (σ-ideal down-closed); apply k=1 to each summand; σSup gives `j`.
+-/
+
+/-- **k=1 lemma.** If `∇_a ⊓ Δ_b ∈ J`, then `∇_a ⊓ Δ_b ∈ congToIdeal (idealToCong J)`. -/
+theorem nabla_inf_delta_mem_congToIdeal_idealToCong
+    {J : SigmaIdeal (CongruenceFrame α)} {a b : α}
+    (hmem : nabla a ⊓ delta b ∈ J) :
+    nabla a ⊓ delta b ∈ congToIdeal (idealToCong J) := by
+  -- Set Y := idealToCong J.
+  -- Show (b, a ⊔ b) ∈ rel_Y using witness k := ∇_a ⊓ Δ_b.
+  have hrel : (idealToCong J).rel b (a ⊔ b) := by
+    refine ⟨nabla a ⊓ delta b, hmem, ?_⟩
+    -- ∇_b ⊔ (∇_a ⊓ Δ_b) = ∇_{a ⊔ b} = ∇_{a ⊔ b} ⊔ (∇_a ⊓ Δ_b)
+    have hLHS : nabla b ⊔ (nabla a ⊓ delta b) = nabla (a ⊔ b) := by
+      rw [sup_inf_left, nabla_sup_delta, inf_top_eq, sup_comm, nabla_sup]
+    have hRHS : nabla (a ⊔ b) ⊔ (nabla a ⊓ delta b) = nabla (a ⊔ b) := by
+      refine sup_eq_left.mpr ?_
+      exact inf_le_left.trans (by rw [nabla_sup]; exact le_sup_left)
+    rw [hLHS, hRHS]
+  -- Generator Δ_b ⊓ ∇_{a ⊔ b} is in congToIdeal (idealToCong J).
+  have hgen : delta b ⊓ nabla (a ⊔ b) ∈ congToIdeal (idealToCong J) :=
+    SigmaIdeal.subset_generated _ ⟨b, a ⊔ b, hrel, rfl⟩
+  -- ∇_a ⊓ Δ_b ≤ Δ_b ⊓ ∇_{a ⊔ b} via: ≤ Δ_b (inf_le_right), ≤ ∇_a ≤ ∇_{a ⊔ b} (inf_le_left).
+  refine (congToIdeal (idealToCong J)).down_closed' ?_ hgen
+  refine le_inf inf_le_right ?_
+  exact inf_le_left.trans (by rw [nabla_sup]; exact le_sup_left)
+
+/-- **`≥` direction of Madden's missing half.** Every σ-ideal `J` of `𝔠L` is
+contained in `congToIdeal (idealToCong J)`. Proof via normal form + k=1 lemma. -/
+theorem le_congToIdeal_idealToCong (J : SigmaIdeal (CongruenceFrame α)) :
+    J ≤ congToIdeal (idealToCong J) := by
+  intro j hj
+  -- Apply normal form: j = σSup of ∇_{a_n} ⊓ Δ_{b_n}.
+  obtain ⟨f, hf⟩ := exists_normalForm j
+  rw [hf]
+  refine (congToIdeal (idealToCong J)).σSup_mem' (fun n => ?_)
+  -- Each summand ≤ j = σSup ∈ J, so ∈ J by down-closure.
+  have hsum_le : nabla (f n).1 ⊓ delta (f n).2 ≤ j := by
+    rw [hf]
+    exact SigmaCompleteLattice.le_σSup
+      (fun n => nabla (f n).1 ⊓ delta (f n).2) n
+  have hsum_mem : nabla (f n).1 ⊓ delta (f n).2 ∈ J :=
+    J.down_closed' hsum_le hj
+  -- By k=1 lemma, each summand is in congToIdeal (idealToCong J).
+  exact nabla_inf_delta_mem_congToIdeal_idealToCong hsum_mem
+
+/-- **`≤` direction of Madden's missing half.** `congToIdeal (idealToCong J) ≤ J`
+via the meet-trick: each generator `Δ_a ⊓ ∇_b` with `(a, b) ∈ rel(idealToCong J)`
+is `≤ k ∈ J`, hence in `J` by down-closure. -/
+theorem congToIdeal_idealToCong_le (J : SigmaIdeal (CongruenceFrame α)) :
+    congToIdeal (idealToCong J) ≤ J := by
+  refine SigmaIdeal.generated_le ?_
+  rintro _ ⟨a, b, ⟨k, hkJ, hkeq⟩, rfl⟩
+  -- hkeq : ∇_a ⊔ k = ∇_b ⊔ k. Meet with Δ_a: ∇_b ⊓ Δ_a ≤ k.
+  have heq : (nabla a ⊔ k) ⊓ delta a = (nabla b ⊔ k) ⊓ delta a := by rw [hkeq]
+  rw [inf_sup_right, inf_sup_right, nabla_inf_delta, bot_sup_eq] at heq
+  -- heq : k ⊓ delta a = (nabla b ⊓ delta a) ⊔ (k ⊓ delta a)
+  have hle : nabla b ⊓ delta a ≤ k := by
+    have : nabla b ⊓ delta a ≤ k ⊓ delta a := by rw [heq]; exact le_sup_left
+    exact this.trans inf_le_left
+  -- delta a ⊓ nabla b = nabla b ⊓ delta a ≤ k, and k ∈ J, so by down-closure ∈ J.
+  have hcomm : delta a ⊓ nabla b = nabla b ⊓ delta a := inf_comm _ _
+  exact J.down_closed' (hcomm ▸ hle) hkJ
+
+/-- **Madden Prop 5.1 (other half):** `congToIdeal ∘ idealToCong = id` on
+`SigmaIdeal (CongruenceFrame α)`. -/
+theorem congToIdeal_idealToCong (J : SigmaIdeal (CongruenceFrame α)) :
+    congToIdeal (idealToCong J) = J :=
+  le_antisymm (congToIdeal_idealToCong_le J) (le_congToIdeal_idealToCong J)
+
+/-- **Madden Prop 5.1 (full bijection).** `idealToCong` and `congToIdeal` are
+mutually inverse, establishing `SigmaIdeal (CongruenceFrame α) ≃ SigmaSublocale α`
+as sets. -/
+noncomputable def maddenEquiv :
+    SigmaIdeal (CongruenceFrame α) ≃ SigmaSublocale α where
+  toFun := idealToCong
+  invFun := congToIdeal
+  left_inv := congToIdeal_idealToCong
+  right_inv := idealToCong_congToIdeal
+
 end CongruenceFrame
