@@ -531,8 +531,24 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     commutation `congruenceMap_comp_nablaHom`. Remaining: surjective case
     of Cor 2.58 (`ker (Cf) = ∇̃_{ker f}` when `f` surjective; requires
     showing kernels of surjective maps are generalized-closed).
-  - **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
-    `P : SigmaIdeal α`). Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15).
+  - 🚧 **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
+    `P : SigmaIdeal α`) — landed in `LocaleLean/Congruence/Lemma49.lean`.
+    Infrastructure: `IsManuellPrime` (prime of congruence frame in our
+    dual-order), `congToIdeal_top`, `idealToCong_top`, `congToIdeal_sup`
+    (antitone iso takes joins to meets), `isPrime_iff_isManuellPrime_idealToCong`
+    (primality transports along Madden iso), `isManuellPrime_iff_isPrime_congToIdeal`;
+    `clearHom : 𝔠L →σ Prop` (σ-frame hom from a prime σ-ideal, via the
+    CongruenceFrame universal property applied at Prop),
+    `kernel_clearHom_comp_nablaHom` (kernel equals `clearCongr P`),
+    `mem_generalizedClosedStar_kernel_iff` (for any σ-frame hom,
+    `j ∈ gCS(ker ϕ) ↔ ϕ j = ⊥`), and
+    `generalizedClosedStar_kernel_isPrime_of_prop` (primeness of the kernel
+    ideal for Prop-valued σ-frame homs, via `⊓ = ⊥` on Prop forcing one side
+    to be ⊥). **Backward direction landed** as `isManuellPrime_clearCongr`.
+    ⏳ Forward direction needs the general "prime element ↔ frame hom to
+    Prop" correspondence (for the frame `(SigmaSublocale α)ᵒᵈ`). Left for a
+    follow-up. Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15) once forward
+    direction lands.
 - 🚧 §2.8 Congruence tower — Lemma 2.47 (`nabla_epi`) + Lemma 2.49
   (`nabla_injective`) + ✅ **Lemma 2.59**
   (`nablaHom_bijective_iff_complementedLattice`). Remaining: tower stabilization

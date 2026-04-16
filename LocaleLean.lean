@@ -21,6 +21,7 @@ import LocaleLean.Congruence.Spatial
 import LocaleLean.Congruence.Madden
 import LocaleLean.Congruence.Closure
 import LocaleLean.Congruence.Lemma257
+import LocaleLean.Congruence.Lemma49
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
