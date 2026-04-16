@@ -528,9 +528,15 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     (`genClosure_kernel_congruenceMap`) landed in
     `LocaleLean/Congruence/Lemma257.lean`. Also adds the congruence
     functor on morphisms `congruenceMap : (α →σ β) → (𝔠L →σ 𝔠M)` and
-    commutation `congruenceMap_comp_nablaHom`. Remaining: surjective case
-    of Cor 2.58 (`ker (Cf) = ∇̃_{ker f}` when `f` surjective; requires
-    showing kernels of surjective maps are generalized-closed).
+    commutation `congruenceMap_comp_nablaHom`.
+    ⏳ Remaining: surjective case of Cor 2.58 (`ker (Cf) = ∇̃_{ker f}`
+    when `f` surjective). Manuell's proof route: specialize to quotient
+    maps `f : L ↠ L/C`, then use Prop 2.56 (C(L/C) ≅ CL/∇̃_C); the kernel
+    of the composed `CL → C(L/C) ≅ CL/∇̃_C` is then `∇̃_C` by construction.
+    Needs: (a) `DecidableEq` on σ-frame quotients (or pick a specific
+    quotient presentation with decidable equality), (b) lifting
+    `comapOrderIso` to the `CongruenceFrame` level, (c) identifying the
+    kernel of a quotient map in SigmaSublocale (CongruenceFrame α).
   - 🚧 **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
     `P : SigmaIdeal α`) — landed in `LocaleLean/Congruence/Lemma49.lean`.
     Infrastructure: `IsManuellPrime` (prime of congruence frame in our
@@ -546,8 +552,18 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     ideal for Prop-valued σ-frame homs, via `⊓ = ⊥` on Prop forcing one side
     to be ⊥). **Backward direction landed** as `isManuellPrime_clearCongr`.
     ⏳ Forward direction needs the general "prime element ↔ frame hom to
-    Prop" correspondence (for the frame `(SigmaSublocale α)ᵒᵈ`). Left for a
-    follow-up. Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15) once forward
+    Prop" correspondence (for the frame `(SigmaSublocale α)ᵒᵈ`). Attempted
+    via direct construction `f_C(a) := ¬(C ≤ closedSub a) : α →σ Prop` —
+    this DOES give a σ-frame hom (using Manuell-primeness for `map_inf'`).
+    Its kernel is the σ-ideal `P_C := {a | C ≤ closedSub a}`. Blocker:
+    proving `C = clearCongr P_C`. Reduces (via Lemma 4.10) to
+    `C.rel x y ↔ ((⊥, x) ∈ C ↔ (⊥, y) ∈ C)`. Forward direction holds
+    (transitivity of C). Reverse is not provable from Manuell-primeness
+    alone via direct manipulation — it corresponds to "C's quotient is
+    Boolean 2-element", i.e., C has exactly two equivalence classes.
+    Requires a separate Boolean-quotient argument or the general
+    "prime element ↔ frame-hom-to-2" fact. Left for a follow-up.
+    Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15) once forward
     direction lands.
 - 🚧 §2.8 Congruence tower — Lemma 2.47 (`nabla_epi`) + Lemma 2.49
   (`nabla_injective`) + ✅ **Lemma 2.59**
