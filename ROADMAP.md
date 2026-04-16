@@ -594,7 +594,19 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
     forward direction needs spatial-of-σ-frame-quotient (not automatic),
     converse needs an "every σ-ideal is sInf of primes" Krull-style extension
     of `IsSpatialσFrame.iff_forall_prime_iff` to non-principal ideals.
-  - **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`) — needs §1.4 in earnest.
+  - 🚧 **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`). σ-frame-side spatial reflection
+    σ landed in `LocaleLean/Congruence/SpatialReflection.lean`:
+    `spatialReflection C := sSup (clearCongrPrimesBelow C)` with
+    `spatialReflection_le`, `spatialReflection_mono`,
+    `spatialReflection_idempotent`,
+    `isSpatialσFrame_spatialReflection_quotient`,
+    `le_spatialReflection_of_isSpatial` (universal property),
+    `spatialReflection_eq_iSup_spatial`,
+    `isSpatialσFrame_quotient_iff_spatialReflection_eq`.
+    Remaining: identify `ΩΣ(C.Quotient) ≅ (spatialReflection C).Quotient`
+    by linking Manuell's Σ functor to the universal property — needs
+    `KSpace.Opens (Sigma.toKSpace F)` to be characterized as the spatial
+    reflection of `F` (general σ-frame fact, follow-up).
 - 🚧 §4.2 σ-Lindelöfication (Thm 4.21). Done: Lemma 4.17 forward direction
   (`SigmaFrame/Lindelofification.lean`), `Sublocale.toSigmaSublocale` bridge
   to Mathlib's `Sublocale α` (`SublocaleBridge.lean`).

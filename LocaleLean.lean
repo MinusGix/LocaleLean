@@ -22,6 +22,9 @@ import LocaleLean.Congruence.Madden
 import LocaleLean.Congruence.Closure
 import LocaleLean.Congruence.Lemma257
 import LocaleLean.Congruence.Lemma49
+import LocaleLean.Congruence.SpatialSublocale
+import LocaleLean.Congruence.SpatialAll
+import LocaleLean.Congruence.SpatialReflection
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
