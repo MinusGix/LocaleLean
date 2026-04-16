@@ -183,3 +183,78 @@ theorem valHom_injective : Function.Injective (valHom (α := α)) :=
   Subtype.val_injective
 
 end Coz
+
+/-! ### Complete regularity of Coz
+
+In a completely regular σ-frame, every element is cozero (the definitions of
+`IsCompletelyRegularσFrame` and `IsCozero` are identical). Hence `Coz α ≃ α`
+and the completely regular instance transfers trivially.
+
+For the harder frame-level result — Coz of a completely regular *frame* (with
+arbitrary, not necessarily countable, joins in the regularity axiom) is itself
+a completely regular σ-frame — one needs a frame-level `IsCompletelyRegularFrame`
+class plus a "cozero interpolation" lemma (`x ≺≺ y → IsCozero x`). This is
+deferred. -/
+
+section CozRegularity
+
+variable [SigmaFrame α]
+
+/-- In a completely regular σ-frame, every element is cozero. -/
+theorem isCozero_of_completelyRegular [IsCompletelyRegularσFrame α] (a : α) :
+    IsCozero a :=
+  IsCompletelyRegularσFrame.exists_completely_below a
+
+/-- In a completely regular σ-frame, Coz α is the whole type. -/
+theorem coz_eq_univ [IsCompletelyRegularσFrame α] : Coz α = Set.univ :=
+  Set.eq_univ_of_forall (isCozero_of_completelyRegular)
+
+/-- `RatherBelow` in `↥(Coz α)` agrees with `RatherBelow` in `α`: the
+ambient separator is cozero when every element is. -/
+theorem Coz.ratherBelow_iff [IsCompletelyRegularσFrame α]
+    (a b : ↥(Coz α)) :
+    RatherBelow a b ↔ RatherBelow a.1 b.1 := by
+  constructor
+  · rintro ⟨z, hz1, hz2⟩
+    exact ⟨z.1, congr_arg Subtype.val hz1, congr_arg Subtype.val hz2⟩
+  · rintro ⟨z, hz1, hz2⟩
+    refine ⟨⟨z, isCozero_of_completelyRegular z⟩, ?_, ?_⟩
+    · exact Subtype.ext hz1
+    · exact Subtype.ext hz2
+
+/-- `CompletelyBelow` in `↥(Coz α)` agrees with `CompletelyBelow` in `α`
+when the ambient σ-frame is completely regular. -/
+theorem Coz.completelyBelow_iff [IsCompletelyRegularσFrame α]
+    (a b : ↥(Coz α)) :
+    CompletelyBelow a b ↔ CompletelyBelow a.1 b.1 := by
+  constructor
+  · rintro ⟨R, hab, hsub, hint⟩
+    refine ⟨fun x y => ∃ (a' : ↥(Coz α)) (b' : ↥(Coz α)),
+        R a' b' ∧ x = a'.1 ∧ y = b'.1,
+      ⟨a, b, hab, rfl, rfl⟩, ?_, ?_⟩
+    · rintro x y ⟨a', b', hR, rfl, rfl⟩
+      exact (Coz.ratherBelow_iff a' b').mp (hsub a' b' hR)
+    · rintro x y ⟨a', b', hR, rfl, rfl⟩
+      obtain ⟨z, h1, h2⟩ := hint a' b' hR
+      exact ⟨z.1, ⟨a', z, h1, rfl, rfl⟩, ⟨z, b', h2, rfl, rfl⟩⟩
+  · rintro ⟨R, hab, hsub, hint⟩
+    refine ⟨fun a' b' => R a'.1 b'.1, hab, ?_, ?_⟩
+    · intro a' b' hR
+      exact (Coz.ratherBelow_iff a' b').mpr (hsub a'.1 b'.1 hR)
+    · intro a' b' hR
+      obtain ⟨z, h1, h2⟩ := hint a'.1 b'.1 hR
+      exact ⟨⟨z, isCozero_of_completelyRegular z⟩, h1, h2⟩
+
+/-- `Coz α` is completely regular when `α` is a completely regular σ-frame. -/
+noncomputable instance Coz.instIsCompletelyRegularσFrame
+    [IsCompletelyRegularσFrame α] :
+    IsCompletelyRegularσFrame ↥(Coz α) where
+  exists_completely_below a := by
+    obtain ⟨f, hf, hsup⟩ := isCozero_of_completelyRegular a.1
+    refine ⟨fun n => ⟨f n, isCozero_of_completelyRegular (f n)⟩, ?_, ?_⟩
+    · intro n
+      exact (Coz.completelyBelow_iff _ a).mpr (hf n)
+    · apply Subtype.ext
+      simp [hsup]
+
+end CozRegularity
