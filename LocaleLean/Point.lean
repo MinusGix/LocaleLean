@@ -41,6 +41,19 @@ theorem σSup_prop_iff (s : ℕ → Prop) :
   show (⨆ n, s n) ↔ ∃ n, s n
   exact (iSup_Prop_eq).to_iff
 
+theorem σiSup_prop_iff {ι : Type*} [Encodable ι] (s : ι → Prop) :
+    SigmaCompleteLattice.σiSup s ↔ ∃ i, s i := by
+  unfold SigmaCompleteLattice.σiSup
+  rw [σSup_prop_iff]
+  constructor
+  · rintro ⟨n, hn⟩
+    cases h : Encodable.decode (α := ι) n with
+    | none => rw [h] at hn; exact hn.elim
+    | some i => rw [h] at hn; exact ⟨i, hn⟩
+  · rintro ⟨i, hi⟩
+    refine ⟨Encodable.encode i, ?_⟩
+    rw [Encodable.encodek]; exact hi
+
 /-! ### Kernel of a point as a prime σ-ideal -/
 
 /-- The kernel σ-ideal of a point `f : Point α`: all `a` with `f a = ⊥`. -/

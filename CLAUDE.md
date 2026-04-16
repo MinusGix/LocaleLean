@@ -44,6 +44,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/SigmaFrame/PresentedRel.lean` — `PresentedRel G R` for `R : FreeσFrame G → FreeσFrame G → Prop`; generalisation of `Presented` to σ-frame-expression relations
 - `LocaleLean/Reals.lean` — 𝔏(ℝ), Banaschewski–Mulvey pointfree frame of reals
 - `LocaleLean/Reals/ToOpens.lean` — canonical `Reals →σ TopologicalSpace.Opens ℝ` spatialization map
+- `LocaleLean/Reals/Point.lean` — `pointOfReal : ℝ → Point Reals` (real numbers ↪ points of 𝔏(ℝ))
 
 ## Key Design Decisions
 

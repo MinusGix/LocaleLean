@@ -369,6 +369,14 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
   that 𝔏(ℝ) models the same open-set data as classical ℝ topology (the map is
   the spatial comparison, not an isomorphism). Added `SigmaFrameHom.map_σiSup`
   as a general helper.
+- **`LocaleLean/Reals/Point.lean`** (2026-04-16) — `pointOfReal : ℝ → Point Reals`
+  sending each real `x` to the σ-frame hom `Reals →σ Prop` whose value on
+  `gen p q` is the proposition `↑p < x ∧ x < ↑q`. Verifies R1–R4 on `Prop` (R1/R2
+  elementary, R3 via density, R4 via rational covering). Proves `pointOfReal`
+  is injective (separation by any rational between two distinct reals). Added
+  `Point.σiSup_prop_iff : σiSup s ↔ ∃ i, s i` as a helper next to the existing
+  `σSup_prop_iff`. The other direction (`Point Reals → ℝ`) needs completeness
+  and isn't done; this "easy direction" is what's immediately usable.
 
 **TODO:**
 
