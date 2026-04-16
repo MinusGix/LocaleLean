@@ -427,12 +427,21 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     sober (`Sigma.toKSpace_isSober`).
   - Currently `IsSpatialσFrame` is defined via Prop 4.5 to dodge needing
     `ΣL`; Thm 4.15 (`ΩΣ(L/C) ≅ L/σ(C)`) requires the full adjunction.
-- 🚧 §1.5 **Frames of σ-ideals `ℌ_κ L`**. We have `SigmaIdeal α` as
-  a `CompleteLattice`; missing the `SigmaFrame` instance, the principal
-  embedding `α →σ ℌ_κ α`, and the universal-property characterization as
-  the free σ-frame on the underlying meet-semilattice (= quotient of
-  `DownSetSigma` by directed-join saturation). Essentially every Manuell
-  statement uses this.
+- 🚧 §1.5 **Frames of σ-ideals `ℌ_κ L`** — `LocaleLean/SigmaIdealFrame.lean`:
+  ✅ `Order.Frame (SigmaIdeal α)` via the σ-distributive law lifted from `α`
+  (`inf_mem_generated_image` + `inf_sSup_le_iSup_inf`); ✅ `SigmaFrame` instance
+  derived; ✅ `principalHom : α →σ SigmaIdeal α`; ✅ `generated S` with
+  universal property (`generated_le`); ✅ `isLindelof_sigmaIdealFrame`
+  (Cor 2.53 for `ℌ_κ L`, via `InGen.exists_countable`); ✅ **Universal
+  property as free frame on `L`-as-σ-frame** — `liftFrame`, `liftFrameHom`,
+  `liftFrameHom_unique`: for any σ-frame hom `φ : L →σ M` with `M` a frame,
+  a unique frame hom `SigmaIdeal L → M` extends `φ` along `principalHom`,
+  sending `I` to `sSup (φ '' I.carrier)`; ✅ **Quotient characterization** —
+  `DownSetSigma.toSigmaIdealHom : DownSetSigma α →σ SigmaIdeal α` with
+  `toSigmaIdealHom_principal`, `toSigmaIdealHom_eq_generated_of_countGen`
+  (explicit formula), `toSigmaIdealHom_surjective_onto_generated`, and
+  `toSigmaIdealHom_eq_iff` (kernel characterization).
+  ⏳ Remaining: Lindelöf-style characterizations in `ℌ_κ L` (needed by §4.2).
 - 🚧 §1.6 Compact / κ-Lindelöf frames — `LocaleLean/SigmaFrame/Lindelof.lean`:
   ✅ `IsCompactElem`, `IsLindelofElem`, `IsCompact`, `IsLindelof`,
   `IsNoetherian`; complemented-element inheritance; frame-level + element-level

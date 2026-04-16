@@ -272,16 +272,16 @@ open SigmaCompleteLattice
 
 /-- σ-join of `φ` over a countable subset `C ⊆ S`, indexed by the subtype `↑C`
 through `Set.Countable.toEncodable`. -/
-private noncomputable def joinOver (φ : S → M) (C : Set S) (hC : C.Countable) : M :=
+noncomputable def joinOver (φ : S → M) (C : Set S) (hC : C.Countable) : M :=
   letI : Encodable C := hC.toEncodable
   σiSup (fun (c : C) => φ c.val)
 
-private theorem le_joinOver (φ : S → M) {C : Set S} (hC : C.Countable) {c : S}
+theorem le_joinOver (φ : S → M) {C : Set S} (hC : C.Countable) {c : S}
     (hc : c ∈ C) : φ c ≤ joinOver φ C hC := by
   letI : Encodable C := hC.toEncodable
   exact le_σiSup (fun (c' : C) => φ c'.val) ⟨c, hc⟩
 
-private theorem joinOver_le (φ : S → M) {C : Set S} (hC : C.Countable) (x : M)
+theorem joinOver_le (φ : S → M) {C : Set S} (hC : C.Countable) (x : M)
     (h : ∀ c ∈ C, φ c ≤ x) : joinOver φ C hC ≤ x := by
   letI : Encodable C := hC.toEncodable
   exact σiSup_le _ x (fun c => h c.val c.property)

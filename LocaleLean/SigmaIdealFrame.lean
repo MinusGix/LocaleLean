@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Congruence.GeneralizedClosed
+import LocaleLean.SigmaFrame.DownSetSigma
 import LocaleLean.SigmaFrame.Lindelof
 import LocaleLean.SigmaFrameHom
 
@@ -21,6 +22,15 @@ add:
 * `SigmaFrame (SigmaIdeal α)` — derived via `Order.Frame.toSigmaFrame`.
 * `principalHom : α →σ SigmaIdeal α` — the principal-ideal embedding as a
   σ-frame homomorphism.
+* `liftFrame`, `liftFrameHom`, `liftFrameHom_unique` — the universal property:
+  for any σ-frame hom `φ : α →σ M` into a frame `M`, a unique **frame hom**
+  `SigmaIdeal α →c M` extends `φ` along `principalHom`. This exhibits
+  `SigmaIdeal α = ℌ_κ α` as the **free frame on `α`-as-σ-frame**.
+* `DownSetSigma.toSigmaIdealHom : DownSetSigma α →σ SigmaIdeal α` — the
+  canonical σ-frame hom sending a countably-generated lower set to the
+  σ-ideal it generates. This is the "quotient map" exhibiting `SigmaIdeal α`
+  as the directed-join saturation of the free σ-frame `DownSetSigma α` on
+  `α`-as-meet-semilattice.
 
 This is the foundational step that lets us state and prove Manuell's results
 about the Galois adjunction `ℌ_κ L ⇄ 𝔠L` and the Heyting structure on `ℌ_κ L`.
@@ -280,4 +290,207 @@ theorem isLindelof_sigmaIdealFrame : Frame.IsLindelof (SigmaIdeal α) := by
     rw [mem_sSup]
     exact InGen.down (le_top : a ≤ ⊤) htop'
 
+/-! ### Universal property: `SigmaIdeal α` is the free frame on `α`-as-σ-frame
+
+For any σ-frame homomorphism `φ : α →σ M` into a frame `M`, there is a unique
+frame homomorphism `SigmaIdeal α → M` extending `φ` along `principalHom`. The
+construction sends `I : SigmaIdeal α` to `sSup (φ '' I.carrier)`. -/
+
+section UniversalProperty
+
+variable {M : Type*} [Order.Frame M]
+
+/-- Every σ-ideal is the supremum of its principal sub-ideals. -/
+theorem eq_sSup_principal_image (I : SigmaIdeal α) :
+    I = sSup (principal '' (I : Set α)) := by
+  apply le_antisymm
+  · intro x hx
+    have h₁ : principal x ∈ principal '' (I : Set α) := ⟨x, hx, rfl⟩
+    exact (le_sSup h₁ : principal x ≤ _) (self_mem_principal x)
+  · refine sSup_le ?_
+    rintro _ ⟨a, ha, rfl⟩
+    exact principal_le_iff.mpr ha
+
+/-- The underlying function of the frame-theoretic lift: `I ↦ sSup (φ '' I)`. -/
+noncomputable def liftFrame (φ : α →σ M) (I : SigmaIdeal α) : M :=
+  sSup (φ '' (I : Set α))
+
+@[simp] theorem liftFrame_principal (φ : α →σ M) (a : α) :
+    liftFrame φ (principal a) = φ a := by
+  apply le_antisymm
+  · refine sSup_le ?_
+    rintro _ ⟨x, hx, rfl⟩
+    exact SigmaFrameHomClass.monotone φ (mem_principal.mp hx)
+  · exact le_sSup ⟨a, self_mem_principal a, rfl⟩
+
+theorem liftFrame_mono (φ : α →σ M) : Monotone (liftFrame φ) :=
+  fun _ _ hIJ => sSup_le_sSup (Set.image_mono hIJ)
+
+@[simp] theorem liftFrame_top (φ : α →σ M) : liftFrame φ ⊤ = ⊤ := by
+  rw [show (⊤ : SigmaIdeal α) = principal ⊤ from principal_top.symm,
+      liftFrame_principal]
+  exact SigmaFrameHom.map_top φ
+
+@[simp] theorem liftFrame_bot (φ : α →σ M) : liftFrame φ ⊥ = ⊥ := by
+  rw [show (⊥ : SigmaIdeal α) = principal ⊥ from principal_bot.symm,
+      liftFrame_principal]
+  exact SigmaFrameHom.map_bot φ
+
+theorem liftFrame_sSup (φ : α →σ M) (S : Set (SigmaIdeal α)) :
+    liftFrame φ (sSup S) = sSup (liftFrame φ '' S) := by
+  apply le_antisymm
+  · refine sSup_le ?_
+    rintro _ ⟨a, ha, rfl⟩
+    rw [SetLike.mem_coe, mem_sSup] at ha
+    induction ha with
+    | @base x hxU =>
+        obtain ⟨I, hIS, hxI⟩ := Set.mem_iUnion₂.mp hxU
+        calc φ x
+            ≤ sSup (φ '' (I : Set α)) := le_sSup ⟨x, hxI, rfl⟩
+          _ ≤ sSup (liftFrame φ '' S) := le_sSup ⟨I, hIS, rfl⟩
+    | bot => rw [SigmaFrameHom.map_bot]; exact bot_le
+    | @down x y hxy _ ih => exact (SigmaFrameHomClass.monotone φ hxy).trans ih
+    | σSup f _ ih =>
+        rw [SigmaFrameHom.map_σSup]
+        exact SigmaCompleteLattice.σSup_le _ _ ih
+  · refine sSup_le ?_
+    rintro _ ⟨I, hIS, rfl⟩
+    refine sSup_le ?_
+    rintro _ ⟨a, haI, rfl⟩
+    exact le_sSup ⟨a, (le_sSup hIS : I ≤ sSup S) haI, rfl⟩
+
+theorem liftFrame_inf (φ : α →σ M) (I J : SigmaIdeal α) :
+    liftFrame φ (I ⊓ J) = liftFrame φ I ⊓ liftFrame φ J := by
+  apply le_antisymm
+  · refine sSup_le ?_
+    rintro _ ⟨a, ha, rfl⟩
+    rw [SetLike.mem_coe, mem_inf] at ha
+    exact le_inf (le_sSup ⟨a, ha.1, rfl⟩) (le_sSup ⟨a, ha.2, rfl⟩)
+  · -- Frame distributivity in `M`.
+    change sSup (φ '' (I : Set α)) ⊓ sSup (φ '' (J : Set α)) ≤ liftFrame φ (I ⊓ J)
+    rw [sSup_inf_sSup]
+    refine iSup₂_le ?_
+    rintro ⟨a, b⟩ hab
+    obtain ⟨ha, hb⟩ := Set.mem_prod.mp hab
+    obtain ⟨x, hxI, rfl⟩ := ha
+    obtain ⟨y, hyJ, rfl⟩ := hb
+    rw [← SigmaFrameHom.map_inf]
+    refine le_sSup ⟨x ⊓ y, ?_, rfl⟩
+    rw [SetLike.mem_coe, mem_inf]
+    exact ⟨I.down_closed' inf_le_left hxI, J.down_closed' inf_le_right hyJ⟩
+
+/-- The frame homomorphism `SigmaIdeal α → M` induced by a σ-frame hom `φ : α →σ M`. -/
+noncomputable def liftFrameHom (φ : α →σ M) : FrameHom (SigmaIdeal α) M where
+  toFun := liftFrame φ
+  map_inf' := liftFrame_inf φ
+  map_top' := liftFrame_top φ
+  map_sSup' := liftFrame_sSup φ
+
+@[simp] theorem liftFrameHom_apply (φ : α →σ M) (I : SigmaIdeal α) :
+    liftFrameHom φ I = liftFrame φ I := rfl
+
+@[simp] theorem liftFrameHom_principal (φ : α →σ M) (a : α) :
+    liftFrameHom φ (principal a) = φ a := liftFrame_principal φ a
+
+@[simp] theorem liftFrameHom_comp_principalHom (φ : α →σ M) (a : α) :
+    liftFrameHom φ (principalHom a) = φ a := liftFrame_principal φ a
+
+/-- **Uniqueness.** Any frame hom `g : SigmaIdeal α → M` agreeing with `φ` on
+principal ideals equals `liftFrameHom φ`. -/
+theorem liftFrameHom_unique (φ : α →σ M) (g : FrameHom (SigmaIdeal α) M)
+    (h : ∀ a, g (principal a) = φ a) : g = liftFrameHom φ := by
+  ext I
+  calc (g : SigmaIdeal α → M) I
+      = g (sSup (principal '' (I : Set α))) := by
+          conv_lhs => rw [eq_sSup_principal_image I]
+    _ = sSup (g '' (principal '' (I : Set α))) := FrameHomClass.map_sSup g _
+    _ = sSup ((fun a => g (principal a)) '' (I : Set α)) := by
+          rw [Set.image_image]
+    _ = sSup (φ '' (I : Set α)) := by
+          have hfun : (fun a => g (principal a)) = (φ : α → M) := funext h
+          rw [hfun]
+    _ = liftFrameHom φ I := rfl
+
+end UniversalProperty
+
 end SigmaIdeal
+
+/-! ### Quotient map `DownSetSigma α →σ SigmaIdeal α`
+
+`DownSetSigma α` is the free σ-frame on `α`-viewed-as-meet-semilattice-with-⊤.
+`SigmaIdeal α = ℌ_κ α` is the free frame on `α`-viewed-as-σ-frame. The canonical
+σ-frame homomorphism `DownSetSigma α →σ SigmaIdeal α` sends a countably-generated
+lower set `I` to the σ-ideal it generates, factoring `α → SigmaIdeal α` through
+both universal constructions.
+
+Concretely the map is `DownSetSigma.liftHom principalHom.toInfTopHom`. -/
+
+namespace DownSetSigma
+
+variable {α : Type u} [SigmaFrame α]
+
+/-- The canonical σ-frame hom `DownSetSigma α →σ SigmaIdeal α` sending a
+countably-generated lower set to the σ-ideal it generates. -/
+noncomputable def toSigmaIdealHom : DownSetSigma α →σ SigmaIdeal α :=
+  liftHom SigmaIdeal.principalHom.toInfTopHom
+
+@[simp] theorem toSigmaIdealHom_principal (a : α) :
+    toSigmaIdealHom (principal a) = SigmaIdeal.principal a := by
+  unfold toSigmaIdealHom
+  rw [liftHom_principal]
+  rfl
+
+/-- Explicit formula: for any countable generator `C` of `I : DownSetSigma α`,
+`toSigmaIdealHom I` equals the σ-ideal generated by `C`. -/
+theorem toSigmaIdealHom_eq_generated_of_countGen
+    {I : DownSetSigma α} {C : Set α} (hC : C.Countable)
+    (heq : I.carrier = {s | ∃ c ∈ C, s ≤ c}) :
+    toSigmaIdealHom I = SigmaIdeal.generated C := by
+  apply le_antisymm
+  · -- `toSigmaIdealHom I = liftHom principalHom.toInfTopHom I`; rewrite to `joinOver`.
+    have hmono : Monotone
+        ((SigmaIdeal.principalHom.toInfTopHom : InfTopHom α (SigmaIdeal α)) :
+          α → SigmaIdeal α) :=
+      SigmaIdeal.principal_mono
+    change lift (SigmaIdeal.principalHom.toInfTopHom :
+        InfTopHom α (SigmaIdeal α)) I ≤ _
+    rw [lift_eq_joinOver _ hmono I hC heq]
+    exact joinOver_le _ _ _ (fun c hc =>
+      SigmaIdeal.principal_le_iff.mpr (SigmaIdeal.subset_generated C hc))
+  · -- Reverse inclusion: `generated C ≤ toSigmaIdealHom I` via the universal
+    -- property of `generated`.
+    refine SigmaIdeal.generated_le (fun c hc => ?_)
+    have hcI : c ∈ I.carrier := by rw [heq]; exact ⟨c, hc, le_refl _⟩
+    have : SigmaIdeal.principal c ≤ toSigmaIdealHom I := by
+      rw [← toSigmaIdealHom_principal c]
+      exact (SigmaFrameHomClass.monotone _) (principal_le hcI)
+    exact this (SigmaIdeal.self_mem_principal c)
+
+/-- Surjectivity image: every countably-generated σ-ideal `generated C` lies in
+the image of `toSigmaIdealHom`, witnessed by the countably-generated lower set
+`{s | ∃ c ∈ C, s ≤ c}`. -/
+theorem toSigmaIdealHom_surjective_onto_generated
+    {C : Set α} (hC : C.Countable) :
+    ∃ I : DownSetSigma α, toSigmaIdealHom I = SigmaIdeal.generated C := by
+  refine ⟨⟨{s | ∃ c ∈ C, s ≤ c}, ?_, C, hC, rfl⟩, ?_⟩
+  · rintro a b hab ⟨c, hc, hbc⟩
+    exact ⟨c, hc, hab.trans hbc⟩
+  · exact toSigmaIdealHom_eq_generated_of_countGen hC rfl
+
+/-- Kernel characterization: `toSigmaIdealHom I = toSigmaIdealHom J` iff `I`
+and `J` generate the same σ-ideal. -/
+theorem toSigmaIdealHom_eq_iff {I J : DownSetSigma α} :
+    toSigmaIdealHom I = toSigmaIdealHom J ↔
+      ∀ {C D : Set α}, C.Countable → D.Countable →
+        I.carrier = {s | ∃ c ∈ C, s ≤ c} → J.carrier = {s | ∃ d ∈ D, s ≤ d} →
+        SigmaIdeal.generated C = SigmaIdeal.generated D := by
+  obtain ⟨C, hC, hCeq⟩ := I.countGen
+  obtain ⟨D, hD, hDeq⟩ := J.countGen
+  have hI := toSigmaIdealHom_eq_generated_of_countGen hC hCeq
+  have hJ := toSigmaIdealHom_eq_generated_of_countGen hD hDeq
+  refine ⟨fun h _ _ _ _ hCeq' hDeq' => ?_, fun h => ?_⟩
+  · rw [← toSigmaIdealHom_eq_generated_of_countGen ‹_› hCeq',
+        ← toSigmaIdealHom_eq_generated_of_countGen ‹_› hDeq', h]
+  · rw [hI, hJ]; exact h hC hD hCeq hDeq
+
+end DownSetSigma
