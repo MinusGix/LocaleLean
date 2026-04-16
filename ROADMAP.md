@@ -582,8 +582,18 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
   Lemma 4.11 (algebraic + sublocale forms). Missing in their stated form:
   - ✅ **Lemma 4.9** (primes of `SigmaSublocale α` ↔ `∂_P`) — landed in
     `LocaleLean/Congruence/Lemma49.lean` as `isManuellPrime_iff_clearCongr`
-    (both directions). See A-rev5 above for details.
-  - **Cor 4.12, 4.13** — follow now that Lemma 4.9 is in place.
+    (both directions); also packaged as `manuellPrimeEquiv` (bijection
+    `{P // P.IsPrime} ≃ {C // IsManuellPrime C}`). See A-rev5 above for details.
+  - **Cor 4.12** — sublocale form `isSpatialσFrame_quotient_iff` in
+    `LocaleLean/Congruence/SpatialSublocale.lean` (uses `clearCongr_le_iff_isSaturated`).
+  - **Cor 4.13** — sublocale form `all_quotients_isSpatial_iff` in
+    `LocaleLean/Congruence/SpatialAll.lean`. Easy direction of `𝔠L`-form
+    (`IsSpatialσFrame 𝔠L → IsSpatialσFrame α`) landed as
+    `isSpatialσFrame_of_isSpatialσFrame_congruenceFrame`. Full `𝔠L`-form iff
+    `IsSpatialσFrame 𝔠L ↔ ∀ Y, IsSpatialσFrame Y.Quotient` is deferred:
+    forward direction needs spatial-of-σ-frame-quotient (not automatic),
+    converse needs an "every σ-ideal is sInf of primes" Krull-style extension
+    of `IsSpatialσFrame.iff_forall_prime_iff` to non-principal ideals.
   - **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`) — needs §1.4 in earnest.
 - 🚧 §4.2 σ-Lindelöfication (Thm 4.21). Done: Lemma 4.17 forward direction
   (`SigmaFrame/Lindelofification.lean`), `Sublocale.toSigmaSublocale` bridge

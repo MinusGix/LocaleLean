@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Congruence.SpatialSublocale
+import LocaleLean.Congruence.Lemma49
 
 /-!
 # Manuell Cor 4.13 — every σ-quotient spatial
@@ -64,3 +65,61 @@ theorem all_quotients_isSpatial.spatial_self
   refine SigmaSublocale.sSup_le ?_
   rintro Z ⟨P, hP, _, rfl⟩
   exact SigmaSublocale.le_sSup ⟨P, hP, rfl⟩
+
+/-! ### Manuell Cor 4.13 (`𝔠L` form) — partial direction
+
+Manuell's Cor 4.13 states "`𝔠L` is spatial iff every quotient of `L` is
+spatial." We deliver the easy direction `IsSpatialσFrame 𝔠L → IsSpatialσFrame α`
+(specialized to `Y = ⊤`); the corresponding "every quotient spatial" statement
+is in `all_quotients_isSpatial_iff` above.
+
+The forward direction `IsSpatialσFrame 𝔠L → ∀ Y, IsSpatialσFrame Y.Quotient`
+for general `Y` requires showing that spatial `𝔠L` implies spatial of the
+σ-frame quotient `𝔠L / congToIdeal Y`, which is not automatic from spatiality
+of the source. The converse `(∀ Y, IsSpatialσFrame Y.Quotient) → IsSpatialσFrame 𝔠L`
+needs an "every σ-ideal of `𝔠L` is `sInf` of primes" extension of
+`IsSpatialσFrame.iff_forall_prime_iff` to non-principal ideals (a Krull-type
+result for σ-frames). Both deferred. -/
+
+/-- **Manuell Cor 4.13 (easy direction).** If `𝔠L` is spatial as a σ-frame,
+then `α` is spatial as a σ-frame.
+
+Proof: take `a, b ∈ α` with the same prime-σ-ideal-of-α membership; want
+`a = b`. Apply spatial `𝔠L` to `(∇a, ∇b)`: each prime σ-ideal `J` of `𝔠L`
+arises (Lemma 4.9) as `congToIdeal (clearCongr Q)` for some prime σ-ideal `Q`
+of `α`, with `∇x ∈ J ↔ x ∈ Q` (via `congToIdeal_clearCongr_eq_generalizedClosedStar`
++ `mem_generalizedClosedStar_kernel_iff` + `clearHom_nabla`). The hypothesis
+gives the iff for each `Q`, hence `∇a = ∇b` and (by `nabla_injective`)
+`a = b`. -/
+theorem isSpatialσFrame_of_isSpatialσFrame_congruenceFrame [DecidableEq α]
+    (hcL : IsSpatialσFrame (CongruenceFrame α)) :
+    IsSpatialσFrame α := by
+  classical
+  rw [IsSpatialσFrame.iff_forall_prime_iff]
+  intro a b hprime
+  -- Spatial 𝔠L in iff_forall_prime_iff form.
+  rw [IsSpatialσFrame.iff_forall_prime_iff] at hcL
+  -- ∇ injective; suffice ∇a = ∇b.
+  apply CongruenceFrame.nabla_injective
+  apply hcL
+  intro J hJ
+  -- J prime σ-ideal of 𝔠L corresponds (Lemma 4.9 + Madden) to a prime σ-ideal Q of α.
+  have hMP : SigmaSublocale.IsManuellPrime (CongruenceFrame.idealToCong J) :=
+    (CongruenceFrame.isPrime_iff_isManuellPrime_idealToCong J).mp hJ
+  obtain ⟨Q, hQ, hCQ⟩ := CongruenceFrame.clearCongr_of_isManuellPrime hMP
+  have hJeq : J = CongruenceFrame.congToIdeal (clearCongr Q) := by
+    rw [← hCQ, CongruenceFrame.congToIdeal_idealToCong]
+  -- Bridge: ∇x ∈ congToIdeal (clearCongr Q) ↔ x ∈ Q.
+  have bridge : ∀ x, CongruenceFrame.nabla x ∈
+      CongruenceFrame.congToIdeal (clearCongr Q) ↔ x ∈ Q := by
+    intro x
+    rw [CongruenceFrame.congToIdeal_clearCongr_eq_generalizedClosedStar hQ,
+        CongruenceFrame.mem_generalizedClosedStar_kernel_iff,
+        CongruenceFrame.clearHom_nabla]
+    -- Goal: (x ∉ Q) = ⊥ ↔ x ∈ Q. In Prop, ⊥ = False.
+    change ((x ∉ Q) = False) ↔ x ∈ Q
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · by_contra hx; exact (h ▸ hx : False)
+    · exact propext ⟨fun hx => hx h, False.elim⟩
+  rw [hJeq, bridge a, bridge b]
+  exact hprime Q hQ

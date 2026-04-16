@@ -407,6 +407,39 @@ theorem isManuellPrime_iff_clearCongr {C : SigmaSublocale α} :
   ⟨clearCongr_of_isManuellPrime,
    fun ⟨_, hP, hCP⟩ => hCP ▸ isManuellPrime_clearCongr hP⟩
 
+/-! ### Bijection form of Lemma 4.9 -/
+
+/-- `clearCongr` is injective on prime σ-ideals: distinct primes give distinct
+clear congruences. (Test on the pair `(a, ⊥)` and use `⊥ ∈ P` to extract
+membership equivalence.) -/
+theorem clearCongr_injective_on_prime
+    {P P' : SigmaIdeal α} (hP : P.IsPrime) (hP' : P'.IsPrime)
+    (h : clearCongr P = clearCongr P') : P = P' := by
+  apply SetLike.ext
+  intro a
+  have hpr : (clearCongr P).rel a ⊥ ↔ (clearCongr P').rel a ⊥ := by rw [h]
+  rw [SigmaSublocale.clearCongr_rel_of_prime hP,
+      SigmaSublocale.clearCongr_rel_of_prime hP'] at hpr
+  -- hpr : (a ∈ P ↔ ⊥ ∈ P) ↔ (a ∈ P' ↔ ⊥ ∈ P').
+  -- ⊥ ∈ P, ⊥ ∈ P' (always), so the inner iffs collapse.
+  have hb : (⊥ : α) ∈ P := P.bot_mem
+  have hb' : (⊥ : α) ∈ P' := P'.bot_mem
+  tauto
+
+/-- **Manuell Lemma 4.9 — bijection form.** Manuell-primes of `SigmaSublocale α`
+correspond bijectively to prime σ-ideals of `α` via `P ↦ clearCongr P`. -/
+noncomputable def manuellPrimeEquiv :
+    {P : SigmaIdeal α // P.IsPrime} ≃
+      {C : SigmaSublocale α // IsManuellPrime C} :=
+  Equiv.ofBijective
+    (fun P => ⟨clearCongr P.1, isManuellPrime_clearCongr P.2⟩)
+    ⟨fun P P' h =>
+        Subtype.ext (clearCongr_injective_on_prime P.2 P'.2
+          (congrArg Subtype.val h)),
+     fun ⟨C, hC⟩ => by
+       obtain ⟨P, hP, hCP⟩ := clearCongr_of_isManuellPrime hC
+       exact ⟨⟨P, hP⟩, Subtype.ext hCP.symm⟩⟩
+
 end Backward
 
 /-! ### Status of the full Lemma 4.9
