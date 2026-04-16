@@ -316,6 +316,12 @@ variable [DistribLattice α] [BoundedOrder α]
 theorem le {a b : α} (h : CompletelyBelow a b) : a ≤ b :=
   h.ratherBelow.le_of_distrib
 
+/-- `≺≺σ` is transitive. -/
+theorem trans {a b c : α}
+    (hab : CompletelyBelow a b) (hbc : CompletelyBelow b c) :
+    CompletelyBelow a c :=
+  hab.le_of_le_right hbc.le
+
 /-- `≺≺σ` is compatible with binary meets. -/
 theorem inf_congr {a b a' b' : α}
     (h : CompletelyBelow a b) (h' : CompletelyBelow a' b') :
