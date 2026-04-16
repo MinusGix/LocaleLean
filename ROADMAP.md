@@ -447,8 +447,13 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   inclusion on any completely regular frame.
   ⏳ Remaining: Stone-Čech style compactifications (substantial; blocks §1.7
   `Coz L`).
-- ⏳ §1.7 **Cozero elements** of a completely regular frame. Sub-σ-frame
-  `Coz L`. Lindelöf-style characterizations in `ℌ_κ L`. Needed for §4.2.
+- 🚧 §1.7 **Cozero elements** — `LocaleLean/SigmaFrame/Cozero.lean`:
+  ✅ `IsCozero` predicate; closure under `⊥`, `⊤`, `⊓` (`inf_congr`-based),
+  `⊔`, countable `σSup`; full `SigmaFrame` instance on `↥(Coz α)`;
+  injective σ-frame hom `Coz.valHom : Coz α →σ α`.
+  ⏳ Remaining: `IsCompletelyRegularσFrame (Coz α)` (requires showing
+  separators land in Coz, likely frame-level); Lindelöf-style
+  characterizations in `ℌ_κ L`. Needed for §4.2.
 - ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
 - ⏳ §1.9 Biframes — only needed for §3 onward.
 
