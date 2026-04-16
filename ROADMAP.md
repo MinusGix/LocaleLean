@@ -524,8 +524,13 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
     zero-dimensional frame; `∇̃ : Hκ L → CL` is an injective frame hom
     (strengthening existing `generalizedClosedHom`); `C(L/C)` identified
     with `CL / ∇_C`.
-  - **A-rev4**: Lemma 2.57, Cor 2.58 — kernel formulas for σ-frame homs
-    from `CongruenceFrame α`. Uses §1.3 (right adjoints, Heyting).
+  - ✅ **A-rev4**: Lemma 2.57 (`lemma_2_57`) and Cor 2.58 first half
+    (`genClosure_kernel_congruenceMap`) landed in
+    `LocaleLean/Congruence/Lemma257.lean`. Also adds the congruence
+    functor on morphisms `congruenceMap : (α →σ β) → (𝔠L →σ 𝔠M)` and
+    commutation `congruenceMap_comp_nablaHom`. Remaining: surjective case
+    of Cor 2.58 (`ker (Cf) = ∇̃_{ker f}` when `f` surjective; requires
+    showing kernels of surjective maps are generalized-closed).
   - **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
     `P : SigmaIdeal α`). Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15).
 - 🚧 §2.8 Congruence tower — Lemma 2.47 (`nabla_epi`) + Lemma 2.49

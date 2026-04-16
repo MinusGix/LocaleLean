@@ -18,6 +18,9 @@ import LocaleLean.SigmaSublocale.Dual
 import LocaleLean.Congruence.Thm251
 import LocaleLean.Congruence.Tower
 import LocaleLean.Congruence.Spatial
+import LocaleLean.Congruence.Madden
+import LocaleLean.Congruence.Closure
+import LocaleLean.Congruence.Lemma257
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
