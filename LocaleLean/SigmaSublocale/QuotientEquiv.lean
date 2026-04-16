@@ -356,4 +356,21 @@ theorem comap_genClosure_pushforward {C A : SigmaSublocale α} (hAC : A ≤ C) :
     rw [comap_pushforward, comap_closedSub_mk]
     exact le_inf inf_le_left hclosed
 
+/-! ### Bundled order-iso: `S(C.Quotient) ≃o Iic C`
+
+The `comap`/`pushforward` pair assembled as a bundled `OrderIso` between
+`SigmaSublocale C.Quotient` and `{B : SigmaSublocale α // B ≤ C}`. Directly
+encodes Manuell Prop 2.55(c) — "congruences of the quotient `L/C` correspond
+to congruences of `L` that refine `C`." -/
+
+/-- The bundled order iso `SigmaSublocale C.Quotient ≃o Iic C` sending
+`B ↦ ⟨comap C B, comap_le C B⟩`, inverse `⟨A, hAC⟩ ↦ pushforward hAC`. -/
+def comapOrderIso (C : SigmaSublocale α) :
+    SigmaSublocale C.Quotient ≃o Set.Iic C where
+  toFun B := ⟨comap C B, comap_le C B⟩
+  invFun A := pushforward A.2
+  left_inv B := pushforward_comap C B
+  right_inv A := Subtype.ext (comap_pushforward A.2)
+  map_rel_iff' := comap_le_comap_iff C _ _
+
 end SigmaSublocale

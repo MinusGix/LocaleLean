@@ -461,4 +461,103 @@ noncomputable def maddenEquiv :
   left_inv := congToIdeal_idealToCong
   right_inv := idealToCong_congToIdeal
 
+/-! ### Order-theoretic properties
+
+Both `idealToCong` and `congToIdeal` are **antitone**: a larger σ-ideal of
+`𝔠L` yields more witnesses, hence more identifications in the congruence, hence
+a "smaller" sublocale (`SigmaSublocale` is ordered so that finer = smaller).
+We package Madden's bijection as an `OrderIso` into `(SigmaSublocale α)ᵒᵈ` so
+the iso becomes monotone. -/
+
+/-- `idealToCong` is antitone: larger σ-ideal ⇒ more rel pairs ⇒ smaller
+sublocale. -/
+theorem idealToCong_antitone : Antitone (idealToCong (α := α)) := by
+  intro J K hJK a b hrel
+  -- hrel : (idealToCong K).rel a b, want (idealToCong J).rel a b... no, the other way.
+  -- Y ≤ Z iff Z.rel ⊆ Y.rel. We want idealToCong K ≤ idealToCong J.
+  -- So we want idealToCong J.rel ⊆ idealToCong K.rel (NO, flipped).
+  -- Actually: J ≤ K → idealToCong K ≤ idealToCong J. This means
+  -- (idealToCong J).rel ⊆ (idealToCong K).rel.
+  obtain ⟨k, hkJ, hkeq⟩ := hrel
+  exact ⟨k, hJK hkJ, hkeq⟩
+
+/-- `congToIdeal` is antitone: more rel pairs ⇒ more generators ⇒ larger
+ideal. Equivalently via `SigmaSublocale`'s reverse order: smaller `Y` ⇒
+larger ideal. -/
+theorem congToIdeal_antitone : Antitone (congToIdeal (α := α)) := by
+  intro Y Z hYZ
+  -- hYZ : Y ≤ Z, i.e., Z.rel ⊆ Y.rel.
+  -- Want: congToIdeal Z ≤ congToIdeal Y.
+  refine SigmaIdeal.generated_mono ?_
+  rintro _ ⟨a, b, hZab, rfl⟩
+  -- (a, b) ∈ rel_Z → rel_Y by the order.
+  exact ⟨a, b, hYZ a b hZab, rfl⟩
+
+/-- **Madden Prop 5.1 as an order iso.** `maddenOrderIso` is the Madden
+bijection presented as a monotone iso into `(SigmaSublocale α)ᵒᵈ` (so that the
+antitone maddenEquiv becomes monotone after dualization). -/
+noncomputable def maddenOrderIso :
+    SigmaIdeal (CongruenceFrame α) ≃o (SigmaSublocale α)ᵒᵈ where
+  toFun J := OrderDual.toDual (idealToCong J)
+  invFun Y := congToIdeal (OrderDual.ofDual Y)
+  left_inv J := by
+    change congToIdeal (OrderDual.ofDual (OrderDual.toDual (idealToCong J))) = J
+    rw [OrderDual.ofDual_toDual]
+    exact congToIdeal_idealToCong J
+  right_inv Y := by
+    change OrderDual.toDual (idealToCong (congToIdeal (OrderDual.ofDual Y))) = Y
+    rw [idealToCong_congToIdeal]
+    rfl
+  map_rel_iff' := by
+    intro J K
+    -- J ≤ K in SigmaIdeal ↔ toDual (idealToCong J) ≤ toDual (idealToCong K) in dual
+    -- The latter is idealToCong K ≤ idealToCong J in original, by dualization.
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · -- h : idealToCong J ≥ idealToCong K (in original); want J ≤ K.
+      have : idealToCong K ≤ idealToCong J := h
+      -- Apply congToIdeal (antitone): congToIdeal (idealToCong J) ≤ congToIdeal (idealToCong K)
+      have := congToIdeal_antitone this
+      rw [congToIdeal_idealToCong, congToIdeal_idealToCong] at this
+      exact this
+    · -- h : J ≤ K; want idealToCong K ≤ idealToCong J.
+      exact idealToCong_antitone h
+
+@[simp] theorem maddenOrderIso_apply (J : SigmaIdeal (CongruenceFrame α)) :
+    maddenOrderIso J = OrderDual.toDual (idealToCong J) := rfl
+
+@[simp] theorem maddenOrderIso_symm_apply (Y : (SigmaSublocale α)ᵒᵈ) :
+    maddenOrderIso.symm Y = congToIdeal (OrderDual.ofDual Y) := rfl
+
+/-! ### Manuell Corollary 2.52
+
+"The lattice of congruences on a κ-frame is a frame. Furthermore, C can be
+made into a functor with C ≅ Hκ ∘ C."
+
+Cashing out each half:
+
+* **Frame claim**: Manuell's "congruence lattice of L" is our
+  `SigmaSublocale α` (with the coframe structure, so its dual is a frame).
+  The `Order.Coframe (SigmaSublocale α)` instance in `SigmaSublocale.lean`
+  (`sup_sInf`, the Prop 3.7 coframe distributivity) gives this directly;
+  `Order.Frame (SigmaSublocale α)ᵒᵈ` then follows automatically from
+  Mathlib's `OrderDual.instFrame`.
+
+* **Iso claim**: `maddenOrderIso` is the natural iso `Hκ(𝔠L) ≅ CL`
+  (in dual form).
+
+No new mathematical content — this is a packaging theorem for reference. -/
+
+/-- **Manuell Corollary 2.52 (frame half).** The lattice of σ-congruences of a
+σ-frame is a frame (in the dual order where finer congruences come first).
+Named witness to the existing `Order.Frame (SigmaSublocale α)ᵒᵈ` instance
+inherited from `Order.Coframe (SigmaSublocale α)` + `OrderDual.instFrame`. -/
+example : Order.Frame (SigmaSublocale α)ᵒᵈ := inferInstance
+
+/-- **Manuell Corollary 2.52 (iso half).** `Hκ(𝔠L) ≅ CL`. The congruence
+lattice of `L` is naturally isomorphic to the frame of σ-ideals of the
+σ-frame-with-complements `𝔠L`. Witness: `maddenOrderIso`. -/
+theorem congruence_lattice_iso_sigmaIdeal_congruenceFrame :
+    Nonempty (SigmaIdeal (CongruenceFrame α) ≃o (SigmaSublocale α)ᵒᵈ) :=
+  ⟨maddenOrderIso⟩
+
 end CongruenceFrame

@@ -490,15 +490,44 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   ⏳ Cor 2.36 (`clearCongr I = genClosure (generalizedClosed I)`) deferred
   — would unlock Lemma 2.41.
 - 🚧 §2.7 Congruence κ-frames — `CongruenceFrame.lean`, `Tower.lean`,
-  `Thm251.lean` give 𝔠L, ∇/Δ generators, complementarity, universal
-  property `lift`, `nabla` mono+epi (Lemmas 2.47, 2.49), and `toSub`
-  embedding `𝔠L →σ (SigmaSublocale α)ᵒᵈ`. Missing pieces:
-  - Prop 2.55 — clean restatement using the iso form.
-  - **Prop 2.56** (𝔠 on closed quotients: `𝔠(L/C) ≅ ↑C ⊆ 𝔠L`).
-  - **Lemma 2.57**, **Cor 2.58** (kernel/closure formulas: needs §1.3).
-  - The intrinsic closure operator `cℓ : 𝔠L → 𝔠L` and `∂_I` *as an element
-    of 𝔠L* (currently `clearCongr` is in `SigmaSublocale α`). Requires
-    §1.3 + §1.5.
+  `Thm251.lean`, `Madden.lean` give 𝔠L, ∇/Δ generators, complementarity,
+  universal property `lift`, `nabla` mono+epi (Lemmas 2.47, 2.49), `toSub`
+  embedding `𝔠L →σ (SigmaSublocale α)ᵒᵈ`, `delta_sup` (Δ takes ⊔ to ⊓),
+  `exists_normalForm` (every element of 𝔠L is a σSup of `∇_a ⊓ Δ_b`),
+  and **Madden Prop 5.1 full bijection** `maddenEquiv :
+  SigmaIdeal (CongruenceFrame α) ≃ SigmaSublocale α` (both directions).
+
+  **Terminology clarification (Manuell uses "CL" for two different things):**
+  - Our `CongruenceFrame α` = Manuell's σ-frame "CL" presented by `∇, Δ`
+    generators (§2.7 Def 2.46). Only a σ-frame.
+  - Our `SigmaSublocale α` = Manuell's "congruence lattice CL" (§2.5).
+    Coframe (so dual is a frame — this is Cor 2.52's "CL is a frame").
+
+  **Cor 2.52 as landed fact.** "The lattice of congruences is a frame" is
+  `Order.Coframe (SigmaSublocale α)` (already present) with the dual being
+  a frame. The "`CL ≅ Hκ ∘ C`" half is `maddenEquiv`. No new instance on
+  `CongruenceFrame α` needed.
+
+  **cℓ / ∂_I live on `SigmaSublocale α`** (Manuell §2.6). Our `clearCongr :
+  SigmaIdeal α → SigmaSublocale α` already is Manuell's `∂_I`. Our
+  `genClosure` is Manuell's `cℓ`. The ROADMAP's earlier phrasing
+  "∂_I as an element of 𝔠L" was misleading — the paper puts ∂_I in `𝒞L`
+  (= our `SigmaSublocale α`), which is where it already is.
+
+  Remaining (the A-rev sequence):
+  - **A-rev1**: Upgrade `maddenEquiv` from `Equiv` to an `OrderIso` /
+    σ-frame iso (antitone on each side; the pair sends finer σ-ideals to
+    coarser congruences).
+  - **A-rev2**: Package Cor 2.52 as a named theorem (`congruence_lattice_isFrame`
+    or similar) referring to the coframe structure + Madden iso. Narrative.
+  - **A-rev3**: Prop 2.55 — `SigmaSublocale α` (dualized) is a
+    zero-dimensional frame; `∇̃ : Hκ L → CL` is an injective frame hom
+    (strengthening existing `generalizedClosedHom`); `C(L/C)` identified
+    with `CL / ∇_C`.
+  - **A-rev4**: Lemma 2.57, Cor 2.58 — kernel formulas for σ-frame homs
+    from `CongruenceFrame α`. Uses §1.3 (right adjoints, Heyting).
+  - **A-rev5**: Lemma 4.9 (primes of `SigmaSublocale α` ↔ `∂_P` for prime
+    `P : SigmaIdeal α`). Unlocks §4.1 finish (Cor 4.12, 4.13, Thm 4.15).
 - 🚧 §2.8 Congruence tower — Lemma 2.47 (`nabla_epi`) + Lemma 2.49
   (`nabla_injective`) + ✅ **Lemma 2.59**
   (`nablaHom_bijective_iff_complementedLattice`). Remaining: tower stabilization
@@ -518,8 +547,9 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
 - 🚧 §4.1 Spatial congruences. Have: Def 4.2 (`IsPrime`), Lemma 4.3, Def 4.4
   via Prop 4.5 (`IsSpatialσFrame`), Lemma 4.10 (`clearCongr_rel_of_prime`),
   Lemma 4.11 (algebraic + sublocale forms). Missing in their stated form:
-  - **Lemma 4.9** (primes of 𝔠L ↔ ∂_P) — needs §1.4 (`𝟚`, points) plus
-    intrinsic `∂_I ∈ 𝔠L` (§2.7 cleanup).
+  - **Lemma 4.9** (primes of `SigmaSublocale α` ↔ `∂_P`) — uses §1.4
+    (`𝟚`, points) + Madden iso (now landed) + existing `clearCongr`.
+    Flagged in §2.7 A-rev sequence above as A-rev5.
   - **Cor 4.12, 4.13** — follow once Lemma 4.9 is in place.
   - **Thm 4.15** (`ΩΣ(L/C) ≅ L/σ(C)`) — needs §1.4 in earnest.
 - 🚧 §4.2 σ-Lindelöfication (Thm 4.21). Done: Lemma 4.17 forward direction

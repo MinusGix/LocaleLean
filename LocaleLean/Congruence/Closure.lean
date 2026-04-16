@@ -126,6 +126,38 @@ theorem generalizedClosedHom_map_sSup (S : Set (SigmaIdeal α)) :
   -- After unfolding, both sides are `toDual (SigmaSublocale.sInf (generalizedClosed '' S))`.
   rfl
 
+/-! ### `generalizedClosedFrameHom` — `∇̃` as a full frame hom (Prop 2.55(b))
+
+`generalizedClosedHom` is a σ-frame hom, but actually preserves arbitrary
+`sSup` (Manuell Lemma 2.25). We can therefore promote it to a bundled
+`FrameHom (SigmaIdeal α) (SigmaSublocale α)ᵒᵈ`. This is the "injective frame
+hom" part of Manuell Prop 2.55. -/
+
+/-- `∇̃ : Hκ L → CL` as a bundled frame hom into `(SigmaSublocale α)ᵒᵈ`. -/
+noncomputable def generalizedClosedFrameHom :
+    FrameHom (SigmaIdeal α) (SigmaSublocale α)ᵒᵈ where
+  toFun I := OrderDual.toDual (generalizedClosed I)
+  map_inf' := generalizedClosedHom.map_inf'
+  map_top' := generalizedClosedHom.map_top'
+  map_sSup' := generalizedClosedHom_map_sSup
+
+@[simp] theorem generalizedClosedFrameHom_apply (I : SigmaIdeal α) :
+    generalizedClosedFrameHom I = OrderDual.toDual (generalizedClosed I) := rfl
+
+/-- **Manuell Proposition 2.55 (injectivity of `∇̃`).** `∇̃ : Hκ L → CL` is an
+injective frame homomorphism. Together with
+`Order.Coframe (SigmaSublocale α)` (Cor 2.52 frame half) and
+`comapOrderIso` (Prop 2.55(c): `SigmaSublocale C.Quotient ≃o Iic C` as the
+iso form of `C(L/C) ≅ CL/∇_C`), this completes Prop 2.55. -/
+theorem generalizedClosedFrameHom_injective :
+    Function.Injective
+      (generalizedClosedFrameHom : SigmaIdeal α → (SigmaSublocale α)ᵒᵈ) := by
+  intro I J h
+  apply generalizedClosed_injective
+  have hdual : OrderDual.toDual (generalizedClosed I) =
+      OrderDual.toDual (generalizedClosed J) := h
+  exact OrderDual.toDual.injective hdual
+
 /-! ### Identification with the abstract right adjoint -/
 
 /-- Our hand-built `generalizedClosedStar` (right adjoint of `generalizedClosed`)
@@ -189,6 +221,7 @@ theorem clearIdeal_idempotent (I : SigmaIdeal α) :
     clearIdeal (clearIdeal I) = clearIdeal I := by
   change generalizedClosedStar (generalizedClosed (clearIdeal I)) = clearIdeal I
   rw [generalizedClosed_clearIdeal]
+  rfl
 
 /-- `clearIdeal ⊤ = ⊤`: the closure of the top ideal. -/
 @[simp] theorem clearIdeal_top : clearIdeal (⊤ : SigmaIdeal α) = ⊤ :=
