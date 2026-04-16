@@ -348,6 +348,19 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
 - **`LocaleLean/SigmaFrame/Presented.lean`** — `Presented G R` with `unit`,
   `unit_eq_of_R`, `lift`, `lift_unit`, `lift_unique`. Universal property:
   σ-frame homs `Presented G R →σ M` ↔ functions `G → M` respecting `R`.
+- **`LocaleLean/SigmaFrame/PresentedRel.lean`** (2026-04-16) — `PresentedRel G R`
+  for relations on σ-frame *expressions* `R : FreeσFrame G → FreeσFrame G → Prop`.
+  Generalises `Presented` (which was restricted to generator–generator relations).
+  Has `unit`, `quot`, `quotHom`, `liftHom`/`liftHom_unique`, `lift`/`lift_unit`/
+  `lift_unique`. Needed for B–M 𝔏(ℝ) whose four relations equate σ-frame
+  expressions.
+- **`LocaleLean/Reals.lean`** (2026-04-16) — 𝔏(ℝ), the Banaschewski–Mulvey
+  pointfree frame of reals. `RealGen := ℚ × ℚ`; `Reals.relation` is an
+  inductive R1/R2/R3/R4 matching Picado–Pultr XIV.1.1 verbatim; `Reals :=
+  PresentedRel RealGen relation` with `gen p q`, `gen_inf_gen` (R1),
+  `gen_sup_gen` (R2), `gen_eq_σiSup_interp` (R3), `top_eq_σiSup_gen` (R4),
+  `gen_eq_bot_of_ge` (corollary: degenerate pairs are ⊥), plus the universal
+  property `lift`/`lift_gen`/`lift_unique`. Sorry-free.
 
 **TODO:**
 
@@ -358,8 +371,10 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
 2. **Apply to Simpson MRS §6 Ran(μ)** — random σ-frame via presentation; would
    replace the ad-hoc construction in `CantorRandom.lean`.
 
-3. **Apply to Banaschewski-Mulvey frame of reals 𝔏(ℝ)** — for pointfree Dedekind
-   reals; presentation given in `docs/StoneCech.pdf` (A1-A5).
+3. **Extend 𝔏(ℝ) (LocaleLean/Reals.lean):** points = Dedekind cuts (canonical
+   hom `Reals →σ Prop`); canonical frame map `Opens ℝ → Reals`; spatiality
+   (fails constructively; needs care). Continuous real-valued functions on a
+   locale as σ-frame homs `Reals →σ L`.
 
 **Lean-elaboration notes from this work** (for future sessions):
 - Use `letI` not `haveI` for `Encodable` bindings — `haveI` loses defeq through

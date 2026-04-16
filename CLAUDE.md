@@ -41,6 +41,8 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)
 - `LocaleLean/CantorSpace.lean` — `ofMeasure` bridge, Cantor space measure, singleton zero (Example 6.5)
 - `LocaleLean/CantorRandom.lean` — Pointlessness of Ran(λ) on Cantor space (Example 6.5)
+- `LocaleLean/SigmaFrame/PresentedRel.lean` — `PresentedRel G R` for `R : FreeσFrame G → FreeσFrame G → Prop`; generalisation of `Presented` to σ-frame-expression relations
+- `LocaleLean/Reals.lean` — 𝔏(ℝ), Banaschewski–Mulvey pointfree frame of reals
 
 ## Key Design Decisions
 
