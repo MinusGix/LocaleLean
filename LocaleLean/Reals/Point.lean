@@ -217,4 +217,55 @@ theorem pointOfReal_mem_iff (x : ℝ) (a : Reals) :
   rw [pointOfReal_eq_pointOfOpens_comp_toOpens]
   rfl
 
+/-! ### `realOfPoint` — extracting a real from a point
+
+This is the "inverse" direction of `pointOfReal`. Given a point `f : Point Reals`,
+the associated real is `sSup` (in ℝ, via the rational cast) of the *lower cut*
+`{q : ℚ | q is strictly below f}`.
+
+Uses classical completeness of `ℝ`. We prove only the **forward round-trip**
+`realOfPoint (pointOfReal x) = x`; the reverse (`pointOfReal ∘ realOfPoint = id`)
+needs more infrastructure (nonemptiness / boundedness of the cut for a general
+point via R1/R4) and is deferred. -/
+
+/-- The Dedekind lower cut of a point: rationals `q` for which the point is
+"true" on some interval strictly above `q`. For `pointOfReal x`, this recovers
+`{q : ℚ | (q : ℝ) < x}`. -/
+def lowerCut (f : Point Reals) : Set ℚ :=
+  {q : ℚ | ∃ q' : ℚ, q < q' ∧ f (gen q q')}
+
+theorem lowerCut_pointOfReal (x : ℝ) :
+    lowerCut (pointOfReal x) = {q : ℚ | (q : ℝ) < x} := by
+  ext q
+  simp only [lowerCut, Set.mem_setOf_eq, pointOfReal_gen]
+  constructor
+  · rintro ⟨_, _, hqx, _⟩; exact hqx
+  · intro hqx
+    obtain ⟨q', hxq'⟩ := exists_rat_gt x
+    refine ⟨q', ?_, hqx, hxq'⟩
+    exact_mod_cast hqx.trans hxq'
+
+/-- Classical extraction of a real from a point of 𝔏(ℝ). The real is the
+supremum (in `ℝ`) of the image of the lower cut under the rational cast. -/
+noncomputable def realOfPoint (f : Point Reals) : ℝ :=
+  sSup (((↑) : ℚ → ℝ) '' lowerCut f)
+
+/-- Forward round-trip: extracting a real from `pointOfReal x` recovers `x`. -/
+theorem realOfPoint_pointOfReal (x : ℝ) : realOfPoint (pointOfReal x) = x := by
+  unfold realOfPoint
+  rw [lowerCut_pointOfReal]
+  set S : Set ℝ := ((↑) : ℚ → ℝ) '' {q : ℚ | (q : ℝ) < x}
+  have hNE : S.Nonempty := by
+    obtain ⟨q, hq⟩ := exists_rat_lt x
+    exact ⟨q, q, hq, rfl⟩
+  have hBdd : BddAbove S :=
+    ⟨x, by rintro _ ⟨q, hq, rfl⟩; exact le_of_lt hq⟩
+  apply le_antisymm
+  · exact csSup_le hNE (by rintro _ ⟨q, hq, rfl⟩; exact le_of_lt hq)
+  · by_contra hlt
+    push_neg at hlt
+    obtain ⟨q, hSq, hqx⟩ := exists_rat_btwn hlt
+    have hmem : (q : ℝ) ∈ S := ⟨q, hqx, rfl⟩
+    linarith [le_csSup hBdd hmem]
+
 end Reals
