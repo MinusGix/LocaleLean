@@ -397,9 +397,14 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
    - [x] `toOpens_surjective : Function.Surjective Reals.toOpens` (2026-04-16,
      in `Reals/ToOpens.lean`) with explicit `ofOpen : Opens ℝ → Reals` as
      section. Uses `Real.isTopologicalBasis_Ioo_rat`.
-   - [ ] `pointOfReal_lt_iff : x < y ↔ pointOfReal x < pointOfReal y` (pointwise
-     order on `Point Reals = Reals →σ Prop`). Stronger than the existing
-     injectivity.
+   - [~] `pointOfReal_lt_iff` — ABANDONED as proposed: no canonical `<` on
+     `Point Reals`, and the natural pointwise `≤` (via `α → Prop`) collapses
+     to injectivity because ℝ is T1. Replaced with the membership bridge
+     (next item), which is what's actually useful.
+   - [x] `pointOfReal_mem_iff : pointOfReal x a ↔ (x : ℝ) ∈ toOpens a` (and
+     helper `pointOfOpens : ℝ → (Opens ℝ →σ Prop)`, plus the factoring
+     `pointOfReal x = (pointOfOpens x).comp toOpens`; 2026-04-16, in
+     `Reals/Point.lean`). Bridges the two comparison maps.
 
    **Medium (2–3 sessions):**
    - [ ] `realOfPoint : Point Reals → ℝ` (classical) and the bijection

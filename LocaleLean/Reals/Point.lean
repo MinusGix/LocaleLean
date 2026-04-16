@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Reals
+import LocaleLean.Reals.ToOpens
 import LocaleLean.Point
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Data.Rat.Cast.Order
@@ -170,5 +171,50 @@ theorem pointOfReal_injective : Function.Injective pointOfReal := by
   · exact absurd hxy (pointOfReal_ne_of_lt h)
   · exact h
   · exact absurd hxy.symm (pointOfReal_ne_of_lt h)
+
+/-! ### Bridge: `pointOfReal` and `toOpens`
+
+The two comparison maps we've built — `pointOfReal : ℝ → Point Reals` and
+`toOpens : Reals →σ Opens ℝ` — are related by membership: the proposition
+"`x` is in the pointfree open `a`" coincides with "`x` lies in the classical
+open `toOpens a`". -/
+
+/-- The σ-frame hom `Opens ℝ →σ Prop` sending each classical open `U` to the
+proposition `x ∈ U`. Membership at `x` as a point of `Opens ℝ`. -/
+def pointOfOpens (x : ℝ) : TopologicalSpace.Opens ℝ →σ Prop where
+  toFun U := (x : ℝ) ∈ (U : Set ℝ)
+  map_inf' U V := by
+    apply propext
+    refine ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
+  map_top' := propext ⟨fun _ => trivial, fun _ => Set.mem_univ x⟩
+  map_bot' := propext ⟨fun h => absurd h (Set.notMem_empty x), fun h => h.elim⟩
+  map_σSup' s := by
+    apply propext
+    change x ∈ (⨆ n, s n : TopologicalSpace.Opens ℝ) ↔
+      SigmaCompleteLattice.σSup (fun n => x ∈ (s n : Set ℝ))
+    rw [Point.σSup_prop_iff, TopologicalSpace.Opens.mem_iSup]
+    rfl
+
+@[simp] theorem pointOfOpens_apply (x : ℝ) (U : TopologicalSpace.Opens ℝ) :
+    pointOfOpens x U ↔ (x : ℝ) ∈ (U : Set ℝ) := Iff.rfl
+
+/-- The point `pointOfReal x` factors through `toOpens`: it is the composition
+of the classical spatialization with membership at `x`. -/
+theorem pointOfReal_eq_pointOfOpens_comp_toOpens (x : ℝ) :
+    pointOfReal x = (pointOfOpens x).comp toOpens := by
+  symm
+  change _ = Reals.lift (memOfReal x) (memOfReal_respects x)
+  apply Reals.lift_unique
+  intro p q
+  change pointOfOpens x (toOpens (gen p q)) = memOfReal x (p, q)
+  rw [toOpens_gen]
+  rfl
+
+/-- **Membership bridge**: `pointOfReal x a` is the classical proposition
+"`x` lies in `toOpens a`". -/
+theorem pointOfReal_mem_iff (x : ℝ) (a : Reals) :
+    pointOfReal x a ↔ (x : ℝ) ∈ ((toOpens a : TopologicalSpace.Opens ℝ) : Set ℝ) := by
+  rw [pointOfReal_eq_pointOfOpens_comp_toOpens]
+  rfl
 
 end Reals
