@@ -191,4 +191,88 @@ noncomputable def toOpens : Reals →σ Opens ℝ :=
   rw [Reals.lift_gen]
   rfl
 
+/-! ### Corollary: iff-form of `gen_eq_bot` -/
+
+/-- `intervalOpens p q = ⊥ ↔ q ≤ p` (empty interval iff endpoints reversed). -/
+theorem intervalOpens_eq_bot_iff {p q : ℚ} :
+    intervalOpens p q = (⊥ : Opens ℝ) ↔ q ≤ p := by
+  rw [← Opens.coe_inj]
+  change Set.Ioo ((p : ℚ) : ℝ) ((q : ℚ) : ℝ) = ∅ ↔ q ≤ p
+  rw [Set.Ioo_eq_empty_iff]
+  exact ⟨fun h => by exact_mod_cast not_lt.mp h,
+         fun h => not_lt.mpr (by exact_mod_cast h)⟩
+
+/-- Degenerate pairs are exactly `⊥`: `gen p q = ⊥` iff `q ≤ p`. The backward
+direction is `gen_eq_bot_of_ge` (from R3). The forward direction uses that
+`toOpens` sends `gen p q` to the non-empty open interval when `p < q`. -/
+theorem gen_eq_bot_iff {p q : ℚ} : gen p q = (⊥ : Reals) ↔ q ≤ p := by
+  refine ⟨fun h => ?_, gen_eq_bot_of_ge⟩
+  have := congrArg toOpens h
+  rw [toOpens_gen, SigmaFrameHom.map_bot] at this
+  exact intervalOpens_eq_bot_iff.mp this
+
+/-! ### Surjectivity of `toOpens`
+
+Every classical open in `ℝ` arises as `toOpens x` for some `x : Reals`.
+Constructively: the σSup in `Reals` of the generators `gen p q` whose image
+is contained in `U`. -/
+
+/-- Explicit pre-image of `U : Opens ℝ` in `Reals`: the σ-sup of all rational
+interval generators whose associated open is contained in `U`. -/
+noncomputable def ofOpen (U : Opens ℝ) : Reals :=
+  open Classical in
+  SigmaCompleteLattice.σiSup (fun (pq : RealGen) =>
+    if (Set.Ioo ((pq.1 : ℚ) : ℝ) ((pq.2 : ℚ) : ℝ) : Set ℝ) ⊆ (U : Set ℝ)
+    then gen pq.1 pq.2 else (⊥ : Reals))
+
+theorem toOpens_ofOpen (U : Opens ℝ) : toOpens (ofOpen U) = U := by
+  classical
+  apply Opens.ext
+  rw [show toOpens (ofOpen U) =
+    SigmaCompleteLattice.σiSup (fun (pq : RealGen) =>
+      if (Set.Ioo ((pq.1 : ℚ) : ℝ) ((pq.2 : ℚ) : ℝ) : Set ℝ) ⊆ (U : Set ℝ)
+      then intervalOpens pq.1 pq.2 else (⊥ : Opens ℝ)) from ?_]
+  · -- Reduce to set-level equality
+    apply Set.eq_of_subset_of_subset
+    · -- σiSup body ⊆ U: each term is either ⊥ or ⊆ U by its guard
+      intro x hx
+      obtain ⟨n, hxn⟩ := (Opens.mem_iSup (α := ℝ)).mp hx
+      rcases hEnc : Encodable.decode (α := RealGen) n with _ | pq
+      · simp [hEnc] at hxn
+      · simp only [hEnc] at hxn
+        by_cases hsub : (Set.Ioo ((pq.1 : ℚ) : ℝ) ((pq.2 : ℚ) : ℝ) : Set ℝ)
+            ⊆ (U : Set ℝ)
+        · rw [if_pos hsub] at hxn
+          exact hsub hxn
+        · rw [if_neg hsub] at hxn
+          exact absurd hxn (Set.notMem_empty _)
+    · -- U ⊆ σiSup body: basis property gives a rational interval at each x ∈ U
+      intro x hxU
+      have hbasis := Real.isTopologicalBasis_Ioo_rat.isOpen_iff.mp U.isOpen x hxU
+      obtain ⟨t, ht_basis, hxt, htU⟩ := hbasis
+      simp only [Set.mem_iUnion] at ht_basis
+      obtain ⟨p, q, _hpq, htEq⟩ := ht_basis
+      simp only [Set.mem_singleton_iff] at htEq
+      subst htEq
+      -- At index (p, q) the σiSup body is `intervalOpens p q` (guard satisfied).
+      have hle := SigmaCompleteLattice.le_σiSup
+        (fun (pq : RealGen) =>
+          if (Set.Ioo ((pq.1 : ℚ) : ℝ) ((pq.2 : ℚ) : ℝ) : Set ℝ) ⊆ (U : Set ℝ)
+          then intervalOpens pq.1 pq.2 else (⊥ : Opens ℝ)) (p, q)
+      apply hle
+      change x ∈ (if (Set.Ioo ((p : ℚ) : ℝ) ((q : ℚ) : ℝ) : Set ℝ) ⊆ (U : Set ℝ)
+        then intervalOpens p q else (⊥ : Opens ℝ) : Opens ℝ).carrier
+      rw [if_pos htU]
+      exact hxt
+  · -- toOpens (σiSup (if ... then gen else ⊥)) = σiSup (if ... then intervalOpens else ⊥)
+    rw [ofOpen, SigmaFrameHom.map_σiSup]
+    congr 1
+    funext pq
+    by_cases h : (Set.Ioo ((pq.1 : ℚ) : ℝ) ((pq.2 : ℚ) : ℝ) : Set ℝ) ⊆ (U : Set ℝ)
+    · rw [if_pos h, if_pos h, toOpens_gen]
+    · rw [if_neg h, if_neg h, SigmaFrameHom.map_bot]
+
+theorem toOpens_surjective : Function.Surjective toOpens :=
+  fun U => ⟨ofOpen U, toOpens_ofOpen U⟩
+
 end Reals

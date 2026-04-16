@@ -387,10 +387,36 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
 2. **Apply to Simpson MRS §6 Ran(μ)** — random σ-frame via presentation; would
    replace the ad-hoc construction in `CantorRandom.lean`.
 
-3. **Extend 𝔏(ℝ) (LocaleLean/Reals.lean):** points = Dedekind cuts (canonical
-   hom `Reals →σ Prop`); canonical frame map `Opens ℝ → Reals`; spatiality
-   (fails constructively; needs care). Continuous real-valued functions on a
-   locale as σ-frame homs `Reals →σ L`.
+3. **𝔏(ℝ) extension followups** (triaged 2026-04-16). Core is done; remaining
+   useful items, by effort:
+
+   **Small (single session):**
+   - [x] `gen_eq_bot_iff : gen p q = ⊥ ↔ q ≤ p` (2026-04-16, in `Reals/ToOpens.lean`)
+   - [x] Subset monotonicity `gen_le_gen : p ≤ p' → q' ≤ q → gen p' q' ≤ gen p q`
+     (2026-04-16, in `Reals.lean`)
+   - [x] `toOpens_surjective : Function.Surjective Reals.toOpens` (2026-04-16,
+     in `Reals/ToOpens.lean`) with explicit `ofOpen : Opens ℝ → Reals` as
+     section. Uses `Real.isTopologicalBasis_Ioo_rat`.
+   - [ ] `pointOfReal_lt_iff : x < y ↔ pointOfReal x < pointOfReal y` (pointwise
+     order on `Point Reals = Reals →σ Prop`). Stronger than the existing
+     injectivity.
+
+   **Medium (2–3 sessions):**
+   - [ ] `realOfPoint : Point Reals → ℝ` (classical) and the bijection
+     `Point Reals ≃ ℝ`. Uses classical completeness of ℝ.
+   - [ ] Promote `Reals` from σ-frame to `Order.Frame` — needs 𝔏(ℝ) Lindelöf
+     (every open cover has a countable subcover). Unlocks full frame API.
+   - [ ] `C(X) := X →σ Reals` with lattice/order structure, `ofReal : ℝ → C(X)`
+     via composition with `pointOfReal`. Gateway to pointfree analysis.
+
+   **Bigger (multi-session):**
+   - [ ] Lebesgue measure on `Reals` via `SigmaValuation` — second worked
+     example of the MRS stack after Cantor (currently Bernoulli only).
+   - [ ] Pointfree arithmetic on `Reals` — addition / multiplication via
+     BM §2 universal-property constructions.
+
+   **Not attempting:**
+   - Constructive spatiality: known to fail.
 
 **Lean-elaboration notes from this work** (for future sessions):
 - Use `letI` not `haveI` for `Encodable` bindings — `haveI` loses defeq through

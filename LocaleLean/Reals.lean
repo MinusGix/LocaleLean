@@ -105,6 +105,17 @@ theorem gen_inf_gen (p q r s : ℚ) :
       PresentedRel.quot (formalInterval p q ⊓ formalInterval r s) from rfl]
   exact PresentedRel.quot_eq_of_R (relation.R1 p q r s)
 
+/-- Subset monotonicity: shrinking the interval gives a smaller element.
+`(p', q') ⊆ (p, q)` as rational pairs implies `gen p' q' ≤ gen p q` in `Reals`. -/
+theorem gen_le_gen {p p' q q' : ℚ} (hp : p ≤ p') (hq : q' ≤ q) :
+    gen p' q' ≤ gen p q := by
+  have hmeet : gen p q ⊓ gen p' q' = gen p' q' := by
+    rw [gen_inf_gen]
+    congr 1
+    · exact max_eq_right hp
+    · exact min_eq_right hq
+  exact hmeet.symm.le.trans inf_le_left
+
 /-! ### R2: overlap union -/
 
 theorem gen_sup_gen {p q r s : ℚ} (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ s) :
