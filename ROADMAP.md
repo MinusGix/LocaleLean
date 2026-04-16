@@ -434,13 +434,15 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   universal property (`generated_le`); ✅ `isLindelof_sigmaIdealFrame`
   (Cor 2.53 for `ℌ_κ L`, via `InGen.exists_countable`); ✅ **Universal
   property as free frame on `L`-as-σ-frame** — `liftFrame`, `liftFrameHom`,
-  `liftFrameHom_unique`: for any σ-frame hom `φ : L →σ M` with `M` a frame,
-  a unique frame hom `SigmaIdeal L → M` extends `φ` along `principalHom`,
-  sending `I` to `sSup (φ '' I.carrier)`; ✅ **Quotient characterization** —
-  `DownSetSigma.toSigmaIdealHom : DownSetSigma α →σ SigmaIdeal α` with
-  `toSigmaIdealHom_principal`, `toSigmaIdealHom_eq_generated_of_countGen`
-  (explicit formula), `toSigmaIdealHom_surjective_onto_generated`, and
-  `toSigmaIdealHom_eq_iff` (kernel characterization).
+  `liftFrameHom_unique`, `liftFrameHom_comp_principalHom`,
+  `liftFrameHomEquiv` (hom-set bijection
+  `(α →σ M) ≃ FrameHom (SigmaIdeal α) M`); ✅ **Quotient characterization** —
+  `DownSetSigma.toSigmaIdealHom` with generator-dependent
+  (`toSigmaIdealHom_eq_generated_of_countGen`) and generator-free
+  (`toSigmaIdealHom_eq_generated_carrier`) formulas, surjectivity onto
+  countably-generated σ-ideals, and a clean kernel characterization
+  `toSigmaIdealHom_eq_iff`; ✅ ergonomic `DownSetSigma.liftHom_le_of_mem`
+  and `principal_le_liftHom_of_mem` wrappers.
   ⏳ Remaining: Lindelöf-style characterizations in `ℌ_κ L` (needed by §4.2).
 - 🚧 §1.6 Compact / κ-Lindelöf frames — `LocaleLean/SigmaFrame/Lindelof.lean`:
   ✅ `IsCompactElem`, `IsLindelofElem`, `IsCompact`, `IsLindelof`,

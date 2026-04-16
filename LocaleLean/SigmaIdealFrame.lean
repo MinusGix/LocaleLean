@@ -26,11 +26,16 @@ add:
   for any σ-frame hom `φ : α →σ M` into a frame `M`, a unique **frame hom**
   `SigmaIdeal α →c M` extends `φ` along `principalHom`. This exhibits
   `SigmaIdeal α = ℌ_κ α` as the **free frame on `α`-as-σ-frame**.
+* `liftFrameHom_comp_principalHom` + `liftFrameHomEquiv` — the universal
+  property repackaged: a bijection
+  `(α →σ M) ≃ FrameHom (SigmaIdeal α) M`, which is the hom-set form of the
+  adjunction `SigmaIdeal ⊣ Forget` between frames and σ-frames.
 * `DownSetSigma.toSigmaIdealHom : DownSetSigma α →σ SigmaIdeal α` — the
   canonical σ-frame hom sending a countably-generated lower set to the
-  σ-ideal it generates. This is the "quotient map" exhibiting `SigmaIdeal α`
-  as the directed-join saturation of the free σ-frame `DownSetSigma α` on
-  `α`-as-meet-semilattice.
+  σ-ideal it generates, with `toSigmaIdealHom_eq_generated_carrier` as the
+  generator-free formula. This is the "quotient map" exhibiting
+  `SigmaIdeal α` as the directed-join saturation of the free σ-frame
+  `DownSetSigma α` on `α`-as-meet-semilattice.
 
 This is the foundational step that lets us state and prove Manuell's results
 about the Galois adjunction `ℌ_κ L ⇄ 𝔠L` and the Heyting structure on `ℌ_κ L`.
@@ -392,8 +397,16 @@ noncomputable def liftFrameHom (φ : α →σ M) : FrameHom (SigmaIdeal α) M wh
 @[simp] theorem liftFrameHom_principal (φ : α →σ M) (a : α) :
     liftFrameHom φ (principal a) = φ a := liftFrame_principal φ a
 
-@[simp] theorem liftFrameHom_comp_principalHom (φ : α →σ M) (a : α) :
+@[simp] theorem liftFrameHom_principalHom (φ : α →σ M) (a : α) :
     liftFrameHom φ (principalHom a) = φ a := liftFrame_principal φ a
+
+/-- Composition statement: viewing `liftFrameHom φ` as a σ-frame hom (via
+`SigmaFrameHom.ofFrameHom`), its composition with `principalHom` is `φ`. This
+is the "factorization through the unit" half of the left-adjoint universal
+property. -/
+theorem liftFrameHom_comp_principalHom (φ : α →σ M) :
+    (SigmaFrameHom.ofFrameHom (liftFrameHom φ)).comp principalHom = φ := by
+  ext a; exact liftFrame_principal φ a
 
 /-- **Uniqueness.** Any frame hom `g : SigmaIdeal α → M` agreeing with `φ` on
 principal ideals equals `liftFrameHom φ`. -/
@@ -404,12 +417,31 @@ theorem liftFrameHom_unique (φ : α →σ M) (g : FrameHom (SigmaIdeal α) M)
       = g (sSup (principal '' (I : Set α))) := by
           conv_lhs => rw [eq_sSup_principal_image I]
     _ = sSup (g '' (principal '' (I : Set α))) := FrameHomClass.map_sSup g _
-    _ = sSup ((fun a => g (principal a)) '' (I : Set α)) := by
-          rw [Set.image_image]
+    _ = sSup ((fun a => g (principal a)) '' (I : Set α)) := by rw [Set.image_image]
     _ = sSup (φ '' (I : Set α)) := by
-          have hfun : (fun a => g (principal a)) = (φ : α → M) := funext h
-          rw [hfun]
+          exact congrArg sSup (Set.image_congr (fun a _ => h a))
     _ = liftFrameHom φ I := rfl
+
+/-- **Hom-set bijection** (`SigmaIdeal ⊣ Forget` adjunction at the hom level):
+σ-frame homs `α →σ M` correspond bijectively to frame homs `SigmaIdeal α → M`,
+via `φ ↦ liftFrameHom φ` with inverse `ψ ↦ ofFrameHom ψ ∘ principalHom`.
+
+This packages the universal property and uniqueness into a single `Equiv`, and
+is the canonical shape of the adjunction between frames and σ-frames (along the
+forgetful functor that views a frame as a σ-frame). -/
+noncomputable def liftFrameHomEquiv : (α →σ M) ≃ FrameHom (SigmaIdeal α) M where
+  toFun φ := liftFrameHom φ
+  invFun ψ := (SigmaFrameHom.ofFrameHom ψ).comp principalHom
+  left_inv φ := liftFrameHom_comp_principalHom φ
+  right_inv ψ := by
+    symm
+    exact liftFrameHom_unique _ ψ (fun _ => rfl)
+
+@[simp] theorem liftFrameHomEquiv_apply (φ : α →σ M) :
+    liftFrameHomEquiv φ = liftFrameHom φ := rfl
+
+@[simp] theorem liftFrameHomEquiv_symm_apply (ψ : FrameHom (SigmaIdeal α) M) :
+    liftFrameHomEquiv.symm ψ = (SigmaFrameHom.ofFrameHom ψ).comp principalHom := rfl
 
 end UniversalProperty
 
@@ -447,24 +479,34 @@ theorem toSigmaIdealHom_eq_generated_of_countGen
     (heq : I.carrier = {s | ∃ c ∈ C, s ≤ c}) :
     toSigmaIdealHom I = SigmaIdeal.generated C := by
   apply le_antisymm
-  · -- `toSigmaIdealHom I = liftHom principalHom.toInfTopHom I`; rewrite to `joinOver`.
-    have hmono : Monotone
-        ((SigmaIdeal.principalHom.toInfTopHom : InfTopHom α (SigmaIdeal α)) :
-          α → SigmaIdeal α) :=
-      SigmaIdeal.principal_mono
-    change lift (SigmaIdeal.principalHom.toInfTopHom :
-        InfTopHom α (SigmaIdeal α)) I ≤ _
-    rw [lift_eq_joinOver _ hmono I hC heq]
-    exact joinOver_le _ _ _ (fun c hc =>
-      SigmaIdeal.principal_le_iff.mpr (SigmaIdeal.subset_generated C hc))
-  · -- Reverse inclusion: `generated C ≤ toSigmaIdealHom I` via the universal
-    -- property of `generated`.
-    refine SigmaIdeal.generated_le (fun c hc => ?_)
+  · refine liftHom_le_of_mem (fun s hs => ?_)
+    rw [heq] at hs
+    obtain ⟨c, hcC, hsc⟩ := hs
+    refine (SigmaIdeal.principal_mono hsc).trans ?_
+    exact SigmaIdeal.principal_le_iff.mpr (SigmaIdeal.subset_generated C hcC)
+  · refine SigmaIdeal.generated_le (fun c hc => ?_)
     have hcI : c ∈ I.carrier := by rw [heq]; exact ⟨c, hc, le_refl _⟩
-    have : SigmaIdeal.principal c ≤ toSigmaIdealHom I := by
-      rw [← toSigmaIdealHom_principal c]
-      exact (SigmaFrameHomClass.monotone _) (principal_le hcI)
-    exact this (SigmaIdeal.self_mem_principal c)
+    have hle : SigmaIdeal.principal c ≤ toSigmaIdealHom I :=
+      principal_le_liftHom_of_mem (φ := SigmaIdeal.principalHom.toInfTopHom) hcI
+    exact hle (SigmaIdeal.self_mem_principal c)
+
+/-- Generator-free formula: `toSigmaIdealHom I` is the σ-ideal generated by the
+entire carrier of `I`. Follows from the generator-dependent form plus the
+observation that `generated C = generated {s | ∃ c ∈ C, s ≤ c}`. -/
+theorem toSigmaIdealHom_eq_generated_carrier (I : DownSetSigma α) :
+    toSigmaIdealHom I = SigmaIdeal.generated (I : Set α) := by
+  obtain ⟨C, hC, hCeq⟩ := I.countGen
+  rw [toSigmaIdealHom_eq_generated_of_countGen hC hCeq]
+  apply le_antisymm
+  · refine SigmaIdeal.generated_mono (fun c hc => ?_)
+    change c ∈ I.carrier
+    rw [hCeq]; exact ⟨c, hc, le_refl _⟩
+  · refine SigmaIdeal.generated_le (fun x hx => ?_)
+    change x ∈ I.carrier at hx
+    rw [hCeq] at hx
+    obtain ⟨c, hcC, hxc⟩ := hx
+    exact (SigmaIdeal.generated C).down_closed' hxc
+      (SigmaIdeal.subset_generated C hcC)
 
 /-- Surjectivity image: every countably-generated σ-ideal `generated C` lies in
 the image of `toSigmaIdealHom`, witnessed by the countably-generated lower set
@@ -481,16 +523,7 @@ theorem toSigmaIdealHom_surjective_onto_generated
 and `J` generate the same σ-ideal. -/
 theorem toSigmaIdealHom_eq_iff {I J : DownSetSigma α} :
     toSigmaIdealHom I = toSigmaIdealHom J ↔
-      ∀ {C D : Set α}, C.Countable → D.Countable →
-        I.carrier = {s | ∃ c ∈ C, s ≤ c} → J.carrier = {s | ∃ d ∈ D, s ≤ d} →
-        SigmaIdeal.generated C = SigmaIdeal.generated D := by
-  obtain ⟨C, hC, hCeq⟩ := I.countGen
-  obtain ⟨D, hD, hDeq⟩ := J.countGen
-  have hI := toSigmaIdealHom_eq_generated_of_countGen hC hCeq
-  have hJ := toSigmaIdealHom_eq_generated_of_countGen hD hDeq
-  refine ⟨fun h _ _ _ _ hCeq' hDeq' => ?_, fun h => ?_⟩
-  · rw [← toSigmaIdealHom_eq_generated_of_countGen ‹_› hCeq',
-        ← toSigmaIdealHom_eq_generated_of_countGen ‹_› hDeq', h]
-  · rw [hI, hJ]; exact h hC hD hCeq hDeq
+      SigmaIdeal.generated (I : Set α) = SigmaIdeal.generated (J : Set α) := by
+  rw [toSigmaIdealHom_eq_generated_carrier I, toSigmaIdealHom_eq_generated_carrier J]
 
 end DownSetSigma
