@@ -28,3 +28,4 @@ import LocaleLean.Congruence.SpatialReflection
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
+import LocaleLean.Reals.Lebesgue
