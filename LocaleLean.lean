@@ -29,3 +29,4 @@ import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
 import LocaleLean.Regularity
 import LocaleLean.Reals.Lebesgue
+import LocaleLean.Reals.Random

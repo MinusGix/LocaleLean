@@ -444,14 +444,25 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
        construction in `Measure/SigmaValuation.lean` (works on any σ-frame;
        uses `inf_sup_left` + `inf_σSup_eq` for modular/σ-cont) and a
        `restrict_isFiniteValuation` instance gated on `μ a ≠ ⊤`.
-     - [ ] `lebesgue.StablySigmaContinuous` — automatic via
-       `stablySigmaContinuous_of_sigmaFrame` (Reals is a σ-frame). Trivial
-       to add as an `instance` or `theorem` if needed.
-     - [ ] Explicit `outerSub` calculations on closed/non-open sublocales
-       (e.g. `outerSub lebesgue (closedSub (gen p q))`).
-     - [ ] `Ran(lebesgue)` and faithfulness — analogue of CantorRandom for
-       `Reals`. Likely needs `lebesgueIoo` (restricted to a bounded interval
-       so `IsFiniteValuation` kicks in) and stable σ-continuity.
+     - [x] `lebesgue.StablySigmaContinuous` landed 2026-04-16 — one-liner
+       via `stablySigmaContinuous_of_sigmaFrame`.
+     - [x] **`Ran(lebesgueIoo p q)` pointlessness** landed 2026-04-16
+       (`Reals/Random.lean`). Lebesgue analogue of MRS Example 6.5: no
+       `pointOfReal x` lives in the random sublocale of any bounded
+       Lebesgue. Mirrors CantorRandom proof structure (does NOT require
+       `IsFitted Reals`; uses `sInf_le` + the fact that `openComplReal x`
+       has full `lebesgueIoo p q` measure since singletons are
+       Lebesgue-null).
+     - [ ] **Explicit `outerSub` on closed sublocales** — BLOCKED by
+       `IsFitted Reals`. Theorems in `Measure/MeasureCongr.lean` like
+       `outerSub_closedSub` all take `IsFitted α` as an explicit argument.
+       `IsFitted Reals` is an open problem: `Regularity.lean` notes the
+       nucleus approach fails by counterexample (`α = P({1,2})`), and
+       `closedSub_eq_sInf_openNeighbours` for regular second-countable
+       spaces is proved but doesn't suffice for the full `IsFitted`
+       conclusion. Possible path: Simpson Prop 4.2 Cond 2 ⇒ Cond 1 via
+       sublocale decomposition, or transport from a fitted classical
+       structure. Substantial separate effort.
    - [ ] **Lebesgue measure on `Reals` (pointfree/direct)** — same target but
      defined on generators via `μ(gen p q) := max 0 (q - p)` and verified on
      R1–R4 without transport. More "in the spirit" of pointfree analysis but

@@ -130,6 +130,12 @@ instance : SigmaValuation.IsSigmaFiniteValuation lebesgue where
       change lebesgue (gen (-(n : ℚ)) (n : ℚ)) ≠ ⊤
       rw [lebesgue_gen]; exact ENNReal.ofReal_ne_top⟩
 
+/-- `lebesgue` is stably σ-continuous (Simpson Lemma 2.8): automatic since
+`Reals` is a σ-frame. -/
+theorem lebesgue_stablySigmaContinuous :
+    SigmaValuation.StablySigmaContinuous lebesgue :=
+  SigmaValuation.stablySigmaContinuous_of_sigmaFrame lebesgue
+
 /-! ### Bounded restriction: a finite valuation -/
 
 /-- The Lebesgue σ-valuation restricted to a bounded interval `gen p q`.
