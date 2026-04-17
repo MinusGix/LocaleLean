@@ -491,10 +491,24 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
        a locale map (just `g.comp f`), with `pullback_id`, `pullback_comp`,
        `pullback_mono`, `pullback_anMono`, `pullback_ofReal`. Helper:
        `comp_propEmbed` says `propEmbed` is unique up to post-composition.
+     **Followup landed 2026-04-17**:
+     - `Reals.hom_ext` (in `Reals.lean`): σ-frame homs `Reals →σ M` agreeing
+       on every `gen p q` are equal. Proved via `Reals.lift_unique` chained
+       with `FreeσFrame.lift_unique` through `quotHom`.
+     - `Reals.lowerRay q : Reals` — symmetric to `upperRay`, the open ray
+       `(-∞, q)` as `σSup_n (gen (q-n) q)`. With `toOpens_lowerRay`,
+       `pointOfReal_lowerRay`, `ofReal_lowerRay`.
+     - `Reals.gen_eq_upperRay_inf_lowerRay`: `gen p q = upperRay p ⊓ lowerRay q`.
+       Proved via spatiality (`toOpens_injective` + classical
+       `Set.Ioi_inter_Iio`).
+     - `Reals.hom_ext_of_agree_on_rays`: σ-frame homs agreeing on all upper
+       and lower rays are equal. Quick corollary of the above.
      **Open followups**: pointwise sup/inf on `C X` (non-trivial — pointwise
      meet doesn't preserve σSup, so needs a tensor-product / co-product
      approach); bridge to classical continuous `X → ℝ` for `X = Opens X_top`;
-     specific subspaces of `C X` (bounded, locally bounded, …).
+     specific subspaces of `C X` (bounded, locally bounded, …); a partial
+     order on `C X` via both upper and lower rays (would be antisymmetric
+     by `hom_ext_of_agree_on_rays`).
    - [ ] `Reals` as a topological space — give `Point Reals` the topology
      inherited via the bijection with `ℝ`. Minor but closes a gap.
 

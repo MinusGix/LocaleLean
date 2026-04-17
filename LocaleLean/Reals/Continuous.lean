@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Reals.Point
+import LocaleLean.Reals.Spatiality
 
 /-!
 # Pointfree continuous real-valued functions `C(X) := Reals →σ X`
@@ -20,7 +21,12 @@ function `f : X_top → ℝ` produces the σ-frame hom `a ↦ f⁻¹(toOpens a)`
 
 * `Reals.propEmbed X` — the canonical σ-frame hom `Prop →σ X` sending `True`
   to `⊤` and `False` to `⊥`. Uses classical logic.
-* `Reals.upperRay p` — the upper ray `(p, ∞) ⊆ ℝ` as an element of `Reals`.
+* `Reals.upperRay p` / `Reals.lowerRay q` — the rays `(p, ∞)` / `(-∞, q)`
+  of ℝ as elements of `Reals`. Together they generate `Reals` as a σ-frame
+  via `gen p q = upperRay p ⊓ lowerRay q`.
+* `Reals.hom_ext` (in `Reals.lean`) and `Reals.hom_ext_of_agree_on_rays` —
+  σ-frame homs `Reals →σ M` are determined by their values on `gen` (or
+  equivalently on all rays).
 * `Reals.C X` — the type `Reals →σ X` of pointfree continuous functions.
 * `Reals.C.ofReal x` — the constant function `x : ℝ`.
 * `Reals.C.AnLE` — the analytic order on `C X`: comparison via preimages
@@ -131,6 +137,63 @@ theorem toOpens_upperRay (p : ℚ) :
   rw [pointOfReal_mem_iff, toOpens_upperRay]
   exact Set.mem_Ioi
 
+/-! ### Lower rays in `Reals`
+
+Symmetric to `upperRay`: the lower ray `(-∞, q)` as the σ-sup of bounded
+intervals `gen (q - n) q`. Together with upper rays, these generate all of
+`Reals` as a σ-frame (via `gen p q = upperRay p ⊓ lowerRay q`). -/
+
+/-- The lower ray `(-∞, q) ⊆ ℝ` as an element of `Reals`. -/
+noncomputable def lowerRay (q : ℚ) : Reals :=
+  SigmaCompleteLattice.σSup (fun n : ℕ => gen (q - (n : ℚ)) q)
+
+/-- `toOpens (lowerRay q)` carries the open ray `(-∞, q) ⊆ ℝ`. -/
+theorem toOpens_lowerRay (q : ℚ) :
+    ((toOpens (lowerRay q) : TopologicalSpace.Opens ℝ) : Set ℝ) = Set.Iio (q : ℝ) := by
+  rw [lowerRay, SigmaFrameHom.map_σSup]
+  change (((⨆ n : ℕ, toOpens (gen (q - (n : ℚ)) q)) : TopologicalSpace.Opens ℝ)
+            : Set ℝ) = _
+  rw [TopologicalSpace.Opens.coe_iSup]
+  ext x
+  simp only [Set.mem_iUnion, toOpens_gen, intervalOpens_coe, Set.mem_Ioo, Set.mem_Iio]
+  refine ⟨fun ⟨_, _, hxq⟩ => hxq, fun hxq => ?_⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt ((q : ℝ) - x)
+  refine ⟨n, ?_, hxq⟩
+  push_cast
+  linarith
+
+/-- `pointOfReal x` evaluated at the lower ray `(-∞, q)`: returns `x < (q : ℝ)`. -/
+@[simp] theorem pointOfReal_lowerRay (x : ℝ) (q : ℚ) :
+    pointOfReal x (lowerRay q) = (x < (q : ℝ)) := by
+  apply propext
+  rw [pointOfReal_mem_iff, toOpens_lowerRay]
+  exact Set.mem_Iio
+
+/-! ### Rays generate `gen`: the structural completion of the rays story -/
+
+/-- **Rays generate `gen`**: each bounded interval generator decomposes as the
+meet of the corresponding upper and lower rays. Proved by spatiality:
+classically `Ioo p q = Ioi p ∩ Iio q`, and `toOpens` is injective. -/
+theorem gen_eq_upperRay_inf_lowerRay (p q : ℚ) :
+    gen p q = upperRay p ⊓ lowerRay q := by
+  apply toOpens_injective
+  rw [SigmaFrameHom.map_inf]
+  apply TopologicalSpace.Opens.ext
+  rw [TopologicalSpace.Opens.coe_inf, toOpens_gen, intervalOpens_coe,
+      toOpens_upperRay, toOpens_lowerRay]
+  exact Set.Ioi_inter_Iio.symm
+
+/-- **Extensionality on rays**: two σ-frame homs `Reals →σ M` agreeing on
+every upper ray *and* every lower ray are equal. Reduces to `Reals.hom_ext`
+via `gen_eq_upperRay_inf_lowerRay`. -/
+theorem hom_ext_of_agree_on_rays {M : Type u} [SigmaFrame M] {ψ φ : Reals →σ M}
+    (hupper : ∀ p, ψ (upperRay p) = φ (upperRay p))
+    (hlower : ∀ q, ψ (lowerRay q) = φ (lowerRay q)) : ψ = φ := by
+  apply Reals.hom_ext
+  intro p q
+  rw [gen_eq_upperRay_inf_lowerRay, SigmaFrameHom.map_inf,
+      SigmaFrameHom.map_inf, hupper p, hlower q]
+
 /-! ### `C X = Reals →σ X` and constant functions -/
 
 /-- The type of pointfree continuous real-valued functions on the σ-locale
@@ -207,6 +270,13 @@ exactly when `x > p`. -/
     (ofReal x : C X) (upperRay p) = propEmbed X ((p : ℝ) < x) := by
   change ((propEmbed X).comp (pointOfReal x)) (upperRay p) = _
   rw [SigmaFrameHom.comp_apply, pointOfReal_upperRay]
+
+/-- The constant function `x` evaluated on the lower ray `(-∞, q)` is `⊤`
+exactly when `x < q`. -/
+@[simp] theorem ofReal_lowerRay (x : ℝ) (q : ℚ) :
+    (ofReal x : C X) (lowerRay q) = propEmbed X (x < (q : ℝ)) := by
+  change ((propEmbed X).comp (pointOfReal x)) (lowerRay q) = _
+  rw [SigmaFrameHom.comp_apply, pointOfReal_lowerRay]
 
 /-! ### Analytic order on `C X`
 

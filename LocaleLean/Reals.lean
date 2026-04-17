@@ -224,6 +224,37 @@ theorem lift_unique (f : RealGen → M)
     ψ = lift f h :=
   PresentedRel.lift_unique f h ψ (fun pq => hψ pq.1 pq.2)
 
+/-- **Extensionality on generators**: two σ-frame homs `Reals →σ M` agreeing
+on every `gen p q` are equal. Proved via `lift_unique`: each is the unique
+lift of the common generator-values function. -/
+theorem hom_ext {ψ φ : Reals →σ M}
+    (h : ∀ p q, ψ (gen p q) = φ (gen p q)) : ψ = φ := by
+  have hresp : ∀ {x y : FreeσFrame RealGen}, Reals.relation x y →
+      FreeσFrame.lift (M := M) (fun pq : RealGen => ψ (gen pq.1 pq.2)) x =
+      FreeσFrame.lift (M := M) (fun pq : RealGen => ψ (gen pq.1 pq.2)) y := by
+    have hlift :
+        FreeσFrame.lift (M := M) (fun pq : RealGen => ψ (gen pq.1 pq.2)) =
+          ψ.comp PresentedRel.quotHom := by
+      symm
+      apply FreeσFrame.lift_unique
+      intro pq
+      change ψ (PresentedRel.quotHom (FreeσFrame.unit pq)) = ψ (gen pq.1 pq.2)
+      rw [PresentedRel.quotHom_unit]; rfl
+    intro x y hxy
+    rw [hlift]
+    change ψ (PresentedRel.quotHom x) = ψ (PresentedRel.quotHom y)
+    have heq : (PresentedRel.quotHom x : Reals) = PresentedRel.quotHom y := by
+      change PresentedRel.quot x = PresentedRel.quot y
+      exact PresentedRel.quot_eq_of_R hxy
+    rw [heq]
+  have eq1 : ψ = Reals.lift _ hresp :=
+    Reals.lift_unique _ hresp ψ (fun _ _ => rfl)
+  have eq2 : φ = Reals.lift _ hresp := by
+    apply Reals.lift_unique
+    intro p q
+    exact (h p q).symm
+  rw [eq1, eq2]
+
 /-! ### Basis decompositions
 
 Two forms, of increasing strength. The "weak" form follows directly from R4 +
