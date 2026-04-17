@@ -522,35 +522,205 @@ theorem addFun_sup_le_addFun (p q r s : ℚ) (h₁ : p ≤ r) (h₃ : q ≤ s) :
             else ⊥) := (if_pos hi').symm
       _ ≤ _ := hle
 
-/-! ### R2 hard direction — TODO (session 5)
+/-! ### R2 hard direction: rectangle subdivision
 
 `addFun (p, s) ≤ addFun (p, q) ⊔ addFun (r, s)` when `p ≤ r < q ≤ s`.
 
-The infrastructure above (`gen_chain_sup` partition and `tmul_finset_sup_*`
-distributivity) is the plan's foundation:
+**Helper**: given a non-degenerate rectangle `(r', t') × (s', u')` with
+`p < r' + s'` and `t' + u' < s`, we partition both factors into
+arithmetic-progression chains fine enough that each sub-rectangle fits
+either cond(p, q) or cond(r, s). Used only for the non-Case-A, non-Case-B
+branch of the main theorem (where the rectangle straddles the `(r, q)`
+diagonal gap), but stated uniformly. -/
 
-1. For each rectangle `(r', t', s', u')` with cond(p, s), check the three
-   cases:
-   * Case A: `t' + u' < q` → ≤ addFun (p, q).
-   * Case B: `r < r' + s'` → ≤ addFun (r, s).
-   * Case C: `r' + s' ≤ r` AND `t' + u' ≥ q` — the rectangle straddles the
-     `(r, q)` gap in the diagonal direction.
+private lemma addFun_case_helper (p q r s r' t' s' u' : ℚ)
+    (h₂ : r < q) (hPS1 : p < r' + s') (hPS2 : t' + u' < s)
+    (hrt : r' < t') (hsu : s' < u') :
+    SigmaFrame.Tensor.tmul (gen r' t') (gen s' u') ≤
+      addFun (p, q) ⊔ addFun (r, s) := by
+  -- Pick N, M big enough that each sub-interval is < (q - r) / 2 wide.
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, (4 * (t' - r') / (q - r) : ℚ) < N :=
+    exists_nat_gt _
+  obtain ⟨M, hM⟩ : ∃ M : ℕ, (4 * (u' - s') / (q - r) : ℚ) < M :=
+    exists_nat_gt _
+  -- Chain points for each factor.
+  set x : ℕ → ℚ := fun k => r' + (k : ℚ) * (t' - r') / (N + 2) with hx_def
+  set y : ℕ → ℚ := fun l => s' + (l : ℚ) * (u' - s') / (M + 2) with hy_def
+  have hqr : (0 : ℚ) < q - r := sub_pos.mpr h₂
+  have hrt_pos : (0 : ℚ) < t' - r' := sub_pos.mpr hrt
+  have hsu_pos : (0 : ℚ) < u' - s' := sub_pos.mpr hsu
+  have hNp : (0 : ℚ) < (N : ℚ) + 2 := by positivity
+  have hMp : (0 : ℚ) < (M : ℚ) + 2 := by positivity
+  -- Chain is strictly monotone.
+  have hx_mono : StrictMono x := by
+    intro i j hij
+    simp only [hx_def]
+    have hij' : ((i : ℕ) : ℚ) < (j : ℕ) := by exact_mod_cast hij
+    have hmul : ((i : ℕ) : ℚ) * (t' - r') < ((j : ℕ) : ℚ) * (t' - r') :=
+      mul_lt_mul_of_pos_right hij' hrt_pos
+    have hdiv : ((i : ℕ) : ℚ) * (t' - r') / ((N : ℚ) + 2) <
+        ((j : ℕ) : ℚ) * (t' - r') / ((N : ℚ) + 2) :=
+      div_lt_div_of_pos_right hmul hNp
+    linarith
+  have hy_mono : StrictMono y := by
+    intro i j hij
+    simp only [hy_def]
+    have hij' : ((i : ℕ) : ℚ) < (j : ℕ) := by exact_mod_cast hij
+    have hmul : ((i : ℕ) : ℚ) * (u' - s') < ((j : ℕ) : ℚ) * (u' - s') :=
+      mul_lt_mul_of_pos_right hij' hsu_pos
+    have hdiv : ((i : ℕ) : ℚ) * (u' - s') / ((M : ℚ) + 2) <
+        ((j : ℕ) : ℚ) * (u' - s') / ((M : ℚ) + 2) :=
+      div_lt_div_of_pos_right hmul hMp
+    linarith
+  -- Endpoint values.
+  have hx0 : x 0 = r' := by simp [hx_def]
+  have hxN : x (N + 2) = t' := by
+    simp only [hx_def]
+    have hne : ((N : ℚ) + 2) ≠ 0 := hNp.ne'
+    push_cast
+    field_simp
+    ring
+  have hy0 : y 0 = s' := by simp [hy_def]
+  have hyM : y (M + 2) = u' := by
+    simp only [hy_def]
+    have hne : ((M : ℚ) + 2) ≠ 0 := hMp.ne'
+    push_cast
+    field_simp
+    ring
+  -- Partition via gen_chain_sup.
+  have hgen1 : gen r' t' =
+      (Finset.range (N + 1)).sup (fun k : ℕ => gen (x k) (x (k + 2))) := by
+    rw [← hx0, ← hxN]
+    exact (gen_chain_sup x hx_mono N).symm
+  have hgen2 : gen s' u' =
+      (Finset.range (M + 1)).sup (fun l : ℕ => gen (y l) (y (l + 2))) := by
+    rw [← hy0, ← hyM]
+    exact (gen_chain_sup y hy_mono M).symm
+  rw [hgen1, hgen2, _Helper.tmul_finset_sup_left]
+  apply Finset.sup_le
+  intro k hk
+  have hk_le : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+  rw [_Helper.tmul_finset_sup_right]
+  apply Finset.sup_le
+  intro l hl
+  have hl_le : l ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
+  -- Widths of sub-intervals.
+  have hxwidth : x (k + 2) - x k = 2 * (t' - r') / ((N : ℚ) + 2) := by
+    simp only [hx_def]; push_cast; ring
+  have hywidth : y (l + 2) - y l = 2 * (u' - s') / ((M : ℚ) + 2) := by
+    simp only [hy_def]; push_cast; ring
+  -- Each width < (q - r) / 2.
+  have hxbound : x (k + 2) - x k < (q - r) / 2 := by
+    rw [hxwidth]
+    have hN' : (4 * (t' - r') / (q - r) : ℚ) < (N : ℚ) + 2 := by linarith
+    rw [div_lt_iff₀ hqr] at hN'
+    rw [div_lt_div_iff₀ hNp (by linarith : (0 : ℚ) < 2)]
+    linarith
+  have hybound : y (l + 2) - y l < (q - r) / 2 := by
+    rw [hywidth]
+    have hM' : (4 * (u' - s') / (q - r) : ℚ) < (M : ℚ) + 2 := by linarith
+    rw [div_lt_iff₀ hqr] at hM'
+    rw [div_lt_div_iff₀ hMp (by linarith : (0 : ℚ) < 2)]
+    linarith
+  -- Endpoint bounds.
+  have hxk_ge : r' ≤ x k := hx0 ▸ hx_mono.monotone (Nat.zero_le _)
+  have hyl_ge : s' ≤ y l := hy0 ▸ hy_mono.monotone (Nat.zero_le _)
+  have hxk2_le : x (k + 2) ≤ t' := hxN ▸ hx_mono.monotone (by omega)
+  have hyl2_le : y (l + 2) ≤ u' := hyM ▸ hy_mono.monotone (by omega)
+  -- Automatic parts of conditions.
+  have hp_lt : p < x k + y l := hPS1.trans_le (add_le_add hxk_ge hyl_ge)
+  have hbd_lt_s : x (k + 2) + y (l + 2) < s :=
+    (add_le_add hxk2_le hyl2_le).trans_lt hPS2
+  -- Key case split: either x(k+2) + y(l+2) < q, or r < x k + y l.
+  have hcase_split : x (k + 2) + y (l + 2) < q ∨ r < x k + y l := by
+    by_contra hne
+    push_neg at hne
+    obtain ⟨hq_le, hle_r⟩ := hne
+    have hdiff : (x (k + 2) + y (l + 2)) - (x k + y l)
+        = (x (k + 2) - x k) + (y (l + 2) - y l) := by ring
+    have hsum_lt : (x (k + 2) - x k) + (y (l + 2) - y l) < q - r := by linarith
+    linarith
+  rcases hcase_split with hA | hB
+  · -- Case A: sub-rect fits cond(p, q).
+    apply le_sup_of_le_left
+    unfold addFun
+    have hcondA : AddCond (p, q) ((x k, x (k + 2)), (y l, y (l + 2))) := ⟨hp_lt, hA⟩
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun (rs : RealGen × RealGen) =>
+        if AddCond (p, q) rs
+        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
+        else ⊥) ((x k, x (k + 2)), (y l, y (l + 2)))
+    calc SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
+        = (if AddCond (p, q) ((x k, x (k + 2)), (y l, y (l + 2)))
+            then SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
+            else ⊥) := (if_pos hcondA).symm
+      _ ≤ _ := hle
+  · -- Case B: sub-rect fits cond(r, s).
+    apply le_sup_of_le_right
+    unfold addFun
+    have hcondB : AddCond (r, s) ((x k, x (k + 2)), (y l, y (l + 2))) := ⟨hB, hbd_lt_s⟩
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun (rs : RealGen × RealGen) =>
+        if AddCond (r, s) rs
+        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
+        else ⊥) ((x k, x (k + 2)), (y l, y (l + 2)))
+    calc SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
+        = (if AddCond (r, s) ((x k, x (k + 2)), (y l, y (l + 2)))
+            then SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
+            else ⊥) := (if_pos hcondB).symm
+      _ ≤ _ := hle
 
-2. In Case C: set `δ := q - r` and pick `N : ℕ` with `N + 2 > 8*(t'-r')/δ`
-   (via `exists_nat_gt`), similarly `M`. Define chain points
-   `x_k := r' + k*(t'-r')/(N+2)` and `y_l := s' + l*(u'-s')/(M+2)`.
+/-! ### R2 for `addFun` (overlap-union relation) -/
 
-3. By `gen_chain_sup`, `gen r' t' = Finset.range(N+1).sup (fun k => gen x_k x_{k+2})`
-   and similarly for `(s', u')`.
+private theorem addFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ s) :
+    FreeσFrame.lift addFun (formalInterval p q ⊔ formalInterval r s) =
+      FreeσFrame.lift addFun (formalInterval p s) := by
+  rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
+      show formalInterval r s = FreeσFrame.unit (r, s) from rfl,
+      show formalInterval p s = FreeσFrame.unit (p, s) from rfl,
+      SigmaFrameHom.map_sup, lift_addFun_unit, lift_addFun_unit, lift_addFun_unit]
+  apply le_antisymm
+  · exact addFun_sup_le_addFun p q r s h₁ h₃
+  · -- Hard direction
+    unfold addFun
+    apply SigmaCompleteLattice.σiSup_le
+    intro rs
+    by_cases hcond : AddCond (p, s) rs
+    swap
+    · simp [hcond]
+    rw [if_pos hcond]
+    obtain ⟨hPS1, hPS2⟩ := hcond
+    -- Degenerate factors collapse to ⊥.
+    by_cases hdeg1 : rs.1.2 ≤ rs.1.1
+    · rw [gen_eq_bot_of_ge hdeg1, SigmaFrame.Tensor.tmul_def,
+          SigmaFrameHom.map_bot, bot_inf_eq]; exact bot_le
+    by_cases hdeg2 : rs.2.2 ≤ rs.2.1
+    · rw [gen_eq_bot_of_ge hdeg2, SigmaFrame.Tensor.tmul_def (a := gen rs.1.1 rs.1.2),
+          SigmaFrameHom.map_bot, inf_bot_eq]; exact bot_le
+    push_neg at hdeg1 hdeg2
+    exact addFun_case_helper p q r s rs.1.1 rs.1.2 rs.2.1 rs.2.2
+      h₂ hPS1 hPS2 hdeg1 hdeg2
 
-4. Apply `tmul_finset_sup_left/right` to distribute tmul over both sups.
+/-! ### Assembling `addFun_respects` and defining `Reals.add` -/
 
-5. Each sub-rectangle `(x_k, x_{k+2}) × (y_l, y_{l+2})` has width `< δ/4`
-   per factor (so diameter `< δ/2 < δ = q-r`). For such a sub-rectangle,
-   if `a + c ≤ r` and `b + d ≥ q` both held, then `(b+d)-(a+c) ≥ q-r` but
-   `(b-a)+(d-c) < q-r`. Contradiction. So Case A or Case B applies.
+/-- `addFun` respects all four Banaschewski–Mulvey relations. -/
+theorem addFun_respects {x y : FreeσFrame RealGen} (h : Reals.relation x y) :
+    FreeσFrame.lift addFun x = FreeσFrame.lift addFun y := by
+  cases h with
+  | R1 p q r s => exact addFun_R1 p q r s
+  | R2 p q r s h₁ h₂ h₃ => exact addFun_R2 p q r s h₁ h₂ h₃
+  | R3 p q => exact addFun_R3 p q
+  | R4 => exact addFun_R4
 
-This argument has substantial combinatorial / arithmetic content (ceiling
-manipulations, strict-mono + endpoint equalities, Finset induction). -/
+/-- Pointfree addition on 𝔏(ℝ): the σ-frame hom sending each rational-interval
+generator `gen p q` to the σiSup of `gen r t ⊗' gen s u` over rectangles
+`(r, t) × (s, u)` with `p < r + s ∧ t + u < q`. Classically this is the
+preimage hom of `+ : ℝ × ℝ → ℝ`. -/
+noncomputable def add : Reals →σ Reals ⊗σ Reals :=
+  Reals.lift addFun addFun_respects
+
+@[simp] theorem add_gen (p q : ℚ) :
+    add (gen p q) = addFun (p, q) :=
+  Reals.lift_gen addFun addFun_respects p q
 
 end Reals
