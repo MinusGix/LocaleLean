@@ -469,13 +469,18 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
      longer. Now redundant for the value (the transport version is canonical),
      but still interesting as evidence that the pointfree definition matches
      the classical one.
-   - [ ] **`C(X) := Reals →σ X`** for σ-locale `X` — continuous real-valued
-     functions on `X`. Type is trivial; content is the structure (pointwise
-     lattice/order, `ofReal : ℝ → C(X)` via composition with `pointOfReal`,
-     maybe a σ-frame on `C(X)` itself). Gateway to pointfree analysis.
-     **NOTE**: direction is `Reals →σ X` (frame maps are contravariant —
-     continuous `X → ℝ` ↔ frame-hom `Opens ℝ → O(X)`, in our pointfree setup
-     `Reals →σ X`).
+   - [x] **`C(X) := Reals →σ X`** initial scaffolding landed 2026-04-16
+     (`Reals/Continuous.lean`):
+     - `propEmbed X : Prop →σ X` — canonical 2-element embedding (classical),
+       sending `True ↦ ⊤`, `False ↦ ⊥`. General-purpose, useful beyond C(X).
+     - `C X := Reals →σ X` — abbrev (so all SigmaFrameHom API is available).
+     - `C.ofReal x` — constant function via `propEmbed.comp (pointOfReal x)`.
+     - `C.ofReal_gen_of_mem` / `C.ofReal_gen_of_not_mem` — value at generators.
+     **Open followups**: pointwise order on `α →σ β`; pointwise sup/inf
+     (note: pointwise meet does NOT preserve σSup in general, so this needs
+     a tensor-product or co-product approach); composition along
+     `g : Y →σ X` to get `C Y` from `C X`; bridge to classical continuous
+     `X → ℝ` for `X = Opens X_top`.
    - [ ] `Reals` as a topological space — give `Point Reals` the topology
      inherited via the bijection with `ℝ`. Minor but closes a gap.
 

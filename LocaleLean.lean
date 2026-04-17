@@ -30,3 +30,4 @@ import LocaleLean.CantorRandom
 import LocaleLean.Regularity
 import LocaleLean.Reals.Lebesgue
 import LocaleLean.Reals.Random
+import LocaleLean.Reals.Continuous
