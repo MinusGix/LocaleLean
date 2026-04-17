@@ -414,38 +414,143 @@ private theorem addFun_R4 :
     exact htmul_le.trans hfun_le
   · exact le_top
 
-/-! ### R2 (overlap-union) — TODO (session 4)
+/-! ### Finite partition of `gen` into overlapping sub-intervals
 
-The remaining relation is `addFun` respecting
-```
-(R2) gen p q ⊔ gen r s = gen p s     whenever p ≤ r < q ≤ s.
-```
+Key lemma for R2: a strictly increasing chain `a₀ < a₁ < ... < a_{N+2}` of
+rationals yields a Finset-sup decomposition
+`gen a₀ a_{N+2} = ⋁_{k=0..N} gen aₖ a_{k+2}`.
 
-After `FreeσFrame.lift addFun`, this reduces to
-```
-addFun (p, q) ⊔ addFun (r, s) = addFun (p, s).
-```
+Consecutive doublets overlap (share the open middle), so R2-in-`Reals`
+applies iteratively. Used with arithmetic-progression chains to produce
+sub-intervals of arbitrarily small width. -/
 
-**`≤` is easy**: for any rectangle `(r', t', s', u')` with cond(p, q) — i.e.,
-`p < r'+s'` and `t'+u' < q` — we have `t'+u' < q ≤ s`, so cond(p, s) also
-holds, and the rectangle lies in `addFun (p, s)`. Similarly for cond(r, s).
+/-- Decomposition via overlapping doublets in an arbitrary strict chain. -/
+lemma gen_chain_sup (a : ℕ → ℚ) (hmono : StrictMono a) (N : ℕ) :
+    (Finset.range (N + 1)).sup (fun k : ℕ => gen (a k) (a (k + 2))) =
+      gen (a 0) (a (N + 2)) := by
+  induction N with
+  | zero =>
+    -- `Finset.range 1 = {0}`; sup is the single doublet `gen a₀ a₂`.
+    change (Finset.range 1).sup (fun k : ℕ => gen (a k) (a (k + 2))) = gen (a 0) (a 2)
+    rw [Finset.range_one]
+    simp
+  | succ N ih =>
+    rw [show N + 1 + 1 = (N + 1) + 1 from rfl, Finset.range_add_one, Finset.sup_insert, ih]
+    -- Goal: gen (a (N+1)) (a (N+1+2)) ⊔ gen (a 0) (a (N+2)) = gen (a 0) (a (N+1+2))
+    rw [sup_comm]
+    -- R2-in-`Reals`: gen (a 0) (a (N+2)) ⊔ gen (a (N+1)) (a (N+3)) = gen (a 0) (a (N+3)).
+    -- Conditions: a 0 ≤ a (N+1) < a (N+2) ≤ a (N+3).
+    exact gen_sup_gen
+      (hmono.monotone (Nat.zero_le _))
+      (hmono (Nat.lt_succ_self _))
+      (hmono.monotone (Nat.le_succ _))
 
-**`≥` requires sub-division.** Given a rectangle `(r', t', s', u')` with
-cond(p, s), if `t'+u' ≥ q` AND `r'+s' ≤ r`, the rectangle straddles the gap
-`(r, q)` in the x+y direction and fits in NEITHER `addFun (p, q)` NOR
-`addFun (r, s)`. We must decompose the rectangle via R3 in both factors
-into sufficiently small sub-rectangles: for any sub-rectangle
-`(a, b) × (c, d)` with `(b - a) + (d - c) < q - r`, the conditions
-`a + c ≤ r` AND `b + d ≥ q` together imply `(b+d) - (a+c) ≥ q - r`, a
-contradiction — so every "fine" sub-rectangle fits in one of the two tubes.
+/-! ### `tmul` distributes over `Finset.sup` in each argument -/
 
-The subtlety: the σiSup over sub-interpolants (via R3) ranges over ALL
-interpolants, not just fine ones. Pointfreely, showing that fine
-sub-interpolants suffice is the crux. One approach: express
-`gen a b = ⋁σ over fine (a', b') : a < a' < b' < b ∧ b' - a' < δ of gen a' b'`
-for any rational `δ > 0`, via an inductive argument using R3 repeatedly.
+namespace _Helper
 
-Deferred to session 4 because this argument has substantive combinatorial
-content and deserves its own treatment. -/
+variable {α β : Type u} [DecidableEq α] [DecidableEq β] [SigmaFrame α] [SigmaFrame β]
+
+lemma tmul_finset_sup_left {ι : Type*} (s : Finset ι) (f : ι → α) (b : β) :
+    SigmaFrame.Tensor.tmul (s.sup f) b =
+      s.sup (fun i => SigmaFrame.Tensor.tmul (f i) b) := by
+  induction s using Finset.cons_induction with
+  | empty =>
+    simp [SigmaFrame.Tensor.tmul_def, SigmaFrameHom.map_bot]
+  | cons a s ha ih =>
+    rw [Finset.sup_cons, Finset.sup_cons, SigmaFrame.Tensor.tmul_sup_left, ih]
+
+lemma tmul_finset_sup_right {ι : Type*} (a : α) (s : Finset ι) (f : ι → β) :
+    SigmaFrame.Tensor.tmul a (s.sup f) =
+      s.sup (fun i => SigmaFrame.Tensor.tmul a (f i)) := by
+  induction s using Finset.cons_induction with
+  | empty =>
+    simp [SigmaFrame.Tensor.tmul_def, SigmaFrameHom.map_bot]
+  | cons b s hb ih =>
+    rw [Finset.sup_cons, Finset.sup_cons, SigmaFrame.Tensor.tmul_sup_right, ih]
+
+end _Helper
+
+/-! ### R2 (overlap union) — easy direction
+
+The full R2 says `addFun (p, q) ⊔ addFun (r, s) = addFun (p, s)` when
+`p ≤ r < q ≤ s`. The easy inclusion `LHS ≤ RHS` is landed here; the hard
+inclusion requires the rectangle sub-division argument sketched at the end
+of this file and is deferred to session 5. -/
+
+/-- Easy direction of R2: `addFun (p, q) ⊔ addFun (r, s) ≤ addFun (p, s)`
+when `p ≤ r` and `q ≤ s`. (The `r < q` strict overlap isn't needed here.) -/
+theorem addFun_sup_le_addFun (p q r s : ℚ) (h₁ : p ≤ r) (h₃ : q ≤ s) :
+    addFun (p, q) ⊔ addFun (r, s) ≤ addFun (p, s) := by
+  apply sup_le
+  · unfold addFun
+    apply SigmaCompleteLattice.σiSup_le
+    intro i
+    by_cases hi : AddCond (p, q) i
+    swap
+    · simp [hi]
+    rw [if_pos hi]
+    obtain ⟨h1, h2⟩ := hi
+    have hi' : AddCond (p, s) i := ⟨h1, h2.trans_le h₃⟩
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun (rs : RealGen × RealGen) =>
+        if AddCond (p, s) rs
+        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
+        else ⊥) i
+    calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
+        = (if AddCond (p, s) i
+            then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
+            else ⊥) := (if_pos hi').symm
+      _ ≤ _ := hle
+  · unfold addFun
+    apply SigmaCompleteLattice.σiSup_le
+    intro i
+    by_cases hi : AddCond (r, s) i
+    swap
+    · simp [hi]
+    rw [if_pos hi]
+    obtain ⟨h1, h2⟩ := hi
+    have hi' : AddCond (p, s) i := ⟨h₁.trans_lt h1, h2⟩
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun (rs : RealGen × RealGen) =>
+        if AddCond (p, s) rs
+        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
+        else ⊥) i
+    calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
+        = (if AddCond (p, s) i
+            then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
+            else ⊥) := (if_pos hi').symm
+      _ ≤ _ := hle
+
+/-! ### R2 hard direction — TODO (session 5)
+
+`addFun (p, s) ≤ addFun (p, q) ⊔ addFun (r, s)` when `p ≤ r < q ≤ s`.
+
+The infrastructure above (`gen_chain_sup` partition and `tmul_finset_sup_*`
+distributivity) is the plan's foundation:
+
+1. For each rectangle `(r', t', s', u')` with cond(p, s), check the three
+   cases:
+   * Case A: `t' + u' < q` → ≤ addFun (p, q).
+   * Case B: `r < r' + s'` → ≤ addFun (r, s).
+   * Case C: `r' + s' ≤ r` AND `t' + u' ≥ q` — the rectangle straddles the
+     `(r, q)` gap in the diagonal direction.
+
+2. In Case C: set `δ := q - r` and pick `N : ℕ` with `N + 2 > 8*(t'-r')/δ`
+   (via `exists_nat_gt`), similarly `M`. Define chain points
+   `x_k := r' + k*(t'-r')/(N+2)` and `y_l := s' + l*(u'-s')/(M+2)`.
+
+3. By `gen_chain_sup`, `gen r' t' = Finset.range(N+1).sup (fun k => gen x_k x_{k+2})`
+   and similarly for `(s', u')`.
+
+4. Apply `tmul_finset_sup_left/right` to distribute tmul over both sups.
+
+5. Each sub-rectangle `(x_k, x_{k+2}) × (y_l, y_{l+2})` has width `< δ/4`
+   per factor (so diameter `< δ/2 < δ = q-r`). For such a sub-rectangle,
+   if `a + c ≤ r` and `b + d ≥ q` both held, then `(b+d)-(a+c) ≥ q-r` but
+   `(b-a)+(d-c) < q-r`. Contradiction. So Case A or Case B applies.
+
+This argument has substantial combinatorial / arithmetic content (ceiling
+manipulations, strict-mono + endpoint equalities, Finset induction). -/
 
 end Reals
