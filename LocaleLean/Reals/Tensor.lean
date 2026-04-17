@@ -47,8 +47,16 @@ namespace Reals
 /-! ### Classical `DecidableEq` on `Reals`
 
 `Reals` is a set-theoretic quotient whose equality isn't constructively
-decidable. For purposes of indexing tensor-product generators (and for any
-later case analysis) we use classical decidability. -/
+decidable, but `PresentedRel` (the tensor-product construction) requires
+`DecidableEq` on its generator type. We register classical decidability as
+a `noncomputable instance`, matching the pattern Mathlib uses for similar
+quotient-like types (e.g. `AddChar`, `ℂ`, `BasicConstructibleSetData`).
+
+Alternatives considered and rejected:
+* `open scoped Classical` — triggers the `linter.style.openClassical`
+  warning (hides theorem statements that should carry explicit decidability).
+* `open Classical in` on every affected definition — works but verbose, and
+  would need to be repeated at every downstream use site of `Reals ⊗σ Reals`. -/
 
 noncomputable instance : DecidableEq Reals := Classical.decEq _
 
