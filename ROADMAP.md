@@ -476,11 +476,25 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
      - `C X := Reals →σ X` — abbrev (so all SigmaFrameHom API is available).
      - `C.ofReal x` — constant function via `propEmbed.comp (pointOfReal x)`.
      - `C.ofReal_gen_of_mem` / `C.ofReal_gen_of_not_mem` — value at generators.
-     **Open followups**: pointwise order on `α →σ β`; pointwise sup/inf
-     (note: pointwise meet does NOT preserve σSup in general, so this needs
-     a tensor-product or co-product approach); composition along
-     `g : Y →σ X` to get `C Y` from `C X`; bridge to classical continuous
-     `X → ℝ` for `X = Opens X_top`.
+     **Followups landed 2026-04-16**:
+     - Pointwise `PartialOrder` on `α →σ β` (`SigmaFrameHom.lean`):
+       `PartialOrder.lift` from the injective `DFunLike.coe`. Plus
+       `comp_le_comp_left` / `right` (composition is monotone in both args).
+     - `Reals.upperRay p : Reals` — the open ray `(p, ∞)`, with
+       `toOpens_upperRay` and `pointOfReal_upperRay = ((p : ℝ) < x)`.
+     - `Reals.C.AnLE` — analytic order on `C X` via upper rays, with
+       refl/trans, "pointwise refines analytic", and the key bridge
+       `ofReal_AnLE_ofReal_iff [Nontrivial X] : AnLE (ofReal x) (ofReal y)
+       ↔ x ≤ y`. Helper: `propEmbed_le_propEmbed_iff` reflects order on
+       Prop into a non-trivial codomain.
+     - `Reals.C.pullback (g : X →σ Y) (f : C X) : C Y` — pullback along
+       a locale map (just `g.comp f`), with `pullback_id`, `pullback_comp`,
+       `pullback_mono`, `pullback_anMono`, `pullback_ofReal`. Helper:
+       `comp_propEmbed` says `propEmbed` is unique up to post-composition.
+     **Open followups**: pointwise sup/inf on `C X` (non-trivial — pointwise
+     meet doesn't preserve σSup, so needs a tensor-product / co-product
+     approach); bridge to classical continuous `X → ℝ` for `X = Opens X_top`;
+     specific subspaces of `C X` (bounded, locally bounded, …).
    - [ ] `Reals` as a topological space — give `Point Reals` the topology
      inherited via the bijection with `ℝ`. Minor but closes a gap.
 

@@ -20,10 +20,19 @@ function `f : X_top → ℝ` produces the σ-frame hom `a ↦ f⁻¹(toOpens a)`
 
 * `Reals.propEmbed X` — the canonical σ-frame hom `Prop →σ X` sending `True`
   to `⊤` and `False` to `⊥`. Uses classical logic.
+* `Reals.upperRay p` — the upper ray `(p, ∞) ⊆ ℝ` as an element of `Reals`.
 * `Reals.C X` — the type `Reals →σ X` of pointfree continuous functions.
-* `Reals.C.ofReal x` — the constant function `x : ℝ`, defined as the
-  composition of the spatial point `pointOfReal x : Point Reals` with
-  `propEmbed X`.
+* `Reals.C.ofReal x` — the constant function `x : ℝ`.
+* `Reals.C.AnLE` — the analytic order on `C X`: comparison via preimages
+  of upper rays. Strictly weaker than the σ-frame hom pointwise order.
+* `Reals.C.pullback g f` — pullback of `f : C X` along `g : X →σ Y`.
+
+## Main results
+
+* `Reals.C.ofReal_AnLE_ofReal_iff` — for non-trivial codomain,
+  `AnLE (ofReal x) (ofReal y) ↔ x ≤ y` (matches the classical order).
+* `Reals.C.pullback_ofReal` — pullback preserves constants.
+* `Reals.comp_propEmbed` — `propEmbed` is the unique σ-frame hom from `Prop`.
 
 ## References
 
@@ -76,6 +85,51 @@ noncomputable def propEmbed (X : Type u) [SigmaFrame X] : Prop →σ X where
 
 @[simp] theorem propEmbed_false {X : Type u} [SigmaFrame X] :
     propEmbed X False = ⊥ := if_neg id
+
+/-- Any σ-frame hom `g : X →σ Y` collapses with `propEmbed X` to give `propEmbed Y`.
+This says `propEmbed` is "natural in `X`": it's the unique σ-frame hom `Prop →σ X`
+sending `True` to `⊤` and `False` to `⊥`, so all `propEmbed` instances agree
+under post-composition. -/
+theorem comp_propEmbed {X Y : Type u} [SigmaFrame X] [SigmaFrame Y]
+    (g : X →σ Y) : g.comp (propEmbed X) = propEmbed Y := by
+  ext p
+  classical
+  rw [SigmaFrameHom.comp_apply]
+  by_cases hp : p
+  · simp [propEmbed_apply, hp]
+  · simp [propEmbed_apply, hp]
+
+/-! ### Upper rays in `Reals`
+
+The upper ray `(p, ∞) ⊆ ℝ` as an element of `Reals` is the σ-sup of all
+bounded intervals `gen p (p + n)` for `n : ℕ`. This is the natural pointfree
+representative used to define the analytic order on `C X` below. -/
+
+/-- The upper ray `(p, ∞) ⊆ ℝ` as an element of `Reals`. -/
+noncomputable def upperRay (p : ℚ) : Reals :=
+  SigmaCompleteLattice.σSup (fun n : ℕ => gen p (p + (n : ℚ)))
+
+/-- `toOpens (upperRay p)` carries the open ray `(p, ∞) ⊆ ℝ`. -/
+theorem toOpens_upperRay (p : ℚ) :
+    ((toOpens (upperRay p) : TopologicalSpace.Opens ℝ) : Set ℝ) = Set.Ioi (p : ℝ) := by
+  rw [upperRay, SigmaFrameHom.map_σSup]
+  change (((⨆ n : ℕ, toOpens (gen p (p + (n : ℚ)))) : TopologicalSpace.Opens ℝ)
+            : Set ℝ) = _
+  rw [TopologicalSpace.Opens.coe_iSup]
+  ext x
+  simp only [Set.mem_iUnion, toOpens_gen, intervalOpens_coe, Set.mem_Ioo, Set.mem_Ioi]
+  refine ⟨fun ⟨_, hpx, _⟩ => hpx, fun hpx => ?_⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt (x - (p : ℝ))
+  refine ⟨n, hpx, ?_⟩
+  push_cast
+  linarith
+
+/-- `pointOfReal x` evaluated at the upper ray `(p, ∞)`: returns `(p : ℝ) < x`. -/
+@[simp] theorem pointOfReal_upperRay (x : ℝ) (p : ℚ) :
+    pointOfReal x (upperRay p) = ((p : ℝ) < x) := by
+  apply propext
+  rw [pointOfReal_mem_iff, toOpens_upperRay]
+  exact Set.mem_Ioi
 
 /-! ### `C X = Reals →σ X` and constant functions -/
 
@@ -144,6 +198,111 @@ theorem ofReal_mono_pointOfReal {x y : ℝ}
     (h : (pointOfReal x : Point Reals) ≤ pointOfReal y) :
     (ofReal x : C X) ≤ ofReal y :=
   SigmaFrameHom.comp_le_comp_left (propEmbed X) h
+
+/-! ### Value of `ofReal` on upper rays -/
+
+/-- The constant function `x` evaluated on the upper ray `(p, ∞)` is `⊤`
+exactly when `x > p`. -/
+@[simp] theorem ofReal_upperRay (x : ℝ) (p : ℚ) :
+    (ofReal x : C X) (upperRay p) = propEmbed X ((p : ℝ) < x) := by
+  change ((propEmbed X).comp (pointOfReal x)) (upperRay p) = _
+  rw [SigmaFrameHom.comp_apply, pointOfReal_upperRay]
+
+/-! ### Analytic order on `C X`
+
+The classical pointwise order on continuous functions `Loc X → ℝ`
+corresponds pointfreely to comparing preimages of upward rays. We define
+this as a separate relation `AnLE` (the σ-frame hom pointwise order is
+strictly stronger; see the discussion above).
+
+`AnLE` is a preorder. On constants, `AnLE (ofReal x) (ofReal y) ↔ x ≤ y`
+(for `Nontrivial` codomain), recovering the analytic comparison. -/
+
+/-- The analytic order on `C X`: comparison of preimages of upward rays.
+For `f, g : C X`, `AnLE f g` says `f (upperRay p) ≤ g (upperRay p)` for
+every rational threshold `p`. -/
+def AnLE (f g : C X) : Prop := ∀ p : ℚ, f (upperRay p) ≤ g (upperRay p)
+
+@[refl] theorem AnLE.rfl (f : C X) : AnLE f f := fun _ => le_refl _
+
+theorem AnLE.trans {f g h : C X} (hfg : AnLE f g) (hgh : AnLE g h) : AnLE f h :=
+  fun p => le_trans (hfg p) (hgh p)
+
+/-- The pointwise σ-frame hom order refines the analytic order. -/
+theorem AnLE_of_le {f g : C X} (h : f ≤ g) : AnLE f g :=
+  fun p => h (upperRay p)
+
+/-- For a non-trivial codomain, `propEmbed` reflects order: comparing the
+embeddings of two propositions is equivalent to (the truth of) implication. -/
+theorem propEmbed_le_propEmbed_iff (X : Type u) [SigmaFrame X] [Nontrivial X]
+    {p q : Prop} : propEmbed X p ≤ propEmbed X q ↔ (p → q) := by
+  classical
+  refine ⟨fun h hp => ?_, fun himpl => ?_⟩
+  · by_contra hq
+    have hl : propEmbed X p = ⊤ := by simp [propEmbed_apply, hp]
+    have hr : propEmbed X q = ⊥ := by simp [propEmbed_apply, hq]
+    rw [hl, hr] at h
+    exact (bot_lt_top : (⊥ : X) < ⊤).not_ge h
+  · by_cases hp : p
+    · simp [propEmbed_apply, hp, himpl hp]
+    · simp [propEmbed_apply, hp]
+
+/-- **Constants under the analytic order match the real order**: for
+non-trivial codomain, `AnLE (ofReal x) (ofReal y) ↔ x ≤ y`. This is the
+key bridge between the pointfree analytic order on `C X` and the classical
+order on `ℝ`. -/
+theorem ofReal_AnLE_ofReal_iff [Nontrivial X] (x y : ℝ) :
+    AnLE (ofReal x : C X) (ofReal y) ↔ x ≤ y := by
+  refine ⟨fun h => ?_, fun hxy p => ?_⟩
+  · by_contra hxy
+    push_neg at hxy
+    obtain ⟨p, hyp, hpx⟩ := exists_rat_btwn hxy
+    have hp := h p
+    rw [ofReal_upperRay, ofReal_upperRay,
+        propEmbed_le_propEmbed_iff] at hp
+    exact lt_irrefl (p : ℝ) ((hp hpx).trans hyp)
+  · rw [ofReal_upperRay, ofReal_upperRay, propEmbed_le_propEmbed_iff]
+    exact fun hpx => hpx.trans_le hxy
+
+/-! ### Pullback along a locale map -/
+
+variable {Y : Type u} [SigmaFrame Y]
+
+/-- Pull back a continuous real-valued function along a locale map. If
+`g : X →σ Y` represents a continuous map `Loc Y → Loc X` (locale-direction
+contravariance), then `pullback g f := g.comp f` sends `f : C X` (a
+continuous `Loc X → ℝ`) to a continuous `Loc Y → ℝ`. -/
+noncomputable def pullback (g : X →σ Y) (f : C X) : C Y := g.comp f
+
+@[simp] theorem pullback_apply (g : X →σ Y) (f : C X) (a : Reals) :
+    pullback g f a = g (f a) := rfl
+
+@[simp] theorem pullback_id (f : C X) :
+    pullback SigmaFrameHom.id f = f := SigmaFrameHom.id_comp f
+
+theorem pullback_comp {Z : Type u} [SigmaFrame Z]
+    (h : Y →σ Z) (g : X →σ Y) (f : C X) :
+    pullback h (pullback g f) = pullback (h.comp g) f :=
+  (SigmaFrameHom.comp_assoc h g f).symm
+
+/-- Pullback is monotone in the pointwise σ-frame hom order. -/
+theorem pullback_mono (g : X →σ Y) {f₁ f₂ : C X} (h : f₁ ≤ f₂) :
+    pullback g f₁ ≤ pullback g f₂ :=
+  SigmaFrameHom.comp_le_comp_left g h
+
+/-- Pullback is monotone in the analytic order: σ-frame homs preserve
+the upper-ray comparisons. -/
+theorem pullback_anMono (g : X →σ Y) {f₁ f₂ : C X} (h : AnLE f₁ f₂) :
+    AnLE (pullback g f₁) (pullback g f₂) :=
+  fun p => SigmaFrameHomClass.monotone g (h p)
+
+/-- **Pullback preserves constants**: for any locale map `g : X →σ Y` and
+real `x`, the pullback of `ofReal x : C X` is `ofReal x : C Y`. -/
+theorem pullback_ofReal (g : X →σ Y) (x : ℝ) :
+    pullback g (ofReal x) = (ofReal x : C Y) := by
+  change g.comp ((propEmbed X).comp (pointOfReal x)) =
+         (propEmbed Y).comp (pointOfReal x)
+  rw [← SigmaFrameHom.comp_assoc, comp_propEmbed]
 
 end C
 
