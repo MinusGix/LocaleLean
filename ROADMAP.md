@@ -407,12 +407,12 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
      `Reals/Point.lean`). Bridges the two comparison maps.
 
    **Medium (2–3 sessions):**
-   - [~] `realOfPoint : Point Reals → ℝ` + forward round-trip landed 2026-04-16
-     (`Reals/Point.lean`). `lowerCut : Point Reals → Set ℚ` and `realOfPoint`
-     via `sSup (↑ '' lowerCut f)`. Proved `realOfPoint (pointOfReal x) = x`.
-     **Reverse** round-trip `pointOfReal (realOfPoint f) = f` still pending —
-     needs showing lowerCut is always nonempty and bounded (via R1/R4), plus a
-     cut-to-generator translation argument.
+   - [x] `realOfPoint : Point Reals → ℝ` + bijection `Point Reals ≃ ℝ` landed
+     2026-04-16 (`Reals/Point.lean`). Both round-trips proved. Reverse round-trip
+     uses `upperCut` + the **cut-touching lemma** `sSup lowerCut = sInf upperCut`
+     (proved by R2 contradiction on gap rationals) + R3 (forward) / R1 (backward)
+     for the generator agreement step. `pointEquivReal : Point Reals ≃ ℝ` is the
+     packaged equivalence.
    - [ ] Promote `Reals` from σ-frame to `Order.Frame` — needs 𝔏(ℝ) Lindelöf
      (every open cover has a countable subcover). Unlocks full frame API.
    - [ ] `C(X) := X →σ Reals` with lattice/order structure, `ofReal : ℝ → C(X)`

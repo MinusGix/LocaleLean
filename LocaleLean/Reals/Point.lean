@@ -268,4 +268,223 @@ theorem realOfPoint_pointOfReal (x : ℝ) : realOfPoint (pointOfReal x) = x := b
     have hmem : (q : ℝ) ∈ S := ⟨q, hqx, rfl⟩
     linarith [le_csSup hBdd hmem]
 
+/-! ### Reverse round-trip: `pointOfReal ∘ realOfPoint = id`
+
+For the reverse direction we use R4 (every point is non-trivial) to get
+nonemptiness and boundedness of the lower cut, and introduce the symmetric
+**upper cut** so we can derive `realOfPoint f < q → ∃ t ∈ upperCut f, t < q`
+via the "cut-touching" lemma `sSup lowerCut = sInf upperCut` (proved by R2
+contradiction). The main theorem uses R3 (interpolation) for the forward
+direction and R1 (meet) for the backward direction of generator agreement. -/
+
+/-- The Dedekind upper cut of a point. -/
+def upperCut (f : Point Reals) : Set ℚ :=
+  {t : ℚ | ∃ t' : ℚ, t' < t ∧ f (gen t' t)}
+
+section Reverse
+
+variable (f : Point Reals)
+
+/-- Every point has at least one non-degenerate "true" generator (via R4). -/
+private theorem exists_true_gen :
+    ∃ p₀ q₀ : ℚ, p₀ < q₀ ∧ f (gen p₀ q₀) := by
+  have h : f (⊤ : Reals) := by rw [SigmaFrameHom.map_top]; trivial
+  rw [top_eq_σiSup_gen, SigmaFrameHom.map_σiSup, Point.σiSup_prop_iff] at h
+  obtain ⟨pq, hpq⟩ := h
+  have hfgen : f (gen pq.1 pq.2) := hpq
+  refine ⟨pq.1, pq.2, ?_, hfgen⟩
+  by_contra hle
+  push_neg at hle
+  rw [gen_eq_bot_of_ge hle, SigmaFrameHom.map_bot] at hfgen
+  exact hfgen
+
+theorem lowerCut_nonempty : (lowerCut f).Nonempty := by
+  obtain ⟨p₀, q₀, hpq, hf⟩ := exists_true_gen f
+  exact ⟨p₀, q₀, hpq, hf⟩
+
+theorem lowerCut_bddAbove : BddAbove (lowerCut f) := by
+  obtain ⟨p₀, q₀, hpq, hftrue⟩ := exists_true_gen f
+  refine ⟨q₀, ?_⟩
+  rintro u ⟨u', huu', hfuu'⟩
+  by_contra hlt
+  push_neg at hlt
+  have hp₀u : p₀ < u := hpq.trans hlt
+  have hq₀u' : q₀ < u' := hlt.trans huu'
+  have hmeet : f (gen u u' ⊓ gen p₀ q₀) := by
+    rw [SigmaFrameHom.map_inf]; exact ⟨hfuu', hftrue⟩
+  rw [gen_inf_gen, max_eq_left hp₀u.le, min_eq_right hq₀u'.le] at hmeet
+  rw [gen_eq_bot_of_ge hlt.le, SigmaFrameHom.map_bot] at hmeet
+  exact hmeet
+
+theorem upperCut_nonempty : (upperCut f).Nonempty := by
+  obtain ⟨p₀, q₀, hpq, hf⟩ := exists_true_gen f
+  exact ⟨q₀, p₀, hpq, hf⟩
+
+theorem upperCut_bddBelow : BddBelow (upperCut f) := by
+  obtain ⟨p₀, q₀, hpq, hftrue⟩ := exists_true_gen f
+  refine ⟨p₀, ?_⟩
+  rintro t ⟨t', ht't, hft't⟩
+  by_contra hlt
+  push_neg at hlt
+  have ht'p₀ : t' < p₀ := ht't.trans hlt
+  have htq₀ : t < q₀ := hlt.trans hpq
+  have hmeet : f (gen p₀ q₀ ⊓ gen t' t) := by
+    rw [SigmaFrameHom.map_inf]; exact ⟨hftrue, hft't⟩
+  rw [gen_inf_gen, max_eq_left ht'p₀.le, min_eq_right htq₀.le] at hmeet
+  rw [gen_eq_bot_of_ge hlt.le, SigmaFrameHom.map_bot] at hmeet
+  exact hmeet
+
+private theorem lowerCut_lt_upperCut :
+    ∀ u ∈ lowerCut f, ∀ t ∈ upperCut f, u < t := by
+  rintro u ⟨u', huu', hfuu'⟩ t ⟨t', ht't, hft't⟩
+  by_contra h
+  push_neg at h
+  have ht'u : t' < u := ht't.trans_le h
+  have htu' : t < u' := h.trans_lt huu'
+  have hmeet : f (gen u u' ⊓ gen t' t) := by
+    rw [SigmaFrameHom.map_inf]; exact ⟨hfuu', hft't⟩
+  rw [gen_inf_gen, max_eq_left ht'u.le, min_eq_right htu'.le] at hmeet
+  rw [gen_eq_bot_of_ge h, SigmaFrameHom.map_bot] at hmeet
+  exact hmeet
+
+/-- **Cut-touching lemma**: the supremum of the lower cut equals the infimum
+of the upper cut (both in ℝ via rational cast). Proved by contradiction using
+R2 applied to the "gap rationals". -/
+theorem sSup_lowerCut_eq_sInf_upperCut :
+    sSup (((↑) : ℚ → ℝ) '' lowerCut f) = sInf (((↑) : ℚ → ℝ) '' upperCut f) := by
+  set L : Set ℝ := ((↑) : ℚ → ℝ) '' lowerCut f
+  set U : Set ℝ := ((↑) : ℚ → ℝ) '' upperCut f
+  have hL_NE : L.Nonempty := (lowerCut_nonempty f).image _
+  have hU_NE : U.Nonempty := (upperCut_nonempty f).image _
+  have hL_bdd : BddAbove L := by
+    obtain ⟨q₀, hq₀⟩ := lowerCut_bddAbove f
+    exact ⟨q₀, by rintro _ ⟨u, hu, rfl⟩; exact_mod_cast hq₀ hu⟩
+  have hU_bdd : BddBelow U := by
+    obtain ⟨p₀, hp₀⟩ := upperCut_bddBelow f
+    exact ⟨p₀, by rintro _ ⟨t, ht, rfl⟩; exact_mod_cast hp₀ ht⟩
+  have hLU : ∀ a ∈ L, ∀ b ∈ U, a ≤ b := by
+    rintro _ ⟨u, hu, rfl⟩ _ ⟨t, ht, rfl⟩
+    exact_mod_cast (lowerCut_lt_upperCut f u hu t ht).le
+  have h_le : sSup L ≤ sInf U := by
+    apply le_csInf hU_NE
+    intro b hb
+    exact csSup_le hL_NE (fun a ha => hLU a ha b hb)
+  apply le_antisymm h_le
+  by_contra hne
+  push_neg at hne
+  obtain ⟨r', hSupr', hr'Inf⟩ := exists_rat_btwn hne
+  obtain ⟨r, hr'r, hrInf⟩ := exists_rat_btwn hr'Inf
+  obtain ⟨p₀, q₀, hp₀q₀, hftrue⟩ := exists_true_gen f
+  have hp₀_mem_L : (p₀ : ℝ) ∈ L := ⟨p₀, ⟨q₀, hp₀q₀, hftrue⟩, rfl⟩
+  have hq₀_mem_U : (q₀ : ℝ) ∈ U := ⟨q₀, ⟨p₀, hp₀q₀, hftrue⟩, rfl⟩
+  have hp₀_le_sup : (p₀ : ℝ) ≤ sSup L := le_csSup hL_bdd hp₀_mem_L
+  have hq₀_ge_inf : sInf U ≤ (q₀ : ℝ) := csInf_le hU_bdd hq₀_mem_U
+  have hp₀_lt_r'ℝ : (p₀ : ℝ) < (r' : ℝ) := hp₀_le_sup.trans_lt hSupr'
+  have hr_lt_q₀ℝ : (r : ℝ) < (q₀ : ℝ) := hrInf.trans_le hq₀_ge_inf
+  have hp₀_lt_r' : p₀ < r' := by exact_mod_cast hp₀_lt_r'ℝ
+  have hr_lt_q₀ : r < q₀ := by exact_mod_cast hr_lt_q₀ℝ
+  have hr'_lt_r : r' < r := by exact_mod_cast hr'r
+  -- r' ∉ lowerCut (else r' ≤ sSup L < r')
+  have hr'_notin : r' ∉ lowerCut f := fun h => by
+    have : (r' : ℝ) ≤ sSup L := le_csSup hL_bdd ⟨r', h, rfl⟩
+    linarith
+  -- r ∉ upperCut (else r ≥ sInf U > r)
+  have hr_notin : r ∉ upperCut f := fun h => by
+    have : sInf U ≤ (r : ℝ) := csInf_le hU_bdd ⟨r, h, rfl⟩
+    linarith
+  have hp₀_lt_r : p₀ < r := hp₀_lt_r'.trans hr'_lt_r
+  have hr'_lt_q₀ : r' < q₀ := hr'_lt_r.trans hr_lt_q₀
+  have hR2 : gen p₀ r ⊔ gen r' q₀ = gen p₀ q₀ :=
+    gen_sup_gen hp₀_lt_r'.le hr'_lt_r hr_lt_q₀.le
+  have hf_p₀r : ¬ f (gen p₀ r) := fun h => hr_notin ⟨p₀, hp₀_lt_r, h⟩
+  have hf_r'q₀ : ¬ f (gen r' q₀) := fun h => hr'_notin ⟨q₀, hr'_lt_q₀, h⟩
+  have hfor : f (gen p₀ r ⊔ gen r' q₀) := by rw [hR2]; exact hftrue
+  rw [SigmaFrameHom.map_sup] at hfor
+  rcases hfor with h | h
+  · exact hf_p₀r h
+  · exact hf_r'q₀ h
+
+private theorem exists_upperCut_lt {q : ℚ}
+    (h : realOfPoint f < (q : ℝ)) : ∃ t ∈ upperCut f, (t : ℝ) < q := by
+  rw [realOfPoint, sSup_lowerCut_eq_sInf_upperCut] at h
+  have hU_NE : (((↑) : ℚ → ℝ) '' upperCut f).Nonempty := (upperCut_nonempty f).image _
+  have hU_bdd : BddBelow (((↑) : ℚ → ℝ) '' upperCut f) := by
+    obtain ⟨p₀, hp₀⟩ := upperCut_bddBelow f
+    exact ⟨p₀, by rintro _ ⟨t, ht, rfl⟩; exact_mod_cast hp₀ ht⟩
+  rw [csInf_lt_iff hU_bdd hU_NE] at h
+  obtain ⟨_, ⟨t, ht, rfl⟩, hyq⟩ := h
+  exact ⟨t, ht, hyq⟩
+
+/-- **Reverse round-trip**: applying `pointOfReal` to the real extracted from a
+point recovers the point. Together with `realOfPoint_pointOfReal`, this
+establishes `Point Reals ≃ ℝ` classically. -/
+theorem pointOfReal_realOfPoint : pointOfReal (realOfPoint f) = f := by
+  symm
+  change _ = Reals.lift (memOfReal (realOfPoint f)) (memOfReal_respects _)
+  apply Reals.lift_unique
+  intro p q
+  set x := realOfPoint f with hx
+  apply propext
+  constructor
+  · -- Forward: f(gen p q) → p < x ∧ x < q via R3.
+    intro hfpq
+    have heq : gen p q = SigmaCompleteLattice.σiSup (fun b : RealGen =>
+        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then PresentedRel.unit (R := relation) b
+        else (⊥ : Reals)) := gen_eq_σiSup_interp p q
+    rw [heq, SigmaFrameHom.map_σiSup, Point.σiSup_prop_iff] at hfpq
+    obtain ⟨b, hb⟩ := hfpq
+    by_cases hcond : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
+    · rw [if_pos hcond] at hb
+      have hfv : f (gen b.1 b.2) := hb
+      obtain ⟨hpv, hvw, hwq⟩ := hcond
+      have hb1_in : b.1 ∈ lowerCut f := ⟨b.2, hvw, hfv⟩
+      have hb2_in : b.2 ∈ upperCut f := ⟨b.1, hvw, hfv⟩
+      have hL_bdd : BddAbove (((↑) : ℚ → ℝ) '' lowerCut f) := by
+        obtain ⟨q₀, hq₀⟩ := lowerCut_bddAbove f
+        exact ⟨q₀, by rintro _ ⟨u, hu, rfl⟩; exact_mod_cast hq₀ hu⟩
+      have hU_bdd : BddBelow (((↑) : ℚ → ℝ) '' upperCut f) := by
+        obtain ⟨p₀, hp₀⟩ := upperCut_bddBelow f
+        exact ⟨p₀, by rintro _ ⟨t, ht, rfl⟩; exact_mod_cast hp₀ ht⟩
+      have hb1_le : (b.1 : ℝ) ≤ x :=
+        le_csSup hL_bdd ⟨b.1, hb1_in, rfl⟩
+      have hx_le : x ≤ (b.2 : ℝ) := by
+        rw [hx, realOfPoint, sSup_lowerCut_eq_sInf_upperCut]
+        exact csInf_le hU_bdd ⟨b.2, hb2_in, rfl⟩
+      refine ⟨?_, ?_⟩
+      · exact (by exact_mod_cast hpv : (p : ℝ) < (b.1 : ℝ)).trans_le hb1_le
+      · exact hx_le.trans_lt (by exact_mod_cast hwq : (b.2 : ℝ) < (q : ℝ))
+    · rw [if_neg hcond, SigmaFrameHom.map_bot] at hb
+      exact hb.elim
+  · -- Backward: p < x ∧ x < q → f(gen p q) via R1.
+    rintro ⟨hpx, hxq⟩
+    have hL_NE : (((↑) : ℚ → ℝ) '' lowerCut f).Nonempty := (lowerCut_nonempty f).image _
+    have hL_bdd : BddAbove (((↑) : ℚ → ℝ) '' lowerCut f) := by
+      obtain ⟨q₀, hq₀⟩ := lowerCut_bddAbove f
+      exact ⟨q₀, by rintro _ ⟨u, hu, rfl⟩; exact_mod_cast hq₀ hu⟩
+    have hpx' : (p : ℝ) < sSup (((↑) : ℚ → ℝ) '' lowerCut f) := hpx
+    rw [lt_csSup_iff hL_bdd hL_NE] at hpx'
+    obtain ⟨_, ⟨u, hu, rfl⟩, hpy⟩ := hpx'
+    have hpu : p < u := by exact_mod_cast hpy
+    obtain ⟨u', huu', hfuu'⟩ := hu
+    obtain ⟨t, ht, htq⟩ := exists_upperCut_lt f hxq
+    obtain ⟨t', ht't, hft't⟩ := ht
+    have htq' : t < q := by exact_mod_cast htq
+    have hmeet : f (gen u u' ⊓ gen t' t) := by
+      rw [SigmaFrameHom.map_inf]; exact ⟨hfuu', hft't⟩
+    rw [gen_inf_gen] at hmeet
+    have hle : gen (max u t') (min u' t) ≤ gen p q := by
+      apply gen_le_gen
+      · exact hpu.le.trans (le_max_left u t')
+      · exact (min_le_right u' t).trans htq'.le
+    exact SigmaFrameHomClass.monotone f hle hmeet
+
+/-- Classical equivalence `Point Reals ≃ ℝ`. -/
+noncomputable def pointEquivReal : Point Reals ≃ ℝ where
+  toFun := realOfPoint
+  invFun := pointOfReal
+  left_inv := pointOfReal_realOfPoint
+  right_inv := realOfPoint_pointOfReal
+
+end Reverse
+
 end Reals
