@@ -427,19 +427,43 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
      `gen_le_of_intervalOpens_subset` via R3 interpolation + `IsCompact.elim_finite_subcover_image`.
      Spatiality (`toOpens_injective`) via basis decomp + cover reflection.
      Frame structure transported via OrderIso `realsEquivOpens`.
-   - [ ] Promote `Reals` from σ-frame to `Order.Frame` — needs 𝔏(ℝ) Lindelöf
-     (every open cover has a countable subcover). Unlocks full frame API.
-   - [ ] `C(X) := X →σ Reals` with lattice/order structure, `ofReal : ℝ → C(X)`
-     via composition with `pointOfReal`. Gateway to pointfree analysis.
+
+### Open followups (remaining)
+
+   **Small–medium (single session each):**
+   - [ ] **Lebesgue measure on `Reals` (transport)** — define
+     `μ a := MeasureTheory.volume (toOpens a : Set ℝ)`, inherit σ-valuation
+     laws from Mathlib's measure theory via the `Reals ≃ Opens ℝ` iso.
+     Connects `Reals` to the existing `SigmaValuation` / outer-measure /
+     `Ran(μ)` infrastructure. First non-Cantor worked MRS example. **Highest
+     priority next step.** See session-prompt note.
+   - [ ] **Lebesgue measure on `Reals` (pointfree/direct)** — same target but
+     defined on generators via `μ(gen p q) := max 0 (q - p)` and verified on
+     R1–R4 without transport. More "in the spirit" of pointfree analysis but
+     longer. Can be done after the transport version as a cleaner re-proof.
+   - [ ] **`C(X) := Reals →σ X`** for σ-locale `X` — continuous real-valued
+     functions on `X`. Type is trivial; content is the structure (pointwise
+     lattice/order, `ofReal : ℝ → C(X)` via composition with `pointOfReal`,
+     maybe a σ-frame on `C(X)` itself). Gateway to pointfree analysis.
+     **NOTE**: direction is `Reals →σ X` (frame maps are contravariant —
+     continuous `X → ℝ` ↔ frame-hom `Opens ℝ → O(X)`, in our pointfree setup
+     `Reals →σ X`).
+   - [ ] `Reals` as a topological space — give `Point Reals` the topology
+     inherited via the bijection with `ℝ`. Minor but closes a gap.
 
    **Bigger (multi-session):**
-   - [ ] Lebesgue measure on `Reals` via `SigmaValuation` — second worked
-     example of the MRS stack after Cantor (currently Bernoulli only).
-   - [ ] Pointfree arithmetic on `Reals` — addition / multiplication via
-     BM §2 universal-property constructions.
+   - [ ] **Pointfree arithmetic on `Reals`** — addition `+ : Reals × Reals → Reals`
+     (or really tensor product version) as a σ-frame hom, multiplication,
+     order. Each operation is its own presentation construction (BM §2).
+     This is what gives 𝔏(ℝ) its "analytic" content.
+   - [ ] **Mathlib upstream** — `Reals`, `PresentedRel`, basis decomp, the whole
+     `SigmaFrame/SigmaSublocale` stack could be Mathlib-worthy. Needs
+     naming conventions, docstring polish, careful dependency check.
 
    **Not attempting:**
-   - Constructive spatiality: known to fail.
+   - Constructive spatiality: known to fail (Banaschewski — equivalent to LPO).
+   - Spatial approximation in constructive setting: would require entirely
+     different formalism (formal topology / inductive generation).
 
 **Lean-elaboration notes from this work** (for future sessions):
 - Use `letI` not `haveI` for `Encodable` bindings — `haveI` loses defeq through
