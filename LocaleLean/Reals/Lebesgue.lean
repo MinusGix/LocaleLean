@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 -/
 import LocaleLean.Reals.Spatiality
 import LocaleLean.CantorSpace
+import LocaleLean.Measure.OuterMeasure
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
@@ -20,10 +21,16 @@ This is the **second non-trivial worked example** of the MRS measure stack
 ## Main definitions
 
 * `Reals.lebesgue` — the Lebesgue σ-valuation on `Reals`
+* `Reals.outerLebesgueFilter` — the outer Lebesgue measure on `OpenFilter Reals`
+
+## Main results
+
+* `Reals.lebesgue_gen` — `lebesgue (gen p q) = ofReal (q - p)`
+* `instance : IsSigmaFiniteValuation Reals.lebesgue` — σ-finiteness via `(-n, n)`
 
 ## References
 
-* [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], §2
+* [A. Simpson, *Measure, Randomness, and Sublocales*][simpson2011], §2, §5
 -/
 
 universe u
@@ -65,5 +72,67 @@ noncomputable def lebesgue : SigmaValuation Reals where
       fun _ _ h =>
         SetLike.coe_subset_coe.mpr (SigmaFrameHomClass.monotone toOpens (hf h))
     exact h_mono.measure_iUnion
+
+@[simp] theorem lebesgue_apply (a : Reals) :
+    lebesgue a = volume ((toOpens a : Opens ℝ) : Set ℝ) := rfl
+
+/-- The Lebesgue valuation of a generator `gen p q` is `q - p` (truncated to `0`
+when `q ≤ p`, since `ENNReal.ofReal` truncates negative reals to `0`). -/
+@[simp] theorem lebesgue_gen (p q : ℚ) :
+    lebesgue (gen p q) = ENNReal.ofReal ((q : ℝ) - (p : ℝ)) := by
+  change volume ((toOpens (gen p q) : Opens ℝ) : Set ℝ) = _
+  rw [toOpens_gen, intervalOpens_coe, Real.volume_Ioo]
+
+/-! ### σ-finiteness via bounded intervals -/
+
+/-- The bounded-interval cover `n ↦ gen (-n) n` of `Reals`, used to witness
+σ-finiteness of `lebesgue`. -/
+private noncomputable def lebesgueCover (n : ℕ) : Reals :=
+  gen (-(n : ℚ)) (n : ℚ)
+
+private theorem lebesgueCover_mono : Monotone lebesgueCover := by
+  intro m n hmn
+  refine gen_le_gen ?_ ?_
+  · exact_mod_cast neg_le_neg (Nat.cast_le.mpr hmn : (m : ℚ) ≤ n)
+  · exact_mod_cast hmn
+
+private theorem lebesgueCover_σSup : SigmaCompleteLattice.σSup lebesgueCover = ⊤ := by
+  apply toOpens_injective
+  rw [SigmaFrameHom.map_σSup, SigmaFrameHom.map_top]
+  apply Opens.ext
+  change (((⨆ n : ℕ, toOpens (lebesgueCover n)) : Opens ℝ) : Set ℝ) = Set.univ
+  rw [Opens.coe_iSup]
+  apply Set.eq_univ_of_forall
+  intro x
+  obtain ⟨n, hn⟩ := exists_nat_gt |x|
+  refine Set.mem_iUnion.mpr ⟨n, ?_⟩
+  change x ∈ (toOpens (gen (-(n : ℚ)) (n : ℚ)) : Set ℝ)
+  rw [toOpens_gen, intervalOpens_coe]
+  refine ⟨?_, (le_abs_self x).trans_lt (by exact_mod_cast hn)⟩
+  have h_neg : -(x : ℝ) < (n : ℝ) := (neg_le_abs x).trans_lt (by exact_mod_cast hn)
+  have : -((n : ℝ)) < x := by linarith
+  exact_mod_cast this
+
+instance : SigmaValuation.IsSigmaFiniteValuation lebesgue where
+  exists_cover :=
+    ⟨lebesgueCover, lebesgueCover_mono, lebesgueCover_σSup, fun n => by
+      change lebesgue (gen (-(n : ℚ)) (n : ℚ)) ≠ ⊤
+      rw [lebesgue_gen]; exact ENNReal.ofReal_ne_top⟩
+
+/-! ### Outer Lebesgue measure on filters and sublocales
+
+The outer-measure stack from `LocaleLean/Measure/OuterMeasure.lean` applies
+verbatim to `lebesgue`, giving outer measures on `OpenFilter Reals` and
+`SigmaSublocale Reals` "for free". -/
+
+/-- The outer Lebesgue measure on filters of `Reals`: `μ°(F) = ⨅ {μ U | U ∈ F}`.
+A `SigmaValuation` on `OpenFilter Reals` by Simpson's Prop 5.2. -/
+noncomputable def outerLebesgueFilter : SigmaValuation (OpenFilter Reals) :=
+  lebesgue.outerFilterValuation
+
+@[simp] theorem outerSub_lebesgue_openSub_gen (p q : ℚ) :
+    lebesgue.outerSub (SigmaSublocale.openSub (gen p q)) =
+      ENNReal.ofReal ((q : ℝ) - (p : ℝ)) := by
+  rw [SigmaValuation.outerSub_openSub, lebesgue_gen]
 
 end Reals
