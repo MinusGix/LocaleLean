@@ -45,6 +45,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Reals.lean` — 𝔏(ℝ), Banaschewski–Mulvey pointfree frame of reals
 - `LocaleLean/Reals/ToOpens.lean` — canonical `Reals →σ TopologicalSpace.Opens ℝ` spatialization map
 - `LocaleLean/Reals/Point.lean` — `pointOfReal : ℝ → Point Reals` (real numbers ↪ points of 𝔏(ℝ))
+- `LocaleLean/Reals/Spatiality.lean` — classical spatiality: `Reals ≃ Opens ℝ`, `Order.Frame Reals` (uses Heine–Borel)
 
 ## Key Design Decisions
 

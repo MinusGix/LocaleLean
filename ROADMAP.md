@@ -420,6 +420,13 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
        `DownSetSigma.exists_eq_σSup_principal_or_bot` + `finset_inf_gens_form`
        (R1 compaction of finite gen meets to single gens). Uses classical
        `Decidable (gen pq ≤ a)`.
+   - [x] **Classical spatiality** `Reals ≃ Opens ℝ` + `Order.Frame Reals`
+     landed 2026-04-16 (`Reals/Spatiality.lean`). Needs Heine–Borel (classical).
+     Chain lemma `gen_le_finset_sup_of_cover` by strong induction on `F.card`
+     with rational-point extension + R2 gluing. Cover reflection
+     `gen_le_of_intervalOpens_subset` via R3 interpolation + `IsCompact.elim_finite_subcover_image`.
+     Spatiality (`toOpens_injective`) via basis decomp + cover reflection.
+     Frame structure transported via OrderIso `realsEquivOpens`.
    - [ ] Promote `Reals` from σ-frame to `Order.Frame` — needs 𝔏(ℝ) Lindelöf
      (every open cover has a countable subcover). Unlocks full frame API.
    - [ ] `C(X) := X →σ Reals` with lattice/order structure, `ofReal : ℝ → C(X)`
