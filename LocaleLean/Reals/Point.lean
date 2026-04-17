@@ -281,6 +281,17 @@ direction and R1 (meet) for the backward direction of generator agreement. -/
 def upperCut (f : Point Reals) : Set ℚ :=
   {t : ℚ | ∃ t' : ℚ, t' < t ∧ f (gen t' t)}
 
+theorem upperCut_pointOfReal (x : ℝ) :
+    upperCut (pointOfReal x) = {t : ℚ | x < (t : ℝ)} := by
+  ext t
+  simp only [upperCut, Set.mem_setOf_eq, pointOfReal_gen]
+  constructor
+  · rintro ⟨_, _, _, hxt⟩; exact hxt
+  · intro hxt
+    obtain ⟨t', ht'x⟩ := exists_rat_lt x
+    refine ⟨t', ?_, ht'x, hxt⟩
+    exact_mod_cast ht'x.trans hxt
+
 section Reverse
 
 variable (f : Point Reals)

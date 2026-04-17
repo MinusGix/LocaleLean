@@ -224,4 +224,134 @@ theorem lift_unique (f : RealGen → M)
     ψ = lift f h :=
   PresentedRel.lift_unique f h ψ (fun pq => hψ pq.1 pq.2)
 
+/-! ### Basis decompositions
+
+Two forms, of increasing strength. The "weak" form follows directly from R4 +
+σ-distributivity. The "strong" form requires structural argument through the
+quotient. -/
+
+/-- **Weak basis decomposition**: every element of `Reals` is the σSup of its
+pointwise intersections with the rational-interval generators. -/
+theorem eq_σiSup_inf_gen (a : Reals) :
+    a = SigmaCompleteLattice.σiSup (fun pq : RealGen => gen pq.1 pq.2 ⊓ a) := by
+  calc a = a ⊓ ⊤ := (inf_top_eq a).symm
+    _ = a ⊓ SigmaCompleteLattice.σiSup
+          (fun pq : RealGen => PresentedRel.unit (R := relation) pq) := by
+      rw [← top_eq_σiSup_gen]
+    _ = SigmaCompleteLattice.σiSup
+          (fun pq : RealGen => a ⊓ PresentedRel.unit (R := relation) pq) := by
+      rw [SigmaCompleteLattice.inf_σiSup_eq]
+    _ = SigmaCompleteLattice.σiSup (fun pq : RealGen => gen pq.1 pq.2 ⊓ a) := by
+      congr 1; ext pq; rw [inf_comm]; rfl
+
+/-- Helper: a finite meet of rational-interval generators compacts (via R1) to
+`⊤` (empty meet), `⊥` (disjoint endpoints), or a single generator `gen p q`
+with `p < q`. -/
+theorem finset_inf_gens_form (t : Finset RealGen) :
+    t.inf (fun pq : RealGen => gen pq.1 pq.2) = ⊤ ∨
+    t.inf (fun pq : RealGen => gen pq.1 pq.2) = (⊥ : Reals) ∨
+    ∃ p q : ℚ, p < q ∧
+      t.inf (fun pq : RealGen => gen pq.1 pq.2) = gen p q := by
+  induction t using Finset.induction_on with
+  | empty => left; exact Finset.inf_empty
+  | insert pq₀ t' _ ih =>
+    rw [Finset.inf_insert]
+    rcases ih with h | h | ⟨p', q', hp'q', heq⟩
+    · rw [h, inf_top_eq]
+      by_cases hdeg : pq₀.2 ≤ pq₀.1
+      · right; left; exact gen_eq_bot_of_ge hdeg
+      · push_neg at hdeg
+        right; right; exact ⟨pq₀.1, pq₀.2, hdeg, rfl⟩
+    · rw [h, inf_bot_eq]; right; left; rfl
+    · rw [heq, gen_inf_gen]
+      by_cases hdeg : min pq₀.2 q' ≤ max pq₀.1 p'
+      · right; left; exact gen_eq_bot_of_ge hdeg
+      · push_neg at hdeg
+        right; right
+        exact ⟨max pq₀.1 p', min pq₀.2 q', hdeg, rfl⟩
+
+open Classical in
+/-- **Strong basis decomposition**: every element of `Reals` is the σSup of the
+generators `gen p q` that are `≤ a`. This makes `Reals` a "basis-generated"
+σ-frame where the basis is `{gen pq : RealGen}`. -/
+theorem eq_σiSup_gen_le (a : Reals) :
+    a = SigmaCompleteLattice.σiSup (fun pq : RealGen =>
+      if gen pq.1 pq.2 ≤ a then gen pq.1 pq.2 else (⊥ : Reals)) := by
+  refine le_antisymm ?_ ?_
+  · -- a ≤ σiSup: reduce to FreeσFrame representative via Quotient.ind.
+    induction a using SigmaSublocale.Quotient.ind with
+    | _ A =>
+      obtain ⟨f, hf_form, hfsup⟩ := DownSetSigma.exists_eq_σSup_principal_or_bot A
+      -- quotHom = FreeσFrame.lift (gen on generators), since both σ-frame homs
+      -- agree on unit pq (both give gen pq.1 pq.2).
+      have hquot_lift : (PresentedRel.quotHom : FreeσFrame RealGen →σ Reals) =
+          FreeσFrame.lift (fun pq : RealGen => gen pq.1 pq.2) := by
+        apply FreeσFrame.lift_unique
+        intro pq; rfl
+      set a := (SigmaSublocale.Quotient.mk _ A : Reals) with ha_def
+      have ha_eq : a = SigmaCompleteLattice.σSup
+          (fun n => PresentedRel.quotHom (f n)) := by
+        show PresentedRel.quotHom A = _
+        rw [hfsup, SigmaFrameHom.map_σSup]
+      conv_lhs => rw [ha_eq]
+      apply SigmaCompleteLattice.σSup_le
+      intro n
+      rcases hf_form n with hbot | ⟨s, hprinc⟩
+      · rw [hbot, SigmaFrameHom.map_bot]; exact bot_le
+      · rw [hprinc, hquot_lift]
+        -- lift (...) (principal s) = finsetHom (...) s = (s.ofDual).inf gens
+        show (DownSetSigma.liftHom (FreeσFrame.finsetHom
+          (fun pq : RealGen => gen pq.1 pq.2))) (DownSetSigma.principal s) ≤ _
+        rw [DownSetSigma.liftHom_principal]
+        show (OrderDual.ofDual s).inf (fun pq : RealGen => gen pq.1 pq.2) ≤ _
+        set t := OrderDual.ofDual s
+        -- t.inf gens ≤ a (from σSup decomposition)
+        have hle_a : t.inf (fun pq : RealGen => gen pq.1 pq.2) ≤ a := by
+          have hstep : PresentedRel.quotHom (f n) ≤ a := by
+            rw [ha_eq]
+            exact SigmaCompleteLattice.le_σSup
+              (fun n => PresentedRel.quotHom (f n)) n
+          rw [hprinc, hquot_lift] at hstep
+          show (OrderDual.ofDual s).inf (fun pq : RealGen => gen pq.1 pq.2) ≤ a
+          calc (OrderDual.ofDual s).inf (fun pq : RealGen => gen pq.1 pq.2)
+              = (DownSetSigma.liftHom (FreeσFrame.finsetHom
+                  (fun pq : RealGen => gen pq.1 pq.2))) (DownSetSigma.principal s) := by
+                rw [DownSetSigma.liftHom_principal]; rfl
+            _ ≤ a := hstep
+        rcases finset_inf_gens_form t with ht | ht | ⟨p, q, hpq, ht⟩
+        · -- Empty / full case: t.inf = ⊤, so a = ⊤, approx a = ⊤.
+          rw [ht]
+          have ha_top : a = ⊤ := top_le_iff.mp (ht ▸ hle_a)
+          -- Show: ⊤ ≤ σiSup (fun pq => if gen pq ≤ a then gen pq else ⊥)
+          -- First show approx a = ⊤ (via R4), then ⊤ ≤ ⊤.
+          suffices h_top : SigmaCompleteLattice.σiSup (fun pq : RealGen =>
+              if gen pq.1 pq.2 ≤ a then gen pq.1 pq.2 else (⊥ : Reals)) = ⊤ by
+            rw [h_top]
+          apply le_antisymm le_top
+          rw [top_eq_σiSup_gen]
+          apply SigmaCompleteLattice.σiSup_le
+          intro pq
+          have hpq_le_a : gen pq.1 pq.2 ≤ a := ha_top ▸ le_top
+          change gen pq.1 pq.2 ≤ _
+          calc gen pq.1 pq.2
+              = (if gen pq.1 pq.2 ≤ a then gen pq.1 pq.2 else (⊥ : Reals)) :=
+                (if_pos hpq_le_a).symm
+            _ ≤ _ := SigmaCompleteLattice.le_σiSup
+              (fun pq : RealGen =>
+                if gen pq.1 pq.2 ≤ a then gen pq.1 pq.2 else (⊥ : Reals)) pq
+        · rw [ht]; exact bot_le
+        · rw [ht]
+          have hgen_le_a : gen p q ≤ a := ht ▸ hle_a
+          calc gen p q = (if gen p q ≤ a then gen p q else (⊥ : Reals)) := by
+                rw [if_pos hgen_le_a]
+            _ ≤ _ := SigmaCompleteLattice.le_σiSup
+              (fun pq : RealGen => if gen pq.1 pq.2 ≤ a
+                then gen pq.1 pq.2 else (⊥ : Reals)) (p, q)
+  · -- σiSup ≤ a: each term is ⊥ or gen pq with gen pq ≤ a.
+    apply SigmaCompleteLattice.σiSup_le
+    intro pq
+    split_ifs with h
+    · exact h
+    · exact bot_le
+
 end Reals

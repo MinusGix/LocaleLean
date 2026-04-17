@@ -211,6 +211,28 @@ theorem gen_eq_bot_iff {p q : ℚ} : gen p q = (⊥ : Reals) ↔ q ≤ p := by
   rw [toOpens_gen, SigmaFrameHom.map_bot] at this
   exact intervalOpens_eq_bot_iff.mp this
 
+/-- Complete characterization of the generator order: `gen p' q' ≤ gen p q` iff
+either `gen p' q'` is degenerate, or `(p', q')` is a sub-interval of `(p, q)`. -/
+theorem gen_le_iff {p' q' p q : ℚ} :
+    gen p' q' ≤ gen p q ↔ gen p' q' = (⊥ : Reals) ∨ (p ≤ p' ∧ q' ≤ q) := by
+  constructor
+  · intro hle
+    by_cases hdeg : q' ≤ p'
+    · exact Or.inl (gen_eq_bot_of_ge hdeg)
+    · push_neg at hdeg
+      right
+      have hle_opens : toOpens (gen p' q') ≤ toOpens (gen p q) :=
+        SigmaFrameHomClass.monotone toOpens hle
+      rw [toOpens_gen, toOpens_gen] at hle_opens
+      have hsub : Set.Ioo ((p' : ℚ) : ℝ) ((q' : ℚ) : ℝ) ⊆
+          Set.Ioo ((p : ℚ) : ℝ) ((q : ℚ) : ℝ) := hle_opens
+      have hp'q'ℝ : ((p' : ℚ) : ℝ) < ((q' : ℚ) : ℝ) := by exact_mod_cast hdeg
+      rw [Set.Ioo_subset_Ioo_iff hp'q'ℝ] at hsub
+      exact ⟨by exact_mod_cast hsub.1, by exact_mod_cast hsub.2⟩
+  · rintro (hbot | ⟨hpp', hq'q⟩)
+    · rw [hbot]; exact bot_le
+    · exact gen_le_gen hpp' hq'q
+
 /-! ### Surjectivity of `toOpens`
 
 Every classical open in `ℝ` arises as `toOpens x` for some `x : Reals`.

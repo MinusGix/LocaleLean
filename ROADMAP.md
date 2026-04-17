@@ -413,6 +413,13 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
      (proved by R2 contradiction on gap rationals) + R3 (forward) / R1 (backward)
      for the generator agreement step. `pointEquivReal : Point Reals ≃ ℝ` is the
      packaged equivalence.
+   - [x] **Basis decomposition** landed 2026-04-16 (`Reals.lean`). Both forms:
+     - **Weak**: `a = σiSup (fun pq => gen pq.1 pq.2 ⊓ a)` via R4 + σ-distrib.
+     - **Strong**: `a = σiSup (fun pq => if gen pq.1 pq.2 ≤ a then gen pq.1 pq.2
+       else ⊥)`. Proved via `Quotient.ind` + new helper
+       `DownSetSigma.exists_eq_σSup_principal_or_bot` + `finset_inf_gens_form`
+       (R1 compaction of finite gen meets to single gens). Uses classical
+       `Decidable (gen pq ≤ a)`.
    - [ ] Promote `Reals` from σ-frame to `Order.Frame` — needs 𝔏(ℝ) Lindelöf
      (every open cover has a countable subcover). Unlocks full frame API.
    - [ ] `C(X) := X →σ Reals` with lattice/order structure, `ofReal : ℝ → C(X)`
