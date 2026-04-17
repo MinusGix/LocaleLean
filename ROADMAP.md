@@ -431,16 +431,33 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
 ### Open followups (remaining)
 
    **Small–medium (single session each):**
-   - [ ] **Lebesgue measure on `Reals` (transport)** — define
-     `μ a := MeasureTheory.volume (toOpens a : Set ℝ)`, inherit σ-valuation
-     laws from Mathlib's measure theory via the `Reals ≃ Opens ℝ` iso.
-     Connects `Reals` to the existing `SigmaValuation` / outer-measure /
-     `Ran(μ)` infrastructure. First non-Cantor worked MRS example. **Highest
-     priority next step.** See session-prompt note.
+   - [x] **Lebesgue measure on `Reals` (transport)** landed 2026-04-16
+     (`Reals/Lebesgue.lean`): `lebesgue := volume ∘ (toOpens ·)`, four
+     SigmaValuation axioms transport via `SigmaFrameHom.map_*`. Plus
+     `lebesgue_gen` (= `ofReal (q-p)`), `IsSigmaFiniteValuation` instance
+     (cover `n ↦ gen (-n) n`), and `outerLebesgueFilter` /
+     `outerSub_lebesgue_openSub_gen`.
+   - [ ] **`Reals.lebesgue` followups (small)**:
+     - [x] `lebesgue_top = ⊤` landed 2026-04-16 (`Real.volume_univ`).
+     - [x] `lebesgueIoo p q := lebesgue.restrict (gen p q)` finite restriction
+       landed 2026-04-16. Required adding `SigmaValuation.restrict` general
+       construction in `Measure/SigmaValuation.lean` (works on any σ-frame;
+       uses `inf_sup_left` + `inf_σSup_eq` for modular/σ-cont) and a
+       `restrict_isFiniteValuation` instance gated on `μ a ≠ ⊤`.
+     - [ ] `lebesgue.StablySigmaContinuous` — automatic via
+       `stablySigmaContinuous_of_sigmaFrame` (Reals is a σ-frame). Trivial
+       to add as an `instance` or `theorem` if needed.
+     - [ ] Explicit `outerSub` calculations on closed/non-open sublocales
+       (e.g. `outerSub lebesgue (closedSub (gen p q))`).
+     - [ ] `Ran(lebesgue)` and faithfulness — analogue of CantorRandom for
+       `Reals`. Likely needs `lebesgueIoo` (restricted to a bounded interval
+       so `IsFiniteValuation` kicks in) and stable σ-continuity.
    - [ ] **Lebesgue measure on `Reals` (pointfree/direct)** — same target but
      defined on generators via `μ(gen p q) := max 0 (q - p)` and verified on
      R1–R4 without transport. More "in the spirit" of pointfree analysis but
-     longer. Can be done after the transport version as a cleaner re-proof.
+     longer. Now redundant for the value (the transport version is canonical),
+     but still interesting as evidence that the pointfree definition matches
+     the classical one.
    - [ ] **`C(X) := Reals →σ X`** for σ-locale `X` — continuous real-valued
      functions on `X`. Type is trivial; content is the structure (pointwise
      lattice/order, `ofReal : ℝ → C(X)` via composition with `pointOfReal`,

@@ -265,6 +265,34 @@ theorem stablySigmaContinuous_of_sigmaFrame {α : Type u} [SigmaFrame α]
   rw [SigmaFrame.inf_σSup_eq x f]
   exact μ.σcontinuous (hf.const_inf_left x)
 
+/-- Restrict a σ-valuation to an open: `μ.restrict a` is the σ-valuation
+`b ↦ μ (a ⊓ b)`. The four axioms follow from finite distributivity (`inf_sup_left`)
+and the σ-distributive law (`inf_σSup_eq`) in the ambient σ-frame. -/
+def restrict {α : Type u} [SigmaFrame α] (μ : SigmaValuation α) (a : α) :
+    SigmaValuation α where
+  toFun b := μ (a ⊓ b)
+  map_bot' := by rw [inf_bot_eq, μ.map_bot]
+  monotone' _ _ h := μ.mono (inf_le_inf_left a h)
+  modular' x y := by
+    have h_sup : a ⊓ (x ⊔ y) = (a ⊓ x) ⊔ (a ⊓ y) := SigmaFrame.inf_sup_left a x y
+    have h_inf : a ⊓ (x ⊓ y) = (a ⊓ x) ⊓ (a ⊓ y) := by grind
+    rw [h_sup, h_inf]; exact μ.modular (a ⊓ x) (a ⊓ y)
+  σcontinuous' f hf := by
+    rw [SigmaFrame.inf_σSup_eq]
+    exact μ.σcontinuous (hf.const_inf_left a)
+
+@[simp] theorem restrict_apply {α : Type u} [SigmaFrame α]
+    (μ : SigmaValuation α) (a b : α) : μ.restrict a b = μ (a ⊓ b) := rfl
+
+/-- A restricted valuation is finite whenever the restricting open has finite
+measure. -/
+instance restrict_isFiniteValuation {α : Type u} [SigmaFrame α]
+    (μ : SigmaValuation α) (a : α) (h : μ a ≠ ⊤) :
+    IsFiniteValuation (μ.restrict a) where
+  measure_top_lt_top := by
+    change μ (a ⊓ ⊤) ≠ ⊤
+    rw [inf_top_eq]; exact h
+
 /-! ### Lemma 2.9: finite valuations are stably σ-continuous -/
 
 /-- Stable σ-continuity when `μ(σSup f) < ⊤` — the core of Lemma 2.9. -/

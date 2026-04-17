@@ -21,12 +21,17 @@ This is the **second non-trivial worked example** of the MRS measure stack
 ## Main definitions
 
 * `Reals.lebesgue` — the Lebesgue σ-valuation on `Reals`
+* `Reals.lebesgueIoo p q` — `lebesgue` restricted to the bounded open `gen p q`
+  (a finite valuation)
 * `Reals.outerLebesgueFilter` — the outer Lebesgue measure on `OpenFilter Reals`
 
 ## Main results
 
 * `Reals.lebesgue_gen` — `lebesgue (gen p q) = ofReal (q - p)`
+* `Reals.lebesgue_top` — `lebesgue ⊤ = ⊤`
 * `instance : IsSigmaFiniteValuation Reals.lebesgue` — σ-finiteness via `(-n, n)`
+* `instance : IsFiniteValuation (Reals.lebesgueIoo p q)` — bounded restriction
+  is finite
 
 ## References
 
@@ -83,6 +88,12 @@ when `q ≤ p`, since `ENNReal.ofReal` truncates negative reals to `0`). -/
   change volume ((toOpens (gen p q) : Opens ℝ) : Set ℝ) = _
   rw [toOpens_gen, intervalOpens_coe, Real.volume_Ioo]
 
+/-- `lebesgue ⊤ = ⊤`: the Lebesgue measure of all of ℝ is infinite. -/
+@[simp] theorem lebesgue_top : lebesgue (⊤ : Reals) = ⊤ := by
+  change volume ((toOpens ⊤ : Opens ℝ) : Set ℝ) = ⊤
+  rw [SigmaFrameHom.map_top, Opens.coe_top]
+  exact Real.volume_univ
+
 /-! ### σ-finiteness via bounded intervals -/
 
 /-- The bounded-interval cover `n ↦ gen (-n) n` of `Reals`, used to witness
@@ -118,6 +129,28 @@ instance : SigmaValuation.IsSigmaFiniteValuation lebesgue where
     ⟨lebesgueCover, lebesgueCover_mono, lebesgueCover_σSup, fun n => by
       change lebesgue (gen (-(n : ℚ)) (n : ℚ)) ≠ ⊤
       rw [lebesgue_gen]; exact ENNReal.ofReal_ne_top⟩
+
+/-! ### Bounded restriction: a finite valuation -/
+
+/-- The Lebesgue σ-valuation restricted to a bounded interval `gen p q`.
+This is a *finite* valuation (`IsFiniteValuation` instance below), unlike
+`lebesgue` itself which has `lebesgue ⊤ = ⊤`. -/
+noncomputable def lebesgueIoo (p q : ℚ) : SigmaValuation Reals :=
+  lebesgue.restrict (gen p q)
+
+@[simp] theorem lebesgueIoo_apply (p q : ℚ) (a : Reals) :
+    lebesgueIoo p q a = lebesgue (gen p q ⊓ a) := rfl
+
+/-- `lebesgueIoo p q` is finite: `(lebesgueIoo p q) ⊤ = ofReal (q - p) ≠ ⊤`. -/
+instance lebesgueIoo_isFiniteValuation (p q : ℚ) :
+    SigmaValuation.IsFiniteValuation (lebesgueIoo p q) :=
+  SigmaValuation.restrict_isFiniteValuation lebesgue (gen p q) <| by
+    rw [lebesgue_gen]; exact ENNReal.ofReal_ne_top
+
+@[simp] theorem lebesgueIoo_top (p q : ℚ) :
+    lebesgueIoo p q ⊤ = ENNReal.ofReal ((q : ℝ) - (p : ℝ)) := by
+  change lebesgue (gen p q ⊓ ⊤) = _
+  rw [inf_top_eq, lebesgue_gen]
 
 /-! ### Outer Lebesgue measure on filters and sublocales
 
