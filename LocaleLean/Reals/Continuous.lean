@@ -119,6 +119,32 @@ theorem ofReal_gen_of_not_mem (x : ℝ) (p q : ℚ)
   have : ¬ pointOfReal x (gen p q) := fun hpq => h ((pointOfReal_gen x p q).mp hpq)
   exact if_neg this
 
+/-! ### Pointwise order on `C X`
+
+The σ-frame hom pointwise order `f ≤ g ↔ ∀ a, f a ≤ g a` (inherited from
+`SigmaFrameHom.PartialOrder`) makes `C X` a partial order.
+
+**Important caveat — this is not the analytic order**. The classical
+analytic order on continuous functions `f, g : Loc X → ℝ` is "for every
+point `x`, `f x ≤ g x`", which pointfreely is "for every upper ray
+`(p, ∞)`, the preimage inclusion `f⁻¹((p, ∞)) ⊆ g⁻¹((p, ∞))` holds" —
+i.e., it only constrains preimages of upward rays.
+
+The σ-frame hom pointwise order is strictly stronger: it constrains
+preimages of *every* open of `ℝ`. In particular, on constant functions
+it reduces to equality (for non-trivial codomain), since two real numbers
+that lie in exactly the same open neighbourhoods must be equal in `ℝ`
+(a `T1` space). The genuine analytic order on `C X` is left for future
+work; it requires definable upper-ray opens in `Reals` and a separate
+order construction. -/
+
+/-- Pulling order along the spatial point: if `pointOfReal x ≤ pointOfReal y`
+in `Point Reals`, then `ofReal x ≤ ofReal y` in `C X` for any σ-frame `X`. -/
+theorem ofReal_mono_pointOfReal {x y : ℝ}
+    (h : (pointOfReal x : Point Reals) ≤ pointOfReal y) :
+    (ofReal x : C X) ≤ ofReal y :=
+  SigmaFrameHom.comp_le_comp_left (propEmbed X) h
+
 end C
 
 end Reals

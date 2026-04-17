@@ -142,6 +142,32 @@ theorem comp_assoc {δ : Type*} [SigmaFrame δ] (h : γ →σ δ) (g : β →σ 
 theorem id_comp (f : α →σ β) : SigmaFrameHom.id.comp f = f := by ext; rfl
 theorem comp_id (f : α →σ β) : f.comp SigmaFrameHom.id = f := by ext; rfl
 
+/-! ### Pointwise order
+
+For any σ-frame homs `f g : α →σ β`, the pointwise order `f ≤ g ↔ ∀ a, f a ≤ g a`
+makes `α →σ β` a partial order. Inherited from the pointwise order on `α → β`
+via `DFunLike.coe`, which is injective. -/
+
+instance : PartialOrder (α →σ β) :=
+  PartialOrder.lift _ DFunLike.coe_injective
+
+theorem le_def {f g : α →σ β} : f ≤ g ↔ ∀ a, f a ≤ g a := Iff.rfl
+
+@[simp] theorem coe_le_coe {f g : α →σ β} :
+    (f : α → β) ≤ (g : α → β) ↔ f ≤ g := Iff.rfl
+
+/-- Composition is monotone in the inner argument: if `g₁ ≤ g₂` then
+`f.comp g₁ ≤ f.comp g₂` for any `f` (using monotonicity of `f`). -/
+theorem comp_le_comp_left (f : β →σ γ) {g₁ g₂ : α →σ β} (h : g₁ ≤ g₂) :
+    f.comp g₁ ≤ f.comp g₂ :=
+  fun a => SigmaFrameHomClass.monotone f (h a)
+
+/-- Composition is monotone in the outer argument: if `f₁ ≤ f₂` then
+`f₁.comp g ≤ f₂.comp g` for any `g`. -/
+theorem comp_le_comp_right {f₁ f₂ : β →σ γ} (h : f₁ ≤ f₂) (g : α →σ β) :
+    f₁.comp g ≤ f₂.comp g :=
+  fun a => h (g a)
+
 end SigmaFrameHom
 
 /-! ### FrameHomClass → SigmaFrameHomClass -/
