@@ -152,10 +152,9 @@ private lemma _sigmaFrameHom_map_finset_sup {α β : Type*}
   | cons a s ha ih =>
     rw [Finset.sup_cons, Finset.sup_cons, _root_.SigmaFrameHom.map_sup, ih]
 
-set_option maxHeartbeats 1600000 in
--- Extended heartbeats: this proof handles both positive and negative sign cases of
--- the nowhere-zero rectangle inline, each involving a subdivision + 4-corner-bound
--- MulCond verification with many cast-heavy linarith calls.
+set_option maxHeartbeats 600000 in
+-- Extended heartbeats: both sign cases of the nowhere-zero rectangle are handled
+-- inline (subdivision + 4-corner-bound MulCond verification via `mulCond_of_four_corners`).
 /-- **Q.7 — No-ghost identity for inverses**: for nowhere-zero `f : C X`, the
 pointfree `f * (1/f) = 1`. Classically: `f(x) * (1/f(x)) = 1` pointwise on `X`. -/
 theorem mul_inv_eq_ofReal_one (f : C X) (h : NowhereZero f) :
@@ -185,23 +184,12 @@ theorem mul_inv_eq_ofReal_one (f : C X) (h : NowhereZero f) :
     apply SigmaCompleteLattice.σiSup_le
     intro pqIdx
     -- f(invFun pqIdx) = σiSup ab with InvCond pqIdx ab of f(gen ab.1 ab.2).
-    have hinv_expand : f (invFun pqIdx) =
+    rw [show f (invFun pqIdx) =
         SigmaCompleteLattice.σiSup (fun ab : RealGen =>
-          if InvCond pqIdx ab then f (gen ab.1 ab.2) else (⊥ : X)) := by
-      unfold invFun
-      rw [SigmaFrameHom.map_σiSup]
-      congr 1
-      funext ab
-      by_cases hab : InvCond pqIdx ab
-      · rw [if_pos hab, if_pos hab]
-      · rw [if_neg hab, if_neg hab, SigmaFrameHom.map_bot]
-    rw [hinv_expand]
-    apply SigmaCompleteLattice.σiSup_le
-    intro ab
-    by_cases habCond : InvCond pqIdx ab
-    swap
-    · rw [if_neg habCond]; exact bot_le
-    rw [if_pos habCond]
+          if InvCond pqIdx ab then f (gen ab.1 ab.2) else (⊥ : X)) from
+      SigmaFrameHom.map_σiSup_if f _ _]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro ab habCond
     obtain ⟨hAvoid, _, _⟩ := habCond
     -- Degeneracy.
     by_cases hdeg : ab.2 ≤ ab.1
@@ -275,207 +263,121 @@ theorem mul_inv_eq_ofReal_one (f : C X) (h : NowhereZero f) :
       have hinvCond : InvCond (s_k, u_k) (x k, x (k + 2)) :=
         ⟨Or.inl hxk_pos, hsk_lt_inv, hinv_lt_uk⟩
       -- gen x_k x_{k+2} ≤ invFun (s_k, u_k).
-      have hgen_le_invFun : gen (x k) (x (k + 2)) ≤ invFun (s_k, u_k) := by
-        unfold invFun
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun ab' : RealGen =>
-            if InvCond (s_k, u_k) ab' then gen ab'.1 ab'.2 else (⊥ : Reals))
-          (x k, x (k + 2))
-        calc gen (x k) (x (k + 2))
-            = (if InvCond (s_k, u_k) (x k, x (k + 2))
-                then gen (x k, x (k + 2)).1 (x k, x (k + 2)).2
-                else (⊥ : Reals)) := (if_pos hinvCond).symm
-          _ ≤ _ := hle
+      have hgen_le_invFun : gen (x k) (x (k + 2)) ≤ invFun (s_k, u_k) :=
+        SigmaCompleteLattice.le_σiSup_of_cond (fun ab' : RealGen => gen ab'.1 ab'.2)
+          (x k, x (k + 2)) hinvCond
       -- f(gen x_k x_{k+2}) ≤ (C.inv f h)(gen s_k u_k).
       have hf_le_inv : f (gen (x k) (x (k + 2))) ≤ (C.inv f h) (gen s_k u_k) := by
         rw [inv_gen]
         exact SigmaFrameHomClass.monotone f hgen_le_invFun
-      -- MulCond verification.
-      have hmulCond : MulCond (p, q) ((x k, x (k + 2)), (s_k, u_k)) := by
-        intro x' y' hx1' hx2' hy1' hy2'
-        -- Cast pieces to ℝ.
-        have hxk_R : ((x k : ℚ) : ℝ) > 0 := by exact_mod_cast hxk_pos
-        have hxk2_R : ((x (k+2) : ℚ) : ℝ) > 0 := by exact_mod_cast hxk2_pos
-        have hb_R : ((b : ℚ) : ℝ) > 0 := by exact_mod_cast hb_pos
-        have ha_R : ((a : ℚ) : ℝ) > 0 := by exact_mod_cast ha_pos
-        have hε_R : ((ε : ℚ) : ℝ) > 0 := by exact_mod_cast hε_pos
-        have hδ_R : ((δ : ℚ) : ℝ) > 0 := by exact_mod_cast hδ_pos
-        -- 1/x bounds.
-        have hxk_ge_a : ((a : ℚ) : ℝ) ≤ ((x k : ℚ) : ℝ) := by exact_mod_cast hpiece_ge_a
-        have hxk2_ge_a : ((a : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) := by exact_mod_cast ha_le_xk2
-        have hxk_le_b_R : ((x k : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) := by exact_mod_cast hxk_le_b
-        have hxk2_le_b_R : ((x (k+2) : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) := by
-          exact_mod_cast hxk2_le_b
-        -- Real-valued s_k, u_k.
-        have hsk_R : ((s_k : ℚ) : ℝ) = 1/((x (k+2) : ℚ) : ℝ) - ((ε : ℚ) : ℝ) := by
-          rw [hs_def]; push_cast; ring
-        have huk_R : ((u_k : ℚ) : ℝ) = 1/((x k : ℚ) : ℝ) + ((ε : ℚ) : ℝ) := by
-          rw [hu_def]; push_cast; ring
-        -- Use min_corners_le_mul and mul_le_max_corners.
-        have hmin := min_corners_le_mul ((x k : ℚ) : ℝ) ((x (k+2) : ℚ) : ℝ)
-          ((s_k : ℚ) : ℝ) ((u_k : ℚ) : ℝ) x' y' hx1' hx2' hy1' hy2'
-        have hmax := mul_le_max_corners ((x k : ℚ) : ℝ) ((x (k+2) : ℚ) : ℝ)
-          ((s_k : ℚ) : ℝ) ((u_k : ℚ) : ℝ) x' y' hx1' hx2' hy1' hy2'
-        -- Each of the 4 corners: bound deviation from 1 by (w/a + b*ε).
-        -- c1 = x_k * s_k = x_k/x_{k+2} - x_k*ε
-        -- c2 = x_k * u_k = 1 + x_k*ε
-        -- c3 = x_{k+2} * s_k = 1 - x_{k+2}*ε
-        -- c4 = x_{k+2} * u_k = x_{k+2}/x_k + x_{k+2}*ε
-        -- All ∈ [1 - (w/a + b*ε), 1 + (w/a + b*ε)] ⊆ (p, q).
-        have hwR : ((x (k+2) - x k : ℚ) : ℝ) < ((a : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
-          have h1 : x (k+2) - x k < a * (δ / 2) := hwidth_bound
-          have h2 : ((x (k+2) - x k : ℚ) : ℝ) < ((a * (δ / 2) : ℚ) : ℝ) := by exact_mod_cast h1
-          have h3 : ((a * (δ / 2) : ℚ) : ℝ) = ((a : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
-            push_cast; ring
-          linarith
-        have hBε_R : ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
-          have h1 : b * ε < δ / 2 := hBε_bound
-          have h2 : ((b * ε : ℚ) : ℝ) < ((δ / 2 : ℚ) : ℝ) := by exact_mod_cast h1
-          have h3 : ((b * ε : ℚ) : ℝ) = ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by push_cast; ring
-          have h4 : ((δ / 2 : ℚ) : ℝ) = ((δ : ℚ) : ℝ) / 2 := by push_cast; ring
-          linarith
-        -- c1 = x_k/x_{k+2} - x_k*ε, bounds.
-        have hc1 : ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
-            ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) - ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hsk_R]; ring
-        have hc2 : ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
-            1 + ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [huk_R, mul_add, mul_one_div, div_self hxk_R.ne']
-        have hc3 : ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
-            1 - ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hsk_R, mul_sub, mul_one_div, div_self hxk2_R.ne']
-        have hc4 : ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
-            ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) + ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [huk_R]; ring
-        -- Bound on ratios.
-        have hratio_1 : 1 - ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ)
-            ≤ ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) := by
-          have hxk2_ne : ((x (k+2) : ℚ) : ℝ) ≠ 0 := hxk2_R.ne'
-          rw [show ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) =
-              1 - ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) by
-            field_simp; push_cast; ring]
-          have h_div_le : ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ)
-              ≤ ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) :=
-            div_le_div_of_nonneg_left (by
-              have : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
-                have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
-                exact_mod_cast this
-              exact this) ha_R hxk2_ge_a
-          linarith
-        have hratio_2 : ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ)
-            ≤ 1 + ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) := by
-          have hxk_ne : ((x k : ℚ) : ℝ) ≠ 0 := hxk_R.ne'
-          rw [show ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) =
-              1 + ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ) by
-            field_simp; push_cast; ring]
-          have h_div_le : ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ)
-              ≤ ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) :=
-            div_le_div_of_nonneg_left (by
-              have : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
-                have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
-                exact_mod_cast this
-              exact this) ha_R hxk_ge_a
-          linarith
-        -- Total deviation: w/a + b*ε.
-        have htot : ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) +
-            ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) := by
-          have h1 : ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
-            rw [div_lt_iff₀ ha_R]
-            linarith [hwR]
-          linarith
-        -- Bounds on x_k*ε, x_{k+2}*ε: both in [0, b*ε].
-        have hxkε_nn : (0 : ℝ) ≤ ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
-          mul_nonneg hxk_R.le hε_R.le
-        have hxkε_le_Bε : ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
-          mul_le_mul_of_nonneg_right hxk_le_b_R hε_R.le
-        have hxk2ε_nn : (0 : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
-          mul_nonneg hxk2_R.le hε_R.le
-        have hxk2ε_le_Bε : ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ)
-            ≤ ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
-          mul_le_mul_of_nonneg_right hxk2_le_b_R hε_R.le
-        -- Each corner ≤ 1 + (w/a + b*ε).
-        have hc1_ub : ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) ≤ 1 := by
-          rw [hc1]
-          have : ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) ≤ 1 := by
-            rw [div_le_one hxk2_R]; exact_mod_cast hpiece_lt.le
-          linarith [hxkε_nn]
-        have hc2_ub : ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) ≤ 1 +
-            ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hc2]; linarith [hxkε_le_Bε]
-        have hc3_ub : ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) ≤ 1 := by
-          rw [hc3]; linarith [hxk2ε_nn]
-        have hc4_ub : ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) ≤ 1 +
-            ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) +
-            ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hc4]; linarith [hratio_2, hxk2ε_le_Bε]
-        -- Each corner ≥ 1 - (w/a + b*ε).
-        have hc1_lb : 1 - ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) -
-            ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) := by
-          rw [hc1]; linarith [hratio_1, hxkε_le_Bε]
-        have hc2_lb : 1 ≤ ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) := by
-          rw [hc2]; linarith [hxkε_nn]
-        have hc3_lb : 1 - ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) *
-            ((s_k : ℚ) : ℝ) := by
-          rw [hc3]; linarith [hxk2ε_le_Bε]
-        have hc4_lb : 1 ≤ ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) := by
-          rw [hc4]
-          have : 1 ≤ ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) := by
-            rw [le_div_iff₀ hxk_R]; linarith [hpiece_lt.le,
-              (by exact_mod_cast hpiece_lt.le : ((x k : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ))]
-          linarith [hxk2ε_nn]
-        -- hδ_le_one_sub_p gives p ≤ 1 - δ.
-        have hpR : ((p : ℚ) : ℝ) ≤ 1 - ((δ : ℚ) : ℝ) := by
-          have : ((δ : ℚ) : ℝ) ≤ 1 - ((p : ℚ) : ℝ) := by
-            have : ((δ : ℚ) : ℝ) ≤ ((1 - p : ℚ) : ℝ) := by exact_mod_cast hδ_le_one_sub_p
-            push_cast at this; exact this
-          linarith
-        have hqR : 1 + ((δ : ℚ) : ℝ) ≤ ((q : ℚ) : ℝ) := by
-          have : ((δ : ℚ) : ℝ) ≤ ((q : ℚ) : ℝ) - 1 := by
-            have : ((δ : ℚ) : ℝ) ≤ ((q - 1 : ℚ) : ℝ) := by exact_mod_cast hδ_le_q_sub_one
-            push_cast at this; linarith
-          linarith
-        -- Min > p, Max < q.
-        refine ⟨?_, ?_⟩
-        · -- p < x' * y'.
-          have hmin_gt_p : ((p : ℚ) : ℝ) <
-              min (min (((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ)))
-                  (min (((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ))) := by
-            refine lt_min (lt_min ?_ ?_) (lt_min ?_ ?_)
-            · linarith [hc1_lb, htot]
-            · linarith [hc2_lb]
-            · linarith [hc3_lb, htot]
-            · linarith [hc4_lb]
-          exact hmin_gt_p.trans_le hmin
-        · have hmax_lt_q :
-              max (max (((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ)))
-                  (max (((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ))) < ((q : ℚ) : ℝ) := by
-            refine max_lt (max_lt ?_ ?_) (max_lt ?_ ?_)
-            · linarith [hc1_ub]
-            · linarith [hc2_ub, htot]
-            · linarith [hc3_ub]
-            · linarith [hc4_ub, htot]
-          exact hmax.trans_lt hmax_lt_q
+      -- MulCond verification via corner bounds + `mulCond_of_four_corners`.
+      have hxk_R : ((x k : ℚ) : ℝ) > 0 := by exact_mod_cast hxk_pos
+      have hxk2_R : ((x (k+2) : ℚ) : ℝ) > 0 := by exact_mod_cast hxk2_pos
+      have hb_R : ((b : ℚ) : ℝ) > 0 := by exact_mod_cast hb_pos
+      have ha_R : ((a : ℚ) : ℝ) > 0 := by exact_mod_cast ha_pos
+      have hε_R : ((ε : ℚ) : ℝ) > 0 := by exact_mod_cast hε_pos
+      have hxk_ge_a : ((a : ℚ) : ℝ) ≤ ((x k : ℚ) : ℝ) := by exact_mod_cast hpiece_ge_a
+      have hxk2_ge_a : ((a : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) := by exact_mod_cast ha_le_xk2
+      have hxk_le_b_R : ((x k : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) := by exact_mod_cast hxk_le_b
+      have hxk2_le_b_R : ((x (k+2) : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) := by exact_mod_cast hxk2_le_b
+      have hsk_R : ((s_k : ℚ) : ℝ) = 1/((x (k+2) : ℚ) : ℝ) - ((ε : ℚ) : ℝ) := by
+        rw [hs_def]; push_cast; ring
+      have huk_R : ((u_k : ℚ) : ℝ) = 1/((x k : ℚ) : ℝ) + ((ε : ℚ) : ℝ) := by
+        rw [hu_def]; push_cast; ring
+      -- c1 = x_k/x_{k+2} - x_k*ε; c2 = 1 + x_k*ε; c3 = 1 - x_{k+2}*ε;
+      -- c4 = x_{k+2}/x_k + x_{k+2}*ε. All ∈ [1 - (w/a + b*ε), 1 + (w/a + b*ε)] ⊆ (p, q).
+      have hc1 : ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
+          ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) - ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [hsk_R]; ring
+      have hc2 : ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
+          1 + ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [huk_R, mul_add, mul_one_div, div_self hxk_R.ne']
+      have hc3 : ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
+          1 - ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [hsk_R, mul_sub, mul_one_div, div_self hxk2_R.ne']
+      have hc4 : ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
+          ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) + ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [huk_R]; ring
+      have hwR : ((x (k+2) - x k : ℚ) : ℝ) < ((a : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
+        have h2 : ((x (k+2) - x k : ℚ) : ℝ) < ((a * (δ / 2) : ℚ) : ℝ) := by
+          exact_mod_cast hwidth_bound
+        have h3 : ((a * (δ / 2) : ℚ) : ℝ) = ((a : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
+          push_cast; ring
+        linarith
+      have hBε_R : ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
+        have h2 : ((b * ε : ℚ) : ℝ) < ((δ / 2 : ℚ) : ℝ) := by exact_mod_cast hBε_bound
+        have h3 : ((b * ε : ℚ) : ℝ) = ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by push_cast; ring
+        have h4 : ((δ / 2 : ℚ) : ℝ) = ((δ : ℚ) : ℝ) / 2 := by push_cast; ring
+        linarith
+      have hratio_1 : 1 - ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ)
+          ≤ ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) := by
+        rw [show ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) =
+            1 - ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) by
+          field_simp; push_cast; ring]
+        have hw_nn : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
+          have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
+          exact_mod_cast this
+        have : ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ)
+            ≤ ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) :=
+          div_le_div_of_nonneg_left hw_nn ha_R hxk2_ge_a
+        linarith
+      have hratio_2 : ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ)
+          ≤ 1 + ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) := by
+        rw [show ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) =
+            1 + ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ) by
+          field_simp; push_cast; ring]
+        have hw_nn : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
+          have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
+          exact_mod_cast this
+        have : ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ)
+            ≤ ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) :=
+          div_le_div_of_nonneg_left hw_nn ha_R hxk_ge_a
+        linarith
+      have htot : ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) +
+          ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) := by
+        have h1 : ((x (k+2) - x k : ℚ) : ℝ) / ((a : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
+          rw [div_lt_iff₀ ha_R]; linarith [hwR]
+        linarith
+      have hxkε_nn : (0 : ℝ) ≤ ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
+        mul_nonneg hxk_R.le hε_R.le
+      have hxkε_le_Bε : ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
+        mul_le_mul_of_nonneg_right hxk_le_b_R hε_R.le
+      have hxk2ε_nn : (0 : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
+        mul_nonneg hxk2_R.le hε_R.le
+      have hxk2ε_le_Bε : ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ)
+          ≤ ((b : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
+        mul_le_mul_of_nonneg_right hxk2_le_b_R hε_R.le
+      have hratio_1_ub_1 : ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) ≤ 1 := by
+        rw [div_le_one hxk2_R]; exact_mod_cast hpiece_lt.le
+      have hratio_2_lb_1 : 1 ≤ ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) := by
+        rw [le_div_iff₀ hxk_R]
+        linarith [(by exact_mod_cast hpiece_lt.le :
+          ((x k : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ))]
+      have hpR : ((p : ℚ) : ℝ) ≤ 1 - ((δ : ℚ) : ℝ) := by
+        have : ((δ : ℚ) : ℝ) ≤ ((1 - p : ℚ) : ℝ) := by exact_mod_cast hδ_le_one_sub_p
+        push_cast at this; linarith
+      have hqR : 1 + ((δ : ℚ) : ℝ) ≤ ((q : ℚ) : ℝ) := by
+        have : ((δ : ℚ) : ℝ) ≤ ((q - 1 : ℚ) : ℝ) := by exact_mod_cast hδ_le_q_sub_one
+        push_cast at this; linarith
+      have hmulCond : MulCond (p, q) ((x k, x (k + 2)), (s_k, u_k)) :=
+        mulCond_of_four_corners (x k) (x (k + 2)) s_k u_k
+          ⟨by rw [hc1]; linarith [hratio_1, hxkε_le_Bε, htot],
+           by rw [hc1]; linarith [hratio_1_ub_1, hxkε_nn]⟩
+          ⟨by rw [hc2]; linarith [hxkε_nn],
+           by rw [hc2]; linarith [hxkε_le_Bε, htot]⟩
+          ⟨by rw [hc3]; linarith [hxk2ε_le_Bε, htot],
+           by rw [hc3]; linarith [hxk2ε_nn]⟩
+          ⟨by rw [hc4]; linarith [hratio_2_lb_1, hxk2ε_nn],
+           by rw [hc4]; linarith [hratio_2, hxk2ε_le_Bε, htot]⟩
       -- Assemble: f(gen x_k x_{k+2}) ≤ σiSup term at ((x k, x (k+2)), (s_k, u_k)).
-      have hle_sigma := SigmaCompleteLattice.le_σiSup
-        (fun rs : RealGen × RealGen =>
-          if MulCond (p, q) rs
-          then f (gen rs.1.1 rs.1.2) ⊓ (C.inv f h) (gen rs.2.1 rs.2.2)
-          else (⊥ : X)) ((x k, x (k + 2)), (s_k, u_k))
       calc f (gen (x k) (x (k + 2)))
           = f (gen (x k) (x (k + 2))) ⊓ f (gen (x k) (x (k + 2))) := (inf_idem _).symm
         _ ≤ f (gen (x k) (x (k + 2))) ⊓ (C.inv f h) (gen s_k u_k) :=
             inf_le_inf_left _ hf_le_inv
-        _ = (if MulCond (p, q) ((x k, x (k + 2)), (s_k, u_k))
-              then f (gen ((x k, x (k + 2)), (s_k, u_k)).1.1
-                          ((x k, x (k + 2)), (s_k, u_k)).1.2) ⊓
-                   (C.inv f h) (gen ((x k, x (k + 2)), (s_k, u_k)).2.1
-                                    ((x k, x (k + 2)), (s_k, u_k)).2.2)
-              else (⊥ : X)) := (if_pos hmulCond).symm
-        _ ≤ _ := hle_sigma
+        _ ≤ _ := SigmaCompleteLattice.le_σiSup_of_cond
+            (fun rs : RealGen × RealGen =>
+              f (gen rs.1.1 rs.1.2) ⊓ (C.inv f h) (gen rs.2.1 rs.2.2))
+            ((x k, x (k + 2)), (s_k, u_k)) hmulCond
     · -- Negative case: b < 0.
       have hb_neg : b < 0 := hbneg
       have ha_neg : a < 0 := hdeg.trans hb_neg
@@ -536,245 +438,146 @@ theorem mul_inv_eq_ofReal_one (f : C X) (h : NowhereZero f) :
       have hinv_lt_uk : 1 / x k < u_k := by rw [hu_def]; linarith
       have hinvCond : InvCond (s_k, u_k) (x k, x (k + 2)) :=
         ⟨Or.inr hxk2_neg, hsk_lt_inv, hinv_lt_uk⟩
-      have hgen_le_invFun : gen (x k) (x (k + 2)) ≤ invFun (s_k, u_k) := by
-        unfold invFun
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun ab' : RealGen =>
-            if InvCond (s_k, u_k) ab' then gen ab'.1 ab'.2 else (⊥ : Reals))
-          (x k, x (k + 2))
-        calc gen (x k) (x (k + 2))
-            = (if InvCond (s_k, u_k) (x k, x (k + 2))
-                then gen (x k, x (k + 2)).1 (x k, x (k + 2)).2
-                else (⊥ : Reals)) := (if_pos hinvCond).symm
-          _ ≤ _ := hle
+      have hgen_le_invFun : gen (x k) (x (k + 2)) ≤ invFun (s_k, u_k) :=
+        SigmaCompleteLattice.le_σiSup_of_cond (fun ab' : RealGen => gen ab'.1 ab'.2)
+          (x k, x (k + 2)) hinvCond
       have hf_le_inv : f (gen (x k) (x (k + 2))) ≤ (C.inv f h) (gen s_k u_k) := by
         rw [inv_gen]
         exact SigmaFrameHomClass.monotone f hgen_le_invFun
-      have hmulCond : MulCond (p, q) ((x k, x (k + 2)), (s_k, u_k)) := by
-        intro x' y' hx1' hx2' hy1' hy2'
-        -- Negative-case casts.
-        have hxk_R_neg : ((x k : ℚ) : ℝ) < 0 := by exact_mod_cast hxk_neg
-        have hxk2_R_neg : ((x (k+2) : ℚ) : ℝ) < 0 := by exact_mod_cast hxk2_neg
-        have hA_R : ((A : ℚ) : ℝ) > 0 := by exact_mod_cast hA_pos
-        have hB_R : ((B : ℚ) : ℝ) > 0 := by exact_mod_cast hB_pos
-        have hε_R : ((ε : ℚ) : ℝ) > 0 := by exact_mod_cast hε_pos
-        have hδ_R : ((δ : ℚ) : ℝ) > 0 := by exact_mod_cast hδ_pos
-        have ha_R_neg : ((a : ℚ) : ℝ) < 0 := by exact_mod_cast ha_neg
-        have hb_R_neg : ((b : ℚ) : ℝ) < 0 := by exact_mod_cast hb_neg
-        have hAR_eq : ((A : ℚ) : ℝ) = -((b : ℚ) : ℝ) := by
-          rw [hA_def]; push_cast; ring
-        have hBR_eq : ((B : ℚ) : ℝ) = -((a : ℚ) : ℝ) := by
-          rw [hB_def]; push_cast; ring
-        have hxk_ge_a : ((a : ℚ) : ℝ) ≤ ((x k : ℚ) : ℝ) := by exact_mod_cast hpiece_ge_a
-        have hxk2_le_b_R : ((x (k+2) : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) := by
-          exact_mod_cast hpiece_le_b
-        have hxk_le_xk2 : ((x k : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) := by
-          exact_mod_cast hpiece_lt.le
-        -- Bound |x k|, |x (k+2)| by B. Since both negative, |x| = -x.
-        have habs_xk : -((x k : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by
-          rw [hBR_eq]; linarith
-        have habs_xk2 : -((x (k+2) : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by
-          rw [hBR_eq]; linarith [hxk2_le_b_R]
-        -- Lower bound on |x k|, |x (k+2)| by A. -x ≥ A, i.e., x ≤ -A.
-        have hxk_le_negA : ((x k : ℚ) : ℝ) ≤ -((A : ℚ) : ℝ) := by
-          rw [hAR_eq]; linarith [hxk_le_xk2, hxk2_le_b_R]
-        have hxk2_le_negA : ((x (k+2) : ℚ) : ℝ) ≤ -((A : ℚ) : ℝ) := by
-          rw [hAR_eq]; linarith [hxk2_le_b_R]
-        -- Real s_k, u_k.
-        have hsk_R : ((s_k : ℚ) : ℝ) = 1/((x (k+2) : ℚ) : ℝ) - ((ε : ℚ) : ℝ) := by
-          rw [hs_def]; push_cast; ring
-        have huk_R : ((u_k : ℚ) : ℝ) = 1/((x k : ℚ) : ℝ) + ((ε : ℚ) : ℝ) := by
-          rw [hu_def]; push_cast; ring
-        have hmin := min_corners_le_mul ((x k : ℚ) : ℝ) ((x (k+2) : ℚ) : ℝ)
-          ((s_k : ℚ) : ℝ) ((u_k : ℚ) : ℝ) x' y' hx1' hx2' hy1' hy2'
-        have hmax := mul_le_max_corners ((x k : ℚ) : ℝ) ((x (k+2) : ℚ) : ℝ)
-          ((s_k : ℚ) : ℝ) ((u_k : ℚ) : ℝ) x' y' hx1' hx2' hy1' hy2'
-        have hwR : ((x (k+2) - x k : ℚ) : ℝ) < ((A : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
-          have h1 : x (k+2) - x k < A * (δ / 2) := hwidth_bound
-          have h2 : ((x (k+2) - x k : ℚ) : ℝ) < ((A * (δ / 2) : ℚ) : ℝ) := by exact_mod_cast h1
-          have h3 : ((A * (δ / 2) : ℚ) : ℝ) = ((A : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
-            push_cast; ring
-          linarith
-        have hBε_R : ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
-          have h1 : B * ε < δ / 2 := hBε_bound
-          have h2 : ((B * ε : ℚ) : ℝ) < ((δ / 2 : ℚ) : ℝ) := by exact_mod_cast h1
-          have h3 : ((B * ε : ℚ) : ℝ) = ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by push_cast; ring
-          have h4 : ((δ / 2 : ℚ) : ℝ) = ((δ : ℚ) : ℝ) / 2 := by push_cast; ring
-          linarith
-        -- Corner computations.
-        have hc1 : ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
-            ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) - ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hsk_R]; ring
-        have hc2 : ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
-            1 + ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [huk_R, mul_add, mul_one_div, div_self hxk_R_neg.ne]
-        have hc3 : ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
-            1 - ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hsk_R, mul_sub, mul_one_div, div_self hxk2_R_neg.ne]
-        have hc4 : ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
-            ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) + ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [huk_R]; ring
-        -- Ratio bounds (negative case).
-        -- x_k/x_{k+2} ≥ 1 (both negative, |x_k| ≥ |x_{k+2}|).
-        -- x_k/x_{k+2} ≤ 1 + w/A (via width).
-        have hratio_1 : ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) ≤
-            1 + ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) := by
-          have hxk2_ne : ((x (k+2) : ℚ) : ℝ) ≠ 0 := hxk2_R_neg.ne
-          rw [show ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) =
-              1 - ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) by
-            field_simp; push_cast; ring]
-          -- x_{k+2} < 0, x_{k+2} ≤ -A, so 1/x_{k+2} ∈ [-1/A, 0). So w/x_{k+2} ∈ [-w/A, 0].
-          -- Hence 1 - w/x_{k+2} ∈ [1, 1 + w/A].
-          have hw_pos : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
-            have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
-            exact_mod_cast this
-          have h_div_ge : ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) ≥
-              -(((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ)) := by
-            have hnegxk2_pos : (0 : ℝ) < -((x (k+2) : ℚ) : ℝ) := by linarith
-            have hA_le_negxk2 : ((A : ℚ) : ℝ) ≤ -((x (k+2) : ℚ) : ℝ) := by
-              linarith [hxk2_le_negA]
-            have step : ((x (k+2) - x k : ℚ) : ℝ) / (-((x (k+2) : ℚ) : ℝ)) ≤
-                ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) :=
-              div_le_div_of_nonneg_left hw_pos hA_R hA_le_negxk2
-            have eq1 : ((x (k+2) - x k : ℚ) : ℝ) / (-((x (k+2) : ℚ) : ℝ)) =
-                -(((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ)) := by
-              rw [div_neg]
-            linarith [step, eq1]
-          linarith
-        have hratio_2 : 1 - ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) ≤
-            ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) := by
-          have hxk_ne : ((x k : ℚ) : ℝ) ≠ 0 := hxk_R_neg.ne
-          rw [show ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) =
-              1 + ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ) by
-            field_simp; push_cast; ring]
-          have hw_pos : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
-            have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
-            exact_mod_cast this
-          have h_div_ge : ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ) ≥
-              -(((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ)) := by
-            have hnegxk_pos : (0 : ℝ) < -((x k : ℚ) : ℝ) := by linarith
-            have hA_le_negxk : ((A : ℚ) : ℝ) ≤ -((x k : ℚ) : ℝ) := by
-              linarith [hxk_le_negA]
-            have step : ((x (k+2) - x k : ℚ) : ℝ) / (-((x k : ℚ) : ℝ)) ≤
-                ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) :=
-              div_le_div_of_nonneg_left hw_pos hA_R hA_le_negxk
-            have eq1 : ((x (k+2) - x k : ℚ) : ℝ) / (-((x k : ℚ) : ℝ)) =
-                -(((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ)) := by
-              rw [div_neg]
-            linarith [step, eq1]
-          linarith
-        have htot : ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) +
-            ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) := by
-          have h1 : ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
-            rw [div_lt_iff₀ hA_R]; linarith [hwR]
-          linarith
-        -- x_k*ε and x_{k+2}*ε: both in [-B*ε, 0] (since x_k, x_{k+2} ≤ 0).
-        have hxkε_lb : -(((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ)) ≤ ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          nlinarith [habs_xk, hε_R.le, hB_R]
-        have hxkε_np : ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ 0 :=
-          mul_nonpos_of_nonpos_of_nonneg hxk_R_neg.le hε_R.le
-        have hxk2ε_lb : -(((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ)) ≤ ((x (k+2) : ℚ) : ℝ) *
-            ((ε : ℚ) : ℝ) := by
-          nlinarith [habs_xk2, hε_R.le, hB_R]
-        have hxk2ε_np : ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ 0 :=
-          mul_nonpos_of_nonpos_of_nonneg hxk2_R_neg.le hε_R.le
-        -- Bounds on corners.
-        have hc1_lb : 1 ≤ ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) := by
-          rw [hc1]
-          have : 1 ≤ ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) := by
-            rw [le_div_iff_of_neg hxk2_R_neg]
-            linarith [hxk_le_xk2]
-          linarith [hxkε_np]
-        have hc1_ub : ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) ≤
-            1 + ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) +
-            ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hc1]; linarith [hratio_1, hxkε_lb]
-        have hc2_lb : 1 - ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ ((x k : ℚ) : ℝ) *
-            ((u_k : ℚ) : ℝ) := by
-          rw [hc2]; linarith [hxkε_lb]
-        have hc2_ub : ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) ≤ 1 := by
-          rw [hc2]; linarith [hxkε_np]
-        have hc3_lb : 1 ≤ ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) := by
-          rw [hc3]; linarith [hxk2ε_np]
-        have hc3_ub : ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) ≤
-            1 + ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          rw [hc3]; linarith [hxk2ε_lb]
-        have hc4_lb : 1 - ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) -
-            ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) := by
-          rw [hc4]; linarith [hratio_2, hxk2ε_lb]
-        have hc4_ub : ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) ≤ 1 := by
-          rw [hc4]
-          have : ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) ≤ 1 := by
-            rw [div_le_one_of_neg hxk_R_neg]
-            linarith [hxk_le_xk2]
-          linarith [hxk2ε_np]
-        have hpR : ((p : ℚ) : ℝ) ≤ 1 - ((δ : ℚ) : ℝ) := by
-          have : ((δ : ℚ) : ℝ) ≤ ((1 - p : ℚ) : ℝ) := by exact_mod_cast hδ_le_one_sub_p
-          push_cast at this; linarith
-        have hqR : 1 + ((δ : ℚ) : ℝ) ≤ ((q : ℚ) : ℝ) := by
-          have : ((δ : ℚ) : ℝ) ≤ ((q - 1 : ℚ) : ℝ) := by exact_mod_cast hδ_le_q_sub_one
-          push_cast at this; linarith
-        refine ⟨?_, ?_⟩
-        · have hmin_gt_p : ((p : ℚ) : ℝ) <
-              min (min (((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ)))
-                  (min (((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ))) := by
-            refine lt_min (lt_min ?_ ?_) (lt_min ?_ ?_)
-            · linarith [hc1_lb]
-            · linarith [hc2_lb, htot]
-            · linarith [hc3_lb]
-            · linarith [hc4_lb, htot]
-          exact hmin_gt_p.trans_le hmin
-        · have hmax_lt_q :
-              max (max (((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ)))
-                  (max (((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ))
-                       (((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ))) < ((q : ℚ) : ℝ) := by
-            refine max_lt (max_lt ?_ ?_) (max_lt ?_ ?_)
-            · linarith [hc1_ub, htot]
-            · linarith [hc2_ub]
-            · linarith [hc3_ub, htot]
-            · linarith [hc4_ub]
-          exact hmax.trans_lt hmax_lt_q
-      have hle_sigma := SigmaCompleteLattice.le_σiSup
-        (fun rs : RealGen × RealGen =>
-          if MulCond (p, q) rs
-          then f (gen rs.1.1 rs.1.2) ⊓ (C.inv f h) (gen rs.2.1 rs.2.2)
-          else (⊥ : X)) ((x k, x (k + 2)), (s_k, u_k))
+      -- MulCond verification via corner bounds + `mulCond_of_four_corners`.
+      have hxk_R_neg : ((x k : ℚ) : ℝ) < 0 := by exact_mod_cast hxk_neg
+      have hxk2_R_neg : ((x (k+2) : ℚ) : ℝ) < 0 := by exact_mod_cast hxk2_neg
+      have hA_R : ((A : ℚ) : ℝ) > 0 := by exact_mod_cast hA_pos
+      have hB_R : ((B : ℚ) : ℝ) > 0 := by exact_mod_cast hB_pos
+      have hε_R : ((ε : ℚ) : ℝ) > 0 := by exact_mod_cast hε_pos
+      have hAR_eq : ((A : ℚ) : ℝ) = -((b : ℚ) : ℝ) := by rw [hA_def]; push_cast; ring
+      have hBR_eq : ((B : ℚ) : ℝ) = -((a : ℚ) : ℝ) := by rw [hB_def]; push_cast; ring
+      have hxk_ge_a : ((a : ℚ) : ℝ) ≤ ((x k : ℚ) : ℝ) := by exact_mod_cast hpiece_ge_a
+      have hxk2_le_b_R : ((x (k+2) : ℚ) : ℝ) ≤ ((b : ℚ) : ℝ) := by
+        exact_mod_cast hpiece_le_b
+      have hxk_le_xk2 : ((x k : ℚ) : ℝ) ≤ ((x (k+2) : ℚ) : ℝ) := by
+        exact_mod_cast hpiece_lt.le
+      have habs_xk : -((x k : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by rw [hBR_eq]; linarith
+      have habs_xk2 : -((x (k+2) : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by
+        rw [hBR_eq]; linarith [hxk2_le_b_R]
+      have hxk_le_negA : ((x k : ℚ) : ℝ) ≤ -((A : ℚ) : ℝ) := by
+        rw [hAR_eq]; linarith [hxk_le_xk2, hxk2_le_b_R]
+      have hxk2_le_negA : ((x (k+2) : ℚ) : ℝ) ≤ -((A : ℚ) : ℝ) := by
+        rw [hAR_eq]; linarith [hxk2_le_b_R]
+      have hsk_R : ((s_k : ℚ) : ℝ) = 1/((x (k+2) : ℚ) : ℝ) - ((ε : ℚ) : ℝ) := by
+        rw [hs_def]; push_cast; ring
+      have huk_R : ((u_k : ℚ) : ℝ) = 1/((x k : ℚ) : ℝ) + ((ε : ℚ) : ℝ) := by
+        rw [hu_def]; push_cast; ring
+      have hwR : ((x (k+2) - x k : ℚ) : ℝ) < ((A : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
+        have h2 : ((x (k+2) - x k : ℚ) : ℝ) < ((A * (δ / 2) : ℚ) : ℝ) := by
+          exact_mod_cast hwidth_bound
+        have h3 : ((A * (δ / 2) : ℚ) : ℝ) = ((A : ℚ) : ℝ) * (((δ : ℚ) : ℝ)/2) := by
+          push_cast; ring
+        linarith
+      have hBε_R : ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
+        have h2 : ((B * ε : ℚ) : ℝ) < ((δ / 2 : ℚ) : ℝ) := by exact_mod_cast hBε_bound
+        have h3 : ((B * ε : ℚ) : ℝ) = ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by push_cast; ring
+        have h4 : ((δ / 2 : ℚ) : ℝ) = ((δ : ℚ) : ℝ) / 2 := by push_cast; ring
+        linarith
+      have hc1 : ((x k : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
+          ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) - ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [hsk_R]; ring
+      have hc2 : ((x k : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
+          1 + ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [huk_R, mul_add, mul_one_div, div_self hxk_R_neg.ne]
+      have hc3 : ((x (k+2) : ℚ) : ℝ) * ((s_k : ℚ) : ℝ) =
+          1 - ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [hsk_R, mul_sub, mul_one_div, div_self hxk2_R_neg.ne]
+      have hc4 : ((x (k+2) : ℚ) : ℝ) * ((u_k : ℚ) : ℝ) =
+          ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) + ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        rw [huk_R]; ring
+      have hw_nn : (0 : ℝ) ≤ ((x (k+2) - x k : ℚ) : ℝ) := by
+        have : (0 : ℚ) ≤ x (k+2) - x k := by linarith
+        exact_mod_cast this
+      -- In negative case, x_k/x_{k+2} ∈ [1, 1 + w/A] and symmetric for x_{k+2}/x_k.
+      have hratio_1 : ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) ≤
+          1 + ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) := by
+        have hxk2_ne : ((x (k+2) : ℚ) : ℝ) ≠ 0 := hxk2_R_neg.ne
+        rw [show ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) =
+            1 - ((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) by
+          field_simp; push_cast; ring]
+        have hnegxk2_pos : (0 : ℝ) < -((x (k+2) : ℚ) : ℝ) := by linarith
+        have hA_le_negxk2 : ((A : ℚ) : ℝ) ≤ -((x (k+2) : ℚ) : ℝ) := by
+          linarith [hxk2_le_negA]
+        have step : ((x (k+2) - x k : ℚ) : ℝ) / (-((x (k+2) : ℚ) : ℝ)) ≤
+            ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) :=
+          div_le_div_of_nonneg_left hw_nn hA_R hA_le_negxk2
+        have eq1 : ((x (k+2) - x k : ℚ) : ℝ) / (-((x (k+2) : ℚ) : ℝ)) =
+            -(((x (k+2) - x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ)) := by rw [div_neg]
+        linarith
+      have hratio_2 : 1 - ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) ≤
+          ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) := by
+        have hxk_ne : ((x k : ℚ) : ℝ) ≠ 0 := hxk_R_neg.ne
+        rw [show ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) =
+            1 + ((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ) by
+          field_simp; push_cast; ring]
+        have hnegxk_pos : (0 : ℝ) < -((x k : ℚ) : ℝ) := by linarith
+        have hA_le_negxk : ((A : ℚ) : ℝ) ≤ -((x k : ℚ) : ℝ) := by
+          linarith [hxk_le_negA]
+        have step : ((x (k+2) - x k : ℚ) : ℝ) / (-((x k : ℚ) : ℝ)) ≤
+            ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) :=
+          div_le_div_of_nonneg_left hw_nn hA_R hA_le_negxk
+        have eq1 : ((x (k+2) - x k : ℚ) : ℝ) / (-((x k : ℚ) : ℝ)) =
+            -(((x (k+2) - x k : ℚ) : ℝ) / ((x k : ℚ) : ℝ)) := by rw [div_neg]
+        linarith
+      have htot : ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) +
+          ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((δ : ℚ) : ℝ) := by
+        have h1 : ((x (k+2) - x k : ℚ) : ℝ) / ((A : ℚ) : ℝ) < ((δ : ℚ) : ℝ) / 2 := by
+          rw [div_lt_iff₀ hA_R]; linarith [hwR]
+        linarith
+      have hxkε_lb : -(((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ)) ≤ ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        nlinarith [habs_xk, hε_R.le, hB_R]
+      have hxkε_np : ((x k : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg hxk_R_neg.le hε_R.le
+      have hxk2ε_lb : -(((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ)) ≤ ((x (k+2) : ℚ) : ℝ) *
+          ((ε : ℚ) : ℝ) := by
+        nlinarith [habs_xk2, hε_R.le, hB_R]
+      have hxk2ε_np : ((x (k+2) : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg hxk2_R_neg.le hε_R.le
+      have hratio_1_lb_1 : 1 ≤ ((x k : ℚ) : ℝ) / ((x (k+2) : ℚ) : ℝ) := by
+        rw [le_div_iff_of_neg hxk2_R_neg]; linarith [hxk_le_xk2]
+      have hratio_2_ub_1 : ((x (k+2) : ℚ) : ℝ) / ((x k : ℚ) : ℝ) ≤ 1 := by
+        rw [div_le_one_of_neg hxk_R_neg]; linarith [hxk_le_xk2]
+      have hpR : ((p : ℚ) : ℝ) ≤ 1 - ((δ : ℚ) : ℝ) := by
+        have : ((δ : ℚ) : ℝ) ≤ ((1 - p : ℚ) : ℝ) := by exact_mod_cast hδ_le_one_sub_p
+        push_cast at this; linarith
+      have hqR : 1 + ((δ : ℚ) : ℝ) ≤ ((q : ℚ) : ℝ) := by
+        have : ((δ : ℚ) : ℝ) ≤ ((q - 1 : ℚ) : ℝ) := by exact_mod_cast hδ_le_q_sub_one
+        push_cast at this; linarith
+      have hmulCond : MulCond (p, q) ((x k, x (k + 2)), (s_k, u_k)) :=
+        mulCond_of_four_corners (x k) (x (k + 2)) s_k u_k
+          ⟨by rw [hc1]; linarith [hratio_1_lb_1, hxkε_np],
+           by rw [hc1]; linarith [hratio_1, hxkε_lb, htot]⟩
+          ⟨by rw [hc2]; linarith [hxkε_lb, htot],
+           by rw [hc2]; linarith [hxkε_np]⟩
+          ⟨by rw [hc3]; linarith [hxk2ε_np],
+           by rw [hc3]; linarith [hxk2ε_lb, htot]⟩
+          ⟨by rw [hc4]; linarith [hratio_2, hxk2ε_lb, htot],
+           by rw [hc4]; linarith [hratio_2_ub_1, hxk2ε_np]⟩
       calc f (gen (x k) (x (k + 2)))
           = f (gen (x k) (x (k + 2))) ⊓ f (gen (x k) (x (k + 2))) := (inf_idem _).symm
         _ ≤ f (gen (x k) (x (k + 2))) ⊓ (C.inv f h) (gen s_k u_k) :=
             inf_le_inf_left _ hf_le_inv
-        _ = (if MulCond (p, q) ((x k, x (k + 2)), (s_k, u_k))
-              then f (gen ((x k, x (k + 2)), (s_k, u_k)).1.1
-                          ((x k, x (k + 2)), (s_k, u_k)).1.2) ⊓
-                   (C.inv f h) (gen ((x k, x (k + 2)), (s_k, u_k)).2.1
-                                    ((x k, x (k + 2)), (s_k, u_k)).2.2)
-              else (⊥ : X)) := (if_pos hmulCond).symm
-        _ ≤ _ := hle_sigma
+        _ ≤ _ := SigmaCompleteLattice.le_σiSup_of_cond
+            (fun rs : RealGen × RealGen =>
+              f (gen rs.1.1 rs.1.2) ⊓ (C.inv f h) (gen rs.2.1 rs.2.2))
+            ((x k, x (k + 2)), (s_k, u_k)) hmulCond
   · -- Case B: ¬(p < 1 < q). RHS = ⊥.
     rw [ofReal_gen_of_not_mem 1 p q hpq]
     refine le_antisymm ?_ bot_le
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, q) rs
-    swap
-    · rw [if_neg hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     -- Expand (C.inv f h) (gen rs.2.1 rs.2.2) = σiSup ab with InvCond (rs.2) ab of f(gen ab).
-    have hinv_expand : (C.inv f h) (gen rs.2.1 rs.2.2) =
+    rw [show (C.inv f h) (gen rs.2.1 rs.2.2) =
         SigmaCompleteLattice.σiSup (fun ab : RealGen =>
-          if InvCond (rs.2.1, rs.2.2) ab then f (gen ab.1 ab.2) else (⊥ : X)) := by
-      rw [inv_gen]
-      unfold invFun
-      rw [SigmaFrameHom.map_σiSup]
-      congr 1
-      funext ab
-      by_cases hab : InvCond (rs.2.1, rs.2.2) ab
-      · rw [if_pos hab, if_pos hab]
-      · rw [if_neg hab, if_neg hab, SigmaFrameHom.map_bot]
-    rw [hinv_expand, SigmaCompleteLattice.inf_σiSup_eq]
+          if InvCond (rs.2.1, rs.2.2) ab then f (gen ab.1 ab.2) else (⊥ : X)) by
+      rw [inv_gen]; exact SigmaFrameHom.map_σiSup_if f _ _]
+    rw [SigmaCompleteLattice.inf_σiSup_eq]
     apply SigmaCompleteLattice.σiSup_le
     intro ab
     by_cases habCond : InvCond (rs.2.1, rs.2.2) ab

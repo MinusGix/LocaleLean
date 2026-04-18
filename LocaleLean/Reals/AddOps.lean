@@ -459,29 +459,26 @@ theorem add_ofReal_zero (f : C X) : C.add f (ofReal 0) = f := by
   rw [C.add_apply_gen]
   apply le_antisymm
   · -- LHS ≤ RHS: each rectangle ≤ f (gen p q).
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : AddCond (p, q) rs
-    · rw [if_pos hcond]
-      -- Cases on whether 0 ∈ (rs.2.1, rs.2.2).
-      by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < 0 ∧ (0 : ℝ) < ((rs.2.2 : ℚ) : ℝ)
-      · rw [ofReal_gen_of_mem 0 rs.2.1 rs.2.2 h2, inf_top_eq]
-        -- Need: f (gen rs.1.1 rs.1.2) ≤ f (gen p q).
-        apply SigmaFrameHomClass.monotone f
-        apply gen_le_gen
-        · -- p ≤ rs.1.1 via p < rs.1.1 + rs.2.1 ∧ rs.2.1 < 0.
-          have h2ℚ : (rs.2.1 : ℝ) < 0 := h2.1
-          have h2Q : rs.2.1 < 0 := by exact_mod_cast h2ℚ
-          have := hcond.1  -- p < rs.1.1 + rs.2.1
-          linarith
-        · -- rs.1.2 ≤ q via rs.1.2 + rs.2.2 < q ∧ 0 < rs.2.2.
-          have h2ℚ : (0 : ℝ) < (rs.2.2 : ℝ) := h2.2
-          have h2Q : (0 : ℚ) < rs.2.2 := by exact_mod_cast h2ℚ
-          have := hcond.2  -- rs.1.2 + rs.2.2 < q
-          linarith
-      · rw [ofReal_gen_of_not_mem 0 rs.2.1 rs.2.2 h2, inf_bot_eq]
-        exact bot_le
-    · rw [if_neg hcond]; exact bot_le
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    -- Cases on whether 0 ∈ (rs.2.1, rs.2.2).
+    by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < 0 ∧ (0 : ℝ) < ((rs.2.2 : ℚ) : ℝ)
+    · rw [ofReal_gen_of_mem 0 rs.2.1 rs.2.2 h2, inf_top_eq]
+      -- Need: f (gen rs.1.1 rs.1.2) ≤ f (gen p q).
+      apply SigmaFrameHomClass.monotone f
+      apply gen_le_gen
+      · -- p ≤ rs.1.1 via p < rs.1.1 + rs.2.1 ∧ rs.2.1 < 0.
+        have h2ℚ : (rs.2.1 : ℝ) < 0 := h2.1
+        have h2Q : rs.2.1 < 0 := by exact_mod_cast h2ℚ
+        have := hcond.1  -- p < rs.1.1 + rs.2.1
+        linarith
+      · -- rs.1.2 ≤ q via rs.1.2 + rs.2.2 < q ∧ 0 < rs.2.2.
+        have h2ℚ : (0 : ℝ) < (rs.2.2 : ℝ) := h2.2
+        have h2Q : (0 : ℚ) < rs.2.2 := by exact_mod_cast h2ℚ
+        have := hcond.2  -- rs.1.2 + rs.2.2 < q
+        linarith
+    · rw [ofReal_gen_of_not_mem 0 rs.2.1 rs.2.2 h2, inf_bot_eq]
+      exact bot_le
   · -- RHS ≤ LHS: use R3 + density to embed each interpolant.
     rw [gen_eq_σiSup_interp p q, SigmaFrameHom.map_σiSup]
     apply SigmaCompleteLattice.σiSup_le

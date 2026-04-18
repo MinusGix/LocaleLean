@@ -267,18 +267,15 @@ theorem mul_ofReal_ofReal (x y : ℝ) :
   · -- Negative: RHS = ⊥. Show each term in σiSup is ⊥.
     rw [ofReal_gen_of_not_mem _ _ _ hpq]
     refine le_antisymm ?_ bot_le
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, q) rs
-    · rw [if_pos hcond]
-      by_cases h1 : ((rs.1.1 : ℚ) : ℝ) < x ∧ x < ((rs.1.2 : ℚ) : ℝ)
-      · by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < y ∧ y < ((rs.2.2 : ℚ) : ℝ)
-        · -- Both in rects: MulCond at (x, y) gives p < x*y < q, contradicting hpq.
-          exfalso; apply hpq
-          exact hcond x y h1.1.le h1.2.le h2.1.le h2.2.le
-        · rw [ofReal_gen_of_not_mem y rs.2.1 rs.2.2 h2, inf_bot_eq]
-      · rw [ofReal_gen_of_not_mem x rs.1.1 rs.1.2 h1, bot_inf_eq]
-    · rw [if_neg hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    by_cases h1 : ((rs.1.1 : ℚ) : ℝ) < x ∧ x < ((rs.1.2 : ℚ) : ℝ)
+    · by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < y ∧ y < ((rs.2.2 : ℚ) : ℝ)
+      · -- Both in rects: MulCond at (x, y) gives p < x*y < q, contradicting hpq.
+        exfalso; apply hpq
+        exact hcond x y h1.1.le h1.2.le h2.1.le h2.2.le
+      · rw [ofReal_gen_of_not_mem y rs.2.1 rs.2.2 h2, inf_bot_eq]
+    · rw [ofReal_gen_of_not_mem x rs.1.1 rs.1.2 h1, bot_inf_eq]
 
 /-- **PointOfReal bridge for multiplication**: if `pt : Point X` classically
 evaluates `f` to `a` and `g` to `b`, then it evaluates `C.mul f g` to `a * b`. -/
@@ -311,32 +308,29 @@ theorem mul_ofReal_one (f : C X) : C.mul f (ofReal 1) = f := by
   rw [C.mul_apply_gen]
   apply le_antisymm
   · -- LHS ≤ f (gen p q): each σiSup term is ≤ f (gen p q).
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, q) rs
-    · rw [if_pos hcond]
-      -- Degenerate rs.1 → f (gen rs.1.1 rs.1.2) = ⊥; trivially ≤.
-      by_cases hdeg1 : rs.1.2 ≤ rs.1.1
-      · rw [gen_eq_bot_of_ge hdeg1, SigmaFrameHom.map_bot, bot_inf_eq]
-        exact bot_le
-      push_neg at hdeg1
-      have hdeg1_le : ((rs.1.1 : ℚ) : ℝ) ≤ ((rs.1.2 : ℚ) : ℝ) := by exact_mod_cast hdeg1.le
-      by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < 1 ∧ (1 : ℝ) < ((rs.2.2 : ℚ) : ℝ)
-      · rw [ofReal_gen_of_mem 1 rs.2.1 rs.2.2 h2, inf_top_eq]
-        -- MulCond at y = 1: `p < x < q` for all x ∈ [rs.1.1, rs.1.2].
-        -- At corners x = rs.1.1, rs.1.2: `p < rs.1.1 ∧ rs.1.2 < q`.
-        have hxr : (p : ℝ) < ((rs.1.1 : ℚ) : ℝ) := by
-          have h := hcond ((rs.1.1 : ℚ) : ℝ) 1 le_rfl hdeg1_le h2.1.le h2.2.le
-          rw [mul_one] at h; exact h.1
-        have hxt : ((rs.1.2 : ℚ) : ℝ) < (q : ℝ) := by
-          have h := hcond ((rs.1.2 : ℚ) : ℝ) 1 hdeg1_le le_rfl h2.1.le h2.2.le
-          rw [mul_one] at h; exact h.2
-        have hpr : p ≤ rs.1.1 := by exact_mod_cast hxr.le
-        have htq : rs.1.2 ≤ q := by exact_mod_cast hxt.le
-        exact SigmaFrameHomClass.monotone f (gen_le_gen hpr htq)
-      · rw [ofReal_gen_of_not_mem 1 rs.2.1 rs.2.2 h2, inf_bot_eq]
-        exact bot_le
-    · rw [if_neg hcond]; exact bot_le
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    -- Degenerate rs.1 → f (gen rs.1.1 rs.1.2) = ⊥; trivially ≤.
+    by_cases hdeg1 : rs.1.2 ≤ rs.1.1
+    · rw [gen_eq_bot_of_ge hdeg1, SigmaFrameHom.map_bot, bot_inf_eq]
+      exact bot_le
+    push_neg at hdeg1
+    have hdeg1_le : ((rs.1.1 : ℚ) : ℝ) ≤ ((rs.1.2 : ℚ) : ℝ) := by exact_mod_cast hdeg1.le
+    by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < 1 ∧ (1 : ℝ) < ((rs.2.2 : ℚ) : ℝ)
+    · rw [ofReal_gen_of_mem 1 rs.2.1 rs.2.2 h2, inf_top_eq]
+      -- MulCond at y = 1: `p < x < q` for all x ∈ [rs.1.1, rs.1.2].
+      -- At corners x = rs.1.1, rs.1.2: `p < rs.1.1 ∧ rs.1.2 < q`.
+      have hxr : (p : ℝ) < ((rs.1.1 : ℚ) : ℝ) := by
+        have h := hcond ((rs.1.1 : ℚ) : ℝ) 1 le_rfl hdeg1_le h2.1.le h2.2.le
+        rw [mul_one] at h; exact h.1
+      have hxt : ((rs.1.2 : ℚ) : ℝ) < (q : ℝ) := by
+        have h := hcond ((rs.1.2 : ℚ) : ℝ) 1 hdeg1_le le_rfl h2.1.le h2.2.le
+        rw [mul_one] at h; exact h.2
+      have hpr : p ≤ rs.1.1 := by exact_mod_cast hxr.le
+      have htq : rs.1.2 ≤ q := by exact_mod_cast hxt.le
+      exact SigmaFrameHomClass.monotone f (gen_le_gen hpr htq)
+    · rw [ofReal_gen_of_not_mem 1 rs.2.1 rs.2.2 h2, inf_bot_eq]
+      exact bot_le
   · -- f (gen p q) ≤ LHS: use R3 to decompose f (gen p q), then for each
     -- interpolant (r, t), construct (s, u) near 1 s.t. MulCond (p, q) ((r, t), (s, u)).
     rw [gen_eq_σiSup_interp p q, SigmaFrameHom.map_σiSup]
@@ -604,22 +598,19 @@ theorem mul_ofReal_zero (f : C X) : C.mul f (ofReal 0) = (ofReal 0 : C X) := by
   · -- ¬(p < 0 < q): RHS = ⊥. Each σiSup term forces MulCond ⇒ 0 ∈ (s, u) ⇒ p < 0 < q.
     rw [ofReal_gen_of_not_mem 0 p q hpq]
     refine le_antisymm ?_ bot_le
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, q) rs
-    · rw [if_pos hcond]
-      -- Degenerate rs.1 → f (gen) = ⊥.
-      by_cases hdeg1 : rs.1.2 ≤ rs.1.1
-      · rw [gen_eq_bot_of_ge hdeg1, SigmaFrameHom.map_bot, bot_inf_eq]
-      push_neg at hdeg1
-      by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < 0 ∧ (0 : ℝ) < ((rs.2.2 : ℚ) : ℝ)
-      · -- 0 ∈ (s, u): MulCond at (rs.1.1, 0) gives p < 0 < q, contradicting hpq.
-        exfalso; apply hpq
-        have h := hcond (rs.1.1 : ℝ) 0 le_rfl (by exact_mod_cast hdeg1.le)
-          h2.1.le h2.2.le
-        rw [mul_zero] at h; exact h
-      · rw [ofReal_gen_of_not_mem 0 rs.2.1 rs.2.2 h2, inf_bot_eq]
-    · rw [if_neg hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    -- Degenerate rs.1 → f (gen) = ⊥.
+    by_cases hdeg1 : rs.1.2 ≤ rs.1.1
+    · rw [gen_eq_bot_of_ge hdeg1, SigmaFrameHom.map_bot, bot_inf_eq]
+    push_neg at hdeg1
+    by_cases h2 : ((rs.2.1 : ℚ) : ℝ) < 0 ∧ (0 : ℝ) < ((rs.2.2 : ℚ) : ℝ)
+    · -- 0 ∈ (s, u): MulCond at (rs.1.1, 0) gives p < 0 < q, contradicting hpq.
+      exfalso; apply hpq
+      have h := hcond (rs.1.1 : ℝ) 0 le_rfl (by exact_mod_cast hdeg1.le)
+        h2.1.le h2.2.le
+      rw [mul_zero] at h; exact h
+    · rw [ofReal_gen_of_not_mem 0 rs.2.1 rs.2.2 h2, inf_bot_eq]
 
 /-- `0 * f = 0` via commutativity and `mul_ofReal_zero`. -/
 theorem zero_mul' (f : C X) : ((0 : C X)) * f = 0 := by

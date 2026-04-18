@@ -143,6 +143,27 @@ theorem σiSup_le {ι : Type*} [Encodable ι] (f : ι → α) (x : α)
   | some i => exact h i
   | none => exact bot_le
 
+/-- "Conditional σiSup is bounded": if each term with `P i` holding is `≤ y`,
+the whole σiSup is `≤ y`. Folds the common `apply σiSup_le; intro i; by_cases hP;
+swap; · rw [if_neg hP]; exact bot_le; rw [if_pos hP]` boilerplate. -/
+theorem σiSup_cond_le {ι : Type*} [Encodable ι] {P : ι → Prop} [DecidablePred P]
+    (f : ι → α) (y : α) (h : ∀ i, P i → f i ≤ y) :
+    σiSup (fun i => if P i then f i else ⊥) ≤ y := by
+  apply σiSup_le
+  intro i
+  by_cases hP : P i
+  · rw [if_pos hP]; exact h i hP
+  · rw [if_neg hP]; exact bot_le
+
+/-- "Element embeds into conditional σiSup": if `P i` holds, then `f i` is below
+the `σiSup` of the conditioned function. Folds the common `calc f i = (if P i
+then f i else ⊥) := (if_pos hP).symm; _ ≤ _ := le_σiSup _ i` chain. -/
+theorem le_σiSup_of_cond {ι : Type*} [Encodable ι] {P : ι → Prop} [DecidablePred P]
+    (f : ι → α) (i : ι) (hP : P i) :
+    f i ≤ σiSup (fun j => if P j then f j else ⊥) := by
+  have hle := le_σiSup (fun j => if P j then f j else ⊥) i
+  rwa [if_pos hP] at hle
+
 end SigmaCompleteLattice
 
 /-- A σ-frame is a σ-complete lattice satisfying the σ-distributive law:

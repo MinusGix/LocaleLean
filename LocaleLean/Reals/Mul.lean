@@ -147,6 +147,25 @@ lemma mul_le_max_corners (a b c d x y : ℝ)
   calc x * y ≤ max (a*y) (b*y) := step1
     _ ≤ max (max (a*c) (a*d)) (max (b*c) (b*d)) := max_le_max step2 step3
 
+/-- **`MulCond` from the four corner products**. To verify `MulCond (p, q) rs`
+where `rs = ((x₁, x₂), (s, u))`, it suffices to check that each of the four
+(rational) corner products `x_i · y_j` for `i, j ∈ {1, 2}` is strictly inside
+`(p, q)` (as reals). `min_corners_le_mul` / `mul_le_max_corners` lift this to
+every real `(x, y)` in the closed rectangle. Absorbs the nested
+`lt_min`/`max_lt` boilerplate ubiquitous in `Reals/Mul*` and `Reals/InvOps`. -/
+lemma mulCond_of_four_corners {p q : ℚ} (x₁ x₂ s u : ℚ)
+    (h₁ : (p : ℝ) < (x₁ : ℝ) * (s : ℝ) ∧ (x₁ : ℝ) * (s : ℝ) < (q : ℝ))
+    (h₂ : (p : ℝ) < (x₁ : ℝ) * (u : ℝ) ∧ (x₁ : ℝ) * (u : ℝ) < (q : ℝ))
+    (h₃ : (p : ℝ) < (x₂ : ℝ) * (s : ℝ) ∧ (x₂ : ℝ) * (s : ℝ) < (q : ℝ))
+    (h₄ : (p : ℝ) < (x₂ : ℝ) * (u : ℝ) ∧ (x₂ : ℝ) * (u : ℝ) < (q : ℝ)) :
+    MulCond (p, q) ((x₁, x₂), (s, u)) := by
+  intro x' y' hx1 hx2 hy1 hy2
+  have hmin := min_corners_le_mul (x₁ : ℝ) (x₂ : ℝ) (s : ℝ) (u : ℝ) x' y' hx1 hx2 hy1 hy2
+  have hmax := mul_le_max_corners (x₁ : ℝ) (x₂ : ℝ) (s : ℝ) (u : ℝ) x' y' hx1 hx2 hy1 hy2
+  refine ⟨?_, ?_⟩
+  · exact (lt_min (lt_min h₁.1 h₂.1) (lt_min h₃.1 h₄.1)).trans_le hmin
+  · exact hmax.trans_lt (max_lt (max_lt h₁.2 h₂.2) (max_lt h₃.2 h₄.2))
+
 /-! ### R1 (meet)
 
 `mulFun (p, q) ⊓ mulFun (r, s) = mulFun (max p r, min q s)`.

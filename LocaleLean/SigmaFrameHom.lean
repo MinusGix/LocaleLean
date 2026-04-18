@@ -114,6 +114,20 @@ theorem map_σiSup {ι : Type*} [Encodable ι] (f : α →σ β) (g : ι → α)
   · exact map_bot f
   · rfl
 
+/-- σ-frame homs commute with the common "conditional σiSup" form: pushing `f`
+through `σiSup (fun i => if P i then g i else ⊥)` yields
+`σiSup (fun i => if P i then f (g i) else ⊥)`. -/
+theorem map_σiSup_if {ι : Type*} [Encodable ι] (f : α →σ β)
+    (P : ι → Prop) [DecidablePred P] (g : ι → α) :
+    f (SigmaCompleteLattice.σiSup (fun i => if P i then g i else (⊥ : α))) =
+      SigmaCompleteLattice.σiSup (fun i => if P i then f (g i) else (⊥ : β)) := by
+  rw [map_σiSup]
+  congr 1
+  funext i
+  by_cases hP : P i
+  · rw [if_pos hP, if_pos hP]
+  · rw [if_neg hP, if_neg hP, map_bot f]
+
 /-- The identity σ-frame homomorphism. -/
 protected def id : α →σ α where
   toInfTopHom := InfTopHom.id α
