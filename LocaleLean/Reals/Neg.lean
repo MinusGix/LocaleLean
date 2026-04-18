@@ -97,19 +97,8 @@ private theorem negFun_R3 (p q : ℚ) :
         (SigmaCompleteLattice.σiSup (fun (b : RealGen) =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then FreeσFrame.unit b else ⊥)) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
-      lift_negFun_unit, SigmaFrameHom.map_σiSup]
-  -- Simplify the RHS σiSup body pointwise.
-  have hbody : (fun b : RealGen =>
-      FreeσFrame.lift negFun (if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-        then FreeσFrame.unit b else (⊥ : FreeσFrame RealGen))) =
-      (fun b : RealGen =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then gen (-b.2) (-b.1) else (⊥ : Reals)) := by
-    funext b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb, if_pos hb, lift_negFun_unit]
-    · rw [if_neg hb, if_neg hb, SigmaFrameHom.map_bot]
-  rw [hbody]
+      lift_negFun_unit, SigmaFrameHom.map_σiSup_if]
+  simp_rw [lift_negFun_unit]
   -- Goal: gen (-q) (-p) =
   --   σiSup (fun b => if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then gen (-b.2) (-b.1) else ⊥)
   -- Use R3 on gen (-q) (-p) and reindex.
@@ -159,10 +148,7 @@ private theorem negFun_R4 :
       FreeσFrame.lift negFun
         (SigmaCompleteLattice.σiSup (fun (pq : RealGen) => FreeσFrame.unit pq)) := by
   rw [map_top, SigmaFrameHom.map_σiSup]
-  have hbody : (fun pq : RealGen => FreeσFrame.lift negFun (FreeσFrame.unit pq)) =
-      (fun pq : RealGen => gen (-pq.2) (-pq.1)) := by
-    funext pq; rw [lift_negFun_unit]
-  rw [hbody]
+  simp_rw [lift_negFun_unit]
   -- Goal: ⊤ = σiSup (fun pq => gen (-pq.2) (-pq.1))
   apply le_antisymm
   · rw [top_eq_σiSup_gen]

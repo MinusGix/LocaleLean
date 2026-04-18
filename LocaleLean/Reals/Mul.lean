@@ -253,26 +253,14 @@ private theorem mulFun_R1 (p q r s : ℚ) :
         rw [Rat.cast_max]; exact max_lt hpxy hrxy
       · show x * y < ((min q s : ℚ) : ℝ)
         rw [Rat.cast_min]; exact lt_min hxyq hxys
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (max p r, min q s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) ((A, B), (C, D))
-    calc SigmaFrame.Tensor.tmul (gen A B) (gen C D)
-        = (if MulCond (max p r, min q s) ((A, B), (C, D))
-            then SigmaFrame.Tensor.tmul
-              (gen ((A, B), (C, D)).1.1 ((A, B), (C, D)).1.2)
-              (gen ((A, B), (C, D)).2.1 ((A, B), (C, D)).2.2)
-            else ⊥) := (if_pos hcond).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      ((A, B), (C, D)) hcond
   · -- RHS ≤ LHS: each term `MulCond (max p r, min q s) i` satisfies both sub-conds.
     unfold mulFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro i
-    by_cases hi : MulCond (max p r, min q s) i
-    swap
-    · simp [hi]
-    rw [if_pos hi]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro i hi
     have hi_pq : MulCond (p, q) i := by
       refine hi.mono ⟨?_, ?_⟩
       · show ((p : ℚ) : ℝ) ≤ ((max p r : ℚ) : ℝ)
@@ -285,37 +273,15 @@ private theorem mulFun_R1 (p q r s : ℚ) :
         rw [Rat.cast_max]; exact le_max_right _ _
       · show ((min q s : ℚ) : ℝ) ≤ ((s : ℚ) : ℝ)
         rw [Rat.cast_min]; exact min_le_right _ _
-    have htmul_le_pq : SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2) ≤
-        SigmaCompleteLattice.σiSup (fun rs : RealGen × RealGen =>
-          if MulCond (p, q) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) := by
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if MulCond (p, q) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) i
-      calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-          = (if MulCond (p, q) i
-              then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-              else ⊥) := (if_pos hi_pq).symm
-        _ ≤ _ := hle
-    have htmul_le_rs : SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2) ≤
-        SigmaCompleteLattice.σiSup (fun rs : RealGen × RealGen =>
-          if MulCond (r, s) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) := by
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if MulCond (r, s) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) i
-      calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-          = (if MulCond (r, s) i
-              then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-              else ⊥) := (if_pos hi_rs).symm
-        _ ≤ _ := hle
-    exact le_inf htmul_le_pq htmul_le_rs
+    exact le_inf
+      (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun rs : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+        i hi_pq)
+      (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun rs : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+        i hi_rs)
 
 /-! ### R3 (interpolation)
 
@@ -336,27 +302,13 @@ private theorem mulFun_R3 (p q : ℚ) :
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then FreeσFrame.unit b else ⊥)) := by
   classical
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
-      lift_mulFun_unit, SigmaFrameHom.map_σiSup]
-  have hbody : (fun b : RealGen =>
-      FreeσFrame.lift mulFun (if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-        then FreeσFrame.unit b else (⊥ : FreeσFrame RealGen))) =
-      (fun b : RealGen =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then mulFun b else (⊥ : Reals ⊗σ Reals)) := by
-    funext b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb, if_pos hb, lift_mulFun_unit]
-    · rw [if_neg hb, if_neg hb, SigmaFrameHom.map_bot]
-  rw [hbody]
+      lift_mulFun_unit, SigmaFrameHom.map_σiSup_if]
+  simp_rw [lift_mulFun_unit]
   apply le_antisymm
   · -- mulFun (p, q) ≤ σiSup over interpolants of mulFun (p', q')
     unfold mulFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, q) rs
-    swap
-    · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     -- Degenerate rectangle → tmul = ⊥.
     by_cases hdeg1 : rs.1.2 ≤ rs.1.1
     · rw [gen_eq_bot_of_ge hdeg1, SigmaFrame.Tensor.tmul_def,
@@ -452,60 +404,33 @@ private theorem mulFun_R3 (p q : ℚ) :
     have htmul_le : SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2) ≤
         mulFun (p', q') := by
       unfold mulFun
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (r' : RealGen × RealGen) =>
-          if MulCond (p', q') r'
-          then SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2)
-          else ⊥) rs
-      calc SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          = (if MulCond (p', q') rs
-              then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-              else ⊥) := (if_pos hcond').symm
-        _ ≤ _ := hle
+      exact SigmaCompleteLattice.le_σiSup_of_cond
+        (fun r' : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2))
+        rs hcond'
     have hfun_le : mulFun (p', q') ≤ SigmaCompleteLattice.σiSup
         (fun b : RealGen =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-            then mulFun b else (⊥ : Reals ⊗σ Reals)) := by
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun b : RealGen =>
-          if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-            then mulFun b else (⊥ : Reals ⊗σ Reals)) (p', q')
-      calc mulFun (p', q')
-          = (if p < (p', q').1 ∧ (p', q').1 < (p', q').2 ∧ (p', q').2 < q
-              then mulFun (p', q') else (⊥ : Reals ⊗σ Reals)) :=
-            (if_pos ⟨hp_p', hp'_q', hq'_q⟩).symm
-        _ ≤ _ := hle
+            then mulFun b else (⊥ : Reals ⊗σ Reals)) :=
+      SigmaCompleteLattice.le_σiSup_of_cond (fun b : RealGen => mulFun b)
+        (p', q') ⟨hp_p', hp'_q', hq'_q⟩
     exact htmul_le.trans hfun_le
   · -- σiSup over interpolants of mulFun ≤ mulFun (p, q)
-    apply SigmaCompleteLattice.σiSup_le
-    intro b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    swap
-    · simp [hb]
-    rw [if_pos hb]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro b hb
     obtain ⟨hpb1, _, hb2q⟩ := hb
     unfold mulFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond b rs
-    swap
-    · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     -- MulCond (b.1, b.2) rs and p < b.1, b.2 < q imply MulCond (p, q) rs.
     have hcond' : MulCond (p, q) rs := by
       refine hcond.mono ⟨?_, ?_⟩
       · show ((p : ℚ) : ℝ) ≤ ((b.1 : ℚ) : ℝ); exact_mod_cast hpb1.le
       · show ((b.2 : ℚ) : ℝ) ≤ ((q : ℚ) : ℝ); exact_mod_cast hb2q.le
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (r' : RealGen × RealGen) =>
-        if MulCond (p, q) r'
-        then SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2)
-        else ⊥) rs
-    calc SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        = (if MulCond (p, q) rs
-            then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-            else ⊥) := (if_pos hcond').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun r' : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2))
+      rs hcond'
 
 /-! ### R4 (top)
 
@@ -521,11 +446,7 @@ private theorem mulFun_R4 :
         (SigmaCompleteLattice.σiSup (fun (pq : RealGen) => FreeσFrame.unit pq)) := by
   classical
   rw [map_top, SigmaFrameHom.map_σiSup]
-  have hbody : (fun pq : RealGen =>
-      FreeσFrame.lift mulFun (FreeσFrame.unit pq)) =
-      (fun pq : RealGen => mulFun pq) := by
-    funext pq; rw [lift_mulFun_unit]
-  rw [hbody]
+  simp_rw [lift_mulFun_unit]
   apply le_antisymm
   · -- ⊤ ≤ σiSup over pq of mulFun pq
     have key : (⊤ : Reals ⊗σ Reals) = SigmaCompleteLattice.σiSup (fun ab : RealGen =>
@@ -577,19 +498,11 @@ private theorem mulFun_R4 :
       · refine lt_of_le_of_lt hmax_key ?_
         rw [hQ_def]; push_cast; linarith
     have htmul_le : SigmaFrame.Tensor.tmul (gen ab.1 ab.2) (gen cd.1 cd.2) ≤
-        mulFun (P, Q) := by
-      unfold mulFun
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if MulCond (P, Q) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) (ab, cd)
-      calc SigmaFrame.Tensor.tmul (gen ab.1 ab.2) (gen cd.1 cd.2)
-          = (if MulCond (P, Q) (ab, cd)
-              then SigmaFrame.Tensor.tmul (gen ((ab, cd)).1.1 ((ab, cd)).1.2)
-                (gen ((ab, cd)).2.1 ((ab, cd)).2.2)
-              else ⊥) := (if_pos hcond).symm
-        _ ≤ _ := hle
+        mulFun (P, Q) :=
+      SigmaCompleteLattice.le_σiSup_of_cond
+        (fun rs : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+        (ab, cd) hcond
     have hfun_le : mulFun (P, Q) ≤
         SigmaCompleteLattice.σiSup (fun pq : RealGen => mulFun pq) :=
       SigmaCompleteLattice.le_σiSup _ (P, Q)
@@ -606,45 +519,25 @@ theorem mulFun_sup_le_mulFun (p q r s : ℚ) (h₁ : p ≤ r) (h₃ : q ≤ s) :
   classical
   apply sup_le
   · unfold mulFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro i
-    by_cases hi : MulCond (p, q) i
-    swap
-    · simp [hi]
-    rw [if_pos hi]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro i hi
     have hi' : MulCond (p, s) i :=
       MulCond.mono (pq := (p, q)) (pq' := (p, s))
         ⟨le_rfl, by show ((q : ℚ) : ℝ) ≤ ((s : ℚ) : ℝ); exact_mod_cast h₃⟩ hi
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (p, s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) i
-    calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-        = (if MulCond (p, s) i
-            then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-            else ⊥) := (if_pos hi').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      i hi'
   · unfold mulFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro i
-    by_cases hi : MulCond (r, s) i
-    swap
-    · simp [hi]
-    rw [if_pos hi]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro i hi
     have hi' : MulCond (p, s) i :=
       MulCond.mono (pq := (r, s)) (pq' := (p, s))
         ⟨by show ((p : ℚ) : ℝ) ≤ ((r : ℚ) : ℝ); exact_mod_cast h₁, le_rfl⟩ hi
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (p, s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) i
-    calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-        = (if MulCond (p, s) i
-            then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-            else ⊥) := (if_pos hi').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      i hi'
 
 /-! ### R2 — hard direction: rectangle subdivision
 
@@ -929,17 +822,10 @@ private lemma mulFun_case_helper (p q r s r'' t'' s'' u'' : ℚ)
         hsub_corner_22.1 hA11 hA12 hA21 hA22
     apply le_sup_of_le_left
     unfold mulFun
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (p, q) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) ((x k, x (k + 2)), (y l, y (l + 2)))
-    calc SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-        = (if MulCond (p, q) ((x k, x (k + 2)), (y l, y (l + 2)))
-            then SigmaFrame.Tensor.tmul
-              (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-            else ⊥) := (if_pos hmulcond_pq).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      ((x k, x (k + 2)), (y l, y (l + 2))) hmulcond_pq
   · -- Case B: all corners > r. MulCond (r, s) holds.
     have hB11 := hB_case true true
     have hB12 := hB_case true false
@@ -951,17 +837,10 @@ private lemma mulFun_case_helper (p q r s r'' t'' s'' u'' : ℚ)
         hsub_corner_21.2 hsub_corner_22.2
     apply le_sup_of_le_right
     unfold mulFun
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (r, s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) ((x k, x (k + 2)), (y l, y (l + 2)))
-    calc SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-        = (if MulCond (r, s) ((x k, x (k + 2)), (y l, y (l + 2)))
-            then SigmaFrame.Tensor.tmul
-              (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-            else ⊥) := (if_pos hmulcond_rs).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      ((x k, x (k + 2)), (y l, y (l + 2))) hmulcond_rs
 
 /-! ### R2 for `mulFun` (overlap-union relation) -/
 
@@ -977,12 +856,8 @@ private theorem mulFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ 
   · exact mulFun_sup_le_mulFun p q r s h₁ h₃
   · -- Hard direction.
     unfold mulFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, s) rs
-    swap
-    · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     -- Degenerate factors collapse to ⊥.
     by_cases hdeg1 : rs.1.2 ≤ rs.1.1
     · rw [gen_eq_bot_of_ge hdeg1, SigmaFrame.Tensor.tmul_def,

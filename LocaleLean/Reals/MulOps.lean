@@ -145,48 +145,28 @@ theorem swap_comp_mulHom :
   intro p q
   simp only [SigmaFrameHom.comp_apply, mulHom_gen]
   unfold mulFun
-  rw [SigmaFrameHom.map_σiSup]
+  rw [SigmaFrameHom.map_σiSup_if]
   apply le_antisymm
-  · apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : MulCond (p, q) rs
-    · rw [if_pos hcond, SigmaFrame.Tensor.swap_tmul]
-      have hcond' : MulCond (p, q) (rs.2, rs.1) := hcond.swap
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (r's : RealGen × RealGen) =>
-          if MulCond (p, q) r's
-          then SigmaFrame.Tensor.tmul (gen r's.1.1 r's.1.2) (gen r's.2.1 r's.2.2)
-          else (⊥ : Reals ⊗σ Reals)) (rs.2, rs.1)
-      calc SigmaFrame.Tensor.tmul (gen rs.2.1 rs.2.2) (gen rs.1.1 rs.1.2)
-          = (if MulCond (p, q) (rs.2, rs.1)
-              then SigmaFrame.Tensor.tmul (gen (rs.2, rs.1).1.1 (rs.2, rs.1).1.2)
-                (gen (rs.2, rs.1).2.1 (rs.2, rs.1).2.2)
-              else (⊥ : Reals ⊗σ Reals)) := (if_pos hcond').symm
-        _ ≤ _ := hle
-    · rw [if_neg hcond, SigmaFrameHom.map_bot]; exact bot_le
-  · apply SigmaCompleteLattice.σiSup_le
-    intro r's
-    by_cases hcond' : MulCond (p, q) r's
-    · rw [if_pos hcond']
-      have hcond : MulCond (p, q) (r's.2, r's.1) := hcond'.swap
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          (SigmaFrame.Tensor.swap : Reals ⊗σ Reals →σ Reals ⊗σ Reals)
-            (if MulCond (p, q) rs
-              then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-              else (⊥ : Reals ⊗σ Reals)))
-        (r's.2, r's.1)
-      calc SigmaFrame.Tensor.tmul (gen r's.1.1 r's.1.2) (gen r's.2.1 r's.2.2)
-          = SigmaFrame.Tensor.swap
-              (SigmaFrame.Tensor.tmul (gen r's.2.1 r's.2.2) (gen r's.1.1 r's.1.2)) := by
-            rw [SigmaFrame.Tensor.swap_tmul]
-        _ = (SigmaFrame.Tensor.swap : Reals ⊗σ Reals →σ Reals ⊗σ Reals)
-              (if MulCond (p, q) (r's.2, r's.1)
-                then SigmaFrame.Tensor.tmul (gen (r's.2, r's.1).1.1 (r's.2, r's.1).1.2)
-                  (gen (r's.2, r's.1).2.1 (r's.2, r's.1).2.2)
-                else (⊥ : Reals ⊗σ Reals)) := by rw [if_pos hcond]
-        _ ≤ _ := hle
-    · rw [if_neg hcond']; exact bot_le
+  · apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    rw [SigmaFrame.Tensor.swap_tmul]
+    have hcond' : MulCond (p, q) (rs.2, rs.1) := hcond.swap
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun r's : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen r's.1.1 r's.1.2) (gen r's.2.1 r's.2.2))
+      (rs.2, rs.1) hcond'
+  · apply SigmaCompleteLattice.σiSup_cond_le
+    intro r's hcond'
+    have hcond : MulCond (p, q) (r's.2, r's.1) := hcond'.swap
+    calc SigmaFrame.Tensor.tmul (gen r's.1.1 r's.1.2) (gen r's.2.1 r's.2.2)
+        = SigmaFrame.Tensor.swap
+            (SigmaFrame.Tensor.tmul (gen r's.2.1 r's.2.2) (gen r's.1.1 r's.1.2)) := by
+          rw [SigmaFrame.Tensor.swap_tmul]
+      _ ≤ _ := SigmaCompleteLattice.le_σiSup_of_cond
+          (fun rs : RealGen × RealGen =>
+            SigmaFrame.Tensor.swap
+              (SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)))
+          (r's.2, r's.1) hcond
 
 /-! ### Binary multiplication on pointfree continuous real-valued functions -/
 
@@ -253,17 +233,11 @@ theorem mul_ofReal_ofReal (x y : ℝ) :
       rw [ofReal_gen_of_mem x r t ⟨hr2, ht1⟩,
           ofReal_gen_of_mem y s u ⟨hs2, hu1⟩, inf_top_eq]
     refine le_antisymm le_top ?_
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (p, q) rs
-        then (ofReal x : C X) (gen rs.1.1 rs.1.2) ⊓ (ofReal y) (gen rs.2.1 rs.2.2)
-        else (⊥ : X)) ((r, t), (s, u))
     calc (⊤ : X) = (ofReal x : C X) (gen r t) ⊓ (ofReal y) (gen s u) := hterm_top.symm
-      _ = (if MulCond (p, q) ((r, t), (s, u))
-            then (ofReal x : C X) (gen ((r, t), (s, u)).1.1 ((r, t), (s, u)).1.2) ⊓
-              (ofReal y) (gen ((r, t), (s, u)).2.1 ((r, t), (s, u)).2.2)
-            else (⊥ : X)) := (if_pos hmul_cond).symm
-      _ ≤ _ := hle
+      _ ≤ _ := SigmaCompleteLattice.le_σiSup_of_cond
+          (fun rs : RealGen × RealGen =>
+            (ofReal x : C X) (gen rs.1.1 rs.1.2) ⊓ (ofReal y) (gen rs.2.1 rs.2.2))
+          ((r, t), (s, u)) hmul_cond
   · -- Negative: RHS = ⊥. Show each term in σiSup is ⊥.
     rw [ofReal_gen_of_not_mem _ _ _ hpq]
     refine le_antisymm ?_ bot_le
@@ -333,123 +307,114 @@ theorem mul_ofReal_one (f : C X) : C.mul f (ofReal 1) = f := by
       exact bot_le
   · -- f (gen p q) ≤ LHS: use R3 to decompose f (gen p q), then for each
     -- interpolant (r, t), construct (s, u) near 1 s.t. MulCond (p, q) ((r, t), (s, u)).
-    rw [gen_eq_σiSup_interp p q, SigmaFrameHom.map_σiSup]
-    apply SigmaCompleteLattice.σiSup_le
-    intro b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb]
-      obtain ⟨hpb1, hb1b2, hb2q⟩ := hb
-      -- Construct (s, u) close to 1 such that MulCond (p, q) ((b.1, b.2), (s, u)).
-      -- Pick ε ∈ (0, min((b.1 - p)/B, (q - b.2)/B)) rational.
-      set B : ℚ := max 1 (max |b.1| |b.2|) with hB_def
-      have hB_pos : (0 : ℚ) < B :=
-        lt_of_lt_of_le (by norm_num : (0 : ℚ) < 1) (by rw [hB_def]; exact le_max_left _ _)
-      have hB_r : |b.1| ≤ B := by
-        rw [hB_def]; exact (le_max_left _ _).trans (le_max_right _ _)
-      have hB_t : |b.2| ≤ B := by
-        rw [hB_def]; exact (le_max_right _ _).trans (le_max_right _ _)
-      have h_rp : (0 : ℚ) < b.1 - p := sub_pos.mpr hpb1
-      have h_qt : (0 : ℚ) < q - b.2 := sub_pos.mpr hb2q
-      set ε : ℚ := min ((b.1 - p) / B / 2) ((q - b.2) / B / 2) with hε_def
-      have hε_pos : (0 : ℚ) < ε := by
-        rw [hε_def]
-        exact lt_min (by positivity) (by positivity)
-      have hε_bound1 : B * ε < b.1 - p := by
-        rw [hε_def]
-        have h : B * ((b.1 - p) / B / 2) < b.1 - p := by
-          rw [show B * ((b.1 - p) / B / 2) = (b.1 - p) / 2 by field_simp]
+    rw [gen_eq_σiSup_interp p q, SigmaFrameHom.map_σiSup_if]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro b hb
+    obtain ⟨hpb1, hb1b2, hb2q⟩ := hb
+    -- Construct (s, u) close to 1 such that MulCond (p, q) ((b.1, b.2), (s, u)).
+    -- Pick ε ∈ (0, min((b.1 - p)/B, (q - b.2)/B)) rational.
+    set B : ℚ := max 1 (max |b.1| |b.2|) with hB_def
+    have hB_pos : (0 : ℚ) < B :=
+      lt_of_lt_of_le (by norm_num : (0 : ℚ) < 1) (by rw [hB_def]; exact le_max_left _ _)
+    have hB_r : |b.1| ≤ B := by
+      rw [hB_def]; exact (le_max_left _ _).trans (le_max_right _ _)
+    have hB_t : |b.2| ≤ B := by
+      rw [hB_def]; exact (le_max_right _ _).trans (le_max_right _ _)
+    have h_rp : (0 : ℚ) < b.1 - p := sub_pos.mpr hpb1
+    have h_qt : (0 : ℚ) < q - b.2 := sub_pos.mpr hb2q
+    set ε : ℚ := min ((b.1 - p) / B / 2) ((q - b.2) / B / 2) with hε_def
+    have hε_pos : (0 : ℚ) < ε := by
+      rw [hε_def]
+      exact lt_min (by positivity) (by positivity)
+    have hε_bound1 : B * ε < b.1 - p := by
+      rw [hε_def]
+      have h : B * ((b.1 - p) / B / 2) < b.1 - p := by
+        rw [show B * ((b.1 - p) / B / 2) = (b.1 - p) / 2 by field_simp]
+        linarith
+      calc B * min ((b.1 - p) / B / 2) ((q - b.2) / B / 2)
+          ≤ B * ((b.1 - p) / B / 2) :=
+            mul_le_mul_of_nonneg_left (min_le_left _ _) hB_pos.le
+        _ < b.1 - p := h
+    have hε_bound2 : B * ε < q - b.2 := by
+      rw [hε_def]
+      have h : B * ((q - b.2) / B / 2) < q - b.2 := by
+        rw [show B * ((q - b.2) / B / 2) = (q - b.2) / 2 by field_simp]
+        linarith
+      calc B * min ((b.1 - p) / B / 2) ((q - b.2) / B / 2)
+          ≤ B * ((q - b.2) / B / 2) :=
+            mul_le_mul_of_nonneg_left (min_le_right _ _) hB_pos.le
+        _ < q - b.2 := h
+    set s : ℚ := 1 - ε with hs_def
+    set u : ℚ := 1 + ε with hu_def
+    have hs_lt : s < 1 := by rw [hs_def]; linarith
+    have hu_gt : (1 : ℚ) < u := by rw [hu_def]; linarith
+    -- Verify MulCond (p, q) ((b.1, b.2), (s, u)).
+    have hcond : MulCond (p, q) ((b.1, b.2), (s, u)) := by
+      intro x y hx1 hx2 hy1 hy2
+      have hs_lt_ℝ : ((s : ℚ) : ℝ) ≤ y := hy1
+      have hy_le_u_ℝ : y ≤ ((u : ℚ) : ℝ) := hy2
+      -- |y - 1| ≤ ε.
+      have hy_close : |y - 1| ≤ ((ε : ℚ) : ℝ) := by
+        rw [abs_sub_le_iff]
+        refine ⟨?_, ?_⟩
+        · have : ((u : ℚ) : ℝ) = 1 + ((ε : ℚ) : ℝ) := by rw [hu_def]; push_cast; ring
           linarith
-        calc B * min ((b.1 - p) / B / 2) ((q - b.2) / B / 2)
-            ≤ B * ((b.1 - p) / B / 2) :=
-              mul_le_mul_of_nonneg_left (min_le_left _ _) hB_pos.le
-          _ < b.1 - p := h
-      have hε_bound2 : B * ε < q - b.2 := by
-        rw [hε_def]
-        have h : B * ((q - b.2) / B / 2) < q - b.2 := by
-          rw [show B * ((q - b.2) / B / 2) = (q - b.2) / 2 by field_simp]
+        · have : ((s : ℚ) : ℝ) = 1 - ((ε : ℚ) : ℝ) := by rw [hs_def]; push_cast; ring
           linarith
-        calc B * min ((b.1 - p) / B / 2) ((q - b.2) / B / 2)
-            ≤ B * ((q - b.2) / B / 2) :=
-              mul_le_mul_of_nonneg_left (min_le_right _ _) hB_pos.le
-          _ < q - b.2 := h
-      set s : ℚ := 1 - ε with hs_def
-      set u : ℚ := 1 + ε with hu_def
-      have hs_lt : s < 1 := by rw [hs_def]; linarith
-      have hu_gt : (1 : ℚ) < u := by rw [hu_def]; linarith
-      -- Verify MulCond (p, q) ((b.1, b.2), (s, u)).
-      have hcond : MulCond (p, q) ((b.1, b.2), (s, u)) := by
-        intro x y hx1 hx2 hy1 hy2
-        have hs_lt_ℝ : ((s : ℚ) : ℝ) ≤ y := hy1
-        have hy_le_u_ℝ : y ≤ ((u : ℚ) : ℝ) := hy2
-        -- |y - 1| ≤ ε.
-        have hy_close : |y - 1| ≤ ((ε : ℚ) : ℝ) := by
-          rw [abs_sub_le_iff]
-          refine ⟨?_, ?_⟩
-          · have : ((u : ℚ) : ℝ) = 1 + ((ε : ℚ) : ℝ) := by rw [hu_def]; push_cast; ring
-            linarith
-          · have : ((s : ℚ) : ℝ) = 1 - ((ε : ℚ) : ℝ) := by rw [hs_def]; push_cast; ring
-            linarith
-        -- |x| ≤ B via x ∈ [b.1, b.2] and hB bounds.
-        have hB_nonneg : (0 : ℚ) ≤ B := hB_pos.le
-        have hx_abs : |x| ≤ ((B : ℚ) : ℝ) := by
-          rw [abs_le]
-          have hBabsb1 : ((|b.1| : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by exact_mod_cast hB_r
-          have hBabsb2 : ((|b.2| : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by exact_mod_cast hB_t
-          refine ⟨?_, ?_⟩
-          · have h1 : -((|b.1| : ℚ) : ℝ) ≤ ((b.1 : ℚ) : ℝ) := by
-              have h := neg_abs_le (b.1 : ℚ); exact_mod_cast h
-            linarith [hx1]
-          · have h1 : ((b.2 : ℚ) : ℝ) ≤ ((|b.2| : ℚ) : ℝ) := by
-              have h := le_abs_self (b.2 : ℚ); exact_mod_cast h
-            linarith [hx2]
-        -- |x*y - x| = |x| * |y - 1| ≤ B * ε.
-        have hxy_x : |x * y - x| ≤ ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          have : x * y - x = x * (y - 1) := by ring
-          rw [this, abs_mul]
-          exact mul_le_mul hx_abs hy_close (abs_nonneg _)
-            (by exact_mod_cast hB_pos.le)
-        -- Bounds: x ∈ [b.1, b.2], so x * y - x ∈ [-Bε, Bε], so x*y ∈ [b.1 - Bε, b.2 + Bε].
-        have hxy_lb : ((b.1 : ℚ) : ℝ) - ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ x * y := by
-          have h1 : -(((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ)) ≤ x * y - x := by
-            have := neg_abs_le (x * y - x); linarith
+      -- |x| ≤ B via x ∈ [b.1, b.2] and hB bounds.
+      have hB_nonneg : (0 : ℚ) ≤ B := hB_pos.le
+      have hx_abs : |x| ≤ ((B : ℚ) : ℝ) := by
+        rw [abs_le]
+        have hBabsb1 : ((|b.1| : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by exact_mod_cast hB_r
+        have hBabsb2 : ((|b.2| : ℚ) : ℝ) ≤ ((B : ℚ) : ℝ) := by exact_mod_cast hB_t
+        refine ⟨?_, ?_⟩
+        · have h1 : -((|b.1| : ℚ) : ℝ) ≤ ((b.1 : ℚ) : ℝ) := by
+            have h := neg_abs_le (b.1 : ℚ); exact_mod_cast h
           linarith [hx1]
-        have hxy_ub : x * y ≤ ((b.2 : ℚ) : ℝ) + ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
-          have h1 : x * y - x ≤ ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
-            (le_abs_self _).trans hxy_x
+        · have h1 : ((b.2 : ℚ) : ℝ) ≤ ((|b.2| : ℚ) : ℝ) := by
+            have h := le_abs_self (b.2 : ℚ); exact_mod_cast h
           linarith [hx2]
-        refine ⟨?_, ?_⟩
-        · -- p < x * y via p + Bε < b.1 ≤ x*y + Bε, so p < x*y.
-          have hBε_lt : ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((b.1 : ℚ) : ℝ) - ((p : ℚ) : ℝ) := by
-            have := hε_bound1
-            have : ((B * ε : ℚ) : ℝ) < ((b.1 - p : ℚ) : ℝ) := by exact_mod_cast this
-            push_cast at this; exact this
-          linarith
-        · -- x*y < q via x*y ≤ b.2 + Bε < q.
-          have hBε_lt : ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((q : ℚ) : ℝ) - ((b.2 : ℚ) : ℝ) := by
-            have := hε_bound2
-            have : ((B * ε : ℚ) : ℝ) < ((q - b.2 : ℚ) : ℝ) := by exact_mod_cast this
-            push_cast at this; exact this
-          linarith
-      have h1_mem : ((s : ℚ) : ℝ) < (1 : ℝ) ∧ (1 : ℝ) < ((u : ℚ) : ℝ) := by
-        refine ⟨?_, ?_⟩
-        · exact_mod_cast hs_lt
-        · exact_mod_cast hu_gt
-      -- Now: f (gen b.1 b.2) ≤ σiSup at index ((b.1, b.2), (s, u)).
-      change f (gen b.1 b.2) ≤ _
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if MulCond (p, q) rs
-          then f (gen rs.1.1 rs.1.2) ⊓ (ofReal (1 : ℝ) : C X) (gen rs.2.1 rs.2.2)
-          else (⊥ : X)) ((b.1, b.2), (s, u))
-      calc f (gen b.1 b.2)
-          = f (gen b.1 b.2) ⊓ ⊤ := (inf_top_eq _).symm
-        _ = f (gen b.1 b.2) ⊓ (ofReal (1 : ℝ) : C X) (gen s u) := by
-            rw [ofReal_gen_of_mem 1 s u h1_mem]
-        _ = (if MulCond (p, q) ((b.1, b.2), (s, u))
-              then f (gen b.1 b.2) ⊓ (ofReal (1 : ℝ) : C X) (gen s u)
-              else (⊥ : X)) := (if_pos hcond).symm
-        _ ≤ _ := hle
-    · rw [if_neg hb, SigmaFrameHom.map_bot]; exact bot_le
+      -- |x*y - x| = |x| * |y - 1| ≤ B * ε.
+      have hxy_x : |x * y - x| ≤ ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        have : x * y - x = x * (y - 1) := by ring
+        rw [this, abs_mul]
+        exact mul_le_mul hx_abs hy_close (abs_nonneg _)
+          (by exact_mod_cast hB_pos.le)
+      -- Bounds: x ∈ [b.1, b.2], so x * y - x ∈ [-Bε, Bε], so x*y ∈ [b.1 - Bε, b.2 + Bε].
+      have hxy_lb : ((b.1 : ℚ) : ℝ) - ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) ≤ x * y := by
+        have h1 : -(((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ)) ≤ x * y - x := by
+          have := neg_abs_le (x * y - x); linarith
+        linarith [hx1]
+      have hxy_ub : x * y ≤ ((b.2 : ℚ) : ℝ) + ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) := by
+        have h1 : x * y - x ≤ ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) :=
+          (le_abs_self _).trans hxy_x
+        linarith [hx2]
+      refine ⟨?_, ?_⟩
+      · -- p < x * y via p + Bε < b.1 ≤ x*y + Bε, so p < x*y.
+        have hBε_lt : ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((b.1 : ℚ) : ℝ) - ((p : ℚ) : ℝ) := by
+          have := hε_bound1
+          have : ((B * ε : ℚ) : ℝ) < ((b.1 - p : ℚ) : ℝ) := by exact_mod_cast this
+          push_cast at this; exact this
+        linarith
+      · -- x*y < q via x*y ≤ b.2 + Bε < q.
+        have hBε_lt : ((B : ℚ) : ℝ) * ((ε : ℚ) : ℝ) < ((q : ℚ) : ℝ) - ((b.2 : ℚ) : ℝ) := by
+          have := hε_bound2
+          have : ((B * ε : ℚ) : ℝ) < ((q - b.2 : ℚ) : ℝ) := by exact_mod_cast this
+          push_cast at this; exact this
+        linarith
+    have h1_mem : ((s : ℚ) : ℝ) < (1 : ℝ) ∧ (1 : ℝ) < ((u : ℚ) : ℝ) := by
+      refine ⟨?_, ?_⟩
+      · exact_mod_cast hs_lt
+      · exact_mod_cast hu_gt
+    -- Now: f (gen b.1 b.2) ≤ σiSup at index ((b.1, b.2), (s, u)).
+    calc f (gen b.1 b.2)
+        = f (gen b.1 b.2) ⊓ ⊤ := (inf_top_eq _).symm
+      _ = f (gen b.1 b.2) ⊓ (ofReal (1 : ℝ) : C X) (gen s u) := by
+          rw [ofReal_gen_of_mem 1 s u h1_mem]
+      _ ≤ _ := SigmaCompleteLattice.le_σiSup_of_cond
+          (fun rs : RealGen × RealGen =>
+            f (gen rs.1.1 rs.1.2) ⊓ (ofReal (1 : ℝ) : C X) (gen rs.2.1 rs.2.2))
+          ((b.1, b.2), (s, u)) hcond
 
 /-! ### Mathlib-friendly instances for multiplication on `C X` -/
 
@@ -582,19 +547,14 @@ theorem mul_ofReal_zero (f : C X) : C.mul f (ofReal 0) = (ofReal 0 : C X) := by
       · exact_mod_cast hu_pos
     -- f (gen b.1 b.2) ≤ σiSup at index ((b.1, b.2), (s, u)).
     change f (gen b.1 b.2) ≤ _
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if MulCond (p, q) rs
-        then f (gen rs.1.1 rs.1.2) ⊓ (ofReal (0 : ℝ) : C X) (gen rs.2.1 rs.2.2)
-        else (⊥ : X)) ((b.1, b.2), (s, u))
     calc f (gen b.1 b.2)
         = f (gen b.1 b.2) ⊓ ⊤ := (inf_top_eq _).symm
       _ = f (gen b.1 b.2) ⊓ (ofReal (0 : ℝ) : C X) (gen s u) := by
           rw [ofReal_gen_of_mem 0 s u h0_mem]
-      _ = (if MulCond (p, q) ((b.1, b.2), (s, u))
-            then f (gen b.1 b.2) ⊓ (ofReal (0 : ℝ) : C X) (gen s u)
-            else (⊥ : X)) := (if_pos hmul_cond).symm
-      _ ≤ _ := hle
+      _ ≤ _ := SigmaCompleteLattice.le_σiSup_of_cond
+          (fun rs : RealGen × RealGen =>
+            f (gen rs.1.1 rs.1.2) ⊓ (ofReal (0 : ℝ) : C X) (gen rs.2.1 rs.2.2))
+          ((b.1, b.2), (s, u)) hmul_cond
   · -- ¬(p < 0 < q): RHS = ⊥. Each σiSup term forces MulCond ⇒ 0 ∈ (s, u) ⇒ p < 0 < q.
     rw [ofReal_gen_of_not_mem 0 p q hpq]
     refine le_antisymm ?_ bot_le
@@ -656,12 +616,9 @@ theorem add_mul_le_mul_add (f g h : C X) (p q : ℚ) :
       C.mul f (C.add g h) (gen p q) := by
   classical
   rw [C.add_apply_gen]
-  apply SigmaCompleteLattice.σiSup_le
-  intro PQ
-  by_cases hPQ : AddCond (p, q) PQ
-  swap
-  · rw [if_neg hPQ]; exact bot_le
-  rw [if_pos hPQ, C.mul_apply_gen, C.mul_apply_gen]
+  apply SigmaCompleteLattice.σiSup_cond_le
+  intro PQ hPQ
+  rw [C.mul_apply_gen, C.mul_apply_gen]
   rw [SigmaCompleteLattice.σiSup_inf_eq]
   apply SigmaCompleteLattice.σiSup_le
   intro r1s1
@@ -794,21 +751,11 @@ theorem add_mul_le_mul_add (f g h : C X) (p q : ℚ) :
         gcongr
     _ ≤ _ := by
         -- This is the LHS contrib at index ((max r1 r2, min t1 t2), (s1+s2, u1+u2)).
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun (rs : RealGen × RealGen) =>
-            if MulCond (p, q) rs
-            then f (gen rs.1.1 rs.1.2) ⊓ C.add g h (gen rs.2.1 rs.2.2)
-            else (⊥ : X))
-          ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2))
-        calc f (gen (max r1 r2) (min t1 t2)) ⊓ C.add g h (gen (s1 + s2) (u1 + u2))
-            = (if MulCond (p, q)
-                  ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2))
-                then f (gen ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2)).1.1
-                          ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2)).1.2)
-                  ⊓ C.add g h (gen ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2)).2.1
-                                ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2)).2.2)
-                else (⊥ : X)) := (if_pos hmulcond).symm
-          _ ≤ _ := hle.trans (le_of_eq (C.mul_apply_gen f (C.add g h) p q).symm)
+        have hle := SigmaCompleteLattice.le_σiSup_of_cond
+          (fun rs : RealGen × RealGen =>
+            f (gen rs.1.1 rs.1.2) ⊓ C.add g h (gen rs.2.1 rs.2.2))
+          ((max r1 r2, min t1 t2), (s1 + s2, u1 + u2)) hmulcond
+        exact hle.trans (le_of_eq (C.mul_apply_gen f (C.add g h) p q).symm)
 
 /-! ### Decoupled min/max gap helpers and the LHS ≤ RHS direction
 
@@ -880,12 +827,8 @@ theorem mul_add_le_add_mul (f g h : C X) (p q : ℚ) :
       C.add (C.mul f g) (C.mul f h) (gen p q) := by
   classical
   rw [C.mul_apply_gen]
-  apply SigmaCompleteLattice.σiSup_le
-  intro rs
-  by_cases hcond : MulCond (p, q) rs
-  swap
-  · rw [if_neg hcond]; exact bot_le
-  rw [if_pos hcond]
+  apply SigmaCompleteLattice.σiSup_cond_le
+  intro rs hcond
   rw [C.add_apply_gen]
   rw [SigmaCompleteLattice.inf_σiSup_eq]
   apply SigmaCompleteLattice.σiSup_le
@@ -1502,12 +1445,9 @@ private lemma mul_assoc_le {X : Type u} [SigmaFrame X] (f g h : C X) :
   apply Reals.hom_le_of_gen
   intro p q
   rw [C.mul_apply_gen, C.mul_apply_gen]
-  apply SigmaCompleteLattice.σiSup_le
-  intro rs
-  by_cases hOut : MulCond (p, q) rs
-  swap
-  · simp [hOut]
-  rw [if_pos hOut, C.mul_apply_gen, SigmaCompleteLattice.σiSup_inf_eq]
+  apply SigmaCompleteLattice.σiSup_cond_le
+  intro rs hOut
+  rw [C.mul_apply_gen, SigmaCompleteLattice.σiSup_inf_eq]
   apply SigmaCompleteLattice.σiSup_le
   intro r's
   by_cases hIn : MulCond rs.1 r's

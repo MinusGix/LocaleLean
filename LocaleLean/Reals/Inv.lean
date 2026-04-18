@@ -187,48 +187,22 @@ theorem invFun_R1 (p q r s : ℚ) :
               one_div_le_one_div_neg hk1_neg (le_max_right _ _)
             exact lt_min (lt_of_le_of_lt h_i1_inv hi.2.2)
               (lt_of_le_of_lt h_j1_inv hj.2.2)
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (ab : RealGen) =>
-        if InvCond (max p r, min q s) ab then gen ab.1 ab.2 else (⊥ : Reals))
-      (k1, k2)
-    calc gen k1 k2
-        = (if InvCond (max p r, min q s) (k1, k2) then gen (k1, k2).1 (k1, k2).2
-            else (⊥ : Reals)) := (if_pos hcond).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun ab : RealGen => gen ab.1 ab.2) (k1, k2) hcond
   · -- RHS ≤ LHS: each (a, b) with merged InvCond satisfies both individual InvConds.
     unfold invFun
-    apply SigmaCompleteLattice.σiSup_le; intro ab
-    by_cases hcond : InvCond (max p r, min q s) ab
-    swap; · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro ab hcond
     obtain ⟨hAvoid, h1, h2⟩ := hcond
     have hp : (p : ℚ) < 1 / ab.2 := lt_of_le_of_lt (le_max_left p r) h1
     have hr : (r : ℚ) < 1 / ab.2 := lt_of_le_of_lt (le_max_right p r) h1
     have hq : (1 : ℚ) / ab.1 < q := lt_of_lt_of_le h2 (min_le_left q s)
     have hs : (1 : ℚ) / ab.1 < s := lt_of_lt_of_le h2 (min_le_right q s)
-    have hcond_p : InvCond (p, q) ab := ⟨hAvoid, hp, hq⟩
-    have hcond_r : InvCond (r, s) ab := ⟨hAvoid, hr, hs⟩
-    have hle_p := SigmaCompleteLattice.le_σiSup
-      (fun (ab' : RealGen) =>
-        if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-    have hle_r := SigmaCompleteLattice.le_σiSup
-      (fun (ab' : RealGen) =>
-        if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-    have hp_le : gen ab.1 ab.2 ≤ SigmaCompleteLattice.σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) := by
-      calc gen ab.1 ab.2
-          = (if InvCond (p, q) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond_p).symm
-        _ ≤ _ := hle_p
-    have hr_le : gen ab.1 ab.2 ≤ SigmaCompleteLattice.σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) := by
-      calc gen ab.1 ab.2
-          = (if InvCond (r, s) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond_r).symm
-        _ ≤ _ := hle_r
-    exact le_inf hp_le hr_le
+    exact le_inf
+      (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, hp, hq⟩)
+      (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, hr, hs⟩)
 
 /-! ### R3 (interpolation)
 
@@ -245,26 +219,13 @@ theorem invFun_R3 (p q : ℚ) :
         (SigmaCompleteLattice.σiSup (fun (b : RealGen) =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then FreeσFrame.unit b else ⊥)) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
-      lift_invFun_unit, SigmaFrameHom.map_σiSup]
-  -- Simplify RHS body.
-  have hbody : (fun b : RealGen =>
-      FreeσFrame.lift invFun (if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-        then FreeσFrame.unit b else (⊥ : FreeσFrame RealGen))) =
-      (fun b : RealGen =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then invFun b else (⊥ : Reals)) := by
-    funext b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb, if_pos hb, lift_invFun_unit]
-    · rw [if_neg hb, if_neg hb, SigmaFrameHom.map_bot]
-  rw [hbody]
+      lift_invFun_unit, SigmaFrameHom.map_σiSup_if]
+  simp_rw [lift_invFun_unit]
   apply le_antisymm
   · -- LHS ≤ RHS: each (a, b) with InvCond (p, q) finds interpolant.
     unfold invFun
-    apply SigmaCompleteLattice.σiSup_le; intro ab
-    by_cases hcond : InvCond (p, q) ab
-    swap; · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro ab hcond
     obtain ⟨hAvoid, h_p_b, h_a_q⟩ := hcond
     -- Handle degeneracy.
     by_cases hdeg : ab.2 ≤ ab.1
@@ -289,50 +250,28 @@ theorem invFun_R3 (p q : ℚ) :
     -- gen ab ≤ invFun (p', q')
     have h_gen_le : gen ab.1 ab.2 ≤ invFun (p', q') := by
       unfold invFun
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (p', q') ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-      calc gen ab.1 ab.2
-          = (if InvCond (p', q') ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond').symm
-        _ ≤ _ := hle
+      exact SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab hcond'
     -- invFun (p', q') ≤ σiSup over interpolants.
-    have h_interp : p < (p', q').1 ∧ (p', q').1 < (p', q').2 ∧ (p', q').2 < q :=
-      ⟨hp_lt_p', hp'_lt_q', hq'_lt_q⟩
-    have hle_interp := SigmaCompleteLattice.le_σiSup
-      (fun (b : RealGen) =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then invFun b else (⊥ : Reals)) (p', q')
     have h_invfun_le : invFun (p', q') ≤ SigmaCompleteLattice.σiSup
         (fun b : RealGen =>
-          if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then invFun b else (⊥ : Reals)) := by
-      calc invFun (p', q')
-          = (if p < (p', q').1 ∧ (p', q').1 < (p', q').2 ∧ (p', q').2 < q
-              then invFun (p', q') else (⊥ : Reals)) := (if_pos h_interp).symm
-        _ ≤ _ := hle_interp
+          if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then invFun b else (⊥ : Reals)) :=
+      SigmaCompleteLattice.le_σiSup_of_cond (fun b : RealGen => invFun b)
+        (p', q') ⟨hp_lt_p', hp'_lt_q', hq'_lt_q⟩
     exact h_gen_le.trans h_invfun_le
   · -- RHS ≤ LHS: each interpolant + each (a, b) with InvCond (p', q') gives InvCond (p, q).
-    apply SigmaCompleteLattice.σiSup_le; intro b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    swap; · simp [hb]
-    rw [if_pos hb]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro b hb
     obtain ⟨hpb1, _, hb2q⟩ := hb
     -- invFun (b.1, b.2) ≤ invFun (p, q).
     unfold invFun
-    apply SigmaCompleteLattice.σiSup_le; intro ab
-    by_cases hcond : InvCond b ab
-    swap; · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro ab hcond
     obtain ⟨hAvoid, h_b1_b, h_a_b2⟩ := hcond
     have h_p_b : p < 1 / ab.2 := hpb1.trans h_b1_b
     have h_a_q : 1 / ab.1 < q := h_a_b2.trans hb2q
-    have hcond' : InvCond (p, q) ab := ⟨hAvoid, h_p_b, h_a_q⟩
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (ab' : RealGen) =>
-        if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-    calc gen ab.1 ab.2
-        = (if InvCond (p, q) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-          (if_pos hcond').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, h_p_b, h_a_q⟩
 
 /-! ### R2 (overlap union)
 
@@ -359,41 +298,23 @@ theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ 
   · -- LHS ≤ RHS: tube widening.
     apply sup_le
     · unfold invFun
-      apply SigmaCompleteLattice.σiSup_le; intro ab
-      by_cases hcond : InvCond (p, q) ab
-      swap; · simp [hcond]
-      rw [if_pos hcond]
+      apply SigmaCompleteLattice.σiSup_cond_le
+      intro ab hcond
       obtain ⟨hAvoid, hpb, haq⟩ := hcond
       have has : (1 : ℚ) / ab.1 < s := haq.trans_le h₃
-      have hcond' : InvCond (p, s) ab := ⟨hAvoid, hpb, has⟩
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (p, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-      calc gen ab.1 ab.2
-          = (if InvCond (p, s) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond').symm
-        _ ≤ _ := hle
+      exact SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, hpb, has⟩
     · unfold invFun
-      apply SigmaCompleteLattice.σiSup_le; intro ab
-      by_cases hcond : InvCond (r, s) ab
-      swap; · simp [hcond]
-      rw [if_pos hcond]
+      apply SigmaCompleteLattice.σiSup_cond_le
+      intro ab hcond
       obtain ⟨hAvoid, hrb, has⟩ := hcond
       have hpb : (p : ℚ) < 1 / ab.2 := lt_of_le_of_lt h₁ hrb
-      have hcond' : InvCond (p, s) ab := ⟨hAvoid, hpb, has⟩
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (p, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-      calc gen ab.1 ab.2
-          = (if InvCond (p, s) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond').symm
-        _ ≤ _ := hle
+      exact SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, hpb, has⟩
   · -- RHS ≤ LHS: case split (A, B, C).
     unfold invFun
-    apply SigmaCompleteLattice.σiSup_le; intro ab
-    by_cases hcond : InvCond (p, s) ab
-    swap; · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro ab hcond
     obtain ⟨hAvoid, hpb, has⟩ := hcond
     -- Handle degeneracy.
     by_cases hdeg : ab.2 ≤ ab.1
@@ -401,26 +322,12 @@ theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ 
     push_neg at hdeg
     -- Case A: 1/ab.1 < q. → invFun (p, q).
     by_cases hA : (1 : ℚ) / ab.1 < q
-    · have hcond_A : InvCond (p, q) ab := ⟨hAvoid, hpb, hA⟩
-      apply le_sup_of_le_left
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-      calc gen ab.1 ab.2
-          = (if InvCond (p, q) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond_A).symm
-        _ ≤ _ := hle
+    · exact le_sup_of_le_left (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, hpb, hA⟩)
     -- Case B: r < 1/ab.2. → invFun (r, s).
     by_cases hB : r < (1 : ℚ) / ab.2
-    · have hcond_B : InvCond (r, s) ab := ⟨hAvoid, hB, has⟩
-      apply le_sup_of_le_right
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (ab' : RealGen) =>
-          if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) ab
-      calc gen ab.1 ab.2
-          = (if InvCond (r, s) ab then gen ab.1 ab.2 else (⊥ : Reals)) :=
-            (if_pos hcond_B).symm
-        _ ≤ _ := hle
+    · exact le_sup_of_le_right (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun ab' : RealGen => gen ab'.1 ab'.2) ab ⟨hAvoid, hB, has⟩)
     -- Case C: 1/ab.1 ≥ q AND 1/ab.2 ≤ r. Split via R2 in Reals.
     push_neg at hA hB
     -- We have (in the order convenient for linarith): h_q_le_a : q ≤ 1/ab.1 and h_b_le_r : 1/ab.2 ≤ r.
@@ -469,24 +376,14 @@ theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ 
         (gen_sup_gen (le_of_lt hay) hyx (le_of_lt hxb)).symm
       have h_ax_le : gen ab.1 x ≤ SigmaCompleteLattice.σiSup
           (fun (ab' : RealGen) =>
-            if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) := by
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun (ab' : RealGen) =>
-            if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) (ab.1, x)
-        calc gen ab.1 x
-            = (if InvCond (r, s) (ab.1, x) then gen (ab.1, x).1 (ab.1, x).2
-                else (⊥ : Reals)) := (if_pos hcond_ax).symm
-          _ ≤ _ := hle
+            if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) :=
+        SigmaCompleteLattice.le_σiSup_of_cond
+          (fun ab' : RealGen => gen ab'.1 ab'.2) (ab.1, x) hcond_ax
       have h_yb_le : gen y ab.2 ≤ SigmaCompleteLattice.σiSup
           (fun (ab' : RealGen) =>
-            if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) := by
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun (ab' : RealGen) =>
-            if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) (y, ab.2)
-        calc gen y ab.2
-            = (if InvCond (p, q) (y, ab.2) then gen (y, ab.2).1 (y, ab.2).2
-                else (⊥ : Reals)) := (if_pos hcond_yb).symm
-          _ ≤ _ := hle
+            if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) :=
+        SigmaCompleteLattice.le_σiSup_of_cond
+          (fun ab' : RealGen => gen ab'.1 ab'.2) (y, ab.2) hcond_yb
       rw [h_gen_split]
       exact sup_le (le_sup_of_le_right h_ax_le) (le_sup_of_le_left h_yb_le)
     · -- (--) case: ab.1 < ab.2 < 0, q < 0, r < 0. Symmetric.
@@ -532,24 +429,14 @@ theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ 
         (gen_sup_gen (le_of_lt hay) hyx (le_of_lt hxb)).symm
       have h_ax_le : gen ab.1 x ≤ SigmaCompleteLattice.σiSup
           (fun (ab' : RealGen) =>
-            if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) := by
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun (ab' : RealGen) =>
-            if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) (ab.1, x)
-        calc gen ab.1 x
-            = (if InvCond (r, s) (ab.1, x) then gen (ab.1, x).1 (ab.1, x).2
-                else (⊥ : Reals)) := (if_pos hcond_ax).symm
-          _ ≤ _ := hle
+            if InvCond (r, s) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) :=
+        SigmaCompleteLattice.le_σiSup_of_cond
+          (fun ab' : RealGen => gen ab'.1 ab'.2) (ab.1, x) hcond_ax
       have h_yb_le : gen y ab.2 ≤ SigmaCompleteLattice.σiSup
           (fun (ab' : RealGen) =>
-            if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) := by
-        have hle := SigmaCompleteLattice.le_σiSup
-          (fun (ab' : RealGen) =>
-            if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) (y, ab.2)
-        calc gen y ab.2
-            = (if InvCond (p, q) (y, ab.2) then gen (y, ab.2).1 (y, ab.2).2
-                else (⊥ : Reals)) := (if_pos hcond_yb).symm
-          _ ≤ _ := hle
+            if InvCond (p, q) ab' then gen ab'.1 ab'.2 else (⊥ : Reals)) :=
+        SigmaCompleteLattice.le_σiSup_of_cond
+          (fun ab' : RealGen => gen ab'.1 ab'.2) (y, ab.2) hcond_yb
       rw [h_gen_split]
       exact sup_le (le_sup_of_le_right h_ax_le) (le_sup_of_le_left h_yb_le)
 

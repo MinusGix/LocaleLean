@@ -136,63 +136,29 @@ private theorem addFun_R1 (p q r s : ℚ) :
         have hDs : D ≤ j.2.2 := min_le_right _ _
         exact lt_min ((add_le_add hBq hDq).trans_lt h2q)
           ((add_le_add hBs hDs).trans_lt h2s)
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if AddCond (max p r, min q s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) ((A, B), (C, D))
-    calc SigmaFrame.Tensor.tmul (gen A B) (gen C D)
-        = (if AddCond (max p r, min q s) ((A, B), (C, D))
-            then SigmaFrame.Tensor.tmul (gen ((A, B), (C, D)).1.1 ((A, B), (C, D)).1.2)
-              (gen ((A, B), (C, D)).2.1 ((A, B), (C, D)).2.2)
-            else ⊥) := (if_pos hcond).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      ((A, B), (C, D)) hcond
   · -- RHS ≤ LHS: each term in RHS satisfies both cond(p,q) and cond(r,s), and its
     -- tmul is ≤ the meet of addFun (p, q) and addFun (r, s) via le_σiSup twice.
     unfold addFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro i
-    by_cases hi : AddCond (max p r, min q s) i
-    swap
-    · simp [hi]
-    rw [if_pos hi]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro i hi
     obtain ⟨h1, h2⟩ := hi
     have h1p : p < i.1.1 + i.2.1 := (le_max_left p r).trans_lt h1
     have h1r : r < i.1.1 + i.2.1 := (le_max_right p r).trans_lt h1
     have h2q : i.1.2 + i.2.2 < q := h2.trans_le (min_le_left q s)
     have h2s : i.1.2 + i.2.2 < s := h2.trans_le (min_le_right q s)
-    -- At index i, both addFun (p, q) and addFun (r, s) have tmul term.
-    have hp : SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2) ≤
-        SigmaCompleteLattice.σiSup (fun rs : RealGen × RealGen =>
-          if AddCond (p, q) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) := by
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if AddCond (p, q) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) i
-      calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-          = (if AddCond (p, q) i
-              then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-              else ⊥) := (if_pos ⟨h1p, h2q⟩).symm
-        _ ≤ _ := hle
-    have hr : SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2) ≤
-        SigmaCompleteLattice.σiSup (fun rs : RealGen × RealGen =>
-          if AddCond (r, s) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) := by
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if AddCond (r, s) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) i
-      calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-          = (if AddCond (r, s) i
-              then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-              else ⊥) := (if_pos ⟨h1r, h2s⟩).symm
-        _ ≤ _ := hle
-    exact le_inf hp hr
+    exact le_inf
+      (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun rs : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+        i ⟨h1p, h2q⟩)
+      (SigmaCompleteLattice.le_σiSup_of_cond
+        (fun rs : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+        i ⟨h1r, h2s⟩)
 
 /-! ### R3 (interpolation)
 
@@ -208,28 +174,13 @@ private theorem addFun_R3 (p q : ℚ) :
         (SigmaCompleteLattice.σiSup (fun (b : RealGen) =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then FreeσFrame.unit b else ⊥)) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
-      lift_addFun_unit, SigmaFrameHom.map_σiSup]
-  -- Simplify RHS body
-  have hbody : (fun b : RealGen =>
-      FreeσFrame.lift addFun (if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-        then FreeσFrame.unit b else (⊥ : FreeσFrame RealGen))) =
-      (fun b : RealGen =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then addFun b else (⊥ : Reals ⊗σ Reals)) := by
-    funext b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb, if_pos hb, lift_addFun_unit]
-    · rw [if_neg hb, if_neg hb, SigmaFrameHom.map_bot]
-  rw [hbody]
+      lift_addFun_unit, SigmaFrameHom.map_σiSup_if]
+  simp_rw [lift_addFun_unit]
   apply le_antisymm
   · -- addFun (p, q) ≤ σiSup over (p', q') interpolant of addFun (p', q')
     unfold addFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : AddCond (p, q) rs
-    swap
-    · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     obtain ⟨h1, h2⟩ := hcond
     -- tmul is ⊥ if degenerate on either factor; otherwise pick interpolant.
     by_cases hdeg1 : rs.1.2 ≤ rs.1.1
@@ -241,7 +192,6 @@ private theorem addFun_R3 (p q : ℚ) :
     push_neg at hdeg1 hdeg2
     -- Non-degenerate: r < t, s < u. Combined with p < r+s, t+u < q, we have p < r+s < t+u < q.
     have hrs_lt_tu : rs.1.1 + rs.2.1 < rs.1.2 + rs.2.2 := add_lt_add hdeg1 hdeg2
-    have hp_lt_rstu : p < rs.1.2 + rs.2.2 := h1.trans hrs_lt_tu
     -- Pick p' ∈ (p, rs.1.1 + rs.2.1) and q' ∈ (rs.1.2 + rs.2.2, q).
     obtain ⟨p', hpp', hp'rs⟩ :=
       exists_rat_btwn (by exact_mod_cast h1 : (p : ℝ) < rs.1.1 + rs.2.1)
@@ -251,70 +201,40 @@ private theorem addFun_R3 (p q : ℚ) :
     have htu_lt_q'_q : rs.1.2 + rs.2.2 < q' := by exact_mod_cast htuq'
     have hp_lt_p' : p < p' := by exact_mod_cast hpp'
     have hq'_lt_q : q' < q := by exact_mod_cast hq'q
-    have hp'_lt_q' : p' < q' := by
-      have := hp'_lt_rstu_q.trans hrs_lt_tu |>.trans htu_lt_q'_q
-      exact this
+    have hp'_lt_q' : p' < q' :=
+      hp'_lt_rstu_q.trans hrs_lt_tu |>.trans htu_lt_q'_q
     -- cond(p', q') rs holds
     have hcond' : AddCond (p', q') rs := ⟨hp'_lt_rstu_q, htu_lt_q'_q⟩
     -- tmul at rs ≤ addFun (p', q')
     have htmul_le : SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2) ≤
-        addFun (p', q') := by
-      unfold addFun
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (r' : RealGen × RealGen) =>
-          if AddCond (p', q') r'
-          then SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2)
-          else ⊥) rs
-      calc SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          = (if AddCond (p', q') rs
-              then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-              else ⊥) := (if_pos hcond').symm
-        _ ≤ _ := hle
+        addFun (p', q') :=
+      SigmaCompleteLattice.le_σiSup_of_cond
+        (fun r' : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2))
+        rs hcond'
     -- addFun (p', q') ≤ σiSup of interpolants
     have hfun_le : addFun (p', q') ≤ SigmaCompleteLattice.σiSup
         (fun b : RealGen =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-            then addFun b else (⊥ : Reals ⊗σ Reals)) := by
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun b : RealGen =>
-          if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-            then addFun b else (⊥ : Reals ⊗σ Reals)) (p', q')
-      calc addFun (p', q')
-          = (if p < (p', q').1 ∧ (p', q').1 < (p', q').2 ∧ (p', q').2 < q
-              then addFun (p', q') else (⊥ : Reals ⊗σ Reals)) :=
-            (if_pos ⟨hp_lt_p', hp'_lt_q', hq'_lt_q⟩).symm
-        _ ≤ _ := hle
+            then addFun b else (⊥ : Reals ⊗σ Reals)) :=
+      SigmaCompleteLattice.le_σiSup_of_cond (fun b : RealGen => addFun b)
+        (p', q') ⟨hp_lt_p', hp'_lt_q', hq'_lt_q⟩
     exact htmul_le.trans hfun_le
   · -- σiSup over interpolants of addFun ≤ addFun (p, q)
-    apply SigmaCompleteLattice.σiSup_le
-    intro b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    swap
-    · simp [hb]
-    rw [if_pos hb]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro b hb
     obtain ⟨hpb1, _, hb2q⟩ := hb
     -- addFun (b.1, b.2) ≤ addFun (p, q) because cond(b.1, b.2) ⟹ cond(p, q)
     unfold addFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : AddCond b rs
-    swap
-    · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     obtain ⟨h1, h2⟩ := hcond
     have h1p : p < rs.1.1 + rs.2.1 := hpb1.trans h1
     have h2q : rs.1.2 + rs.2.2 < q := h2.trans hb2q
-    have hcond' : AddCond (p, q) rs := ⟨h1p, h2q⟩
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (r' : RealGen × RealGen) =>
-        if AddCond (p, q) r'
-        then SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2)
-        else ⊥) rs
-    calc SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        = (if AddCond (p, q) rs
-            then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-            else ⊥) := (if_pos hcond').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun r' : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen r'.1.1 r'.1.2) (gen r'.2.1 r'.2.2))
+      rs ⟨h1p, h2q⟩
 
 /-! ### R4 (top)
 
@@ -329,12 +249,7 @@ private theorem addFun_R4 :
       FreeσFrame.lift addFun
         (SigmaCompleteLattice.σiSup (fun (pq : RealGen) => FreeσFrame.unit pq)) := by
   rw [map_top, SigmaFrameHom.map_σiSup]
-  -- Simplify RHS: σiSup over pq of (lift (unit pq)) = σiSup over pq of addFun pq
-  have hbody : (fun pq : RealGen =>
-      FreeσFrame.lift addFun (FreeσFrame.unit pq)) =
-      (fun pq : RealGen => addFun pq) := by
-    funext pq; rw [lift_addFun_unit]
-  rw [hbody]
+  simp_rw [lift_addFun_unit]
   apply le_antisymm
   · -- ⊤ ≤ σiSup over pq of addFun pq. Each `tmul (gen ab.1 ab.2) (gen cd.1 cd.2)`
     -- is ≤ some addFun term, and σiSup of these equals ⊤.
@@ -373,19 +288,11 @@ private theorem addFun_R4 :
       · change ab.1 + cd.1 - 1 < ab.1 + cd.1; linarith
       · change ab.2 + cd.2 < ab.2 + cd.2 + 1; linarith
     have htmul_le : SigmaFrame.Tensor.tmul (gen ab.1 ab.2) (gen cd.1 cd.2) ≤
-        addFun (P, Q) := by
-      unfold addFun
-      have hle := SigmaCompleteLattice.le_σiSup
-        (fun (rs : RealGen × RealGen) =>
-          if AddCond (P, Q) rs
-          then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-          else ⊥) (ab, cd)
-      calc SigmaFrame.Tensor.tmul (gen ab.1 ab.2) (gen cd.1 cd.2)
-          = (if AddCond (P, Q) (ab, cd)
-              then SigmaFrame.Tensor.tmul (gen ((ab, cd)).1.1 ((ab, cd)).1.2)
-                (gen ((ab, cd)).2.1 ((ab, cd)).2.2)
-              else ⊥) := (if_pos hcond).symm
-        _ ≤ _ := hle
+        addFun (P, Q) :=
+      SigmaCompleteLattice.le_σiSup_of_cond
+        (fun rs : RealGen × RealGen =>
+          SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+        (ab, cd) hcond
     have hfun_le : addFun (P, Q) ≤
         SigmaCompleteLattice.σiSup (fun pq : RealGen => addFun pq) :=
       SigmaCompleteLattice.le_σiSup _ (P, Q)
@@ -405,43 +312,21 @@ theorem addFun_sup_le_addFun (p q r s : ℚ) (h₁ : p ≤ r) (h₃ : q ≤ s) :
     addFun (p, q) ⊔ addFun (r, s) ≤ addFun (p, s) := by
   apply sup_le
   · unfold addFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro i
-    by_cases hi : AddCond (p, q) i
-    swap
-    · simp [hi]
-    rw [if_pos hi]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro i hi
     obtain ⟨h1, h2⟩ := hi
-    have hi' : AddCond (p, s) i := ⟨h1, h2.trans_le h₃⟩
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if AddCond (p, s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) i
-    calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-        = (if AddCond (p, s) i
-            then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-            else ⊥) := (if_pos hi').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      i ⟨h1, h2.trans_le h₃⟩
   · unfold addFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro i
-    by_cases hi : AddCond (r, s) i
-    swap
-    · simp [hi]
-    rw [if_pos hi]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro i hi
     obtain ⟨h1, h2⟩ := hi
-    have hi' : AddCond (p, s) i := ⟨h₁.trans_lt h1, h2⟩
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if AddCond (p, s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) i
-    calc SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-        = (if AddCond (p, s) i
-            then SigmaFrame.Tensor.tmul (gen i.1.1 i.1.2) (gen i.2.1 i.2.2)
-            else ⊥) := (if_pos hi').symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      i ⟨h₁.trans_lt h1, h2⟩
 
 /-! ### R2 hard direction: rectangle subdivision
 
@@ -566,30 +451,18 @@ private lemma addFun_case_helper (p q r s r' t' s' u' : ℚ)
     apply le_sup_of_le_left
     unfold addFun
     have hcondA : AddCond (p, q) ((x k, x (k + 2)), (y l, y (l + 2))) := ⟨hp_lt, hA⟩
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if AddCond (p, q) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) ((x k, x (k + 2)), (y l, y (l + 2)))
-    calc SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-        = (if AddCond (p, q) ((x k, x (k + 2)), (y l, y (l + 2)))
-            then SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-            else ⊥) := (if_pos hcondA).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      ((x k, x (k + 2)), (y l, y (l + 2))) hcondA
   · -- Case B: sub-rect fits cond(r, s).
     apply le_sup_of_le_right
     unfold addFun
     have hcondB : AddCond (r, s) ((x k, x (k + 2)), (y l, y (l + 2))) := ⟨hB, hbd_lt_s⟩
-    have hle := SigmaCompleteLattice.le_σiSup
-      (fun (rs : RealGen × RealGen) =>
-        if AddCond (r, s) rs
-        then SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
-        else ⊥) ((x k, x (k + 2)), (y l, y (l + 2)))
-    calc SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-        = (if AddCond (r, s) ((x k, x (k + 2)), (y l, y (l + 2)))
-            then SigmaFrame.Tensor.tmul (gen (x k) (x (k + 2))) (gen (y l) (y (l + 2)))
-            else ⊥) := (if_pos hcondB).symm
-      _ ≤ _ := hle
+    exact SigmaCompleteLattice.le_σiSup_of_cond
+      (fun rs : RealGen × RealGen =>
+        SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+      ((x k, x (k + 2)), (y l, y (l + 2))) hcondB
 
 /-! ### R2 for `addFun` (overlap-union relation) -/
 
@@ -604,12 +477,8 @@ private theorem addFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ 
   · exact addFun_sup_le_addFun p q r s h₁ h₃
   · -- Hard direction
     unfold addFun
-    apply SigmaCompleteLattice.σiSup_le
-    intro rs
-    by_cases hcond : AddCond (p, s) rs
-    swap
-    · simp [hcond]
-    rw [if_pos hcond]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
     obtain ⟨hPS1, hPS2⟩ := hcond
     -- Degenerate factors collapse to ⊥.
     by_cases hdeg1 : rs.1.2 ≤ rs.1.1

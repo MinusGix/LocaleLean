@@ -91,20 +91,8 @@ private theorem translateFun_R3 (c : ℚ) (p q : ℚ) :
         (SigmaCompleteLattice.σiSup (fun (b : RealGen) =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then FreeσFrame.unit b else ⊥)) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
-      lift_translateFun_unit, SigmaFrameHom.map_σiSup]
-  -- Simplify RHS body pointwise.
-  have hbody : (fun b : RealGen =>
-      FreeσFrame.lift (translateFun c)
-        (if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then FreeσFrame.unit b else (⊥ : FreeσFrame RealGen))) =
-      (fun b : RealGen =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then gen (b.1 - c) (b.2 - c) else (⊥ : Reals)) := by
-    funext b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb, if_pos hb, lift_translateFun_unit]
-    · rw [if_neg hb, if_neg hb, SigmaFrameHom.map_bot]
-  rw [hbody]
+      lift_translateFun_unit, SigmaFrameHom.map_σiSup_if]
+  simp_rw [lift_translateFun_unit]
   -- Goal: gen (p-c) (q-c) =
   --   σiSup (fun b => if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then gen (b.1 - c) (b.2 - c) else ⊥)
   apply le_antisymm
@@ -156,11 +144,7 @@ private theorem translateFun_R4 (c : ℚ) :
       FreeσFrame.lift (translateFun c)
         (SigmaCompleteLattice.σiSup (fun (pq : RealGen) => FreeσFrame.unit pq)) := by
   rw [map_top, SigmaFrameHom.map_σiSup]
-  have hbody : (fun pq : RealGen =>
-      FreeσFrame.lift (translateFun c) (FreeσFrame.unit pq)) =
-      (fun pq : RealGen => gen (pq.1 - c) (pq.2 - c)) := by
-    funext pq; rw [lift_translateFun_unit]
-  rw [hbody]
+  simp_rw [lift_translateFun_unit]
   -- Goal: ⊤ = σiSup (fun pq => gen (pq.1 - c) (pq.2 - c))
   apply le_antisymm
   · rw [top_eq_σiSup_gen]

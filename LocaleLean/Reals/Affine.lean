@@ -104,19 +104,8 @@ private theorem scalePosFun_R3 (a : ℚ) (ha : 0 < a) (p q : ℚ) :
         (SigmaCompleteLattice.σiSup (fun (b : RealGen) =>
           if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q then FreeσFrame.unit b else ⊥)) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
-      lift_scalePosFun_unit, SigmaFrameHom.map_σiSup]
-  have hbody : (fun b : RealGen =>
-      FreeσFrame.lift (scalePosFun a)
-        (if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then FreeσFrame.unit b else (⊥ : FreeσFrame RealGen))) =
-      (fun b : RealGen =>
-        if p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-          then gen (b.1 / a) (b.2 / a) else (⊥ : Reals)) := by
-    funext b
-    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < q
-    · rw [if_pos hb, if_pos hb, lift_scalePosFun_unit]
-    · rw [if_neg hb, if_neg hb, SigmaFrameHom.map_bot]
-  rw [hbody]
+      lift_scalePosFun_unit, SigmaFrameHom.map_σiSup_if]
+  simp_rw [lift_scalePosFun_unit]
   -- Goal: gen (p/a) (q/a) = σiSup (fun b => if cond then gen (b.1/a) (b.2/a) else ⊥)
   apply le_antisymm
   · rw [gen_eq_σiSup_interp (p / a) (q / a)]
@@ -169,11 +158,7 @@ private theorem scalePosFun_R4 (a : ℚ) (ha : 0 < a) :
       FreeσFrame.lift (scalePosFun a)
         (SigmaCompleteLattice.σiSup (fun (pq : RealGen) => FreeσFrame.unit pq)) := by
   rw [map_top, SigmaFrameHom.map_σiSup]
-  have hbody : (fun pq : RealGen =>
-      FreeσFrame.lift (scalePosFun a) (FreeσFrame.unit pq)) =
-      (fun pq : RealGen => gen (pq.1 / a) (pq.2 / a)) := by
-    funext pq; rw [lift_scalePosFun_unit]
-  rw [hbody]
+  simp_rw [lift_scalePosFun_unit]
   apply le_antisymm
   · rw [top_eq_σiSup_gen]
     apply SigmaCompleteLattice.σiSup_le
