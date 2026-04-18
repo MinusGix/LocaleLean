@@ -941,6 +941,47 @@ standard fix is a wrapper:
   the universal-property lemmas.
 Deferred to a follow-up session. -/
 
+/-! ### Absolute value
+
+Pointfree absolute value `C.abs f := C.max f (C.neg f)`. Classically
+`(C.abs f)(t) = |f(t)| = max(f(t), -f(t))`. All structural lemmas follow
+mechanically from `C.max` and `C.neg`. -/
+
+/-- Pointfree absolute value on `C X`. Classically `t ↦ |f(t)|`. -/
+noncomputable def abs (f : C X) : C X := C.max f (C.neg f)
+
+@[simp] theorem abs_apply (f : C X) (a : Reals) :
+    C.abs f a = C.max f (C.neg f) a := rfl
+
+/-- On constants: `C.abs (ofReal x) = ofReal |x|`. -/
+theorem abs_ofReal (x : ℝ) : C.abs (ofReal x : C X) = (ofReal |x| : C X) := by
+  change C.max (ofReal x) (C.neg (ofReal x)) = _
+  rw [C.neg_ofReal, max_ofReal_ofReal, ← abs_eq_max_neg]
+
+/-- Naturality of `C.abs` under post-composition. -/
+theorem comp_abs {Y : Type v} [SigmaFrame Y] (h : X →σ Y) (f : C X) :
+    h.comp (C.abs f) = C.abs (h.comp f) := by
+  change h.comp (C.max f (C.neg f)) = C.max (h.comp f) (C.neg (h.comp f))
+  rw [C.comp_max, C.comp_neg]
+
+/-- Pullback distributes over `C.abs`. -/
+theorem abs_pullback {Y : Type u} [SigmaFrame Y] (g : X →σ Y) (f : C X) :
+    pullback g (C.abs f) = C.abs (pullback g f) :=
+  comp_abs g f
+
+/-- `C.abs` is invariant under negation: `C.abs (C.neg f) = C.abs f`. Pointfree
+analog of `|-x| = |x|`. -/
+@[simp] theorem abs_neg (f : C X) : C.abs (C.neg f) = C.abs f := by
+  change C.max (C.neg f) (C.neg (C.neg f)) = C.max f (C.neg f)
+  rw [C.neg_neg, max_comm]
+
+/-- **Analytic-order lower bound by `f`**: `f ≤_an C.abs f`. By `max_AnLE'_left`. -/
+theorem AnLE'_self_abs (f : C X) : C.AnLE' f (C.abs f) := max_AnLE'_left f (C.neg f)
+
+/-- **Analytic-order lower bound by `-f`**: `C.neg f ≤_an C.abs f`. -/
+theorem AnLE'_neg_abs (f : C X) : C.AnLE' (C.neg f) (C.abs f) :=
+  max_AnLE'_right f (C.neg f)
+
 end C
 
 end Reals
