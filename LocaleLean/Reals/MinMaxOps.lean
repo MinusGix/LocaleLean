@@ -456,6 +456,242 @@ theorem max_AnLE_left (f g : C X) : AnLE f (C.max f g) := by
 theorem max_AnLE_right (f g : C X) : AnLE g (C.max f g) := by
   rw [max_comm]; exact max_AnLE_left g f
 
+/-! ### Headline meet identity on upper rays
+
+The `Lattice (C X)`-style headline: on every upper ray, `C.min` evaluates to
+the meet of the components. Proved via the structural identity
+`minHom (upperRay p) = tmul (upperRay p) (upperRay p)` in `Reals ⊗σ Reals`
+(both directions). The forward `≤` is a consequence of `min_AnLE_left/right`;
+the backward `≥` requires R3-expansion of each `gen p (p+n)` factor and
+choosing a tube `(p, p+k)` wide enough for each interpolated rectangle. -/
+
+/-- The structural identity `minHom (upperRay p) = tmul (upperRay p) (upperRay p)`.
+Together with `Tensor.lift`, this collapses `(C.min f g)(upperRay p)` to
+`f(upperRay p) ⊓ g(upperRay p)` — the universal-property statement for `C.min`
+as a meet on the analytic upper-ray side. -/
+theorem minHom_upperRay (p : ℚ) :
+    Reals.minHom (upperRay p) =
+      SigmaFrame.Tensor.tmul (upperRay p) (upperRay p) := by
+  apply le_antisymm
+  · -- Forward: each MinCond rectangle has gen rs.1.1 rs.1.2 ≤ upperRay p (via p < rs.1.1)
+    -- and gen rs.2.1 rs.2.2 ≤ upperRay p, so tmul ≤ tmul (upperRay p) (upperRay p).
+    rw [upperRay, SigmaFrameHom.map_σSup]
+    apply SigmaCompleteLattice.σSup_le
+    intro n
+    rw [minHom_gen]
+    unfold minFun
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hrs
+    obtain ⟨h1, h2, _⟩ := hrs
+    -- gen rs.1.1 rs.1.2 ≤ upperRay p (p < rs.1.1), similarly for the second factor.
+    have hle1 : gen rs.1.1 rs.1.2 ≤ upperRay p := by
+      obtain ⟨N, hN⟩ : ∃ N : ℕ, rs.1.2 - p < (N : ℚ) := exists_nat_gt _
+      calc gen rs.1.1 rs.1.2 ≤ gen p (p + (N : ℚ)) :=
+              gen_le_gen h1.le (by linarith)
+        _ ≤ upperRay p := by
+            rw [upperRay]
+            exact SigmaCompleteLattice.le_σSup
+              (fun n : ℕ => gen p (p + (n : ℚ))) N
+    have hle2 : gen rs.2.1 rs.2.2 ≤ upperRay p := by
+      obtain ⟨N, hN⟩ : ∃ N : ℕ, rs.2.2 - p < (N : ℚ) := exists_nat_gt _
+      calc gen rs.2.1 rs.2.2 ≤ gen p (p + (N : ℚ)) :=
+              gen_le_gen h2.le (by linarith)
+        _ ≤ upperRay p := by
+            rw [upperRay]
+            exact SigmaCompleteLattice.le_σSup
+              (fun n : ℕ => gen p (p + (n : ℚ))) N
+    rw [SigmaFrame.Tensor.tmul_def, SigmaFrame.Tensor.tmul_def]
+    exact inf_le_inf (SigmaFrameHomClass.monotone _ hle1)
+                    (SigmaFrameHomClass.monotone _ hle2)
+  · -- Backward: distribute tmul over σSup, then for each (n, m), use R3 on both factors,
+    -- and for each interpolant pair pick k > max(b, d) - p so MinCond (p, p+k) holds.
+    rw [upperRay, SigmaFrame.Tensor.tmul_σSup_left]
+    apply SigmaCompleteLattice.σSup_le
+    intro n
+    rw [SigmaFrame.Tensor.tmul_σSup_right]
+    apply SigmaCompleteLattice.σSup_le
+    intro m
+    -- Goal: tmul (gen p (p+n)) (gen p (p+m)) ≤ minHom (upperRay p)
+    rw [gen_eq_σiSup_interp p (p + (n : ℚ)),
+        SigmaFrame.Tensor.tmul_σiSup_left]
+    apply SigmaCompleteLattice.σiSup_le
+    intro b
+    by_cases hb : p < b.1 ∧ b.1 < b.2 ∧ b.2 < p + (n : ℚ)
+    swap
+    · simp [hb, SigmaFrame.Tensor.tmul_def]
+    rw [if_pos hb]
+    rw [gen_eq_σiSup_interp p (p + (m : ℚ)),
+        SigmaFrame.Tensor.tmul_σiSup_right]
+    apply SigmaCompleteLattice.σiSup_le
+    intro d
+    by_cases hd : p < d.1 ∧ d.1 < d.2 ∧ d.2 < p + (m : ℚ)
+    swap
+    · simp [hd, SigmaFrame.Tensor.tmul_def]
+    rw [if_pos hd]
+    -- Pick k : ℕ with k > max(b.2 - p, d.2 - p), so b.2 < p+k and d.2 < p+k.
+    obtain ⟨k, hk⟩ : ∃ k : ℕ, Max.max (b.2 - p) (d.2 - p) < (k : ℚ) :=
+      exists_nat_gt _
+    have hb2_lt : b.2 < p + (k : ℚ) := by
+      have := (le_max_left (b.2 - p) (d.2 - p)).trans_lt hk
+      linarith
+    have hd2_lt : d.2 < p + (k : ℚ) := by
+      have := (le_max_right (b.2 - p) (d.2 - p)).trans_lt hk
+      linarith
+    have hcond : MinCond (p, p + (k : ℚ)) ((b.1, b.2), (d.1, d.2)) :=
+      ⟨hb.1, hd.1, Or.inl hb2_lt⟩
+    calc SigmaFrame.Tensor.tmul (gen b.1 b.2) (gen d.1 d.2)
+        ≤ minFun (p, p + (k : ℚ)) :=
+          SigmaCompleteLattice.le_σiSup_of_cond
+            (fun rs : RealGen × RealGen =>
+              SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2))
+            ((b.1, b.2), (d.1, d.2)) hcond
+      _ = Reals.minHom (gen p (p + (k : ℚ))) := (minHom_gen _ _).symm
+      _ ≤ Reals.minHom (upperRay p) := by
+          apply SigmaFrameHomClass.monotone
+          rw [upperRay]
+          exact SigmaCompleteLattice.le_σSup
+            (fun n : ℕ => gen p (p + (n : ℚ))) k
+
+/-- **Headline meet identity on upper rays**: `(C.min f g)(upperRay p) =
+f(upperRay p) ⊓ g(upperRay p)`. The pointfree characterization of `C.min` as
+the analytic meet on the upper-ray-comparison side. -/
+theorem min_upperRay (f g : C X) (p : ℚ) :
+    (C.min f g) (upperRay p) = f (upperRay p) ⊓ g (upperRay p) := by
+  change (SigmaFrame.Tensor.lift f g) (Reals.minHom (upperRay p)) = _
+  rw [minHom_upperRay, SigmaFrame.Tensor.lift_tmul]
+
+/-! ### Headline join identity on lower rays
+
+Dually: `(C.min f g)(lowerRay q) = f(lowerRay q) ⊔ g(lowerRay q)`. Pointfree
+analog of `min(f, g)(t) < q ⟺ f(t) < q ∨ g(t) < q`. The structural identity
+`minHom (lowerRay q) = inl (lowerRay q) ⊔ inr (lowerRay q)` carries the work. -/
+
+/-- The structural lower-ray identity for `minHom`. -/
+theorem minHom_lowerRay (q : ℚ) :
+    Reals.minHom (lowerRay q) =
+      (SigmaFrame.Tensor.inl : Reals →σ Reals ⊗σ Reals) (lowerRay q) ⊔
+      (SigmaFrame.Tensor.inr : Reals →σ Reals ⊗σ Reals) (lowerRay q) := by
+  apply le_antisymm
+  · -- LHS ≤ RHS: each MinCond rectangle has either t₁ < q (inl side) or t₂ < q (inr side).
+    rw [lowerRay, SigmaFrameHom.map_σSup]
+    apply SigmaCompleteLattice.σSup_le
+    intro n
+    rw [minHom_gen]
+    unfold minFun
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hrs
+    obtain ⟨_, _, h3⟩ := hrs
+    rcases h3 with ht | hu
+    · -- t₁ < q: tmul ≤ inl (gen rs.1.1 rs.1.2) ≤ inl (lowerRay q).
+      have hle : gen rs.1.1 rs.1.2 ≤ lowerRay q := by
+        obtain ⟨N, hN⟩ : ∃ N : ℕ, q - rs.1.1 < (N : ℚ) := exists_nat_gt _
+        calc gen rs.1.1 rs.1.2 ≤ gen (q - (N : ℚ)) q :=
+                gen_le_gen (by linarith) ht.le
+          _ ≤ lowerRay q := by
+              rw [lowerRay]
+              exact SigmaCompleteLattice.le_σSup
+                (fun n : ℕ => gen (q - (n : ℚ)) q) N
+      calc SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
+          ≤ (SigmaFrame.Tensor.inl : Reals →σ Reals ⊗σ Reals) (gen rs.1.1 rs.1.2) := by
+            rw [SigmaFrame.Tensor.tmul_def]; exact inf_le_left
+        _ ≤ (SigmaFrame.Tensor.inl : Reals →σ Reals ⊗σ Reals) (lowerRay q) :=
+            SigmaFrameHomClass.monotone _ hle
+        _ ≤ _ := le_sup_left
+    · -- t₂ < q: similar via inr.
+      have hle : gen rs.2.1 rs.2.2 ≤ lowerRay q := by
+        obtain ⟨N, hN⟩ : ∃ N : ℕ, q - rs.2.1 < (N : ℚ) := exists_nat_gt _
+        calc gen rs.2.1 rs.2.2 ≤ gen (q - (N : ℚ)) q :=
+                gen_le_gen (by linarith) hu.le
+          _ ≤ lowerRay q := by
+              rw [lowerRay]
+              exact SigmaCompleteLattice.le_σSup
+                (fun n : ℕ => gen (q - (n : ℚ)) q) N
+      calc SigmaFrame.Tensor.tmul (gen rs.1.1 rs.1.2) (gen rs.2.1 rs.2.2)
+          ≤ (SigmaFrame.Tensor.inr : Reals →σ Reals ⊗σ Reals) (gen rs.2.1 rs.2.2) := by
+            rw [SigmaFrame.Tensor.tmul_def]; exact inf_le_right
+        _ ≤ (SigmaFrame.Tensor.inr : Reals →σ Reals ⊗σ Reals) (lowerRay q) :=
+            SigmaFrameHomClass.monotone _ hle
+        _ ≤ _ := le_sup_right
+  · -- RHS ≤ LHS: from inl_lowerRay_le_minHom_lowerRay and inr_*.
+    exact sup_le (inl_lowerRay_le_minHom_lowerRay q) (inr_lowerRay_le_minHom_lowerRay q)
+
+/-- **Headline join identity on lower rays**: `(C.min f g)(lowerRay q) =
+f(lowerRay q) ⊔ g(lowerRay q)`. -/
+theorem min_lowerRay (f g : C X) (q : ℚ) :
+    (C.min f g) (lowerRay q) = f (lowerRay q) ⊔ g (lowerRay q) := by
+  change (SigmaFrame.Tensor.lift f g) (Reals.minHom (lowerRay q)) = _
+  rw [minHom_lowerRay, SigmaFrameHom.map_sup]
+  congr 1
+  · change ((SigmaFrame.Tensor.lift f g).comp
+      (SigmaFrame.Tensor.inl : Reals →σ Reals ⊗σ Reals)) (lowerRay q) = _
+    rw [show (SigmaFrame.Tensor.lift f g).comp
+      (SigmaFrame.Tensor.inl : Reals →σ Reals ⊗σ Reals) = f from by
+      apply DFunLike.ext; intro a
+      rw [SigmaFrameHom.comp_apply, SigmaFrame.Tensor.lift_inl]]
+  · change ((SigmaFrame.Tensor.lift f g).comp
+      (SigmaFrame.Tensor.inr : Reals →σ Reals ⊗σ Reals)) (lowerRay q) = _
+    rw [show (SigmaFrame.Tensor.lift f g).comp
+      (SigmaFrame.Tensor.inr : Reals →σ Reals ⊗σ Reals) = g from by
+      apply DFunLike.ext; intro a
+      rw [SigmaFrameHom.comp_apply, SigmaFrame.Tensor.lift_inr]]
+
+/-! ### `max` headline identities by duality -/
+
+/-- **Headline join identity on upper rays**: `(C.max f g)(upperRay p) =
+f(upperRay p) ⊔ g(upperRay p)`. Derived via `maxHom = negPair ∘ minHom ∘ neg`
++ `min_lowerRay` + `neg_upperRay`. -/
+theorem max_upperRay (f g : C X) (p : ℚ) :
+    (C.max f g) (upperRay p) = f (upperRay p) ⊔ g (upperRay p) := by
+  -- C.max f g = (lift f g).comp maxHom = (lift (f.comp neg) (g.comp neg)).comp (minHom.comp neg)
+  -- (C.max f g)(upperRay p) = (C.min (f.comp neg) (g.comp neg))(neg (upperRay p))
+  --                        = (C.min (f.comp neg) (g.comp neg))(lowerRay (-p))
+  --                        = (f.comp neg)(lowerRay (-p)) ⊔ (g.comp neg)(lowerRay (-p))
+  --                        = f(upperRay p) ⊔ g(upperRay p)  [via neg_lowerRay]
+  change (SigmaFrame.Tensor.lift f g) (Reals.maxHom (upperRay p)) = _
+  unfold maxHom
+  rw [SigmaFrameHom.comp_apply, SigmaFrameHom.comp_apply, Reals.neg_upperRay]
+  -- goal: (lift f g)(negPair (minHom (lowerRay (-p)))) = f(upperRay p) ⊔ g(upperRay p)
+  have hcomp : (SigmaFrame.Tensor.lift f g) (Reals.negPair
+        (Reals.minHom (lowerRay (-p)))) =
+      (SigmaFrame.Tensor.lift (f.comp Reals.neg) (g.comp Reals.neg))
+        (Reals.minHom (lowerRay (-p))) := by
+    rw [show (SigmaFrame.Tensor.lift f g) (Reals.negPair
+          (Reals.minHom (lowerRay (-p)))) =
+        ((SigmaFrame.Tensor.lift f g).comp Reals.negPair)
+          (Reals.minHom (lowerRay (-p))) from rfl, lift_comp_negPair]
+  rw [hcomp]
+  -- Now goal: (lift (f.comp neg) (g.comp neg))(minHom (lowerRay (-p))) = f(upperRay p) ⊔ g(upperRay p)
+  -- LHS = (C.min (f.comp neg) (g.comp neg))(lowerRay (-p))  by definition.
+  show (C.min (f.comp Reals.neg) (g.comp Reals.neg)) (lowerRay (-p)) =
+    f (upperRay p) ⊔ g (upperRay p)
+  rw [min_lowerRay]
+  congr 1 <;>
+  · rw [SigmaFrameHom.comp_apply, Reals.neg_lowerRay]
+    congr 1; ring
+
+/-- **Headline meet identity on lower rays**: `(C.max f g)(lowerRay q) =
+f(lowerRay q) ⊓ g(lowerRay q)`. Derived via duality from `min_upperRay`. -/
+theorem max_lowerRay (f g : C X) (q : ℚ) :
+    (C.max f g) (lowerRay q) = f (lowerRay q) ⊓ g (lowerRay q) := by
+  change (SigmaFrame.Tensor.lift f g) (Reals.maxHom (lowerRay q)) = _
+  unfold maxHom
+  rw [SigmaFrameHom.comp_apply, SigmaFrameHom.comp_apply, Reals.neg_lowerRay]
+  have hcomp : (SigmaFrame.Tensor.lift f g) (Reals.negPair
+        (Reals.minHom (upperRay (-q)))) =
+      (SigmaFrame.Tensor.lift (f.comp Reals.neg) (g.comp Reals.neg))
+        (Reals.minHom (upperRay (-q))) := by
+    rw [show (SigmaFrame.Tensor.lift f g) (Reals.negPair
+          (Reals.minHom (upperRay (-q)))) =
+        ((SigmaFrame.Tensor.lift f g).comp Reals.negPair)
+          (Reals.minHom (upperRay (-q))) from rfl, lift_comp_negPair]
+  rw [hcomp]
+  show (C.min (f.comp Reals.neg) (g.comp Reals.neg)) (upperRay (-q)) =
+    f (lowerRay q) ⊓ g (lowerRay q)
+  rw [min_upperRay]
+  congr 1 <;>
+  · rw [SigmaFrameHom.comp_apply, Reals.neg_upperRay]
+    congr 1; ring
+
 /-! ### Constants preservation -/
 
 /-- **Constants min**: `C.min (ofReal x) (ofReal y) = ofReal (min x y)`. The
@@ -575,6 +811,91 @@ theorem max_ofReal_ofReal (x y : ℝ) :
   congr 1
   ring
 
+/-! ### Bi-directional analytic order and meet/join universal properties
+
+The "right" partial order making `C.min`/`C.max` meet/join is the bi-directional
+analytic order: comparison on upper rays in one direction, and on lower rays in
+the other. This combines into a partial order via `hom_ext_of_agree_on_rays`. -/
+
+/-- The bi-directional analytic order on `C X`: `f ≤_an g` iff `f ≤AnLE g`
+(comparison on upper rays) AND `g(lowerRay q) ≤ f(lowerRay q)` for all `q`
+(reverse comparison on lower rays). Classically equivalent to the pointwise
+order on continuous functions; pointfreely it's strictly weaker than the
+σ-frame hom pointwise order on `C X`. -/
+def AnLE' (f g : C X) : Prop :=
+  AnLE f g ∧ ∀ q : ℚ, g (lowerRay q) ≤ f (lowerRay q)
+
+/-- `AnLE'` is reflexive. -/
+@[refl] theorem AnLE'.rfl (f : C X) : AnLE' f f :=
+  ⟨AnLE.rfl f, fun _ => le_refl _⟩
+
+/-- `AnLE'` is transitive. -/
+theorem AnLE'.trans {f g h : C X} (hfg : AnLE' f g) (hgh : AnLE' g h) :
+    AnLE' f h :=
+  ⟨hfg.1.trans hgh.1, fun q => (hgh.2 q).trans (hfg.2 q)⟩
+
+/-- **Antisymmetry of `AnLE'`**: `AnLE'` is genuinely a partial order. Two homs
+agreeing on all upper rays AND all lower rays (in opposite directions) are
+equal — by `hom_ext_of_agree_on_rays`. -/
+theorem AnLE'.antisymm {f g : C X} (hfg : AnLE' f g) (hgf : AnLE' g f) : f = g := by
+  apply hom_ext_of_agree_on_rays
+  · intro p; exact le_antisymm (hfg.1 p) (hgf.1 p)
+  · intro q; exact le_antisymm (hgf.2 q) (hfg.2 q)
+
+/-- **Meet — left**: `C.min f g ≤_an f`. -/
+theorem min_AnLE'_left (f g : C X) : AnLE' (C.min f g) f :=
+  ⟨min_AnLE_left f g, fun q => min_lowerRay_left f g q⟩
+
+/-- **Meet — right**: `C.min f g ≤_an g`. -/
+theorem min_AnLE'_right (f g : C X) : AnLE' (C.min f g) g :=
+  ⟨min_AnLE_right f g, fun q => min_lowerRay_right f g q⟩
+
+/-- **Meet — universal**: `h ≤_an f ∧ h ≤_an g ⟹ h ≤_an C.min f g`. The pointfree
+universal property of `C.min`, established via `min_upperRay` (meet on upper
+rays) and `min_lowerRay` (join on lower rays). -/
+theorem AnLE'.le_min {f g h : C X} (hfh : AnLE' h f) (hgh : AnLE' h g) :
+    AnLE' h (C.min f g) := by
+  refine ⟨?_, ?_⟩
+  · intro p
+    rw [min_upperRay]
+    exact le_inf (hfh.1 p) (hgh.1 p)
+  · intro q
+    rw [min_lowerRay]
+    exact sup_le (hfh.2 q) (hgh.2 q)
+
+/-- **Join — left**: `f ≤_an C.max f g`. -/
+theorem max_AnLE'_left (f g : C X) : AnLE' f (C.max f g) := by
+  refine ⟨max_AnLE_left f g, ?_⟩
+  intro q
+  rw [max_lowerRay]
+  exact inf_le_left
+
+/-- **Join — right**: `g ≤_an C.max f g`. -/
+theorem max_AnLE'_right (f g : C X) : AnLE' g (C.max f g) := by
+  refine ⟨max_AnLE_right f g, ?_⟩
+  intro q
+  rw [max_lowerRay]
+  exact inf_le_right
+
+/-- **Join — universal**: `f ≤_an h ∧ g ≤_an h ⟹ C.max f g ≤_an h`. -/
+theorem AnLE'.max_le {f g h : C X} (hfh : AnLE' f h) (hgh : AnLE' g h) :
+    AnLE' (C.max f g) h := by
+  refine ⟨?_, ?_⟩
+  · intro p
+    rw [max_upperRay]
+    exact sup_le (hfh.1 p) (hgh.1 p)
+  · intro q
+    rw [max_lowerRay]
+    exact le_inf (hfh.2 q) (hgh.2 q)
+
+/-! With `AnLE'` antisymmetric and the meet/join universals proved, `(C X,
+AnLE', C.min, C.max)` forms a lattice in the categorical sense. Registering
+a Lean `Lattice (C X)` typeclass instance would conflict with the existing
+σ-frame-hom `LE (C X)` (which is the wrong order — see header). The standard
+fix is a wrapper type `AnC X := C X` with the new `LE` and `inf`/`sup`
+provided by `C.min`/`C.max`. Deferred to a follow-up — this session
+establishes all the structural lemmas the wrapper instance needs. -/
+
 /-! ### TODOs — blueprinted
 
 **`min_ofReal_ofReal : C.min (ofReal x) (ofReal y) = ofReal (min x y)`**.
@@ -603,12 +924,22 @@ place: `(ofReal z : C X).comp Reals.neg = ofReal (-z)`.
 3. For `max_AnLE_left`: use `maxHom = negPair ∘ minHom ∘ neg` + `neg_upperRay
    : neg (upperRay p) = lowerRay (-p)` + `lift_comp_negPair`.
 
-**`Lattice (C X)` — route (A)**: define `AnLE' f g := AnLE f g ∧ AnLE g.op f.op`
-where the `.op` side uses lower rays; equivalently a pair of preimage
-inclusions. Antisymmetry: `f ≤' g ∧ g ≤' f` gives agreement on all upper and
-lower rays, hence on all generators via `gen_eq_upperRay_inf_lowerRay`, hence
-`f = g` via `hom_ext`. Then `C.min`/`C.max` are meet/join via the AnLE lemmas
-plus duals. -/
+**`Lattice (C X)` — route (A) — landed structurally**: `AnLE'` (the
+bi-directional analytic order) is defined above with reflexivity, transitivity,
+antisymmetry, and the meet/join universal properties (`min_AnLE'_left/right`,
+`AnLE'.le_min`, `max_AnLE'_left/right`, `AnLE'.max_le`). Together these
+witness `(C X, AnLE', C.min, C.max)` as a lattice in the categorical sense.
+
+The remaining step is to register a Lean `Lattice` typeclass instance. The
+σ-frame-hom `LE (C X)` is incompatible (different order — see header), so the
+standard fix is a wrapper:
+* `def AnC (X : Type u) [SigmaFrame X] : Type u := C X`
+* coercions `AnC.toC : AnC X → C X` and back (definitional)
+* `instance : LE (AnC X) := ⟨fun f g => AnLE' f.toC g.toC⟩`
+* `instance : PartialOrder (AnC X)` from `AnLE'.rfl/trans/antisymm`
+* `instance : Lattice (AnC X)` using `C.min`/`C.max` lifted to `AnC X` and
+  the universal-property lemmas.
+Deferred to a follow-up session. -/
 
 end C
 
