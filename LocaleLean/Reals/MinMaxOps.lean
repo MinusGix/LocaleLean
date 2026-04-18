@@ -1137,6 +1137,420 @@ theorem AnLE'_posPart_abs (f : C X) : C.AnLE' (C.posPart f) (C.abs f) :=
 theorem AnLE'_negPart_abs (f : C X) : C.AnLE' (C.negPart f) (C.abs f) :=
   AnLE'.max_le (AnLE'_neg_abs f) (ofReal_zero_AnLE'_abs f)
 
+/-! ### No-ghost: `C.add (C.max f g) (C.min f g) = C.add f g`
+
+The pointfree analog of the classical identity `max(a, b) + min(a, b) = a + b`.
+Both Riesz decomposition identities (`f = C.posPart f - C.negPart f` and
+`C.abs f = C.posPart f + C.negPart f`) reduce to this. Proved by a
+rectangle-level combinatorial equivalence: every AddCond tube around the sum
+`x + y` corresponds to a pair of `MinCond(-t, -r)` and `MinCond(s, u)`
+rectangles describing the `max` and `min` parts, and vice versa. -/
+
+/-- **Structural duality**: `C.max f g = (C.min (C.neg f) (C.neg g)).comp Reals.neg`.
+The pointfree analog of `max(a, b) = -min(-a, -b)`. Derived from the definition
+of `maxHom` (which uses this duality at the tensor level). -/
+theorem max_eq_min_neg_comp_neg (f g : C X) :
+    C.max f g = (C.min (C.neg f) (C.neg g)).comp Reals.neg := by
+  change (SigmaFrame.Tensor.lift f g).comp Reals.maxHom = _
+  unfold Reals.maxHom
+  rw [← SigmaFrameHom.comp_assoc, Reals.lift_comp_negPair,
+      ← SigmaFrameHom.comp_assoc]
+  rfl
+
+/-- Rectangle form of `(C.max f g)(gen r t)`: a σiSup over `MinCond(-t, -r)`
+rectangles of negated generators. Derived from `max_eq_min_neg_comp_neg` and
+`min_apply_gen`. -/
+theorem max_apply_gen (f g : C X) (r t : ℚ) :
+    C.max f g (gen r t) =
+      SigmaCompleteLattice.σiSup (fun (rs : RealGen × RealGen) =>
+        open Classical in
+        if MinCond (-t, -r) rs
+        then f (gen (-rs.1.2) (-rs.1.1)) ⊓ g (gen (-rs.2.2) (-rs.2.1))
+        else (⊥ : X)) := by
+  rw [max_eq_min_neg_comp_neg f g, SigmaFrameHom.comp_apply, Reals.neg_gen,
+      C.min_apply_gen]
+  congr 1; funext rs
+  by_cases h : MinCond (-t, -r) rs
+  · rw [if_pos h, if_pos h, C.neg_gen, C.neg_gen]
+  · rw [if_neg h, if_neg h]
+
+/-- **No-ghost Riesz key**: `C.add (C.max f g) (C.min f g) = C.add f g` holds
+pointfreely in `C X = Reals →σ X`, for any σ-frame `X`. Both sides' σiSups
+over rectangles with `AddCond (p, q)` tube coincide, with each direction
+requiring a rectangle-construction argument analogous to `C.add_assoc'`. -/
+theorem add_max_min (f g : C X) :
+    C.add (C.max f g) (C.min f g) = C.add f g := by
+  apply Reals.hom_ext
+  intro p q
+  rw [C.add_apply_gen, C.add_apply_gen]
+  apply le_antisymm
+  · -- LHS ≤ RHS: each LHS triple-nested term fits into an RHS term with rectangle
+    -- `((A, B), (C, D))` obtained by merging the max/min rectangle halves.
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    obtain ⟨hpr, hrq⟩ := hcond
+    rw [max_apply_gen, C.min_apply_gen, SigmaCompleteLattice.σiSup_inf_eq]
+    apply SigmaCompleteLattice.σiSup_le
+    intro ab
+    by_cases hab : MinCond (-rs.1.2, -rs.1.1) ab
+    swap
+    · rw [if_neg hab, bot_inf_eq]; exact bot_le
+    rw [if_pos hab, SigmaCompleteLattice.inf_σiSup_eq]
+    apply SigmaCompleteLattice.σiSup_le
+    intro αβ
+    by_cases hαβ : MinCond (rs.2.1, rs.2.2) αβ
+    swap
+    · rw [if_neg hαβ, inf_bot_eq]; exact bot_le
+    rw [if_pos hαβ]
+    obtain ⟨hab_a1, hab_c1, hab_disj⟩ := hab
+    obtain ⟨hαβ_α1, hαβ_γ1, hαβ_disj⟩ := hαβ
+    set A : ℚ := Max.max (-ab.1.2) αβ.1.1 with hA_def
+    set B : ℚ := Min.min (-ab.1.1) αβ.1.2 with hB_def
+    set C_val : ℚ := Max.max (-ab.2.2) αβ.2.1 with hC_def
+    set D : ℚ := Min.min (-ab.2.1) αβ.2.2 with hD_def
+    -- Show AddCond (p, q) ((A, B), (C_val, D)).
+    have h_p_lt_AC : p < A + C_val := by
+      rcases hab_disj with hb | hd
+      · have hA_ge : rs.1.1 < A :=
+          (by linarith : rs.1.1 < -ab.1.2).trans_le (le_max_left _ _)
+        have hC_ge : rs.2.1 < C_val := hαβ_γ1.trans_le (le_max_right _ _)
+        linarith
+      · have hC_ge : rs.1.1 < C_val :=
+          (by linarith : rs.1.1 < -ab.2.2).trans_le (le_max_left _ _)
+        have hA_ge : rs.2.1 < A := hαβ_α1.trans_le (le_max_right _ _)
+        linarith
+    have h_BD_lt_q : B + D < q := by
+      have h_neg_a_lt_t : -ab.1.1 < rs.1.2 := by linarith
+      have h_neg_c_lt_t : -ab.2.1 < rs.1.2 := by linarith
+      have hB_lt_t : B < rs.1.2 := (min_le_left _ _).trans_lt h_neg_a_lt_t
+      have hD_lt_t : D < rs.1.2 := (min_le_left _ _).trans_lt h_neg_c_lt_t
+      rcases hαβ_disj with hβ | hδ
+      · have hB_lt_u : B < rs.2.2 := (min_le_right _ _).trans_lt hβ
+        linarith
+      · have hD_lt_u : D < rs.2.2 := (min_le_right _ _).trans_lt hδ
+        linarith
+    have hAddCond_out : AddCond (p, q) ((A, B), (C_val, D)) :=
+      ⟨h_p_lt_AC, h_BD_lt_q⟩
+    -- Merge f and g factors via gen_inf_gen.
+    have h_merge_f :
+        f (gen (-ab.1.2) (-ab.1.1)) ⊓ f (gen αβ.1.1 αβ.1.2) = f (gen A B) := by
+      rw [← SigmaFrameHom.map_inf, gen_inf_gen]
+    have h_merge_g :
+        g (gen (-ab.2.2) (-ab.2.1)) ⊓ g (gen αβ.2.1 αβ.2.2) = g (gen C_val D) := by
+      rw [← SigmaFrameHom.map_inf, gen_inf_gen]
+    have hrearrange :
+        (f (gen (-ab.1.2) (-ab.1.1)) ⊓ g (gen (-ab.2.2) (-ab.2.1))) ⊓
+        (f (gen αβ.1.1 αβ.1.2) ⊓ g (gen αβ.2.1 αβ.2.2)) =
+        (f (gen (-ab.1.2) (-ab.1.1)) ⊓ f (gen αβ.1.1 αβ.1.2)) ⊓
+        (g (gen (-ab.2.2) (-ab.2.1)) ⊓ g (gen αβ.2.1 αβ.2.2)) := by
+      grind [inf_comm, inf_assoc]
+    rw [hrearrange, h_merge_f, h_merge_g]
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun (rs' : RealGen × RealGen) =>
+        if AddCond (p, q) rs'
+        then f (gen rs'.1.1 rs'.1.2) ⊓ g (gen rs'.2.1 rs'.2.2)
+        else (⊥ : X)) ((A, B), (C_val, D))
+    calc f (gen A B) ⊓ g (gen C_val D)
+        = (if AddCond (p, q) ((A, B), (C_val, D))
+            then f (gen ((A, B), (C_val, D)).1.1 ((A, B), (C_val, D)).1.2) ⊓
+              g (gen ((A, B), (C_val, D)).2.1 ((A, B), (C_val, D)).2.2)
+            else (⊥ : X)) := (if_pos hAddCond_out).symm
+      _ ≤ _ := hle
+  · -- RHS ≤ LHS: each RHS rectangle `((R, T), (S, U))` is witnessed by an LHS
+    -- index with `ab = ((-T, -R), (-U, -S))`, `αβ = ((R, T), (S, U))`, and
+    -- `rs = ((max(R,S) - ε, max(T,U) + ε), (min(R,S) - ε, min(T,U) + ε))` for
+    -- small rational `ε`.
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro RS hcond
+    obtain ⟨hp_lt_RS, hRS_lt_q⟩ := hcond
+    set R : ℚ := RS.1.1 with hR_def
+    set T : ℚ := RS.1.2 with hT_def
+    set S : ℚ := RS.2.1 with hS_def
+    set U : ℚ := RS.2.2 with hU_def
+    -- R < T and S < U are implicit from non-degeneracy if needed; we handle
+    -- degeneracy via gen_eq_bot_of_ge if necessary, but we first pick ε.
+    -- Pick ε ∈ ℚ, 0 < ε, 2ε < R + S - p, 2ε < q - T - U.
+    set αq : ℚ := (R + S) - p with hαq_def
+    set βq : ℚ := q - T - U with hβq_def
+    have hαq_pos : 0 < αq := by
+      simp only [hαq_def]; linarith
+    have hβq_pos : 0 < βq := by
+      simp only [hβq_def]; linarith
+    set ε : ℚ := Min.min αq βq / 4 with hε_def
+    have hmin_pos : 0 < Min.min αq βq := lt_min hαq_pos hβq_pos
+    have hε_pos : 0 < ε := by
+      simp only [hε_def]; linarith
+    have h2ε_lt_αq : 2 * ε < αq := by
+      have : Min.min αq βq ≤ αq := min_le_left _ _
+      simp only [hε_def]; linarith
+    have h2ε_lt_βq : 2 * ε < βq := by
+      have : Min.min αq βq ≤ βq := min_le_right _ _
+      simp only [hε_def]; linarith
+    set r_val : ℚ := Max.max R S - ε with hr_def
+    set t_val : ℚ := Max.max T U + ε with ht_def
+    set s_val : ℚ := Min.min R S - ε with hs_def
+    set u_val : ℚ := Min.min T U + ε with hu_def
+    -- max + min = R + S.
+    have h_max_add_min_RS : Max.max R S + Min.min R S = R + S := by
+      rcases le_total R S with h | h
+      · rw [max_eq_right h, min_eq_left h]; ring
+      · rw [max_eq_left h, min_eq_right h]
+    have h_max_add_min_TU : Max.max T U + Min.min T U = T + U := by
+      rcases le_total T U with h | h
+      · rw [max_eq_right h, min_eq_left h]; ring
+      · rw [max_eq_left h, min_eq_right h]
+    -- AddCond (p, q) ((r_val, t_val), (s_val, u_val)).
+    have hAddCond : AddCond (p, q) ((r_val, t_val), (s_val, u_val)) := by
+      refine ⟨?_, ?_⟩
+      · change p < r_val + s_val
+        have : r_val + s_val = (R + S) - 2 * ε := by
+          simp only [hr_def, hs_def]; linarith
+        rw [this]; linarith
+      · change t_val + u_val < q
+        have : t_val + u_val = (T + U) + 2 * ε := by
+          simp only [ht_def, hu_def]; linarith
+        rw [this]; linarith
+    -- Construct ab = ((-T, -R), (-U, -S)); check MinCond(-t_val, -r_val) ab.
+    have hMinCond_ab : MinCond (-t_val, -r_val) ((-T, -R), (-U, -S)) := by
+      refine ⟨?_, ?_, ?_⟩
+      · -- -t_val < -T, i.e., T < t_val.
+        change -t_val < -T
+        have : T < t_val := by simp only [ht_def]; linarith [le_max_left T U]
+        linarith
+      · change -t_val < -U
+        have : U < t_val := by simp only [ht_def]; linarith [le_max_right T U]
+        linarith
+      · -- Disjunction: -R < -r_val ∨ -S < -r_val, i.e., r_val < R ∨ r_val < S.
+        rcases le_total R S with hRS | hSR
+        · right
+          change -S < -r_val
+          have : r_val < S := by simp only [hr_def, max_eq_right hRS]; linarith
+          linarith
+        · left
+          change -R < -r_val
+          have : r_val < R := by simp only [hr_def, max_eq_left hSR]; linarith
+          linarith
+    -- Construct αβ = ((R, T), (S, U)); check MinCond(s_val, u_val) αβ.
+    have hMinCond_αβ : MinCond (s_val, u_val) ((R, T), (S, U)) := by
+      refine ⟨?_, ?_, ?_⟩
+      · -- s_val < R.
+        change s_val < R
+        simp only [hs_def]; linarith [min_le_left R S]
+      · change s_val < S
+        simp only [hs_def]; linarith [min_le_right R S]
+      · rcases le_total T U with hTU | hUT
+        · left
+          change T < u_val
+          simp only [hu_def, min_eq_left hTU]; linarith
+        · right
+          change U < u_val
+          simp only [hu_def, min_eq_right hUT]; linarith
+    -- The LHS σiSup has, at index `((r_val, t_val), (s_val, u_val))`, a body
+    -- that expands to the MinCond×MinCond σiSup, which at indices `ab`, `αβ`
+    -- defined above yields the body `f(gen R T) ⊓ g(gen S U)`.
+    -- Strategy: embed into the outer σiSup at `rs = ((r_val, t_val), (s_val, u_val))`,
+    -- then show the outer body dominates `f(gen R T) ⊓ g(gen S U)`.
+    have hle_outer := SigmaCompleteLattice.le_σiSup
+      (fun (rs : RealGen × RealGen) =>
+        if AddCond (p, q) rs
+        then (C.max f g) (gen rs.1.1 rs.1.2) ⊓ (C.min f g) (gen rs.2.1 rs.2.2)
+        else (⊥ : X)) ((r_val, t_val), (s_val, u_val))
+    -- Show: f(gen R T) ⊓ g(gen S U) ≤ (C.max f g)(gen r_val t_val) ⊓
+    --                                  (C.min f g)(gen s_val u_val).
+    have h_le_max : f (gen R T) ⊓ g (gen S U) ≤ (C.max f g) (gen r_val t_val) := by
+      rw [max_apply_gen]
+      have hle_ab := SigmaCompleteLattice.le_σiSup
+        (fun (rs' : RealGen × RealGen) =>
+          if MinCond (-t_val, -r_val) rs'
+          then f (gen (-rs'.1.2) (-rs'.1.1)) ⊓ g (gen (-rs'.2.2) (-rs'.2.1))
+          else (⊥ : X)) ((-T, -R), (-U, -S))
+      calc f (gen R T) ⊓ g (gen S U)
+          = f (gen (-(-R : ℚ)) (-(-T : ℚ))) ⊓ g (gen (-(-S : ℚ)) (-(-U : ℚ))) := by
+            congr 2 <;> ring
+        _ = (if MinCond (-t_val, -r_val) ((-T, -R), (-U, -S))
+              then f (gen (-((-T, -R), (-U, -S)).1.2)
+                          (-((-T, -R), (-U, -S)).1.1)) ⊓
+                g (gen (-((-T, -R), (-U, -S)).2.2)
+                      (-((-T, -R), (-U, -S)).2.1))
+              else (⊥ : X)) := (if_pos hMinCond_ab).symm
+        _ ≤ _ := hle_ab
+    have h_le_min : f (gen R T) ⊓ g (gen S U) ≤ (C.min f g) (gen s_val u_val) := by
+      rw [C.min_apply_gen]
+      have hle_αβ := SigmaCompleteLattice.le_σiSup
+        (fun (rs' : RealGen × RealGen) =>
+          if MinCond (s_val, u_val) rs'
+          then f (gen rs'.1.1 rs'.1.2) ⊓ g (gen rs'.2.1 rs'.2.2)
+          else (⊥ : X)) ((R, T), (S, U))
+      calc f (gen R T) ⊓ g (gen S U)
+          = (if MinCond (s_val, u_val) ((R, T), (S, U))
+              then f (gen ((R, T), (S, U)).1.1 ((R, T), (S, U)).1.2) ⊓
+                g (gen ((R, T), (S, U)).2.1 ((R, T), (S, U)).2.2)
+              else (⊥ : X)) := (if_pos hMinCond_αβ).symm
+        _ ≤ _ := hle_αβ
+    have h_le_meet :
+        f (gen R T) ⊓ g (gen S U) ≤
+          (C.max f g) (gen r_val t_val) ⊓ (C.min f g) (gen s_val u_val) :=
+      le_inf h_le_max h_le_min
+    calc f (gen RS.1.1 RS.1.2) ⊓ g (gen RS.2.1 RS.2.2)
+        = f (gen R T) ⊓ g (gen S U) := by rw [hR_def, hT_def, hS_def, hU_def]
+      _ ≤ (C.max f g) (gen r_val t_val) ⊓ (C.min f g) (gen s_val u_val) :=
+          h_le_meet
+      _ = (if AddCond (p, q) ((r_val, t_val), (s_val, u_val))
+            then (C.max f g) (gen ((r_val, t_val), (s_val, u_val)).1.1
+                                  ((r_val, t_val), (s_val, u_val)).1.2) ⊓
+              (C.min f g) (gen ((r_val, t_val), (s_val, u_val)).2.1
+                              ((r_val, t_val), (s_val, u_val)).2.2)
+            else (⊥ : X)) := (if_pos hAddCond).symm
+      _ ≤ _ := hle_outer
+
+/-! ### Negation duality at the `C X` level
+
+The pointfree analogs of `-max(a, b) = min(-a, -b)` and `-min(a, b) = max(-a, -b)`.
+Derived from `max_eq_min_neg_comp_neg` by right-composing with `Reals.neg`. -/
+
+/-- **Pointfree `neg(max) = min(neg, neg)`**: `C.neg (C.max u v) = C.min (C.neg u) (C.neg v)`. -/
+theorem neg_max (u v : C X) : C.neg (C.max u v) = C.min (C.neg u) (C.neg v) := by
+  change (C.max u v).comp Reals.neg = _
+  rw [max_eq_min_neg_comp_neg, SigmaFrameHom.comp_assoc]
+  rw [Reals.neg_neg, SigmaFrameHom.comp_id]
+
+/-- **Pointfree `neg(min) = max(neg, neg)`**: `C.neg (C.min u v) = C.max (C.neg u) (C.neg v)`.
+Derived from `neg_max` by specializing to `(C.neg u, C.neg v)` and applying `C.neg_neg`. -/
+theorem neg_min (u v : C X) : C.neg (C.min u v) = C.max (C.neg u) (C.neg v) := by
+  have h : C.neg (C.max (C.neg u) (C.neg v)) = C.min u v := by
+    rw [neg_max, C.neg_neg, C.neg_neg]
+  rw [← h, C.neg_neg]
+
+/-! ### Riesz decomposition identity: `f = posPart f - negPart f` -/
+
+/-- **Riesz decomposition (first identity)**: every pointfree continuous
+real-valued function `f` decomposes as the difference of its positive and
+negative parts. The pointfree analog of `f = f⁺ - f⁻` on the nose.
+
+Derivation: `negPart f = -min(f, 0)` via `neg_max` (since `negPart f = max(-f, 0)`
+and `-max(-f, 0) = min(f, -0) = min(f, 0)`). Then `posPart f - negPart f =
+max(f, 0) + min(f, 0) = f + 0 = f` by `add_max_min` applied to `(f, 0)` plus
+`add_ofReal_zero`. -/
+theorem self_eq_posPart_sub_negPart (f : C X) :
+    f = C.sub (C.posPart f) (C.negPart f) := by
+  -- C.sub f g = C.add f (C.neg g), so:
+  -- RHS = C.add (posPart f) (C.neg (negPart f)) = C.add (max f 0) (C.neg (max (-f) 0))
+  -- By neg_max: C.neg (max (-f) 0) = C.min (-(-f)) (-0) = C.min f 0.
+  change f = C.add (C.posPart f) (C.neg (C.negPart f))
+  change f = C.add (C.max f (ofReal 0)) (C.neg (C.max (C.neg f) (ofReal 0)))
+  rw [C.neg_max, C.neg_neg, C.neg_ofReal]
+  -- Goal: f = C.add (C.max f (ofReal 0)) (C.min f (ofReal (-(0:ℝ))))
+  have h_neg_zero : (-(0 : ℝ)) = 0 := by norm_num
+  rw [h_neg_zero, C.add_max_min, C.add_ofReal_zero]
+
+/-- **Posed as equation `posPart - negPart = f`**. Symmetric form of
+`self_eq_posPart_sub_negPart`. -/
+theorem posPart_sub_negPart (f : C X) :
+    C.sub (C.posPart f) (C.negPart f) = f :=
+  (self_eq_posPart_sub_negPart f).symm
+
+/-! ### Riesz identity 2: `C.abs f = C.posPart f + C.negPart f`
+
+Derived from `add_max_min` applied to `(posPart f, negPart f)`, combined with
+(a) `C.min (posPart f) (negPart f) = 0` (disjointness of positive and negative
+parts, via AnLE' antisymmetry using ray-level analysis) and (b)
+`C.max (posPart f) (negPart f) = C.abs f` (also by AnLE' antisymmetry).
+
+The disjointness (a) is the genuine pointfree content: on upper rays `p ≥ 0`,
+`min`-of-posPart-negPart evaluates to `f(upperRay p) ⊓ f(lowerRay (-p))`, and
+`upperRay p ⊓ lowerRay (-p) = ⊥` via `upperRay_inf_lowerRay_of_le`. On lower
+rays `q > 0`, it evaluates to `f(lowerRay q) ⊔ f(upperRay (-q)) = f(⊤) = ⊤`
+via `upperRay_sup_lowerRay_of_lt`. -/
+
+/-- **Disjointness of positive and negative parts**:
+`C.min (C.posPart f) (C.negPart f) = 0`. The pointfree analog of the fact that
+at every point, either `max(f, 0) = 0` or `max(-f, 0) = 0`. Proved via AnLE'
+antisymmetry: zero is a lower bound by `AnLE'.le_min` applied to
+`AnLE'_zero_posPart/negPart`; the reverse bound uses ray analysis on
+`upperRay p ⊓ lowerRay (-p)` for `p ≥ 0`. -/
+theorem min_posPart_negPart (f : C X) :
+    C.min (C.posPart f) (C.negPart f) = (ofReal 0 : C X) := by
+  apply AnLE'.antisymm
+  · -- AnLE' (min (posPart) (negPart)) (ofReal 0).
+    refine ⟨?_, ?_⟩
+    · intro p
+      -- (min)(upperRay p) ≤ (ofReal 0)(upperRay p).
+      rw [min_upperRay, ofReal_upperRay]
+      by_cases hp : ((p : ℚ) : ℝ) < (0 : ℝ)
+      · -- p < 0: RHS = ⊤, trivial.
+        simp only [propEmbed_apply, hp, if_true, le_top]
+      · -- p ≥ 0: RHS = ⊥, LHS must be ⊥.
+        push_neg at hp
+        have hp' : ¬ (((p : ℚ) : ℝ) < (0 : ℝ)) := not_lt_of_ge hp
+        simp only [propEmbed_apply, hp', if_false, le_bot_iff]
+        -- Expand posPart/negPart via max_upperRay and ofReal_upperRay.
+        change (C.max f (ofReal 0)) (upperRay p) ⊓
+          (C.max (C.neg f) (ofReal 0)) (upperRay p) = ⊥
+        rw [max_upperRay, max_upperRay, ofReal_upperRay]
+        simp only [propEmbed_apply, hp', if_false, sup_bot_eq]
+        -- Goal: f(upperRay p) ⊓ (C.neg f)(upperRay p) = ⊥.
+        change f (upperRay p) ⊓ f (Reals.neg (upperRay p)) = ⊥
+        rw [Reals.neg_upperRay, ← SigmaFrameHom.map_inf]
+        -- upperRay p ⊓ lowerRay (-p) = ⊥ since -p ≤ p when p ≥ 0.
+        have h_le : (-p : ℚ) ≤ p := by
+          have : (0 : ℝ) ≤ ((p : ℚ) : ℝ) := hp
+          have : (0 : ℚ) ≤ p := by exact_mod_cast this
+          linarith
+        rw [Reals.upperRay_inf_lowerRay_of_le h_le, SigmaFrameHom.map_bot]
+    · intro q
+      -- (ofReal 0)(lowerRay q) ≤ (min)(lowerRay q).
+      rw [min_lowerRay, ofReal_lowerRay]
+      by_cases hq : (0 : ℝ) < ((q : ℚ) : ℝ)
+      · -- q > 0: LHS = ⊤; need RHS = ⊤.
+        simp only [propEmbed_apply, hq, if_true, top_le_iff]
+        -- RHS: (posPart f)(lowerRay q) ⊔ (negPart f)(lowerRay q).
+        change (C.max f (ofReal 0)) (lowerRay q) ⊔
+          (C.max (C.neg f) (ofReal 0)) (lowerRay q) = ⊤
+        rw [max_lowerRay, max_lowerRay, ofReal_lowerRay]
+        simp only [propEmbed_apply, hq, if_true, inf_top_eq]
+        -- Goal: f(lowerRay q) ⊔ (C.neg f)(lowerRay q) = ⊤.
+        change f (lowerRay q) ⊔ f (Reals.neg (lowerRay q)) = ⊤
+        rw [Reals.neg_lowerRay, ← SigmaFrameHom.map_sup]
+        -- lowerRay q ⊔ upperRay (-q) = ⊤ since -q < q when q > 0.
+        have h_lt : (-q : ℚ) < q := by
+          have : (0 : ℝ) < ((q : ℚ) : ℝ) := hq
+          have : (0 : ℚ) < q := by exact_mod_cast this
+          linarith
+        rw [sup_comm, Reals.upperRay_sup_lowerRay_of_lt h_lt,
+            SigmaFrameHom.map_top]
+      · -- q ≤ 0: LHS = ⊥, trivial.
+        simp only [propEmbed_apply, hq, if_false, bot_le]
+  · -- AnLE' (ofReal 0) (min (posPart) (negPart)).
+    exact AnLE'.le_min (AnLE'_zero_posPart f) (AnLE'_zero_negPart f)
+
+/-- **`C.max (posPart f) (negPart f) = C.abs f`**: the maximum of positive and
+negative parts is the absolute value. Proved via AnLE' antisymmetry, using
+`AnLE'_{posPart,negPart}_abs` for one direction and the universal property of
+max (with `AnLE'_self_posPart`, `AnLE'_neg_negPart`) for the other. -/
+theorem max_posPart_negPart (f : C X) :
+    C.max (C.posPart f) (C.negPart f) = C.abs f := by
+  apply AnLE'.antisymm
+  · -- AnLE' (max (posPart) (negPart)) (abs f): use max universal property.
+    exact AnLE'.max_le (AnLE'_posPart_abs f) (AnLE'_negPart_abs f)
+  · -- AnLE' (abs f) (max (posPart) (negPart)).
+    change C.AnLE' (C.max f (C.neg f)) (C.max (C.posPart f) (C.negPart f))
+    apply AnLE'.max_le
+    · -- AnLE' f (max (posPart) (negPart)): via AnLE'_self_posPart + max_AnLE'_left.
+      exact (AnLE'_self_posPart f).trans (max_AnLE'_left _ _)
+    · -- AnLE' (C.neg f) (max (posPart) (negPart)): via AnLE'_neg_negPart + max_AnLE'_right.
+      exact (AnLE'_neg_negPart f).trans (max_AnLE'_right _ _)
+
+/-- **Riesz decomposition (second identity)**: `C.abs f = C.posPart f + C.negPart f`.
+Derived from `add_max_min` applied to `(posPart f, negPart f)` combined with
+the "disjointness" identity `min (posPart f) (negPart f) = 0` and
+`max (posPart f) (negPart f) = C.abs f`. -/
+theorem abs_eq_posPart_add_negPart (f : C X) :
+    C.abs f = C.add (C.posPart f) (C.negPart f) := by
+  have h := C.add_max_min (C.posPart f) (C.negPart f)
+  -- h : C.add (C.max posPart negPart) (C.min posPart negPart) = C.add posPart negPart
+  rw [max_posPart_negPart, min_posPart_negPart, C.add_ofReal_zero] at h
+  exact h
+
 end C
 
 end Reals
