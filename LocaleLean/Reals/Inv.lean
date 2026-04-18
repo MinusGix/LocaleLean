@@ -98,7 +98,7 @@ private lemma one_div_b_lt_one_div_a {a b : ℚ} (hab : a < b)
 
 `invFun (p, q) ⊓ invFun (r, s) = invFun (max p r, min q s)`. -/
 
-private theorem invFun_R1 (p q r s : ℚ) :
+theorem invFun_R1 (p q r s : ℚ) :
     FreeσFrame.lift invFun (formalInterval p q ⊓ formalInterval r s) =
       FreeσFrame.lift invFun (formalInterval (max p r) (min q s)) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
@@ -239,7 +239,7 @@ By rational density pick `p' ∈ (p, min(1/b, q))` and `q' ∈ (max(1/a, p'), q)
 these give `InvCond (p', q')` and the interpolant condition. The reverse
 direction is monotonicity. -/
 
-private theorem invFun_R3 (p q : ℚ) :
+theorem invFun_R3 (p q : ℚ) :
     FreeσFrame.lift invFun (formalInterval p q) =
       FreeσFrame.lift invFun
         (SigmaCompleteLattice.σiSup (fun (b : RealGen) =>
@@ -348,7 +348,7 @@ has `InvCond (p, s)` by tube widening (`q ≤ s`, `p ≤ r`).
   `y, x ∈ (1/q, 1/r)` (non-empty since `r < q` implies `1/q < 1/r` for
   matching signs). Both pieces fit one of `InvCond (p, q)` or `InvCond (r, s)`. -/
 
-private theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ s) :
+theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q ≤ s) :
     FreeσFrame.lift invFun (formalInterval p q ⊔ formalInterval r s) =
       FreeσFrame.lift invFun (formalInterval p s) := by
   rw [show formalInterval p q = FreeσFrame.unit (p, q) from rfl,
@@ -552,5 +552,28 @@ private theorem invFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ 
           _ ≤ _ := hle
       rw [h_gen_split]
       exact sup_le (le_sup_of_le_right h_ax_le) (le_sup_of_le_left h_yb_le)
+
+/-! ### `Reals.nonzero` and the nowhere-zero predicate
+
+`Reals.nonzero : Reals` represents the open complement of `{0}`, i.e., the
+σiSup over all rational intervals of `invFun`. By design `invFun` fails R4,
+so `Reals.nonzero ≠ ⊤` in `Reals` (this is the structural obstruction).
+
+For `f : C X = Reals →σ X`, `f` is **nowhere zero** when
+`f Reals.nonzero = ⊤`. Composing such `f` with `invFun` rescues R4:
+`σiSup over (p, q) of f(invFun(p, q)) = f(σiSup over (p, q) of invFun(p, q))
+= f(Reals.nonzero) = ⊤`. Hence `Reals.lift (fun pq => f (invFun pq))`
+defines a σ-frame hom, the pointfree `C.inv f`. -/
+
+/-- The "open complement of 0" in `Reals`: σiSup over all rational intervals
+of `invFun`. Classically this is the open set `ℝ \ {0}`. -/
+noncomputable def nonzero : Reals :=
+  SigmaCompleteLattice.σiSup (fun (pq : RealGen) => invFun pq)
+
+/-- A σ-frame hom `f : Reals →σ X` is **nowhere zero** when its image of the
+open `ℝ \ {0}` (i.e., `Reals.nonzero`) is everything. Classically this means
+`f` does not take the value 0 anywhere on `X`. -/
+def NowhereZero {X : Type u} [SigmaFrame X] (f : Reals →σ X) : Prop :=
+  f nonzero = ⊤
 
 end Reals
