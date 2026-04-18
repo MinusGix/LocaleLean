@@ -349,12 +349,100 @@ theorem tmul_σSup_right (a : α) (s : ℕ → β) :
   rw [SigmaFrameHom.map_σSup]
   exact SigmaFrame.inf_σSup_eq _ _
 
+/-- `tmul` distributes over `σiSup` on the left (Encodable index). -/
+theorem tmul_σiSup_left {ι : Type*} [Encodable ι] (s : ι → α) (b : β) :
+    tmul (SigmaCompleteLattice.σiSup s) b =
+      SigmaCompleteLattice.σiSup (fun i => tmul (s i) b) := by
+  simp only [tmul_def]
+  rw [SigmaFrameHom.map_σiSup]
+  exact SigmaCompleteLattice.σiSup_inf_eq _ _
+
+/-- `tmul` distributes over `σiSup` on the right (Encodable index). -/
+theorem tmul_σiSup_right {ι : Type*} [Encodable ι] (a : α) (s : ι → β) :
+    tmul a (SigmaCompleteLattice.σiSup s) =
+      SigmaCompleteLattice.σiSup (fun i => tmul a (s i)) := by
+  simp only [tmul_def]
+  rw [SigmaFrameHom.map_σiSup]
+  exact SigmaCompleteLattice.inf_σiSup_eq _ _
+
+/-- `tmul` distributes over `Finset.sup` on the left. -/
+theorem tmul_finset_sup_left {ι : Type*} (s : Finset ι) (f : ι → α) (b : β) :
+    tmul (s.sup f) b = s.sup (fun i => tmul (f i) b) := by
+  induction s using Finset.cons_induction with
+  | empty => simp [tmul_def, SigmaFrameHom.map_bot]
+  | cons a s ha ih =>
+    rw [Finset.sup_cons, Finset.sup_cons, tmul_sup_left, ih]
+
+/-- `tmul` distributes over `Finset.sup` on the right. -/
+theorem tmul_finset_sup_right {ι : Type*} (a : α) (s : Finset ι) (f : ι → β) :
+    tmul a (s.sup f) = s.sup (fun i => tmul a (f i)) := by
+  induction s using Finset.cons_induction with
+  | empty => simp [tmul_def, SigmaFrameHom.map_bot]
+  | cons b s hb ih =>
+    rw [Finset.sup_cons, Finset.sup_cons, tmul_sup_right, ih]
+
 /-! ### Universal property for bilinear generators -/
 
 /-- Evaluation of `lift f g` on a bilinear tensor: `lift f g (a ⊗ b) = f a ⊓ g b`. -/
 @[simp] theorem lift_tmul (f : α →σ γ) (g : β →σ γ) (a : α) (b : β) :
     lift f g (tmul a b) = f a ⊓ g b := by
   rw [tmul_def, SigmaFrameHom.map_inf, lift_inl, lift_inr]
+
+/-! ### Swap: `α ⊗σ β ≅ β ⊗σ α`
+
+The symmetry isomorphism of the tensor product. Defined as the lift of the
+swapped injections `inr : α →σ β ⊗σ α` and `inl : β →σ β ⊗σ α`. -/
+
+/-- Swap the two factors of a tensor product: `inl a ↦ inr a`, `inr b ↦ inl b`. -/
+noncomputable def swap : α ⊗σ β →σ β ⊗σ α :=
+  lift (inr : α →σ β ⊗σ α) (inl : β →σ β ⊗σ α)
+
+@[simp] theorem swap_inl (a : α) :
+    (swap : α ⊗σ β →σ β ⊗σ α) ((inl : α →σ α ⊗σ β) a) = inr a :=
+  lift_inl _ _ a
+
+@[simp] theorem swap_inr (b : β) :
+    (swap : α ⊗σ β →σ β ⊗σ α) ((inr : β →σ α ⊗σ β) b) = inl b :=
+  lift_inr _ _ b
+
+@[simp] theorem swap_tmul (a : α) (b : β) :
+    (swap : α ⊗σ β →σ β ⊗σ α) (tmul a b) = tmul b a := by
+  rw [tmul_def, SigmaFrameHom.map_inf, swap_inl, swap_inr, tmul_def, inf_comm]
+
+/-- Swap is an involution. -/
+theorem swap_comp_swap :
+    (swap : β ⊗σ α →σ α ⊗σ β).comp (swap : α ⊗σ β →σ β ⊗σ α) = SigmaFrameHom.id := by
+  apply hom_ext
+  · intro a
+    rw [SigmaFrameHom.comp_apply, swap_inl, swap_inr, SigmaFrameHom.id_apply]
+  · intro b
+    rw [SigmaFrameHom.comp_apply, swap_inr, swap_inl, SigmaFrameHom.id_apply]
+
+@[simp] theorem swap_swap (x : α ⊗σ β) :
+    (swap : β ⊗σ α →σ α ⊗σ β) ((swap : α ⊗σ β →σ β ⊗σ α) x) = x := by
+  have := swap_comp_swap (α := α) (β := β)
+  exact congrArg (· x) this
+
+/-- Lifting factors through `swap`: `lift f g = (lift g f).comp swap`. Useful
+for reducing commutativity statements to an application of `swap`. -/
+theorem lift_comp_swap (f : α →σ γ) (g : β →σ γ) :
+    (lift g f : β ⊗σ α →σ γ).comp (swap : α ⊗σ β →σ β ⊗σ α) = lift f g := by
+  apply hom_ext
+  · intro a
+    rw [SigmaFrameHom.comp_apply, swap_inl, lift_inr, lift_inl]
+  · intro b
+    rw [SigmaFrameHom.comp_apply, swap_inr, lift_inl, lift_inr]
+
+/-- Naturality of `lift` in the target: post-composing with a σ-frame hom
+pushes through into each component.  `h.comp (lift f g) = lift (h.comp f) (h.comp g)`. -/
+theorem comp_lift {δ : Type*} [SigmaFrame δ]
+    (h : γ →σ δ) (f : α →σ γ) (g : β →σ γ) :
+    h.comp (lift f g) = lift (h.comp f) (h.comp g) := by
+  apply hom_ext
+  · intro a
+    rw [SigmaFrameHom.comp_apply, lift_inl, lift_inl, SigmaFrameHom.comp_apply]
+  · intro b
+    rw [SigmaFrameHom.comp_apply, lift_inr, lift_inr, SigmaFrameHom.comp_apply]
 
 end Tensor
 

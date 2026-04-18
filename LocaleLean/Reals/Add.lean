@@ -49,28 +49,6 @@ universe u v
 open TopologicalSpace SigmaFrame
 open scoped SigmaFrame
 
-namespace SigmaFrame.Tensor
-
-variable {α β : Type u} [DecidableEq α] [DecidableEq β] [SigmaFrame α] [SigmaFrame β]
-
-/-- `tmul` distributes over `σiSup` on the left. -/
-theorem tmul_σiSup_left {ι : Type*} [Encodable ι] (s : ι → α) (b : β) :
-    tmul (SigmaCompleteLattice.σiSup s) b =
-      SigmaCompleteLattice.σiSup (fun i => tmul (s i) b) := by
-  simp only [tmul_def]
-  rw [SigmaFrameHom.map_σiSup]
-  exact SigmaCompleteLattice.σiSup_inf_eq _ _
-
-/-- `tmul` distributes over `σiSup` on the right. -/
-theorem tmul_σiSup_right {ι : Type*} [Encodable ι] (a : α) (s : ι → β) :
-    tmul a (SigmaCompleteLattice.σiSup s) =
-      SigmaCompleteLattice.σiSup (fun i => tmul a (s i)) := by
-  simp only [tmul_def]
-  rw [SigmaFrameHom.map_σiSup]
-  exact SigmaCompleteLattice.inf_σiSup_eq _ _
-
-end SigmaFrame.Tensor
-
 namespace Reals
 
 /-! ### Action on generators -/
@@ -414,63 +392,6 @@ private theorem addFun_R4 :
     exact htmul_le.trans hfun_le
   · exact le_top
 
-/-! ### Finite partition of `gen` into overlapping sub-intervals
-
-Key lemma for R2: a strictly increasing chain `a₀ < a₁ < ... < a_{N+2}` of
-rationals yields a Finset-sup decomposition
-`gen a₀ a_{N+2} = ⋁_{k=0..N} gen aₖ a_{k+2}`.
-
-Consecutive doublets overlap (share the open middle), so R2-in-`Reals`
-applies iteratively. Used with arithmetic-progression chains to produce
-sub-intervals of arbitrarily small width. -/
-
-/-- Decomposition via overlapping doublets in an arbitrary strict chain. -/
-lemma gen_chain_sup (a : ℕ → ℚ) (hmono : StrictMono a) (N : ℕ) :
-    (Finset.range (N + 1)).sup (fun k : ℕ => gen (a k) (a (k + 2))) =
-      gen (a 0) (a (N + 2)) := by
-  induction N with
-  | zero =>
-    -- `Finset.range 1 = {0}`; sup is the single doublet `gen a₀ a₂`.
-    change (Finset.range 1).sup (fun k : ℕ => gen (a k) (a (k + 2))) = gen (a 0) (a 2)
-    rw [Finset.range_one]
-    simp
-  | succ N ih =>
-    rw [show N + 1 + 1 = (N + 1) + 1 from rfl, Finset.range_add_one, Finset.sup_insert, ih]
-    -- Goal: gen (a (N+1)) (a (N+1+2)) ⊔ gen (a 0) (a (N+2)) = gen (a 0) (a (N+1+2))
-    rw [sup_comm]
-    -- R2-in-`Reals`: gen (a 0) (a (N+2)) ⊔ gen (a (N+1)) (a (N+3)) = gen (a 0) (a (N+3)).
-    -- Conditions: a 0 ≤ a (N+1) < a (N+2) ≤ a (N+3).
-    exact gen_sup_gen
-      (hmono.monotone (Nat.zero_le _))
-      (hmono (Nat.lt_succ_self _))
-      (hmono.monotone (Nat.le_succ _))
-
-/-! ### `tmul` distributes over `Finset.sup` in each argument -/
-
-namespace _Helper
-
-variable {α β : Type u} [DecidableEq α] [DecidableEq β] [SigmaFrame α] [SigmaFrame β]
-
-lemma tmul_finset_sup_left {ι : Type*} (s : Finset ι) (f : ι → α) (b : β) :
-    SigmaFrame.Tensor.tmul (s.sup f) b =
-      s.sup (fun i => SigmaFrame.Tensor.tmul (f i) b) := by
-  induction s using Finset.cons_induction with
-  | empty =>
-    simp [SigmaFrame.Tensor.tmul_def, SigmaFrameHom.map_bot]
-  | cons a s ha ih =>
-    rw [Finset.sup_cons, Finset.sup_cons, SigmaFrame.Tensor.tmul_sup_left, ih]
-
-lemma tmul_finset_sup_right {ι : Type*} (a : α) (s : Finset ι) (f : ι → β) :
-    SigmaFrame.Tensor.tmul a (s.sup f) =
-      s.sup (fun i => SigmaFrame.Tensor.tmul a (f i)) := by
-  induction s using Finset.cons_induction with
-  | empty =>
-    simp [SigmaFrame.Tensor.tmul_def, SigmaFrameHom.map_bot]
-  | cons b s hb ih =>
-    rw [Finset.sup_cons, Finset.sup_cons, SigmaFrame.Tensor.tmul_sup_right, ih]
-
-end _Helper
-
 /-! ### R2 (overlap union) — easy direction
 
 The full R2 says `addFun (p, q) ⊔ addFun (r, s) = addFun (p, s)` when
@@ -596,11 +517,11 @@ private lemma addFun_case_helper (p q r s r' t' s' u' : ℚ)
       (Finset.range (M + 1)).sup (fun l : ℕ => gen (y l) (y (l + 2))) := by
     rw [← hy0, ← hyM]
     exact (gen_chain_sup y hy_mono M).symm
-  rw [hgen1, hgen2, _Helper.tmul_finset_sup_left]
+  rw [hgen1, hgen2, SigmaFrame.Tensor.tmul_finset_sup_left]
   apply Finset.sup_le
   intro k hk
   have hk_le : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [_Helper.tmul_finset_sup_right]
+  rw [SigmaFrame.Tensor.tmul_finset_sup_right]
   apply Finset.sup_le
   intro l hl
   have hl_le : l ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hl)
@@ -701,7 +622,7 @@ private theorem addFun_R2 (p q r s : ℚ) (h₁ : p ≤ r) (h₂ : r < q) (h₃ 
     exact addFun_case_helper p q r s rs.1.1 rs.1.2 rs.2.1 rs.2.2
       h₂ hPS1 hPS2 hdeg1 hdeg2
 
-/-! ### Assembling `addFun_respects` and defining `Reals.add` -/
+/-! ### Assembling `addFun_respects` and defining `Reals.addHom` -/
 
 /-- `addFun` respects all four Banaschewski–Mulvey relations. -/
 theorem addFun_respects {x y : FreeσFrame RealGen} (h : Reals.relation x y) :
@@ -712,15 +633,19 @@ theorem addFun_respects {x y : FreeσFrame RealGen} (h : Reals.relation x y) :
   | R3 p q => exact addFun_R3 p q
   | R4 => exact addFun_R4
 
-/-- Pointfree addition on 𝔏(ℝ): the σ-frame hom sending each rational-interval
-generator `gen p q` to the σiSup of `gen r t ⊗' gen s u` over rectangles
-`(r, t) × (s, u)` with `p < r + s ∧ t + u < q`. Classically this is the
-preimage hom of `+ : ℝ × ℝ → ℝ`. -/
-noncomputable def add : Reals →σ Reals ⊗σ Reals :=
+/-- Pointfree addition on 𝔏(ℝ) as a σ-frame hom: `addHom` sends each
+rational-interval generator `gen p q` to the σiSup of `gen r t ⊗' gen s u`
+over rectangles `(r, t) × (s, u)` with `p < r + s ∧ t + u < q`. Classically
+this is the preimage hom of `+ : ℝ × ℝ → ℝ`.
+
+The arithmetic operation on continuous real-valued functions is `Reals.C.add`
+(defined in `Reals.AddOps`); `addHom` is the underlying structural map and is
+rarely called directly. -/
+noncomputable def addHom : Reals →σ Reals ⊗σ Reals :=
   Reals.lift addFun addFun_respects
 
-@[simp] theorem add_gen (p q : ℚ) :
-    add (gen p q) = addFun (p, q) :=
+@[simp] theorem addHom_gen (p q : ℚ) :
+    addHom (gen p q) = addFun (p, q) :=
   Reals.lift_gen addFun addFun_respects p q
 
 end Reals

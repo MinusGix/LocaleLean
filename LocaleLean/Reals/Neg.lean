@@ -282,7 +282,11 @@ namespace C
 
 /-- The "compose-with-neg" substitution on `C Reals`, corresponding classically
 to `f : ℝ → ℝ ↦ (x ↦ f (-x))`. Defined as the `pullback` along the σ-frame
-endomorphism `neg : Reals →σ Reals`. -/
+endomorphism `neg : Reals →σ Reals`.
+
+**Note:** this is input-side reflection, *not* arithmetic negation. The
+arithmetic negation `(x ↦ -f(x))` is `C.neg` below, defined for any
+target σ-frame. -/
 noncomputable def negPullback : C Reals → C Reals := pullback neg
 
 @[simp] theorem negPullback_apply (f : C Reals) (a : Reals) :
@@ -300,6 +304,76 @@ constants are invariant under any pullback. -/
   change pullback neg (pullback neg f) = f
   rw [pullback_comp, neg_neg]
   exact pullback_id f
+
+/-! ### Arithmetic negation on `C X`
+
+For `f : C X = Reals →σ X`, the arithmetic negation `C.neg f` is the σ-frame
+hom corresponding classically to `x ↦ -f(x)`. Defined as `f.comp Reals.neg`:
+composing the codomain-side preimage of `neg : ℝ → ℝ` on the right acts
+classically as post-composition with negation on values. -/
+
+variable {X : Type u} [SigmaFrame X]
+
+/-- Arithmetic negation on continuous real-valued functions:
+`C.neg f := f.comp neg`. Classically `x ↦ -f(x)`. -/
+noncomputable def neg (f : C X) : C X := f.comp Reals.neg
+
+@[simp] theorem neg_apply (f : C X) (a : Reals) :
+    C.neg f a = f (Reals.neg a) := rfl
+
+@[simp] theorem neg_gen (f : C X) (p q : ℚ) :
+    C.neg f (gen p q) = f (gen (-q) (-p)) := by
+  change f (Reals.neg (gen p q)) = _
+  rw [Reals.neg_gen]
+
+/-- `C.neg` is an involution: `C.neg (C.neg f) = f`. -/
+@[simp] theorem neg_neg (f : C X) : C.neg (C.neg f) = f := by
+  change (f.comp Reals.neg).comp Reals.neg = f
+  rw [SigmaFrameHom.comp_assoc, Reals.neg_neg, SigmaFrameHom.comp_id]
+
+/-- `C.neg` on a constant is the constant of the negation. -/
+@[simp] theorem neg_ofReal (x : ℝ) :
+    C.neg (ofReal x : C X) = (ofReal (-x) : C X) := by
+  apply Reals.hom_ext
+  intro p q
+  rw [neg_gen]
+  by_cases hpq : (p : ℝ) < -x ∧ -x < (q : ℝ)
+  · -- -x ∈ (p, q) iff x ∈ (-q, -p).
+    have hmem : ((-q : ℚ) : ℝ) < x ∧ x < ((-p : ℚ) : ℝ) := by
+      refine ⟨?_, ?_⟩ <;> push_cast <;> linarith [hpq.1, hpq.2]
+    rw [ofReal_gen_of_mem x (-q) (-p) hmem, ofReal_gen_of_mem (-x) p q hpq]
+  · have hnot : ¬ (((-q : ℚ) : ℝ) < x ∧ x < ((-p : ℚ) : ℝ)) := by
+      intro ⟨h1, h2⟩
+      apply hpq
+      refine ⟨?_, ?_⟩
+      · push_cast at h2; linarith
+      · push_cast at h1; linarith
+    rw [ofReal_gen_of_not_mem x (-q) (-p) hnot,
+        ofReal_gen_of_not_mem (-x) p q hpq]
+
+/-- **Naturality under post-composition**: `C.neg` commutes with composing
+by any σ-frame hom (even one crossing universes). -/
+theorem comp_neg {Y : Type*} [SigmaFrame Y] (h : X →σ Y) (f : C X) :
+    h.comp (C.neg f) = C.neg (h.comp f) := by
+  change h.comp (f.comp Reals.neg) = (h.comp f).comp Reals.neg
+  rw [SigmaFrameHom.comp_assoc]
+
+/-- **PointOfReal bridge for negation**: if `pt : Point X` classically
+evaluates `f` to `a`, then it evaluates `C.neg f` to `-a`. -/
+theorem neg_of_pointOfReal {pt : Point X} {f : C X} {a : ℝ}
+    (hf : pt.comp f = pointOfReal a) :
+    pt.comp (C.neg f) = pointOfReal (-a) := by
+  rw [C.comp_neg pt f, hf]
+  -- Goal: C.neg (pointOfReal a) = pointOfReal (-a).
+  apply Reals.hom_ext
+  intro p q
+  rw [neg_apply, Reals.neg_gen, pointOfReal_gen, pointOfReal_gen]
+  apply propext
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, ?_⟩ <;> push_cast at * <;> linarith
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, ?_⟩ <;> push_cast at * <;> linarith
 
 end C
 

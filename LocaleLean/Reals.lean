@@ -128,6 +128,26 @@ theorem gen_sup_gen {p q r s : ℚ} (h₁ : p ≤ r) (h₂ : r < q) (h₃ : q �
       PresentedRel.quot (formalInterval p q ⊔ formalInterval r s) from rfl]
   exact PresentedRel.quot_eq_of_R (relation.R2 p q r s h₁ h₂ h₃)
 
+/-- Decomposition of `gen a₀ a_{N+2}` as a finite sup of overlapping doublets
+`gen aₖ a_{k+2}` for a strictly monotone chain `a : ℕ → ℚ`. Used in both
+`Reals/Add.lean` and `Reals/Mul.lean` for the R2 rectangle-subdivision
+arguments. -/
+lemma gen_chain_sup (a : ℕ → ℚ) (hmono : StrictMono a) (N : ℕ) :
+    (Finset.range (N + 1)).sup (fun k : ℕ => gen (a k) (a (k + 2))) =
+      gen (a 0) (a (N + 2)) := by
+  induction N with
+  | zero =>
+    change (Finset.range 1).sup (fun k : ℕ => gen (a k) (a (k + 2))) = gen (a 0) (a 2)
+    rw [Finset.range_one]
+    simp
+  | succ N ih =>
+    rw [show N + 1 + 1 = (N + 1) + 1 from rfl, Finset.range_add_one, Finset.sup_insert, ih]
+    rw [sup_comm]
+    exact gen_sup_gen
+      (hmono.monotone (Nat.zero_le _))
+      (hmono (Nat.lt_succ_self _))
+      (hmono.monotone (Nat.le_succ _))
+
 /-! ### R3: interpolation -/
 
 theorem gen_eq_σiSup_interp (p q : ℚ) :
