@@ -405,4 +405,31 @@ theorem eq_σiSup_gen_le (a : Reals) :
     · exact h
     · exact bot_le
 
+/-- **Pointwise inequality from generators**: two σ-frame homs `Reals →σ M`
+satisfy `ψ ≤ φ` iff `ψ (gen p q) ≤ φ (gen p q)` for every rational pair. The
+forward direction is trivial; the reverse uses the strong basis decomposition
+to expand each `a : Reals` into a σiSup over generators below `a`. -/
+theorem hom_le_of_gen {ψ φ : Reals →σ M}
+    (h : ∀ p q, ψ (gen p q) ≤ φ (gen p q)) : ψ ≤ φ := by
+  intro a
+  classical
+  show ψ a ≤ φ a
+  conv_lhs => rw [eq_σiSup_gen_le a]
+  rw [SigmaFrameHom.map_σiSup]
+  apply SigmaCompleteLattice.σiSup_le
+  intro pq
+  by_cases hgen : gen pq.1 pq.2 ≤ a
+  · rw [if_pos hgen]
+    refine (h pq.1 pq.2).trans ?_
+    -- `gen pq.1 pq.2 ≤ a`, so `gen pq.1 pq.2 = φ⁻¹ (φ (gen pq.1 pq.2))` and the
+    -- σiSup containing `φ (gen pq.1 pq.2)` is bounded below by `φ (gen pq.1 pq.2)`.
+    conv_rhs => rw [eq_σiSup_gen_le a, SigmaFrameHom.map_σiSup]
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun pq' : RealGen => φ (if gen pq'.1 pq'.2 ≤ a then gen pq'.1 pq'.2
+        else (⊥ : Reals))) pq
+    refine le_trans ?_ hle
+    rw [if_pos hgen]
+  · rw [if_neg hgen, SigmaFrameHom.map_bot]
+    exact bot_le
+
 end Reals

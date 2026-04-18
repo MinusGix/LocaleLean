@@ -1478,6 +1478,422 @@ theorem mul_add_le_add_mul (f g h : C X) (p q : ℚ) :
             else (⊥ : X)) := (if_pos h_mulcond_2).symm
       _ ≤ _ := hle
 
+/-! ### Q.6 — Associativity of `C.mul`
+
+`C.mul (C.mul f g) h = C.mul f (C.mul g h)`.
+
+**Strategy**: prove the LHS-direction inequality `(f * g) * h ≤ f * (g * h)`.
+The reverse direction follows from `mul_comm` (no separate proof needed):
+`f * (g * h) = (g * h) * f = (h * g) * f ≤ h * (g * f) = h * (f * g) = (f * g) * h`,
+using two `mul_comm` flips, an inner `mul_comm`, and one application of the
+LHS-direction lemma at permuted arguments `(h, g, f)`.
+
+**LHS-direction proof** (inline below): for each LHS index
+`(rs, r's)` with `MulCond (p, q) rs ∧ MulCond rs.1 r's` (i.e., the value is
+`f(gen r's.1.1 r's.1.2) ⊓ g(gen r's.2.1 r's.2.2) ⊓ h(gen rs.2.1 rs.2.2)`),
+embed into the symmetric RHS via:
+- Outer index `((r's.1.1, r's.1.2), (S, U))`, inner `((r's.2.1, r's.2.2),
+  (rs.2.1, rs.2.2))`.
+- `m_yz, M_yz` := min/max of the 4 corner products `r's.2.{j} * rs.2.{k}`.
+- `B` := `max(1, |r's.1.1|, |r's.1.2|)`.
+- For each `ξ ∈ {r's.1.1, r's.1.2}`, the values `ξ * m_yz` and `ξ * M_yz` are
+  in `(p, q)` strictly (4-way case split on which yz-corner achieves m_yz/M_yz,
+  reducing each to a triple-product bound).
+- `δ` := min slack of the 4 anchors `ξ * m_yz, ξ * M_yz` to either side of
+  `(p, q)`. `ε := δ / (2*B + 2)`. `S := m_yz - ε, U := M_yz + ε`.
+- Outer cond verifies via `min_corners_le_mul`/`mul_le_max_corners` + each
+  outer corner is within `B*ε ≤ δ/2` of an anchor.
+- Inner cond verifies via `min_corners_le_mul`/`mul_le_max_corners` + `S < m_yz`. -/
+
+private lemma mul_assoc_le {X : Type u} [SigmaFrame X] (f g h : C X) :
+    C.mul (C.mul f g) h ≤ C.mul f (C.mul g h) := by
+  classical
+  apply Reals.hom_le_of_gen
+  intro p q
+  rw [C.mul_apply_gen, C.mul_apply_gen]
+  apply SigmaCompleteLattice.σiSup_le
+  intro rs
+  by_cases hOut : MulCond (p, q) rs
+  swap
+  · simp [hOut]
+  rw [if_pos hOut, C.mul_apply_gen, SigmaCompleteLattice.σiSup_inf_eq]
+  apply SigmaCompleteLattice.σiSup_le
+  intro r's
+  by_cases hIn : MulCond rs.1 r's
+  swap
+  · rw [if_neg hIn, bot_inf_eq]; exact bot_le
+  rw [if_pos hIn]
+  -- Goal: f(gen r's.1.1 r's.1.2) ⊓ g(gen r's.2.1 r's.2.2) ⊓ h(gen rs.2.1 rs.2.2)
+  --     ≤ σiSup (fun rs' => if MulCond (p, q) rs' then f(gen rs'.1) ⊓ (C.mul g h)(gen rs'.2) else ⊥)
+  -- Degeneracy handling: if any of the 3 inner rects is degenerate, term is ⊥.
+  by_cases hxdeg : r's.1.2 ≤ r's.1.1
+  · have : f (gen r's.1.1 r's.1.2) = ⊥ := by
+      rw [gen_eq_bot_of_ge hxdeg, SigmaFrameHom.map_bot]
+    rw [this, bot_inf_eq, bot_inf_eq]; exact bot_le
+  by_cases hydeg : r's.2.2 ≤ r's.2.1
+  · have : g (gen r's.2.1 r's.2.2) = ⊥ := by
+      rw [gen_eq_bot_of_ge hydeg, SigmaFrameHom.map_bot]
+    rw [this, inf_bot_eq, bot_inf_eq]; exact bot_le
+  by_cases hzdeg : rs.2.2 ≤ rs.2.1
+  · have : h (gen rs.2.1 rs.2.2) = ⊥ := by
+      rw [gen_eq_bot_of_ge hzdeg, SigmaFrameHom.map_bot]
+    rw [this, inf_bot_eq]; exact bot_le
+  push_neg at hxdeg hydeg hzdeg
+  have hxlt : (r's.1.1 : ℝ) ≤ r's.1.2 := by exact_mod_cast hxdeg.le
+  have hylt : (r's.2.1 : ℝ) ≤ r's.2.2 := by exact_mod_cast hydeg.le
+  have hzlt : (rs.2.1 : ℝ) ≤ rs.2.2 := by exact_mod_cast hzdeg.le
+  -- Triple-product bound: for (x, y, z) in 3D rect, p < x*y*z < q.
+  have h_triple : ∀ x y z : ℝ,
+      (r's.1.1 : ℝ) ≤ x → x ≤ r's.1.2 →
+      (r's.2.1 : ℝ) ≤ y → y ≤ r's.2.2 →
+      (rs.2.1 : ℝ) ≤ z → z ≤ rs.2.2 →
+      (p : ℝ) < x * y * z ∧ x * y * z < (q : ℝ) := by
+    intro x y z hx1 hx2 hy1 hy2 hz1 hz2
+    obtain ⟨hxy_lo, hxy_hi⟩ := hIn x y hx1 hx2 hy1 hy2
+    exact hOut (x * y) z hxy_lo.le hxy_hi.le hz1 hz2
+  -- Setup m_yz, M_yz, B.
+  set m_yz : ℚ := min (min (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
+                       (min (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2)) with hm_def
+  set M_yz : ℚ := max (max (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
+                       (max (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2)) with hM_def
+  set B : ℚ := max 1 (max |r's.1.1| |r's.1.2|) with hB_def
+  have hB_pos : (0 : ℚ) < B := by
+    rw [hB_def]; exact lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  have hB_nonneg : (0 : ℚ) ≤ B := hB_pos.le
+  have h_r's11_abs_le_B : |r's.1.1| ≤ B := by
+    rw [hB_def]; exact (le_max_left _ _).trans (le_max_right _ _)
+  have h_r's12_abs_le_B : |r's.1.2| ≤ B := by
+    rw [hB_def]; exact (le_max_right _ _).trans (le_max_right _ _)
+  -- Bound r's.1.{i} (real) by ±B.
+  have h_xi_abs_le : ∀ ξ : ℝ, (r's.1.1 : ℝ) ≤ ξ → ξ ≤ r's.1.2 → |ξ| ≤ (B : ℝ) := by
+    intro ξ h1 h2
+    have hL : -(B : ℝ) ≤ ξ := by
+      have h_neg_B : -(B : ℝ) ≤ ((r's.1.1 : ℚ) : ℝ) := by
+        have habs : (-|r's.1.1| : ℚ) ≤ r's.1.1 := neg_abs_le _
+        have : -(B : ℚ) ≤ r's.1.1 :=
+          (neg_le_neg h_r's11_abs_le_B).trans habs
+        exact_mod_cast this
+      exact h_neg_B.trans h1
+    have hR : ξ ≤ (B : ℝ) := by
+      have hr's12_le_B : ((r's.1.2 : ℚ) : ℝ) ≤ (B : ℝ) := by
+        have habs : (r's.1.2 : ℚ) ≤ |r's.1.2| := le_abs_self _
+        have : (r's.1.2 : ℚ) ≤ B := habs.trans h_r's12_abs_le_B
+        exact_mod_cast this
+      exact h2.trans hr's12_le_B
+    exact abs_le.mpr ⟨hL, hR⟩
+  -- Anchor bound: for any ξ ∈ x-rect (real) and yz-corner (yc, zc), p < ξ*yc*zc < q.
+  have h_anchor : ∀ (ξ : ℝ) (yc zc : ℚ),
+      (r's.1.1 : ℝ) ≤ ξ → ξ ≤ r's.1.2 →
+      (yc = r's.2.1 ∨ yc = r's.2.2) →
+      (zc = rs.2.1 ∨ zc = rs.2.2) →
+      (p : ℝ) < ξ * yc * zc ∧ ξ * yc * zc < (q : ℝ) := by
+    intro ξ yc zc hξ1 hξ2 hyc hzc
+    apply h_triple ξ yc zc hξ1 hξ2
+    · rcases hyc with rfl | rfl
+      · exact le_refl _
+      · exact hylt
+    · rcases hyc with rfl | rfl
+      · exact hylt
+      · exact le_refl _
+    · rcases hzc with rfl | rfl
+      · exact le_refl _
+      · exact hzlt
+    · rcases hzc with rfl | rfl
+      · exact hzlt
+      · exact le_refl _
+  -- Bound: for any ξ ∈ x-rect (real), p < ξ * m_yz < q. 4-way case split on m_yz.
+  have h_xi_m_in_pq : ∀ ξ : ℝ, (r's.1.1 : ℝ) ≤ ξ → ξ ≤ r's.1.2 →
+      (p : ℝ) < ξ * m_yz ∧ ξ * m_yz < (q : ℝ) := by
+    intro ξ hξ1 hξ2
+    rcases le_or_lt (min (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
+                    (min (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2)) with h1 | h1
+    · have hm1 : m_yz = min (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) := by
+        rw [hm_def, min_eq_left h1]
+      rcases le_or_lt (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) with h2 | h2
+      · have hm : m_yz = r's.2.1 * rs.2.1 := by rw [hm1, min_eq_left h2]
+        have hresult := h_anchor ξ r's.2.1 rs.2.1 hξ1 hξ2 (Or.inl rfl) (Or.inl rfl)
+        rw [hm]; push_cast
+        rw [show (ξ * ((r's.2.1 : ℝ) * (rs.2.1 : ℝ)) = ξ * r's.2.1 * rs.2.1) from by ring]
+        exact hresult
+      · have hm : m_yz = r's.2.1 * rs.2.2 := by rw [hm1, min_eq_right h2.le]
+        have hresult := h_anchor ξ r's.2.1 rs.2.2 hξ1 hξ2 (Or.inl rfl) (Or.inr rfl)
+        rw [hm]; push_cast
+        rw [show (ξ * ((r's.2.1 : ℝ) * (rs.2.2 : ℝ)) = ξ * r's.2.1 * rs.2.2) from by ring]
+        exact hresult
+    · have hm1 : m_yz = min (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) := by
+        rw [hm_def, min_eq_right h1.le]
+      rcases le_or_lt (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) with h2 | h2
+      · have hm : m_yz = r's.2.2 * rs.2.1 := by rw [hm1, min_eq_left h2]
+        have hresult := h_anchor ξ r's.2.2 rs.2.1 hξ1 hξ2 (Or.inr rfl) (Or.inl rfl)
+        rw [hm]; push_cast
+        rw [show (ξ * ((r's.2.2 : ℝ) * (rs.2.1 : ℝ)) = ξ * r's.2.2 * rs.2.1) from by ring]
+        exact hresult
+      · have hm : m_yz = r's.2.2 * rs.2.2 := by rw [hm1, min_eq_right h2.le]
+        have hresult := h_anchor ξ r's.2.2 rs.2.2 hξ1 hξ2 (Or.inr rfl) (Or.inr rfl)
+        rw [hm]; push_cast
+        rw [show (ξ * ((r's.2.2 : ℝ) * (rs.2.2 : ℝ)) = ξ * r's.2.2 * rs.2.2) from by ring]
+        exact hresult
+  -- Bound: for any ξ ∈ x-rect (real), p < ξ * M_yz < q. Symmetric to h_xi_m_in_pq.
+  have h_xi_M_in_pq : ∀ ξ : ℝ, (r's.1.1 : ℝ) ≤ ξ → ξ ≤ r's.1.2 →
+      (p : ℝ) < ξ * M_yz ∧ ξ * M_yz < (q : ℝ) := by
+    intro ξ hξ1 hξ2
+    rcases le_or_lt (max (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
+                    (max (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2)) with h1 | h1
+    · have hM1 : M_yz = max (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) := by
+        rw [hM_def, max_eq_right h1]
+      rcases le_or_lt (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) with h2 | h2
+      · have hM : M_yz = r's.2.2 * rs.2.2 := by rw [hM1, max_eq_right h2]
+        have hresult := h_anchor ξ r's.2.2 rs.2.2 hξ1 hξ2 (Or.inr rfl) (Or.inr rfl)
+        rw [hM]; push_cast
+        rw [show (ξ * ((r's.2.2 : ℝ) * (rs.2.2 : ℝ)) = ξ * r's.2.2 * rs.2.2) from by ring]
+        exact hresult
+      · have hM : M_yz = r's.2.2 * rs.2.1 := by rw [hM1, max_eq_left h2.le]
+        have hresult := h_anchor ξ r's.2.2 rs.2.1 hξ1 hξ2 (Or.inr rfl) (Or.inl rfl)
+        rw [hM]; push_cast
+        rw [show (ξ * ((r's.2.2 : ℝ) * (rs.2.1 : ℝ)) = ξ * r's.2.2 * rs.2.1) from by ring]
+        exact hresult
+    · have hM1 : M_yz = max (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) := by
+        rw [hM_def, max_eq_left h1.le]
+      rcases le_or_lt (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) with h2 | h2
+      · have hM : M_yz = r's.2.1 * rs.2.2 := by rw [hM1, max_eq_right h2]
+        have hresult := h_anchor ξ r's.2.1 rs.2.2 hξ1 hξ2 (Or.inl rfl) (Or.inr rfl)
+        rw [hM]; push_cast
+        rw [show (ξ * ((r's.2.1 : ℝ) * (rs.2.2 : ℝ)) = ξ * r's.2.1 * rs.2.2) from by ring]
+        exact hresult
+      · have hM : M_yz = r's.2.1 * rs.2.1 := by rw [hM1, max_eq_left h2.le]
+        have hresult := h_anchor ξ r's.2.1 rs.2.1 hξ1 hξ2 (Or.inl rfl) (Or.inl rfl)
+        rw [hM]; push_cast
+        rw [show (ξ * ((r's.2.1 : ℝ) * (rs.2.1 : ℝ)) = ξ * r's.2.1 * rs.2.1) from by ring]
+        exact hresult
+  -- Compute slack δ over 4 anchors, then ε.
+  have h11m := h_xi_m_in_pq r's.1.1 (le_refl _) hxlt
+  have h12m := h_xi_m_in_pq r's.1.2 hxlt (le_refl _)
+  have h11M := h_xi_M_in_pq r's.1.1 (le_refl _) hxlt
+  have h12M := h_xi_M_in_pq r's.1.2 hxlt (le_refl _)
+  -- Slacks: each anchor a satisfies p < a < q. δ_min := min over (a - p) and (q - a).
+  -- Pick rational δ > 0 with B*δ < min(slacks)/2.
+  -- For convenience pick δ via real then approximate.
+  set MIN_anchor : ℝ := min (min ((r's.1.1 : ℝ) * m_yz) ((r's.1.2 : ℝ) * m_yz))
+                            (min ((r's.1.1 : ℝ) * M_yz) ((r's.1.2 : ℝ) * M_yz)) with hMINa_def
+  set MAX_anchor : ℝ := max (max ((r's.1.1 : ℝ) * m_yz) ((r's.1.2 : ℝ) * m_yz))
+                            (max ((r's.1.1 : ℝ) * M_yz) ((r's.1.2 : ℝ) * M_yz)) with hMAXa_def
+  have hMINa_gt_p : (p : ℝ) < MIN_anchor := by
+    rw [hMINa_def]
+    exact lt_min (lt_min h11m.1 h12m.1) (lt_min h11M.1 h12M.1)
+  have hMAXa_lt_q : MAX_anchor < (q : ℝ) := by
+    rw [hMAXa_def]
+    exact max_lt (max_lt h11m.2 h12m.2) (max_lt h11M.2 h12M.2)
+  -- Pick rational ε > 0 with B*ε < min(MIN_anchor - p, q - MAX_anchor) / 2.
+  have h_slack_real_pos : (0 : ℝ) < min (MIN_anchor - p) (q - MAX_anchor) := by
+    apply lt_min <;> linarith
+  obtain ⟨δ_rat, hδ_pos_rat, hδ_lt_real⟩ : ∃ δ : ℚ, (0 : ℚ) < δ ∧
+      (B : ℝ) * δ < min (MIN_anchor - p) (q - MAX_anchor) / 2 := by
+    have hB_real_pos : (0 : ℝ) < (B : ℝ) := by exact_mod_cast hB_pos
+    have h_target_pos : (0 : ℝ) <
+        min (MIN_anchor - p) (q - MAX_anchor) / (2 * (B : ℝ)) := by positivity
+    obtain ⟨δ, hδ1, hδ2⟩ := exists_rat_btwn h_target_pos
+    refine ⟨δ, by exact_mod_cast hδ1, ?_⟩
+    have h_step : (B : ℝ) * δ < (B : ℝ) *
+        (min (MIN_anchor - p) (q - MAX_anchor) / (2 * (B : ℝ))) :=
+      mul_lt_mul_of_pos_left hδ2 hB_real_pos
+    have h_simplify : (B : ℝ) * (min (MIN_anchor - p) (q - MAX_anchor) / (2 * (B : ℝ))) =
+        min (MIN_anchor - p) (q - MAX_anchor) / 2 := by
+      field_simp
+    rw [h_simplify] at h_step
+    exact h_step
+  set ε : ℚ := δ_rat with hε_def
+  have hε_pos : (0 : ℚ) < ε := hδ_pos_rat
+  have hBε_lt_real : (B : ℝ) * ε < min (MIN_anchor - p) (q - MAX_anchor) / 2 := hδ_lt_real
+  set S : ℚ := m_yz - ε with hS_def
+  set U : ℚ := M_yz + ε with hU_def
+  -- Verify INNER cond: MulCond (S, U) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).
+  have h_inner_cond : MulCond (S, U) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)) := by
+    intro y z hy1 hy2 hz1 hz2
+    have hm_le_yz : (m_yz : ℝ) ≤ y * z := by
+      have h := min_corners_le_mul r's.2.1 r's.2.2 rs.2.1 rs.2.2 y z hy1 hy2 hz1 hz2
+      rw [hm_def]; push_cast; exact h
+    have hyz_le_M : y * z ≤ (M_yz : ℝ) := by
+      have h := mul_le_max_corners r's.2.1 r's.2.2 rs.2.1 rs.2.2 y z hy1 hy2 hz1 hz2
+      rw [hM_def]; push_cast; exact h
+    constructor
+    · -- S < y * z
+      change ((S : ℚ) : ℝ) < y * z
+      rw [hS_def]; push_cast
+      have : ((m_yz - ε : ℚ) : ℝ) = (m_yz : ℝ) - ε := by push_cast; ring
+      have hε_real_pos : (0 : ℝ) < ε := by exact_mod_cast hε_pos
+      linarith
+    · -- y * z < U
+      change y * z < ((U : ℚ) : ℝ)
+      rw [hU_def]; push_cast
+      have hε_real_pos : (0 : ℝ) < ε := by exact_mod_cast hε_pos
+      linarith
+  -- Verify OUTER cond: MulCond (p, q) ((r's.1.1, r's.1.2), (S, U)).
+  have h_outer_cond : MulCond (p, q) ((r's.1.1, r's.1.2), (S, U)) := by
+    intro x w hx1 hx2 hw1 hw2
+    -- Bound: |x| ≤ B (real), so |x * (m_yz - w)| ≤ B * |m_yz - w| ≤ B * ε if w near m_yz...
+    -- Approach: bound x*w via min_corners_le_mul + check 4 corners.
+    -- 4 corners: r's.1.{i} * S, r's.1.{i} * U.
+    -- Each is within B*ε of an anchor (r's.1.{i} * m_yz or r's.1.{i} * M_yz).
+    -- Anchors are in (p + δ_p, q - δ_q), and B*ε < δ/2.
+    have hSr : ((S : ℚ) : ℝ) = (m_yz : ℝ) - ε := by rw [hS_def]; push_cast; ring
+    have hUr : ((U : ℚ) : ℝ) = (M_yz : ℝ) + ε := by rw [hU_def]; push_cast; ring
+    have hε_real_pos : (0 : ℝ) < ε := by exact_mod_cast hε_pos
+    have h_x_abs : |x| ≤ (B : ℝ) := h_xi_abs_le x hx1 hx2
+    -- For each corner of (r's.1, [S, U]), bound via anchor + ε term.
+    -- Corner1: r's.1.1 * S. Bound: |r's.1.1 * S - r's.1.1 * m_yz| ≤ |r's.1.1| * ε ≤ B*ε.
+    have h_corner_bound : ∀ (ξ : ℝ) (η anchor : ℝ),
+        |ξ| ≤ (B : ℝ) → |η - anchor| ≤ ε →
+        |ξ * η - ξ * anchor| ≤ (B : ℝ) * ε := by
+      intro ξ η anchor hξ hη
+      rw [show ξ * η - ξ * anchor = ξ * (η - anchor) from by ring, abs_mul]
+      exact mul_le_mul hξ hη (abs_nonneg _) (by exact_mod_cast hB_nonneg)
+    have h_S_anchor : |((S : ℚ) : ℝ) - (m_yz : ℝ)| ≤ (ε : ℝ) := by
+      rw [hSr]; rw [show ((m_yz : ℝ) - ε - m_yz : ℝ) = -ε from by ring, abs_neg, abs_of_pos hε_real_pos]
+    have h_U_anchor : |((U : ℚ) : ℝ) - (M_yz : ℝ)| ≤ (ε : ℝ) := by
+      rw [hUr]; rw [show ((M_yz : ℝ) + ε - M_yz : ℝ) = ε from by ring, abs_of_pos hε_real_pos]
+    -- min/max corners of (r's.1, [S, U]).
+    have h_min_corners : min (min ((r's.1.1 : ℝ) * S) ((r's.1.1 : ℝ) * U))
+                              (min ((r's.1.2 : ℝ) * S) ((r's.1.2 : ℝ) * U)) ≤ x * w := by
+      have h_real := min_corners_le_mul (r's.1.1 : ℝ) (r's.1.2 : ℝ)
+                          ((S : ℚ) : ℝ) ((U : ℚ) : ℝ) x w hx1 hx2 hw1 hw2
+      exact h_real
+    have h_max_corners : x * w ≤ max (max ((r's.1.1 : ℝ) * S) ((r's.1.1 : ℝ) * U))
+                              (max ((r's.1.2 : ℝ) * S) ((r's.1.2 : ℝ) * U)) := by
+      exact mul_le_max_corners (r's.1.1 : ℝ) (r's.1.2 : ℝ) ((S : ℚ) : ℝ) ((U : ℚ) : ℝ)
+                              x w hx1 hx2 hw1 hw2
+    -- Bound each of the 4 corners: each ∈ (p, q) strictly.
+    -- Corner: r's.1.{i} * S ∈ (anchor_im - B*ε, anchor_im + B*ε), anchor_im ∈ [MIN_anchor, MAX_anchor].
+    -- Slack: anchor - p ≥ MIN_anchor - p ≥ 2*B*ε. So corner > p. Similarly < q.
+    have h_x11_abs : |((r's.1.1 : ℚ) : ℝ)| ≤ (B : ℝ) := by exact_mod_cast h_r's11_abs_le_B
+    have h_x12_abs : |((r's.1.2 : ℚ) : ℝ)| ≤ (B : ℝ) := by exact_mod_cast h_r's12_abs_le_B
+    have h_diff_11_S := h_corner_bound (r's.1.1 : ℝ) S m_yz h_x11_abs h_S_anchor
+    have h_diff_11_U := h_corner_bound (r's.1.1 : ℝ) U M_yz h_x11_abs h_U_anchor
+    have h_diff_12_S := h_corner_bound (r's.1.2 : ℝ) S m_yz h_x12_abs h_S_anchor
+    have h_diff_12_U := h_corner_bound (r's.1.2 : ℝ) U M_yz h_x12_abs h_U_anchor
+    have hBε_real : (0 : ℝ) ≤ (B : ℝ) * ε := by positivity
+    have hMINa_le_anchor11m : MIN_anchor ≤ (r's.1.1 : ℝ) * m_yz := by
+      rw [hMINa_def]; exact (min_le_left _ _).trans (min_le_left _ _)
+    have hMINa_le_anchor12m : MIN_anchor ≤ (r's.1.2 : ℝ) * m_yz := by
+      rw [hMINa_def]; exact (min_le_left _ _).trans (min_le_right _ _)
+    have hMINa_le_anchor11M : MIN_anchor ≤ (r's.1.1 : ℝ) * M_yz := by
+      rw [hMINa_def]; exact (min_le_right _ _).trans (min_le_left _ _)
+    have hMINa_le_anchor12M : MIN_anchor ≤ (r's.1.2 : ℝ) * M_yz := by
+      rw [hMINa_def]; exact (min_le_right _ _).trans (min_le_right _ _)
+    have hanchor11m_le_MAXa : (r's.1.1 : ℝ) * m_yz ≤ MAX_anchor := by
+      rw [hMAXa_def]; exact (le_max_left _ _).trans (le_max_left _ _)
+    have hanchor12m_le_MAXa : (r's.1.2 : ℝ) * m_yz ≤ MAX_anchor := by
+      rw [hMAXa_def]; exact (le_max_right _ _).trans (le_max_left _ _)
+    have hanchor11M_le_MAXa : (r's.1.1 : ℝ) * M_yz ≤ MAX_anchor := by
+      rw [hMAXa_def]; exact (le_max_left _ _).trans (le_max_right _ _)
+    have hanchor12M_le_MAXa : (r's.1.2 : ℝ) * M_yz ≤ MAX_anchor := by
+      rw [hMAXa_def]; exact (le_max_right _ _).trans (le_max_right _ _)
+    -- Slack: MIN_anchor - p ≥ 2*B*ε  AND  q - MAX_anchor ≥ 2*B*ε.
+    have hslack_p : (B : ℝ) * ε < (MIN_anchor - p) / 2 := by
+      have := hBε_lt_real
+      have hmin_le : min (MIN_anchor - p) (q - MAX_anchor) ≤ MIN_anchor - p := min_le_left _ _
+      linarith
+    have hslack_q : (B : ℝ) * ε < (q - MAX_anchor) / 2 := by
+      have := hBε_lt_real
+      have hmin_le : min (MIN_anchor - p) (q - MAX_anchor) ≤ q - MAX_anchor := min_le_right _ _
+      linarith
+    -- For each corner, prove p < corner < q.
+    have h_each_corner : ∀ corner_val anchor_val : ℝ,
+        |corner_val - anchor_val| ≤ (B : ℝ) * ε →
+        MIN_anchor ≤ anchor_val → anchor_val ≤ MAX_anchor →
+        (p : ℝ) < corner_val ∧ corner_val < (q : ℝ) := by
+      intro cv av hdiff hav_lo hav_hi
+      have habs : |cv - av| ≤ (B : ℝ) * ε := hdiff
+      have h_pos : -((B : ℝ) * ε) ≤ cv - av := (neg_le_of_abs_le habs).trans (le_of_eq rfl)
+      have h_neg : cv - av ≤ (B : ℝ) * ε := le_of_abs_le habs
+      refine ⟨?_, ?_⟩
+      · have h1 : (p : ℝ) < MIN_anchor - 2 * ((B : ℝ) * ε) + 2 * ((B : ℝ) * ε) := by linarith
+        have h2 : MIN_anchor ≤ av := hav_lo
+        have h3 : av - (B : ℝ) * ε ≤ cv := by linarith
+        linarith
+      · have h2 : av ≤ MAX_anchor := hav_hi
+        have h3 : cv ≤ av + (B : ℝ) * ε := by linarith
+        linarith
+    have h_11_S := h_each_corner ((r's.1.1 : ℝ) * S) ((r's.1.1 : ℝ) * m_yz) h_diff_11_S
+                                 hMINa_le_anchor11m hanchor11m_le_MAXa
+    have h_11_U := h_each_corner ((r's.1.1 : ℝ) * U) ((r's.1.1 : ℝ) * M_yz) h_diff_11_U
+                                 hMINa_le_anchor11M hanchor11M_le_MAXa
+    have h_12_S := h_each_corner ((r's.1.2 : ℝ) * S) ((r's.1.2 : ℝ) * m_yz) h_diff_12_S
+                                 hMINa_le_anchor12m hanchor12m_le_MAXa
+    have h_12_U := h_each_corner ((r's.1.2 : ℝ) * U) ((r's.1.2 : ℝ) * M_yz) h_diff_12_U
+                                 hMINa_le_anchor12M hanchor12M_le_MAXa
+    -- Combine: the min of the 4 corners > p, max < q.
+    have h_min_gt_p : (p : ℝ) <
+        min (min ((r's.1.1 : ℝ) * S) ((r's.1.1 : ℝ) * U))
+            (min ((r's.1.2 : ℝ) * S) ((r's.1.2 : ℝ) * U)) := by
+      apply lt_min <;> apply lt_min
+      · exact h_11_S.1
+      · exact h_11_U.1
+      · exact h_12_S.1
+      · exact h_12_U.1
+    have h_max_lt_q :
+        max (max ((r's.1.1 : ℝ) * S) ((r's.1.1 : ℝ) * U))
+            (max ((r's.1.2 : ℝ) * S) ((r's.1.2 : ℝ) * U)) < (q : ℝ) := by
+      apply max_lt <;> apply max_lt
+      · exact h_11_S.2
+      · exact h_11_U.2
+      · exact h_12_S.2
+      · exact h_12_U.2
+    refine ⟨?_, ?_⟩
+    · exact lt_of_lt_of_le h_min_gt_p h_min_corners
+    · exact lt_of_le_of_lt h_max_corners h_max_lt_q
+  -- Bound the LHS term by the RHS σiSup.
+  -- g(...) ⊓ h(...) ≤ (C.mul g h)(gen S U) by inner cond.
+  have h_gh_le : g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2) ≤
+      C.mul g h (gen S U) := by
+    rw [C.mul_apply_gen]
+    have hle := SigmaCompleteLattice.le_σiSup
+      (fun (rs' : RealGen × RealGen) =>
+        if MulCond (S, U) rs'
+        then g (gen rs'.1.1 rs'.1.2) ⊓ h (gen rs'.2.1 rs'.2.2)
+        else (⊥ : X)) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2))
+    calc g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2)
+        = (if MulCond (S, U) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2))
+            then g (gen ((r's.2.1, r's.2.2),
+                        (rs.2.1, rs.2.2)).1.1
+                      ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).1.2) ⊓
+              h (gen ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).2.1
+                    ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).2.2)
+            else (⊥ : X)) := (if_pos h_inner_cond).symm
+      _ ≤ _ := hle
+  have hle_outer := SigmaCompleteLattice.le_σiSup
+    (fun (rs' : RealGen × RealGen) =>
+      if MulCond (p, q) rs'
+      then f (gen rs'.1.1 rs'.1.2) ⊓ C.mul g h (gen rs'.2.1 rs'.2.2)
+      else (⊥ : X)) ((r's.1.1, r's.1.2), (S, U))
+  calc f (gen r's.1.1 r's.1.2) ⊓ g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2)
+      = f (gen r's.1.1 r's.1.2) ⊓
+        (g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2)) := inf_assoc _ _ _
+    _ ≤ f (gen r's.1.1 r's.1.2) ⊓ C.mul g h (gen S U) :=
+        inf_le_inf_left _ h_gh_le
+    _ = (if MulCond (p, q) ((r's.1.1, r's.1.2), (S, U))
+          then f (gen ((r's.1.1, r's.1.2), (S, U)).1.1
+                    ((r's.1.1, r's.1.2), (S, U)).1.2) ⊓
+            C.mul g h (gen ((r's.1.1, r's.1.2), (S, U)).2.1
+                          ((r's.1.1, r's.1.2), (S, U)).2.2)
+          else (⊥ : X)) := (if_pos h_outer_cond).symm
+    _ ≤ _ := hle_outer
+
+/-- **Q.6 — Associativity of `C.mul`**: `C.mul (C.mul f g) h = C.mul f (C.mul g h)`.
+
+The reverse direction follows from `mul_assoc_le` + commutativity:
+`f * (g * h) = (g * h) * f = (h * g) * f ≤ h * (g * f) = h * (f * g) = (f * g) * h`. -/
+theorem mul_assoc' (f g h : C X) :
+    C.mul (C.mul f g) h = C.mul f (C.mul g h) := by
+  apply le_antisymm
+  · exact mul_assoc_le f g h
+  · -- f * (g * h) ≤ (f * g) * h via comm + mul_assoc_le (h, g, f).
+    calc C.mul f (C.mul g h)
+        = C.mul (C.mul g h) f := C.mul_comm f (C.mul g h)
+      _ = C.mul (C.mul h g) f := by rw [C.mul_comm g h]
+      _ ≤ C.mul h (C.mul g f) := mul_assoc_le h g f
+      _ = C.mul h (C.mul f g) := by rw [C.mul_comm g f]
+      _ = C.mul (C.mul f g) h := C.mul_comm h (C.mul f g)
+
 /-! ### Q.5 — Combined: full distributivity equality + notation lemmas + `Distrib` -/
 
 /-- **Q.5 distributivity (left)**: `C.mul f (C.add g h) = C.add (C.mul f g) (C.mul f h)`. -/
@@ -1505,6 +1921,37 @@ noncomputable instance : Distrib (C X) where
   add := C.add
   left_distrib := mul_add'
   right_distrib := add_mul'
+
+/-! ### Q.6 — `CommRing (C X)` instance
+
+With `add_assoc'`, `mul_assoc'`, `mul_comm'`, distributivity, and `MulZeroClass`
+all in place, register `CommRing (C X)` directly. This auto-derives `Monoid`,
+`CommMonoid`, `Semiring`, `CommSemiring`, `Ring`, `NonUnitalRing`,
+`NonUnitalCommRing`, etc. as parent classes, unlocking Mathlib's full
+ring-tactic toolchain (`ring`, `ring_nf`, `linear_combination`). -/
+noncomputable instance : CommRing (C X) where
+  add := (· + ·)
+  add_assoc := add_assoc_notation
+  zero := 0
+  zero_add := zero_add
+  add_zero := add_zero
+  nsmul := nsmulRec
+  neg := (- ·)
+  sub := (· - ·)
+  sub_eq_add_neg := sub_eq_add_neg
+  zsmul := zsmulRec
+  neg_add_cancel := neg_add_cancel_notation
+  add_comm := add_comm_notation
+  mul := (· * ·)
+  mul_assoc := mul_assoc'
+  one := 1
+  one_mul := one_mul'
+  mul_one := mul_one'
+  left_distrib := mul_add'
+  right_distrib := add_mul'
+  zero_mul := zero_mul'
+  mul_zero := mul_zero'
+  mul_comm := mul_comm'
 
 end C
 
