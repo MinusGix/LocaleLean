@@ -183,6 +183,71 @@ theorem gen_eq_upperRay_inf_lowerRay (p q : ℚ) :
       toOpens_upperRay, toOpens_lowerRay]
   exact Set.Ioi_inter_Iio.symm
 
+/-- **Disjoint rays**: when `q ≤ p`, the upper ray `(p, ∞)` and the lower ray
+`(-∞, q)` are disjoint, so their meet is `⊥`. Pointfree analog of
+`Ioi p ∩ Iio q = ∅` when `q ≤ p`. -/
+theorem upperRay_inf_lowerRay_of_le {p q : ℚ} (h : q ≤ p) :
+    upperRay p ⊓ lowerRay q = (⊥ : Reals) := by
+  rw [← gen_eq_upperRay_inf_lowerRay]
+  exact gen_eq_bot_of_ge h
+
+/-- **Covering rays**: when `p < q`, the upper ray `(p, ∞)` and the lower ray
+`(-∞, q)` cover all of `ℝ`, so their join is `⊤`. Pointfree analog of
+`Ioi p ∪ Iio q = univ` when `p < q`. Proved by reducing to
+`top_eq_σiSup_gen` and case-splitting each generator `(a, b)`: either it sits
+in the upper ray (when `p ≤ a`), in the lower ray (when `b ≤ q`), or splits via
+R2 as `gen a q ⊔ gen p b` (when `a < p < q < b`). -/
+theorem upperRay_sup_lowerRay_of_lt {p q : ℚ} (h : p < q) :
+    upperRay p ⊔ lowerRay q = (⊤ : Reals) := by
+  refine top_le_iff.mp ?_
+  rw [top_eq_σiSup_gen]
+  apply SigmaCompleteLattice.σiSup_le
+  intro ab
+  set a := ab.1
+  set b := ab.2
+  change gen a b ≤ upperRay p ⊔ lowerRay q
+  by_cases hap : p ≤ a
+  · -- gen a b ≤ upperRay p.
+    refine le_sup_of_le_left ?_
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, b - p < (n : ℚ) := exists_nat_gt _
+    calc gen a b ≤ gen p (p + (n : ℚ)) := gen_le_gen hap (by linarith)
+      _ ≤ upperRay p := by
+          rw [upperRay]
+          exact SigmaCompleteLattice.le_σSup
+            (fun n : ℕ => gen p (p + (n : ℚ))) n
+  · push_neg at hap
+    by_cases hbq : b ≤ q
+    · -- gen a b ≤ lowerRay q.
+      refine le_sup_of_le_right ?_
+      obtain ⟨n, hn⟩ : ∃ n : ℕ, q - a < (n : ℚ) := exists_nat_gt _
+      calc gen a b ≤ gen (q - (n : ℚ)) q := gen_le_gen (by linarith) hbq
+        _ ≤ lowerRay q := by
+            rw [lowerRay]
+            exact SigmaCompleteLattice.le_σSup
+              (fun n : ℕ => gen (q - (n : ℚ)) q) n
+    · -- a < p < q < b: split via R2 as gen a q ⊔ gen p b, fit each piece.
+      push_neg at hbq
+      have hsplit : gen a b = gen a q ⊔ gen p b :=
+        (gen_sup_gen hap.le h hbq.le).symm
+      rw [hsplit]
+      apply sup_le
+      · -- gen a q ≤ lowerRay q.
+        refine le_sup_of_le_right ?_
+        obtain ⟨n, hn⟩ : ∃ n : ℕ, q - a < (n : ℚ) := exists_nat_gt _
+        calc gen a q ≤ gen (q - (n : ℚ)) q := gen_le_gen (by linarith) le_rfl
+          _ ≤ lowerRay q := by
+              rw [lowerRay]
+              exact SigmaCompleteLattice.le_σSup
+                (fun n : ℕ => gen (q - (n : ℚ)) q) n
+      · -- gen p b ≤ upperRay p.
+        refine le_sup_of_le_left ?_
+        obtain ⟨n, hn⟩ : ∃ n : ℕ, b - p < (n : ℚ) := exists_nat_gt _
+        calc gen p b ≤ gen p (p + (n : ℚ)) := gen_le_gen le_rfl (by linarith)
+          _ ≤ upperRay p := by
+              rw [upperRay]
+              exact SigmaCompleteLattice.le_σSup
+                (fun n : ℕ => gen p (p + (n : ℚ))) n
+
 /-- **Extensionality on rays**: two σ-frame homs `Reals →σ M` agreeing on
 every upper ray *and* every lower ray are equal. Reduces to `Reals.hom_ext`
 via `gen_eq_upperRay_inf_lowerRay`. -/

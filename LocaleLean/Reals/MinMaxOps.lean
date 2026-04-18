@@ -982,6 +982,161 @@ theorem AnLE'_self_abs (f : C X) : C.AnLE' f (C.abs f) := max_AnLE'_left f (C.ne
 theorem AnLE'_neg_abs (f : C X) : C.AnLE' (C.neg f) (C.abs f) :=
   max_AnLE'_right f (C.neg f)
 
+/-- **Pointfree positivity of `C.abs`**: `ofReal 0 ≤_an C.abs f`. The pointfree
+analog of `0 ≤ |f(t)|`. On upper rays, when the threshold `p < 0` we have
+`(C.abs f)(upperRay p) = f(upperRay p) ⊔ f(lowerRay (-p)) = f(⊤) = ⊤` by the
+covering identity `upperRay p ⊔ lowerRay (-p) = ⊤`. On lower rays, when the
+threshold `q ≤ 0` we have `(C.abs f)(lowerRay q) = f(lowerRay q) ⊓ f(upperRay
+(-q)) = f(⊥) = ⊥` by the disjointness identity `lowerRay q ⊓ upperRay (-q)
+= ⊥`. -/
+theorem ofReal_zero_AnLE'_abs (f : C X) : C.AnLE' (ofReal 0 : C X) (C.abs f) := by
+  refine ⟨?_, ?_⟩
+  · -- Upper-ray side: ofReal 0 (upperRay p) ≤ C.abs f (upperRay p).
+    intro p
+    rw [ofReal_upperRay]
+    by_cases hp : (p : ℝ) < 0
+    · -- p < 0: (C.abs f)(upperRay p) = ⊤.
+      have hp' : p < -p := by exact_mod_cast (by linarith : (p : ℝ) < -p)
+      change (propEmbed X) ((p : ℝ) < (0 : ℝ)) ≤
+        (C.max f (C.neg f)) (upperRay p)
+      rw [max_upperRay]
+      change _ ≤ f (upperRay p) ⊔ (f.comp Reals.neg) (upperRay p)
+      rw [SigmaFrameHom.comp_apply, Reals.neg_upperRay,
+          ← SigmaFrameHom.map_sup, Reals.upperRay_sup_lowerRay_of_lt hp',
+          map_top]
+      exact le_top
+    · -- p ≥ 0: (ofReal 0)(upperRay p) = ⊥, trivial.
+      push_neg at hp
+      have : ¬ ((p : ℝ) < (0 : ℝ)) := not_lt_of_ge hp
+      simp [propEmbed_apply, this]
+  · -- Lower-ray side: C.abs f (lowerRay q) ≤ ofReal 0 (lowerRay q).
+    intro q
+    rw [ofReal_lowerRay]
+    by_cases hq : (0 : ℝ) < (q : ℝ)
+    · -- 0 < q: (ofReal 0)(lowerRay q) = ⊤, trivial.
+      have : (0 : ℝ) < (q : ℝ) := hq
+      simp [propEmbed_apply, this]
+    · -- q ≤ 0: (C.abs f)(lowerRay q) = ⊥.
+      push_neg at hq
+      have hq' : q ≤ -q := by exact_mod_cast (by linarith : (q : ℝ) ≤ -q)
+      change (C.max f (C.neg f)) (lowerRay q) ≤ _
+      rw [max_lowerRay]
+      change f (lowerRay q) ⊓ (f.comp Reals.neg) (lowerRay q) ≤ _
+      rw [SigmaFrameHom.comp_apply, Reals.neg_lowerRay,
+          ← SigmaFrameHom.map_inf, inf_comm,
+          Reals.upperRay_inf_lowerRay_of_le hq', SigmaFrameHom.map_bot]
+      exact bot_le
+
+/-! ### Positive and negative parts
+
+Riesz-style decomposition: `C.posPart f := C.max f (ofReal 0)` and
+`C.negPart f := C.max (C.neg f) (ofReal 0)`. Classically `posPart f = max(f, 0)`
+captures the positive part of `f`, and `negPart f = max(-f, 0)` captures the
+negation of its negative part (so both parts are nonnegative).
+
+The headline Riesz decomposition identities `f = C.sub (posPart f) (negPart f)`
+and `C.abs f = C.add (posPart f) (negPart f)` are *no-ghost*-style claims that
+both reduce to the pointfree identity `C.add (C.max f g) (C.min f g) = C.add f g`
+(specialised to `g = ofReal 0`). Proving that requires new tensor-level work
+analogous to `C.add_neg_eq_ofReal_zero`; deferred to a follow-up. -/
+
+/-- Pointfree positive part: `C.posPart f = max(f, 0)`. -/
+noncomputable def posPart (f : C X) : C X := C.max f (ofReal 0)
+
+/-- Pointfree negative part: `C.negPart f = max(-f, 0)`. Returned as a
+nonnegative function (the negation of the classical "negative part of `f`"). -/
+noncomputable def negPart (f : C X) : C X := C.max (C.neg f) (ofReal 0)
+
+@[simp] theorem posPart_apply (f : C X) (a : Reals) :
+    C.posPart f a = C.max f (ofReal 0) a := rfl
+
+@[simp] theorem negPart_apply (f : C X) (a : Reals) :
+    C.negPart f a = C.max (C.neg f) (ofReal 0) a := rfl
+
+/-- On constants: `C.posPart (ofReal x) = ofReal (max x 0)`. -/
+theorem posPart_ofReal (x : ℝ) :
+    C.posPart (ofReal x : C X) = (ofReal (Max.max x 0) : C X) := by
+  change C.max (ofReal x) (ofReal 0) = _
+  rw [max_ofReal_ofReal]
+
+/-- On constants: `C.negPart (ofReal x) = ofReal (max (-x) 0)`. -/
+theorem negPart_ofReal (x : ℝ) :
+    C.negPart (ofReal x : C X) = (ofReal (Max.max (-x) 0) : C X) := by
+  change C.max (C.neg (ofReal x)) (ofReal 0) = _
+  rw [C.neg_ofReal, max_ofReal_ofReal]
+
+/-- `h.comp (ofReal x) = ofReal x` for any post-composition `h : X →σ Y`. The
+universe-polymorphic version of `pullback_ofReal`. -/
+private theorem comp_ofReal' {Y : Type v} [SigmaFrame Y] (h : X →σ Y) (x : ℝ) :
+    h.comp (ofReal x : C X) = (ofReal x : C Y) := by
+  apply DFunLike.ext
+  intro a
+  classical
+  rw [SigmaFrameHom.comp_apply, ofReal_apply, ofReal_apply]
+  by_cases hpx : pointOfReal x a
+  · rw [if_pos hpx, if_pos hpx, map_top]
+  · rw [if_neg hpx, if_neg hpx, SigmaFrameHom.map_bot]
+
+/-- Naturality of `C.posPart` under post-composition. -/
+theorem comp_posPart {Y : Type v} [SigmaFrame Y] (h : X →σ Y) (f : C X) :
+    h.comp (C.posPart f) = C.posPart (h.comp f) := by
+  change h.comp (C.max f (ofReal 0)) = C.max (h.comp f) (ofReal 0)
+  rw [C.comp_max, comp_ofReal']
+
+/-- Naturality of `C.negPart` under post-composition. -/
+theorem comp_negPart {Y : Type v} [SigmaFrame Y] (h : X →σ Y) (f : C X) :
+    h.comp (C.negPart f) = C.negPart (h.comp f) := by
+  change h.comp (C.max (C.neg f) (ofReal 0)) = C.max (C.neg (h.comp f)) (ofReal 0)
+  rw [C.comp_max, C.comp_neg, comp_ofReal']
+
+/-- Pullback distributes over `C.posPart`. -/
+theorem posPart_pullback {Y : Type u} [SigmaFrame Y] (g : X →σ Y) (f : C X) :
+    pullback g (C.posPart f) = C.posPart (pullback g f) :=
+  comp_posPart g f
+
+/-- Pullback distributes over `C.negPart`. -/
+theorem negPart_pullback {Y : Type u} [SigmaFrame Y] (g : X →σ Y) (f : C X) :
+    pullback g (C.negPart f) = C.negPart (pullback g f) :=
+  comp_negPart g f
+
+/-- **Symmetry**: `C.negPart f = C.posPart (C.neg f)`. By unfolding both sides. -/
+theorem negPart_eq_posPart_neg (f : C X) :
+    C.negPart f = C.posPart (C.neg f) := rfl
+
+/-- **Symmetry**: `C.posPart f = C.negPart (C.neg f)`. Uses `C.neg_neg`. -/
+theorem posPart_eq_negPart_neg (f : C X) :
+    C.posPart f = C.negPart (C.neg f) := by
+  change C.max f (ofReal 0) = C.max (C.neg (C.neg f)) (ofReal 0)
+  rw [C.neg_neg]
+
+/-! ### Analytic-order bounds for `posPart` / `negPart` -/
+
+/-- **`f ≤_an C.posPart f`**. By `max_AnLE'_left`. -/
+theorem AnLE'_self_posPart (f : C X) : C.AnLE' f (C.posPart f) :=
+  max_AnLE'_left f (ofReal 0)
+
+/-- **`ofReal 0 ≤_an C.posPart f`**. By `max_AnLE'_right`. -/
+theorem AnLE'_zero_posPart (f : C X) : C.AnLE' (ofReal 0) (C.posPart f) :=
+  max_AnLE'_right f (ofReal 0)
+
+/-- **`C.neg f ≤_an C.negPart f`**. By `max_AnLE'_left`. -/
+theorem AnLE'_neg_negPart (f : C X) : C.AnLE' (C.neg f) (C.negPart f) :=
+  max_AnLE'_left (C.neg f) (ofReal 0)
+
+/-- **`ofReal 0 ≤_an C.negPart f`**. By `max_AnLE'_right`. -/
+theorem AnLE'_zero_negPart (f : C X) : C.AnLE' (ofReal 0) (C.negPart f) :=
+  max_AnLE'_right (C.neg f) (ofReal 0)
+
+/-- **`C.posPart f ≤_an C.abs f`**. Both `f ≤_an C.abs f` and `0 ≤_an C.abs f`,
+so the analytic-meet universal property gives `posPart f = max f 0 ≤_an abs f`. -/
+theorem AnLE'_posPart_abs (f : C X) : C.AnLE' (C.posPart f) (C.abs f) :=
+  AnLE'.max_le (AnLE'_self_abs f) (ofReal_zero_AnLE'_abs f)
+
+/-- **`C.negPart f ≤_an C.abs f`**. Symmetric to `AnLE'_posPart_abs` via
+`AnLE'_neg_abs` and `ofReal_zero_AnLE'_abs`. -/
+theorem AnLE'_negPart_abs (f : C X) : C.AnLE' (C.negPart f) (C.abs f) :=
+  AnLE'.max_le (AnLE'_neg_abs f) (ofReal_zero_AnLE'_abs f)
+
 end C
 
 end Reals
