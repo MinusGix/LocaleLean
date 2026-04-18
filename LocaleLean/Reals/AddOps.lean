@@ -694,15 +694,210 @@ theorem add_neg_le_ofReal_zero (f : C X) :
     C.add f (C.neg f) ≤ (ofReal 0 : C X) :=
   (add_neg_eq_ofReal_zero f).le
 
+/-! ### Associativity of `C.add`
+
+`C.add (C.add f g) h = C.add f (C.add g h)`. Each LHS index
+`((r,t,s,u),(r',t',s',u'))` (with `AddCond (p,q) ((r,t),(s,u))` and
+`AddCond (r,t) ((r',t'),(s',u'))`) carries the value
+`f(gen r' t') ⊓ g(gen s' u') ⊓ h(gen s u)`. We embed it into the symmetric
+RHS σiSup via `(R,T) := (r', t')`, `(R',T',S',U') := (s', u', s, u)`, and
+outer right interval `(S, U) := (s' + s - δ, u' + u + δ)` for small rational
+`δ > 0`. The conditions `p < r' + S = r' + s' + s - δ` and
+`r' + U = r' + u' + u + δ < q` follow from the LHS conditions chained, while
+`S < s' + s` and `u' + u < U` are immediate.
+
+The reverse direction is symmetric, using the dual embedding
+`(R, T) := (rs.1.1 + r's.1.1 - δ, rs.1.2 + r's.1.2 + δ)`. -/
+theorem add_assoc' (f g h : C X) :
+    C.add (C.add f g) h = C.add f (C.add g h) := by
+  apply Reals.hom_ext
+  intro p q
+  rw [C.add_apply_gen, C.add_apply_gen]
+  apply le_antisymm
+  · -- LHS ≤ RHS direction.
+    apply SigmaCompleteLattice.σiSup_le
+    intro rs
+    by_cases hcond : AddCond (p, q) rs
+    swap
+    · simp [hcond]
+    rw [if_pos hcond, C.add_apply_gen, SigmaCompleteLattice.σiSup_inf_eq]
+    apply SigmaCompleteLattice.σiSup_le
+    intro r's
+    by_cases hcond' : AddCond rs.1 r's
+    swap
+    · rw [if_neg hcond', bot_inf_eq]; exact bot_le
+    rw [if_pos hcond']
+    obtain ⟨h_p_lt, h_lt_q⟩ := hcond
+    obtain ⟨h_rs1_lt, h_lt_rs1⟩ := hcond'
+    -- Pick rational widening δ.
+    set α : ℚ := r's.1.1 + r's.2.1 + rs.2.1 - p with hα_def
+    set β : ℚ := q - r's.1.2 - r's.2.2 - rs.2.2 with hβ_def
+    have hα_pos : 0 < α := by
+      simp only [hα_def]
+      have : rs.1.1 + rs.2.1 < r's.1.1 + r's.2.1 + rs.2.1 := by linarith
+      linarith
+    have hβ_pos : 0 < β := by
+      simp only [hβ_def]
+      have : r's.1.2 + r's.2.2 + rs.2.2 < rs.1.2 + rs.2.2 := by linarith
+      linarith
+    set δ : ℚ := min α β / 2 with hδ_def
+    have hmin_pos : 0 < min α β := lt_min hα_pos hβ_pos
+    have hδ_pos : 0 < δ := by simp only [hδ_def]; linarith
+    have hδ_lt_α : δ < α := by
+      simp only [hδ_def]
+      have : min α β ≤ α := min_le_left _ _
+      linarith
+    have hδ_lt_β : δ < β := by
+      simp only [hδ_def]
+      have : min α β ≤ β := min_le_right _ _
+      linarith
+    set S : ℚ := r's.2.1 + rs.2.1 - δ with hS_def
+    set U : ℚ := r's.2.2 + rs.2.2 + δ with hU_def
+    have hRHS_outer : AddCond (p, q) ((r's.1.1, r's.1.2), (S, U)) := by
+      refine ⟨?_, ?_⟩
+      · change p < r's.1.1 + S
+        simp only [hS_def, hα_def] at hδ_lt_α ⊢
+        linarith
+      · change r's.1.2 + U < q
+        simp only [hU_def, hβ_def] at hδ_lt_β ⊢
+        linarith
+    have hRHS_inner : AddCond (S, U) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)) := by
+      refine ⟨?_, ?_⟩
+      · change S < r's.2.1 + rs.2.1
+        simp only [hS_def]; linarith
+      · change r's.2.2 + rs.2.2 < U
+        simp only [hU_def]; linarith
+    -- Inner bound: g ⊓ h ≤ (C.add g h)(gen S U).
+    have h_gh_le : g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2) ≤
+        C.add g h (gen S U) := by
+      rw [C.add_apply_gen]
+      have hle := SigmaCompleteLattice.le_σiSup
+        (fun (rs' : RealGen × RealGen) =>
+          if AddCond (S, U) rs'
+          then g (gen rs'.1.1 rs'.1.2) ⊓ h (gen rs'.2.1 rs'.2.2)
+          else (⊥ : X)) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2))
+      calc g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2)
+          = (if AddCond (S, U) ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2))
+              then g (gen ((r's.2.1, r's.2.2),
+                          (rs.2.1, rs.2.2)).1.1
+                        ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).1.2) ⊓
+                h (gen ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).2.1
+                      ((r's.2.1, r's.2.2), (rs.2.1, rs.2.2)).2.2)
+              else (⊥ : X)) := (if_pos hRHS_inner).symm
+        _ ≤ _ := hle
+    -- Outer assembly.
+    have hle_outer := SigmaCompleteLattice.le_σiSup
+      (fun (rs' : RealGen × RealGen) =>
+        if AddCond (p, q) rs'
+        then f (gen rs'.1.1 rs'.1.2) ⊓ C.add g h (gen rs'.2.1 rs'.2.2)
+        else (⊥ : X)) ((r's.1.1, r's.1.2), (S, U))
+    calc f (gen r's.1.1 r's.1.2) ⊓ g (gen r's.2.1 r's.2.2) ⊓
+          h (gen rs.2.1 rs.2.2)
+        = f (gen r's.1.1 r's.1.2) ⊓
+          (g (gen r's.2.1 r's.2.2) ⊓ h (gen rs.2.1 rs.2.2)) := inf_assoc _ _ _
+      _ ≤ f (gen r's.1.1 r's.1.2) ⊓ C.add g h (gen S U) :=
+          inf_le_inf_left _ h_gh_le
+      _ = (if AddCond (p, q) ((r's.1.1, r's.1.2), (S, U))
+            then f (gen ((r's.1.1, r's.1.2), (S, U)).1.1
+                      ((r's.1.1, r's.1.2), (S, U)).1.2) ⊓
+              C.add g h (gen ((r's.1.1, r's.1.2), (S, U)).2.1
+                            ((r's.1.1, r's.1.2), (S, U)).2.2)
+            else (⊥ : X)) := (if_pos hRHS_outer).symm
+      _ ≤ _ := hle_outer
+  · -- RHS ≤ LHS direction (symmetric).
+    apply SigmaCompleteLattice.σiSup_le
+    intro rs
+    by_cases hcond : AddCond (p, q) rs
+    swap
+    · simp [hcond]
+    rw [if_pos hcond, C.add_apply_gen, SigmaCompleteLattice.inf_σiSup_eq]
+    apply SigmaCompleteLattice.σiSup_le
+    intro r's
+    by_cases hcond' : AddCond rs.2 r's
+    swap
+    · rw [if_neg hcond', inf_bot_eq]; exact bot_le
+    rw [if_pos hcond']
+    obtain ⟨h_p_lt, h_lt_q⟩ := hcond
+    obtain ⟨h_rs2_lt, h_lt_rs2⟩ := hcond'
+    set α : ℚ := rs.1.1 + r's.1.1 + r's.2.1 - p with hα_def
+    set β : ℚ := q - rs.1.2 - r's.1.2 - r's.2.2 with hβ_def
+    have hα_pos : 0 < α := by
+      simp only [hα_def]
+      have : rs.1.1 + rs.2.1 < rs.1.1 + r's.1.1 + r's.2.1 := by linarith
+      linarith
+    have hβ_pos : 0 < β := by
+      simp only [hβ_def]
+      have : rs.1.2 + r's.1.2 + r's.2.2 < rs.1.2 + rs.2.2 := by linarith
+      linarith
+    set δ : ℚ := min α β / 2 with hδ_def
+    have hmin_pos : 0 < min α β := lt_min hα_pos hβ_pos
+    have hδ_pos : 0 < δ := by simp only [hδ_def]; linarith
+    have hδ_lt_α : δ < α := by
+      simp only [hδ_def]
+      have : min α β ≤ α := min_le_left _ _
+      linarith
+    have hδ_lt_β : δ < β := by
+      simp only [hδ_def]
+      have : min α β ≤ β := min_le_right _ _
+      linarith
+    set R : ℚ := rs.1.1 + r's.1.1 - δ with hR_def
+    set T : ℚ := rs.1.2 + r's.1.2 + δ with hT_def
+    have hLHS_outer : AddCond (p, q) ((R, T), (r's.2.1, r's.2.2)) := by
+      refine ⟨?_, ?_⟩
+      · change p < R + r's.2.1
+        simp only [hR_def, hα_def] at hδ_lt_α ⊢
+        linarith
+      · change T + r's.2.2 < q
+        simp only [hT_def, hβ_def] at hδ_lt_β ⊢
+        linarith
+    have hLHS_inner : AddCond (R, T) ((rs.1.1, rs.1.2), (r's.1.1, r's.1.2)) := by
+      refine ⟨?_, ?_⟩
+      · change R < rs.1.1 + r's.1.1
+        simp only [hR_def]; linarith
+      · change rs.1.2 + r's.1.2 < T
+        simp only [hT_def]; linarith
+    have h_fg_le : f (gen rs.1.1 rs.1.2) ⊓ g (gen r's.1.1 r's.1.2) ≤
+        C.add f g (gen R T) := by
+      rw [C.add_apply_gen]
+      have hle := SigmaCompleteLattice.le_σiSup
+        (fun (rs' : RealGen × RealGen) =>
+          if AddCond (R, T) rs'
+          then f (gen rs'.1.1 rs'.1.2) ⊓ g (gen rs'.2.1 rs'.2.2)
+          else (⊥ : X)) ((rs.1.1, rs.1.2), (r's.1.1, r's.1.2))
+      calc f (gen rs.1.1 rs.1.2) ⊓ g (gen r's.1.1 r's.1.2)
+          = (if AddCond (R, T) ((rs.1.1, rs.1.2), (r's.1.1, r's.1.2))
+              then f (gen ((rs.1.1, rs.1.2),
+                          (r's.1.1, r's.1.2)).1.1
+                        ((rs.1.1, rs.1.2), (r's.1.1, r's.1.2)).1.2) ⊓
+                g (gen ((rs.1.1, rs.1.2), (r's.1.1, r's.1.2)).2.1
+                      ((rs.1.1, rs.1.2), (r's.1.1, r's.1.2)).2.2)
+              else (⊥ : X)) := (if_pos hLHS_inner).symm
+        _ ≤ _ := hle
+    have hle_outer := SigmaCompleteLattice.le_σiSup
+      (fun (rs' : RealGen × RealGen) =>
+        if AddCond (p, q) rs'
+        then C.add f g (gen rs'.1.1 rs'.1.2) ⊓ h (gen rs'.2.1 rs'.2.2)
+        else (⊥ : X)) ((R, T), (r's.2.1, r's.2.2))
+    calc f (gen rs.1.1 rs.1.2) ⊓
+          (g (gen r's.1.1 r's.1.2) ⊓ h (gen r's.2.1 r's.2.2))
+        = (f (gen rs.1.1 rs.1.2) ⊓ g (gen r's.1.1 r's.1.2)) ⊓
+          h (gen r's.2.1 r's.2.2) := (inf_assoc _ _ _).symm
+      _ ≤ C.add f g (gen R T) ⊓ h (gen r's.2.1 r's.2.2) :=
+          inf_le_inf_right _ h_fg_le
+      _ = (if AddCond (p, q) ((R, T), (r's.2.1, r's.2.2))
+            then C.add f g (gen ((R, T), (r's.2.1, r's.2.2)).1.1
+                                ((R, T), (r's.2.1, r's.2.2)).1.2) ⊓
+              h (gen ((R, T), (r's.2.1, r's.2.2)).2.1
+                    ((R, T), (r's.2.1, r's.2.2)).2.2)
+            else (⊥ : X)) := (if_pos hLHS_outer).symm
+      _ ≤ _ := hle_outer
+
 /-! ### Mathlib-friendly algebraic instances on `C X`
 
 Register `Zero`, `Add`, `Neg`, `Sub` so `f + g`, `-f`, `f - g`, `0` become
-actual notation. Also register `AddZeroClass` (so `simp` knows `0 + f = f`,
-`f + 0 = f`) and `InvolutiveNeg` (so `simp` knows `-(-f) = f`).
-
-**Not registered (yet):** `AddSemigroup` / `AddMonoid` / `AddGroup` — these
-require associativity of `+`, which we haven't proven pointfreely. Unlocked
-after triple tensor + associator lands (target C in the session roadmap). -/
+actual notation. After `add_assoc'` lands the full additive group structure is
+available: `AddSemigroup`, `AddCommSemigroup`, `AddMonoid`, `AddCommMonoid`,
+`SubNegMonoid`, `AddGroup`, `AddCommGroup`. -/
 
 noncomputable instance : Zero (C X) := ⟨ofReal 0⟩
 noncomputable instance : Add (C X) := ⟨C.add⟩
@@ -830,6 +1025,36 @@ theorem neg_add (f g : C X) : -(f + g) = (-f) + (-g) := by
 @[simp] theorem ofReal_sub (x y : ℝ) :
     (ofReal (x - y) : C X) = ofReal x - ofReal y :=
   (sub_ofReal_ofReal x y).symm
+
+/-! ### Full additive group structure on `C X`
+
+With `add_assoc'` available, we register `AddCommGroup (C X)` directly. This
+auto-derives `AddSemigroup`, `AddMonoid`, `AddCommMonoid`, `SubNegMonoid`,
+`SubtractionMonoid`, `AddGroup`, etc. as parent classes, so Mathlib's full
+additive-group simp set (`add_left_cancel`, `neg_add_rev`, `sub_add_cancel`, …)
+becomes available. -/
+
+theorem add_assoc_notation (f g h : C X) : f + g + h = f + (g + h) := add_assoc' f g h
+
+theorem add_comm_notation (f g : C X) : f + g = g + f := C.add_comm f g
+
+theorem neg_add_cancel_notation (f : C X) : -f + f = 0 := by
+  rw [add_comm_notation]
+  exact sub_self f
+
+noncomputable instance : AddCommGroup (C X) where
+  add := C.add
+  add_assoc := add_assoc_notation
+  zero := ofReal 0
+  zero_add := zero_add
+  add_zero := add_zero
+  nsmul := nsmulRec
+  neg := C.neg
+  sub := C.sub
+  sub_eq_add_neg := sub_eq_add_neg
+  zsmul := zsmulRec
+  neg_add_cancel := neg_add_cancel_notation
+  add_comm := add_comm_notation
 
 end C
 
