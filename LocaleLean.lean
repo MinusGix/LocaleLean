@@ -31,3 +31,7 @@ import LocaleLean.Regularity
 import LocaleLean.Reals.Lebesgue
 import LocaleLean.Reals.Random
 import LocaleLean.Reals.Continuous
+import LocaleLean.Reals.Algebra
+import LocaleLean.Reals.Min
+import LocaleLean.Reals.Max
+import LocaleLean.Reals.MinMaxOps
