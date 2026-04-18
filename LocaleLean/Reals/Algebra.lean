@@ -58,6 +58,17 @@ noncomputable instance : Algebra ℝ (C X) := RingHom.toAlgebra (ofRealHom (X :=
 theorem smul_def (c : ℝ) (f : C X) : c • f = ofReal c * f :=
   Algebra.smul_def c f
 
+/-- `IsScalarTower ℝ (C X) (C X)`: `c • (f * g) = (c • f) * g`. Auto-derived
+from `Algebra ℝ (C X)` via `IsScalarTower.right`; recorded here as a check. -/
+example : IsScalarTower ℝ (C X) (C X) := inferInstance
+
+/-- `SMulCommClass ℝ (C X) (C X)`: `c • (f * g) = f * (c • g)`. Follows from
+`Algebra.commutes` + commutativity of `*` in `C X`. Not auto-derived (Mathlib
+only provides the generic `IsScalarTower.right`); we register it manually. -/
+noncomputable instance : SMulCommClass ℝ (C X) (C X) where
+  smul_comm c f g := by
+    rw [smul_eq_mul, smul_eq_mul, smul_def, smul_def, mul_left_comm]
+
 end C
 
 end Reals
