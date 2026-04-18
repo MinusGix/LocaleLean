@@ -298,6 +298,59 @@ lemma add_apply_gen_ge_inf (g h : C X) (a b c d : ℚ) :
       g (gen rs.1.1 rs.1.2) ⊓ h (gen rs.2.1 rs.2.2))
     ((i, j) : RealGen × RealGen) hcond
 
+/-- **Upper-ray Minkowski bound**: `g(upperRay r) ⊓ h(upperRay s) ≤
+(C.add g h)(upperRay (r + s))`. The pointfree analog of "if `g(t) > r` and
+`h(t) > s`, then `(g + h)(t) > r + s`". Used to establish AnLE' additivity. -/
+lemma add_upperRay_ge_inf (g h : C X) (r s : ℚ) :
+    g (upperRay r) ⊓ h (upperRay s) ≤ C.add g h (upperRay (r + s)) := by
+  rw [upperRay, upperRay, SigmaFrameHom.map_σSup, SigmaFrameHom.map_σSup,
+      SigmaFrame.σSup_inf_eq]
+  apply SigmaCompleteLattice.σSup_le
+  intro k
+  rw [SigmaFrame.inf_σSup_eq]
+  apply SigmaCompleteLattice.σSup_le
+  intro m
+  -- Each rectangle-pair at indices (k, m) yields a Minkowski bound.
+  have hstep : g (gen r (r + (k : ℚ))) ⊓ h (gen s (s + (m : ℚ))) ≤
+      C.add g h (gen (r + s) ((r + s) + ((k + m : ℕ) : ℚ))) := by
+    have h1 : g (gen r (r + (k : ℚ))) ⊓ h (gen s (s + (m : ℚ))) ≤
+        C.add g h (gen (r + s) ((r + (k : ℚ)) + (s + (m : ℚ)))) :=
+      add_apply_gen_ge_inf g h r (r + (k : ℚ)) s (s + (m : ℚ))
+    have h2 : (r + (k : ℚ)) + (s + (m : ℚ)) = (r + s) + ((k + m : ℕ) : ℚ) := by
+      push_cast; ring
+    rw [← h2]; exact h1
+  refine hstep.trans ?_
+  apply SigmaFrameHomClass.monotone
+  rw [upperRay]
+  exact SigmaCompleteLattice.le_σSup
+    (fun n : ℕ => gen (r + s) ((r + s) + (n : ℚ))) (k + m)
+
+/-- **Lower-ray Minkowski bound**: `g(lowerRay r) ⊓ h(lowerRay s) ≤
+(C.add g h)(lowerRay (r + s))`. The pointfree analog of "if `g(t) < r` and
+`h(t) < s`, then `(g + h)(t) < r + s`". Dual of `add_upperRay_ge_inf`. -/
+lemma add_lowerRay_ge_inf (g h : C X) (r s : ℚ) :
+    g (lowerRay r) ⊓ h (lowerRay s) ≤ C.add g h (lowerRay (r + s)) := by
+  rw [lowerRay, lowerRay, SigmaFrameHom.map_σSup, SigmaFrameHom.map_σSup,
+      SigmaFrame.σSup_inf_eq]
+  apply SigmaCompleteLattice.σSup_le
+  intro k
+  rw [SigmaFrame.inf_σSup_eq]
+  apply SigmaCompleteLattice.σSup_le
+  intro m
+  have hstep : g (gen (r - (k : ℚ)) r) ⊓ h (gen (s - (m : ℚ)) s) ≤
+      C.add g h (gen ((r + s) - ((k + m : ℕ) : ℚ)) (r + s)) := by
+    have h1 : g (gen (r - (k : ℚ)) r) ⊓ h (gen (s - (m : ℚ)) s) ≤
+        C.add g h (gen ((r - (k : ℚ)) + (s - (m : ℚ))) (r + s)) :=
+      add_apply_gen_ge_inf g h (r - (k : ℚ)) r (s - (m : ℚ)) s
+    have h2 : (r - (k : ℚ)) + (s - (m : ℚ)) = (r + s) - ((k + m : ℕ) : ℚ) := by
+      push_cast; ring
+    rw [← h2]; exact h1
+  refine hstep.trans ?_
+  apply SigmaFrameHomClass.monotone
+  rw [lowerRay]
+  exact SigmaCompleteLattice.le_σSup
+    (fun n : ℕ => gen ((r + s) - (n : ℚ)) (r + s)) (k + m)
+
 /-- **Commutativity** of `C.add`: `C.add f g = C.add g f`.
 
 Proof: `C.add f g = (lift f g).comp addHom = ((lift g f).comp swap).comp addHom

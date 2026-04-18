@@ -896,6 +896,160 @@ fix is a wrapper type `AnC X := C X` with the new `LE` and `inf`/`sup`
 provided by `C.min`/`C.max`. Deferred to a follow-up — this session
 establishes all the structural lemmas the wrapper instance needs. -/
 
+/-! ### AnLE' compatibility with arithmetic
+
+Additivity and negation-antitonicity of the analytic order. Combined with
+`AnLE'.max_le`/`AnLE'.le_min`, this makes `(AnC X, +, AnLE')` a lattice-ordered
+abelian group. -/
+
+/-- Helper: `gen r t ≤ upperRay r` for any rationals `r, t`. Pointfree analog
+of `Ioo r t ⊆ Ioi r`. -/
+private theorem gen_le_upperRay (r t : ℚ) : gen r t ≤ upperRay r := by
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, t - r < (N : ℚ) := exists_nat_gt _
+  calc gen r t ≤ gen r (r + (N : ℚ)) := gen_le_gen le_rfl (by linarith)
+    _ ≤ upperRay r := by
+        rw [upperRay]
+        exact SigmaCompleteLattice.le_σSup
+          (fun n : ℕ => gen r (r + (n : ℚ))) N
+
+/-- Helper: `gen r t ≤ lowerRay t` for any rationals `r, t`. Pointfree analog
+of `Ioo r t ⊆ Iio t`. -/
+private theorem gen_le_lowerRay (r t : ℚ) : gen r t ≤ lowerRay t := by
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, t - r < (N : ℚ) := exists_nat_gt _
+  calc gen r t ≤ gen (t - (N : ℚ)) t := gen_le_gen (by linarith) le_rfl
+    _ ≤ lowerRay t := by
+        rw [lowerRay]
+        exact SigmaCompleteLattice.le_σSup
+          (fun n : ℕ => gen (t - (n : ℚ)) t) N
+
+/-- Helper: `upperRay` is antitone in its argument: `p ≤ p' → upperRay p' ≤
+upperRay p`. Pointfree analog of `Ioi p' ⊆ Ioi p` when `p ≤ p'`. -/
+private theorem upperRay_antitone {p p' : ℚ} (h : p ≤ p') :
+    upperRay p' ≤ upperRay p := by
+  rw [upperRay]
+  apply SigmaCompleteLattice.σSup_le
+  intro k
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, (p' - p) + (k : ℚ) < (N : ℚ) := exists_nat_gt _
+  calc gen p' (p' + (k : ℚ)) ≤ gen p (p + (N : ℚ)) :=
+          gen_le_gen h (by linarith)
+    _ ≤ upperRay p := by
+        rw [upperRay]
+        exact SigmaCompleteLattice.le_σSup
+          (fun n : ℕ => gen p (p + (n : ℚ))) N
+
+/-- Helper: `lowerRay` is monotone: `q ≤ q' → lowerRay q ≤ lowerRay q'`.
+Pointfree analog of `Iio q ⊆ Iio q'` when `q ≤ q'`. -/
+private theorem lowerRay_monotone {q q' : ℚ} (h : q ≤ q') :
+    lowerRay q ≤ lowerRay q' := by
+  rw [lowerRay]
+  apply SigmaCompleteLattice.σSup_le
+  intro k
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, (q' - q) + (k : ℚ) < (N : ℚ) := exists_nat_gt _
+  calc gen (q - (k : ℚ)) q ≤ gen (q' - (N : ℚ)) q' :=
+          gen_le_gen (by linarith) h
+    _ ≤ lowerRay q' := by
+        rw [lowerRay]
+        exact SigmaCompleteLattice.le_σSup
+          (fun n : ℕ => gen (q' - (n : ℚ)) q') N
+
+/-- **AnLE' additivity (right)**: `AnLE' a b → AnLE' (a + c) (b + c)`. The
+analytic order is preserved by right addition. Proved by expanding `(· +
+c)(upperRay p)` as a σSup of σiSup over AddCond-rectangles, bounding each
+term via `a(gen r t) ≤ a(upperRay r) ≤ b(upperRay r)` (using `gen_le_upperRay`
+and the hypothesis), then reassembling via `add_upperRay_ge_inf` +
+`upperRay_antitone`. Symmetric lower-ray argument. -/
+theorem AnLE'.add_right {a b : C X} (hab : AnLE' a b) (c : C X) :
+    AnLE' (C.add a c) (C.add b c) := by
+  obtain ⟨h_upper, h_lower⟩ := hab
+  refine ⟨?_, ?_⟩
+  · -- Upper ray direction.
+    intro p
+    -- (a + c)(upperRay p) = σSup_n (a + c)(gen p (p + n))
+    rw [upperRay, SigmaFrameHom.map_σSup]
+    apply SigmaCompleteLattice.σSup_le
+    intro n
+    rw [C.add_apply_gen]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    obtain ⟨hpr, _⟩ := hcond
+    -- Bound the body.
+    have h_a : a (gen rs.1.1 rs.1.2) ≤ b (upperRay rs.1.1) :=
+      (SigmaFrameHomClass.monotone a (gen_le_upperRay _ _)).trans (h_upper rs.1.1)
+    have h_c : c (gen rs.2.1 rs.2.2) ≤ c (upperRay rs.2.1) :=
+      SigmaFrameHomClass.monotone c (gen_le_upperRay _ _)
+    have h_inf_le :
+        a (gen rs.1.1 rs.1.2) ⊓ c (gen rs.2.1 rs.2.2) ≤
+          b (upperRay rs.1.1) ⊓ c (upperRay rs.2.1) :=
+      inf_le_inf h_a h_c
+    refine h_inf_le.trans ?_
+    calc b (upperRay rs.1.1) ⊓ c (upperRay rs.2.1)
+        ≤ C.add b c (upperRay (rs.1.1 + rs.2.1)) :=
+          add_upperRay_ge_inf b c rs.1.1 rs.2.1
+      _ ≤ C.add b c (upperRay p) := by
+          apply SigmaFrameHomClass.monotone
+          exact upperRay_antitone (show p ≤ rs.1.1 + rs.2.1 from hpr.le)
+  · -- Lower ray direction (reversed).
+    intro q
+    rw [lowerRay, SigmaFrameHom.map_σSup]
+    apply SigmaCompleteLattice.σSup_le
+    intro n
+    rw [C.add_apply_gen]
+    apply SigmaCompleteLattice.σiSup_cond_le
+    intro rs hcond
+    obtain ⟨_, h_lt_q⟩ := hcond
+    have h_b : b (gen rs.1.1 rs.1.2) ≤ a (lowerRay rs.1.2) :=
+      (SigmaFrameHomClass.monotone b (gen_le_lowerRay _ _)).trans (h_lower rs.1.2)
+    have h_c : c (gen rs.2.1 rs.2.2) ≤ c (lowerRay rs.2.2) :=
+      SigmaFrameHomClass.monotone c (gen_le_lowerRay _ _)
+    have h_inf_le :
+        b (gen rs.1.1 rs.1.2) ⊓ c (gen rs.2.1 rs.2.2) ≤
+          a (lowerRay rs.1.2) ⊓ c (lowerRay rs.2.2) :=
+      inf_le_inf h_b h_c
+    refine h_inf_le.trans ?_
+    calc a (lowerRay rs.1.2) ⊓ c (lowerRay rs.2.2)
+        ≤ C.add a c (lowerRay (rs.1.2 + rs.2.2)) :=
+          add_lowerRay_ge_inf a c rs.1.2 rs.2.2
+      _ ≤ C.add a c (lowerRay q) := by
+          apply SigmaFrameHomClass.monotone
+          exact lowerRay_monotone h_lt_q.le
+
+/-- **AnLE' additivity (left)**: `AnLE' c d → AnLE' (a + c) (a + d)`. Via
+commutativity + right-additivity. -/
+theorem AnLE'.add_left (a : C X) {c d : C X} (hcd : AnLE' c d) :
+    AnLE' (C.add a c) (C.add a d) := by
+  rw [C.add_comm a c, C.add_comm a d]
+  exact AnLE'.add_right hcd a
+
+/-- **AnLE' additivity**: `AnLE' a b → AnLE' c d → AnLE' (a + c) (b + d)`.
+Combining `add_right` with `add_left` via transitivity. -/
+theorem AnLE'.add {a b c d : C X} (hab : AnLE' a b) (hcd : AnLE' c d) :
+    AnLE' (C.add a c) (C.add b d) :=
+  (hab.add_right c).trans (AnLE'.add_left b hcd)
+
+/-- **AnLE' antitonicity under negation**: `AnLE' u v → AnLE' (C.neg v) (C.neg u)`.
+Pointfree analog of `u ≤ v → -v ≤ -u`. -/
+theorem AnLE'.neg {u v : C X} (h : AnLE' u v) : AnLE' (C.neg v) (C.neg u) := by
+  obtain ⟨h_upper, h_lower⟩ := h
+  refine ⟨?_, ?_⟩
+  · -- Upper ray: (C.neg v)(upperRay p) ≤ (C.neg u)(upperRay p).
+    -- C.neg v (upperRay p) = v (Reals.neg (upperRay p)) = v (lowerRay (-p)).
+    -- By AnLE'.2: v (lowerRay (-p)) ≤ u (lowerRay (-p)) = (C.neg u)(upperRay p).
+    intro p
+    change v (Reals.neg (upperRay p)) ≤ u (Reals.neg (upperRay p))
+    rw [Reals.neg_upperRay]
+    exact h_lower (-p)
+  · -- Lower ray (reversed): (C.neg u)(lowerRay q) ≤ (C.neg v)(lowerRay q).
+    intro q
+    change u (Reals.neg (lowerRay q)) ≤ v (Reals.neg (lowerRay q))
+    rw [Reals.neg_lowerRay]
+    exact h_upper (-q)
+
+/-- **AnLE' subtraction**: `AnLE' a b → AnLE' c d → AnLE' (a - d) (b - c)`. The
+direction-swap on the subtrahend is intrinsic to monotonicity of subtraction. -/
+theorem AnLE'.sub {a b c d : C X} (hab : AnLE' a b) (hcd : AnLE' c d) :
+    AnLE' (C.sub a d) (C.sub b c) :=
+  AnLE'.add hab hcd.neg
+
 /-! ### TODOs — blueprinted
 
 **`min_ofReal_ofReal : C.min (ofReal x) (ofReal y) = ofReal (min x y)`**.
@@ -1550,6 +1704,51 @@ theorem abs_eq_posPart_add_negPart (f : C X) :
   -- h : C.add (C.max posPart negPart) (C.min posPart negPart) = C.add posPart negPart
   rw [max_posPart_negPart, min_posPart_negPart, C.add_ofReal_zero] at h
   exact h
+
+/-! ### Triangle inequality and `|f - g| ≤_an max f g - min f g`
+
+Derived from AnLE' additivity, negation antitonicity, and the Riesz identities. -/
+
+/-- **Triangle inequality**: `AnLE' (C.abs (f + g)) (C.abs f + C.abs g)`. The
+pointfree analog of `|f + g| ≤ |f| + |g|` in the analytic order. Direct
+consequence of `AnLE'.max_le` applied to `|f + g| = max (f + g) (-(f + g))`,
+combined with AnLE' additivity of `AnLE'_self_abs` / `AnLE'_neg_abs` on the
+two summands. -/
+theorem abs_add_AnLE' (f g : C X) :
+    C.AnLE' (C.abs (C.add f g)) (C.add (C.abs f) (C.abs g)) := by
+  -- |f + g| = max (f + g) (-(f + g))
+  change C.AnLE' (C.max (C.add f g) (C.neg (C.add f g))) _
+  apply AnLE'.max_le
+  · -- AnLE' (f + g) (|f| + |g|) from AnLE' f |f|, AnLE' g |g|.
+    exact AnLE'.add (AnLE'_self_abs f) (AnLE'_self_abs g)
+  · -- AnLE' (-(f + g)) (|f| + |g|): rewrite -(f+g) = -f + -g, then AnLE'.add.
+    have h : C.neg (C.add f g) = C.add (C.neg f) (C.neg g) := by
+      change -(f + g) = -f + -g
+      rw [neg_add]
+    rw [h]
+    exact AnLE'.add (AnLE'_neg_abs f) (AnLE'_neg_abs g)
+
+/-- **Pointfree `|f - g| ≤_an max f g - min f g`**: direction 1 of the
+Riesz-space identity `max f g - min f g = |f - g|`. Via `AnLE'.max_le` on
+`|f - g| = max (f - g) (g - f)`, using `AnLE' f (max f g)`,
+`AnLE' (min f g) g` (and symmetric). The reverse direction — establishing
+full σ-frame-hom equality — requires stronger machinery and is deferred. -/
+theorem abs_sub_AnLE'_max_sub_min (f g : C X) :
+    C.AnLE' (C.abs (C.sub f g)) (C.sub (C.max f g) (C.min f g)) := by
+  -- |f - g| = max(f - g, -(f - g)) = max(f - g, g - f).
+  change C.AnLE' (C.max (C.sub f g) (C.neg (C.sub f g))) _
+  apply AnLE'.max_le
+  · -- AnLE' (f - g) (max f g - min f g).
+    -- f ≤_an max f g (max_AnLE'_left); min f g ≤_an g (min_AnLE'_right) →
+    -- -g ≤_an -min f g (AnLE'.neg). Adding: f - g ≤_an max f g - min f g.
+    exact AnLE'.sub (max_AnLE'_left f g) (min_AnLE'_right f g)
+  · -- AnLE' (-(f - g)) (max f g - min f g). Since -(f - g) = g - f, same argument:
+    -- g ≤_an max f g (max_AnLE'_right); min f g ≤_an f (min_AnLE'_left).
+    have h : C.neg (C.sub f g) = C.sub g f := by
+      change -(f - g) = g - f
+      rw [neg_sub]
+    rw [h]
+    exact AnLE'.sub (max_AnLE'_right f g) (min_AnLE'_left f g)
 
 end C
 
