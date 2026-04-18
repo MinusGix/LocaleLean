@@ -35,3 +35,4 @@ import LocaleLean.Reals.Algebra
 import LocaleLean.Reals.Min
 import LocaleLean.Reals.Max
 import LocaleLean.Reals.MinMaxOps
+import LocaleLean.Reals.Lattice
