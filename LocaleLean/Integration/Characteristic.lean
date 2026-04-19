@@ -4,6 +4,11 @@ Released under Apache 2.0 license.
 -/
 import LocaleLean.Integration.Clopen
 import LocaleLean.Reals
+import LocaleLean.Reals.Continuous
+import LocaleLean.Reals.Add
+import LocaleLean.Reals.AddOps
+import LocaleLean.Reals.MulOps
+import LocaleLean.Reals.Algebra
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Algebra.Order.Field.Rat
 
@@ -352,23 +357,79 @@ noncomputable def χ (S : Clopen X) : Reals →σ X :=
   change Reals.lift S.charFun S.charFun_respects (gen p q) = _
   rw [Reals.lift_gen]
 
-/-! ### Extreme cases: `χ ⊤ = ⊤`, `χ ⊥ = ⊥` when viewed as constants -/
+/-! ### Extreme cases: `χ ⊤ = 1`, `χ ⊥ = 0` -/
 
-/-- The characteristic function of the top clopen element (where "everywhere"
-is the whole set) is the constant `⊤`. -/
-@[simp] theorem χ_top_gen (p q : ℚ) :
-    (⊤ : Clopen X).χ (gen p q) =
-      (if p < 1 ∧ 1 < q then (⊤ : X) else ⊥) ⊔
-      (if p < 0 ∧ 0 < q then (⊥ : X) else ⊥) := by
-  rw [χ_gen, charFun_apply]; rfl
+/-- The characteristic function of the top clopen is the constant `1`. -/
+@[simp] theorem χ_top : (⊤ : Clopen X).χ = (1 : Reals.C X) := by
+  apply Reals.hom_ext
+  intro p q
+  rw [χ_gen, charFun_apply]
+  change (if p < 1 ∧ 1 < q then (⊤ : X) else ⊥) ⊔
+         (if p < 0 ∧ 0 < q then (⊥ : X) else ⊥) =
+         (1 : Reals.C X) (gen p q)
+  rw [ite_self, sup_bot_eq]
+  change _ = (Reals.C.ofReal 1 : Reals.C X) (gen p q)
+  by_cases hmem : (p : ℝ) < 1 ∧ 1 < (q : ℝ)
+  · rw [Reals.C.ofReal_gen_of_mem 1 p q hmem]
+    have : p < 1 ∧ 1 < q := by
+      refine ⟨?_, ?_⟩
+      · exact_mod_cast hmem.1
+      · exact_mod_cast hmem.2
+    rw [if_pos this]
+  · rw [Reals.C.ofReal_gen_of_not_mem 1 p q hmem]
+    have : ¬ (p < 1 ∧ 1 < q) := fun h => hmem (by
+      refine ⟨?_, ?_⟩
+      · exact_mod_cast h.1
+      · exact_mod_cast h.2)
+    rw [if_neg this]
 
-/-- The characteristic function of the bottom clopen element (where "everywhere"
-is empty) sends every generator to `⊥`. -/
-@[simp] theorem χ_bot_gen (p q : ℚ) :
-    (⊥ : Clopen X).χ (gen p q) =
-      (if p < 1 ∧ 1 < q then (⊥ : X) else ⊥) ⊔
-      (if p < 0 ∧ 0 < q then (⊤ : X) else ⊥) := by
-  rw [χ_gen, charFun_apply]; rfl
+/-- The characteristic function of the bottom clopen is the constant `0`. -/
+@[simp] theorem χ_bot : (⊥ : Clopen X).χ = (0 : Reals.C X) := by
+  apply Reals.hom_ext
+  intro p q
+  rw [χ_gen, charFun_apply]
+  change (if p < 1 ∧ 1 < q then (⊥ : X) else ⊥) ⊔
+         (if p < 0 ∧ 0 < q then (⊤ : X) else ⊥) =
+         (0 : Reals.C X) (gen p q)
+  rw [ite_self, bot_sup_eq]
+  change _ = (Reals.C.ofReal 0 : Reals.C X) (gen p q)
+  by_cases hmem : (p : ℝ) < 0 ∧ 0 < (q : ℝ)
+  · rw [Reals.C.ofReal_gen_of_mem 0 p q hmem]
+    have : p < 0 ∧ 0 < q := by
+      refine ⟨?_, ?_⟩
+      · exact_mod_cast hmem.1
+      · exact_mod_cast hmem.2
+    rw [if_pos this]
+  · rw [Reals.C.ofReal_gen_of_not_mem 0 p q hmem]
+    have : ¬ (p < 0 ∧ 0 < q) := fun h => hmem (by
+      refine ⟨?_, ?_⟩
+      · exact_mod_cast h.1
+      · exact_mod_cast h.2)
+    rw [if_neg this]
+
+/-! ### Complement: `χ (Sᶜ) = partialChar S.compl S.elt` -/
+
+/-- The characteristic function of the complement clopen swaps `elt` and
+`compl` in the `partialChar` formula. -/
+@[simp] theorem χ_compl_gen (S : Clopen X) (p q : ℚ) :
+    (Sᶜ : Clopen X).χ (gen p q) =
+      partialChar S.compl S.elt (p < 1 ∧ 1 < q) (p < 0 ∧ 0 < q) := by
+  rw [χ_gen, charFun_apply]
+  rfl
+
+/-! ### Note on monotonicity
+
+The naive `S ≤ T → χ S ≤ χ T` in the **pointwise** σ-frame-hom order
+(f ≤ g iff ∀ a, f a ≤ g a) **fails** in general: `partialChar` is monotone in
+both fields, but `S ≤ T` (i.e. `S.elt ≤ T.elt`) implies `T.compl ≤ S.compl`
+(complements flip), so the `S.compl`-branch of `χ S` is strictly larger
+than the corresponding `T.compl`-branch of `χ T`.
+
+Classically, `χ_S ≤ χ_T` as functions — this is the analytic (AnLE') order,
+which looks at only the `S.elt`-rays and is not the same as the pointfree
+pointwise order. The gap here is a "ghost" in the sense of
+`ROADMAP_INTEGRATION.md` Q4: pointfree sees the `S^c`-preimages, classical
+integration does not. -/
 
 end Clopen
 end Integration

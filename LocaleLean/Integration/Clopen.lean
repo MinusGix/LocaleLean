@@ -153,6 +153,47 @@ def ofIsCompl {x y : X} (h : IsCompl x y) : Clopen X := ⟨x, y, h⟩
 
 end OfIsCompl
 
+/-! ### Order-duality bridge
+
+In a bounded lattice, `IsCompl` is self-dual (`Mathlib.Order.Disjoint`
+§`isCompl_toDual_iff`): a complemented element of `L` is the same data as
+a complemented element of `Lᵒᵈ`, with `elt`/`compl` roles preserved
+(**not** swapped — both get `OrderDual.toDual`).
+
+This is the bridge used to apply `χ : Clopen X → (Reals →σ X)` with
+`X = (SigmaSublocale L)ᵒᵈ` (i.e. Bernardes' `𝒞(L)`) starting from a
+`Clopen (SigmaSublocale L)` obtained via `ofClosedSub`/`ofOpenSub`. -/
+
+section Dual
+
+variable [DistribLattice X] [BoundedOrder X]
+
+/-- Transport a `Clopen L` to a `Clopen Lᵒᵈ` via `OrderDual.toDual` on both
+`elt` and `compl`. -/
+def toDual (c : Clopen X) : Clopen (Xᵒᵈ) :=
+  ⟨OrderDual.toDual c.elt, OrderDual.toDual c.compl, c.isCompl'.dual⟩
+
+/-- Transport a `Clopen Lᵒᵈ` back to a `Clopen L`. -/
+def ofDual (c : Clopen (Xᵒᵈ)) : Clopen X :=
+  ⟨OrderDual.ofDual c.elt, OrderDual.ofDual c.compl,
+    (isCompl_toDual_iff.mp c.isCompl')⟩
+
+@[simp] theorem toDual_elt (c : Clopen X) :
+    (toDual c).elt = OrderDual.toDual c.elt := rfl
+@[simp] theorem toDual_compl (c : Clopen X) :
+    (toDual c).compl = OrderDual.toDual c.compl := rfl
+
+/-- `Clopen L ≃ Clopen Lᵒᵈ`: the two are equivalent as bundles of
+complemented-element data. -/
+@[simps]
+def dualEquiv : Clopen X ≃ Clopen (Xᵒᵈ) where
+  toFun := toDual
+  invFun := ofDual
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+end Dual
+
 end Clopen
 
 end Integration

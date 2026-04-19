@@ -3,7 +3,9 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.Integration.Clopen
+import LocaleLean.Integration.Characteristic
 import LocaleLean.Congruence.Frame
+import LocaleLean.SigmaSublocale.Dual
 
 /-!
 # σ-sublocale specialization of `Clopen`
@@ -45,6 +47,46 @@ def ofOpenSub (a : α) : Clopen (SigmaSublocale α) :=
 
 @[simp] theorem ofClosedSub_compl_eq (a : α) : (ofClosedSub a)ᶜ = ofOpenSub a := rfl
 @[simp] theorem ofOpenSub_compl_eq (a : α) : (ofOpenSub a)ᶜ = ofClosedSub a := rfl
+
+/-! ### Characteristic function on σ-sublocale clopens
+
+Bernardes' setting places characteristic functions with codomain the
+**congruence σ-frame** `𝒞(α) := (SigmaSublocale α)ᵒᵈ` (the order-opposite
+of our coframe `SigmaSublocale α`, which is registered as `SigmaFrame
+(SigmaSublocale α)ᵒᵈ` in `SigmaSublocale/Dual.lean`).
+
+We apply the generic `χ : Clopen X → (Reals →σ X)` with
+`X := (SigmaSublocale α)ᵒᵈ` by composing with `Clopen.toDual`. -/
+
+open Reals
+
+/-- Characteristic function of a principal σ-sublocale clopen obtained from
+`closedSub a`. Value in the congruence σ-frame `(SigmaSublocale α)ᵒᵈ`. -/
+noncomputable def χClosedSub (a : α) : Reals →σ (SigmaSublocale α)ᵒᵈ :=
+  (Clopen.toDual (ofClosedSub a)).χ
+
+/-- Characteristic function of a principal σ-sublocale clopen obtained from
+`openSub a`. -/
+noncomputable def χOpenSub (a : α) : Reals →σ (SigmaSublocale α)ᵒᵈ :=
+  (Clopen.toDual (ofOpenSub a)).χ
+
+@[simp] theorem χClosedSub_gen (a : α) (p q : ℚ) :
+    χClosedSub a (gen p q) =
+      partialChar (OrderDual.toDual (closedSub a))
+        (OrderDual.toDual (openSub a))
+        (p < 1 ∧ 1 < q) (p < 0 ∧ 0 < q) := by
+  unfold χClosedSub
+  rw [χ_gen, charFun_apply]
+  rfl
+
+@[simp] theorem χOpenSub_gen (a : α) (p q : ℚ) :
+    χOpenSub a (gen p q) =
+      partialChar (OrderDual.toDual (openSub a))
+        (OrderDual.toDual (closedSub a))
+        (p < 1 ∧ 1 < q) (p < 0 ∧ 0 < q) := by
+  unfold χOpenSub
+  rw [χ_gen, charFun_apply]
+  rfl
 
 end Clopen
 end Integration
