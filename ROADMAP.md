@@ -901,3 +901,26 @@ Key issues:
 - Weights on opens may not be Dedekind reals; need generalized reals approximated from below by rationals.
 - Extending to sublocale lattice needs even more complex real number notion.
 - Our formalization preference for constructivity may require addressing these from the start.
+
+## 11. Pointfree integration on σ-locales (Bernardes 2025)
+
+**See `ROADMAP_INTEGRATION.md`** for the full plan.
+
+Arc-level summary:
+- **Arc A**: Extended reals `𝔏(ℝ̄)` (parallel to `Reals`, with ±∞).
+- **Arc B**: Clopen / complemented σ-sublocales.
+- **Arc C**: Simple functions (finite linear combinations of characteristic
+  functions of clopens).
+- **Arc D**: Countable sup of functions (for MCT, Fatou).
+- **Arc E**: Integral operator (simple → nonneg → general via posPart/negPart).
+- **Arc F**: Integration theorems (Props 4.1–4.4, Thm 5.4, MCT, Fatou,
+  conditional additivity, classical Lebesgue bridge).
+
+Critical path (first milestone): B → C → E → Thm 5.4, bypassing A and D.
+Delivers "pointfree integration on σ-locales works" without extended reals.
+Estimate 5–7 sessions for this.
+
+Open questions documented in `ROADMAP_INTEGRATION.md`: generalization beyond
+`𝒞(L)` target, extension past complemented sublocales, constructivity,
+non-additivity phenomenon, Fubini/product measures, L^p spaces,
+Radon–Nikodym.

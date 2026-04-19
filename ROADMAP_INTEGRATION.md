@@ -1,0 +1,415 @@
+# Pointfree Integration on σ-Locales — Roadmap
+
+**Status**: planning, 2026-04-18. Post-session-27 snapshot.
+
+## Driving star
+
+*Make locale theory powerful.* Pointfree integration is a central application
+of σ-locale measure theory, extending Simpson (MRS) and unifying:
+
+- The function-space arc (`Reals`, `C X`, Riesz identities — sessions 16–27).
+- The measure-theoretic arc (`SigmaValuation`, `outerSub`, Theorem 1.1, `Ran(μ)`).
+
+## Reference papers
+
+- **Bernardes 2025** — `docs/p2517.pdf`. "Lebesgue integration on σ-locales II"
+  (extending simple to general functions). Our primary template.
+- **Bernardes 2024** — her earlier paper "Lebesgue integration on σ-locales I"
+  (simple functions). Cited as [5] throughout `p2517.pdf`; we don't have the PDF.
+  Integration of simple functions + basic theory; most of Bernardes' Section 2
+  builds on it.
+- **Banaschewski–Gutiérrez García–Picado 2012** — `docs/ExtendedRealFunctionPointfree.pdf`.
+  The extended reals frame `𝔏(ℝ̄)`, function rings `F̄(L)`, `LSC(L)`, `USC(L)`,
+  `C̄(L)`, and the almost-reals `D(L)`. Primary reference for Arc A below.
+- **Simpson MRS** — `docs/mrs.pdf`. Our anchor for the measure side.
+
+## Current assets (as of session 27)
+
+- `Reals = 𝔏(ℝ)`, Banaschewski–Mulvey presentation via `PresentedRel`.
+- `C X := Reals →σ X` with `CommRing (C X)`.
+- `AnC X` wrapper with `Lattice` via AnLE'.
+- `C.posPart`, `C.negPart`, `C.abs`; Riesz identities landed.
+- `AnLE'.add`, `AnLE'.neg`, `AnLE'.sub`; triangle inequality.
+- `SigmaValuation α` (σ-valuation on a σ-frame, M1–M4).
+- `SigmaSublocale α` (coframe of σ-congruences, `𝒞(L)^op`).
+- `outerSub μ : SigmaValuation (SigmaSublocale L)` (Simpson Thm 1 for fitted L).
+- `Ran(μ)` (random sublocales, Simpson §6).
+
+## Arc breakdown
+
+### Arc A — Extended reals `𝔏(ℝ̄) = ExtendedReals`
+
+Scope: build the Banaschewski–Gutiérrez García–Picado frame of extended reals,
+parallel to our `Reals` but including ±∞.
+
+- [ ] **`ExtendedReals.lean`** — `PresentedRel`-based construction. BGP12
+  generators `(p, −)` and `(−, q)` for `p, q ∈ ℚ`, relations r1–r6:
+  - r1. `(r, −) ∧ (−, s) = 0` when `r ≥ s`.
+  - r2. `(r, −) ∨ (−, s) = 1` when `r < s`.
+  - r3. `(r, −) = ⋁_{s>r} (s, −)` (interpolation from above).
+  - r4. `(−, r) = ⋁_{s<r} (−, s)` (interpolation from below).
+  - r5. `⋁_{r∈ℚ} (r, −) = 1` (we'd drop this for `𝔏(ℝ̄)`).
+  - r6. `⋁_{r∈ℚ} (−, r) = 1` (ditto).
+  The extended variant drops r5, r6; `𝔏(ℝ̄)` is `𝔏[p, q]` for any `p < q`
+  (BGP12 Remark 2).
+- [ ] **Bridge `Reals ↪σ ExtendedReals`** — σ-frame embedding; `ExtendedReals ↠ Reals`
+  via `σ-sup-of-everything`. Natural embedding factoring through `C̄(L) ⊇ C(L)`.
+- [ ] **Ring structure on `C̄ X := ExtendedReals →σ X`**: by BGP12, addition and
+  multiplication are only **partial**. Full ring structure needs X to be
+  extremally disconnected (or we use a "sum-compatible" predicate).
+  Probably defer full ring wiring; define partial operations on compatible pairs.
+- [ ] **Max/min, neg on `C̄ X`**: should be total (lattice operations).
+- [ ] **Absolute value, posPart, negPart for extended functions.**
+- [ ] **Almost-reals `D(L)`**: BGP12 Section 6. A sublattice of `C̄(L)` where the
+  "domain of reality" is dense. For extremally disconnected L, operations are
+  total and `D(L)` is an order-complete archimedean f-ring. *Interesting open
+  direction*: are our σ-frames enough? Do we need to restrict to extremally
+  disconnected ones for full additivity?
+
+**Estimated effort**: 4–6 sessions. Parallel to our `Reals` arc but with
+extended-real complications (±∞ edge cases throughout R1–R4 analogs).
+
+### Arc B — Clopen / complemented σ-sublocales
+
+Scope: the structural predicate enabling characteristic functions.
+
+- [ ] **`IsClopen : SigmaSublocale L → Prop`** — has a complement (equivalently,
+  complemented element in the `𝒞(L)` frame). Mathlib `IsComplemented` exists;
+  check applicability to `SigmaSublocale`.
+- [ ] **`compl`, `compl_unique`** — uniqueness of complements in the
+  coframe/frame.
+- [ ] **Basic API**: `IsClopen.top`, `IsClopen.bot`, `IsClopen.inf`,
+  `IsClopen.sup`, `IsClopen.compl`. Closure under finite ops.
+- [ ] **`openSub W` and `closedSub W`** are clopen (each other's complement).
+- [ ] **Lattice of clopen σ-sublocales** `ClopenSub L`: Boolean algebra
+  structure. Subset of `SigmaSublocale L`. *Potential Mathlib
+  interop*: `BooleanAlgebra (ClopenSub L)`.
+- [ ] **Characteristic function** `χ : ClopenSub L → (Reals →σ 𝒞(L))`, defined on
+  generators `(p, q)`:
+  - `χ_S (p, q) = ⊤` if `(0, 1) ⊆ (p, q)` (the generator is "everywhere").
+  - `χ_S (p, q) = S` if `0 ∈ (p, q)` but `1 ∉ (p, q)` (we're in the "0" part).
+  - etc. See Bernardes' paper p. 4 for the exact cases.
+  Really this is a Banaschewski-style two-valued hom picking S or S^c per
+  interval. Direct via `Reals.lift` after verifying R1–R4 preservation.
+- [ ] **`χ_S + χ_{S'} = χ_{S ⊔ S'}`** for disjoint clopens, etc. The
+  characteristic-algebra identities.
+
+**Estimated effort**: 2–3 sessions. Straightforward once the notion is laid
+down.
+
+### Arc C — Simple functions
+
+Scope: finite rational linear combinations of characteristic functions.
+
+- [ ] **`SimpleFun L`** — structure encoding `Σᵢ rᵢ · χ_{Sᵢ}`:
+  - Finite list of (rational, clopen-sublocale) pairs.
+  - Canonical-form normalization: `r₁ < ... < rₙ` and `Sᵢ` pairwise disjoint
+    with `⊔ᵢ Sᵢ = ⊤`.
+- [ ] **Embedding `SimpleFun L → (Reals →σ 𝒞(L))`** (= C (𝒞(L)) or some
+  synonym).
+- [ ] **Ring/lattice ops on `SimpleFun`**: pointwise addition via common
+  refinement; pointwise min/max via per-piece min/max. *Interesting check*: the
+  ring operations should agree with those on the ambient `C (𝒞(L))` after
+  embedding.
+- [ ] **`SimpleFun` → nonneg bilinear form** for integration.
+
+**Estimated effort**: 2–3 sessions.
+
+### Arc D — Countable sup of functions
+
+Scope: increasing-sequence sup on `C X` / `C̄ X`.
+
+- [ ] **`C.σSup : (ℕ → C X) → C X`** defined pointwise: `(σSup f) U := σSup_n (f n U)`.
+  Needs verification of σ-frame hom laws (preserves ⊓, ⊤, σSup in source).
+- [ ] **Monotone limit**: when `(fₙ)` is AnLE'-increasing, `σSup` is the
+  supremum in the AnLE'-lattice `AnC X`.
+- [ ] **Bernardes-style limit** (Lemma 6.1 p2517.pdf): for `(fₙ)` extended-real
+  with complementation condition on `⋁_n fₙ(p, −)`, `sup fₙ` exists in `F̄(L)`.
+  This is where extended reals become essential: the sup may involve +∞.
+- [ ] **Limit inf, limsup** analogs — for Fatou's Lemma.
+
+**Estimated effort**: 2 sessions. Depends on Arc A for the extended-real
+version.
+
+### Arc E — Integral operator
+
+Scope: the actual `∫ · dμ` construction.
+
+- [ ] **Integral of nonneg simple functions** (Bernardes [5]):
+  `∫_S g dμ := Σᵢ rᵢ · μ(Sᵢ ⊓ S)`, well-defined via canonical form. Value in
+  `ℝ≥0∞`.
+- [ ] **Integral of nonneg functions** (Bernardes Def 2.2):
+  `∫_S f dμ := sup { ∫_S g dμ | g simple, 0 ≤ g ≤ f }`.
+- [ ] **Integral of general functions** (Bernardes Def 2.3):
+  `∫_S f dμ := ∫_S f⁺ dμ - ∫_S f⁻ dμ` when at least one is finite. Uses our
+  `posPart`/`negPart` identities directly.
+- [ ] **`Integrable`, `Summable`** predicates.
+
+**Estimated effort**: 2–3 sessions. Core definitions plus well-definedness.
+
+### Arc F — Integration theorems
+
+Scope: the substantive content.
+
+- [ ] **Prop 4.1 (scalar)** — `∫ λf dμ = λ · ∫ f dμ`. Easy.
+- [ ] **Prop 4.2 (char restriction)** — `∫_S f dμ = ∫ f · χ_{S^c} dμ`. Key
+  structural result; requires complemented S.
+- [ ] **Prop 4.3 (monotone)** — `f ≤ g → ∫ f ≤ ∫ g`.
+- [ ] **Prop 4.4 (conditional monotonicity)** — `f ≤ g` may not be necessary;
+  sufficient condition involving "sum-compatibility". *This is the non-trivial
+  generalization Bernardes' framework permits.*
+- [ ] **Thm 5.4 (indefinite integral is a measure)** — `η(S) := ∫_S f dμ`
+  satisfies M1–M4 on `S(L)` for nonneg integrable f.
+- [ ] **Thm 6.3 (MCT)** — `lim ∫ fₙ dμ = ∫ lim fₙ dμ` for increasing (fₙ) under
+  complementation condition. Needs Arcs A and D.
+- [ ] **Thm 7.x (Fatou's Lemma)** — `∫ liminf fₙ dμ ≤ liminf ∫ fₙ dμ`.
+- [ ] **Thm 8.x (conditional additivity)** — `∫ (f + g) dμ = ∫ f dμ + ∫ g dμ`
+  under *sum-compatibility* of f, g. **The pointfree non-additivity phenomenon
+  lives here — see open questions below.**
+- [ ] **Thm 9.x (classical extension)** — `(λ^n)°` extends the classical
+  Lebesgue integral (Bernardes Section 9). Unlocked once we have the σ-valuation
+  on `S(ℝⁿ)` via `outerSub`.
+
+**Estimated effort**: 4–6 sessions.
+
+---
+
+## Dependency graph
+
+```
+Arc A (Extended reals) ─┬──────────────────┐
+                        │                  │
+Arc D (σSup functions) ─┤                  │
+                        │                  │
+Arc B (Clopen sublocales) ── Arc C (Simple functions)
+                        │                  │
+                        ▼                  ▼
+                      Arc E (Integral operator)
+                        │
+                        ▼
+                      Arc F (Integration theorems)
+                        │
+                        ├── Thms 4.1–4.4, 5.4 (A/D not needed)
+                        ├── Thms 6.x, 7.x (needs A, D)
+                        └── Thms 8.x, 9.x (advanced)
+```
+
+**Critical path**: B → C → E → Thms 4.1, 5.4 (all without A or D). Gets us
+the "indefinite integral is a measure" result without extended reals. That's
+the *first real payoff*.
+
+---
+
+## Open questions and potential extensions
+
+### Q1 — Can we generalize the target?
+
+Bernardes works exclusively with target `𝒞(L)` (congruence frame of some
+σ-frame L). Our `C X` framework handles arbitrary σ-frame X. Does integration
+theory generalize?
+
+Natural class: **σ-frames with enough complemented elements**. A σ-frame X has
+"enough complements" if every element is a σ-join of complemented ones, or
+similar. `𝒞(L)` trivially qualifies because its complemented elements are the
+clopen congruences and they generate the frame.
+
+Potential payoff: integration theory applicable to arbitrary σ-frames with
+this property, not just `𝒞(L)`. May unify our `C X` Riesz work (arbitrary X)
+with Bernardes' integration (X = 𝒞(L)).
+
+**Status**: unexplored. Worth investigating once basic integration lands.
+
+### Q2 — Can we extend beyond complemented σ-sublocales?
+
+Bernardes restricts to complemented σ-sublocales for clean theorems (p. 3).
+Her companion paper [6] addresses the general case with more technicalities.
+
+Pointfree options:
+- Use pullback sublocales (Simpson Prop 3.11) to reduce to the complemented
+  case.
+- "Soft" characteristic functions via approximation from clopen sublocales
+  (which exist abundantly).
+- The density / fittedness hypotheses already in our toolkit may suffice.
+
+**Status**: depends on reading [6]. Relevant to Simpson Theorem 1.1 (μ* is a
+σ-valuation on S(X) for fitted X) — fittedness is our entry point for
+non-clopen cases.
+
+### Q3 — Constructivity
+
+Bernardes uses classical logic explicitly (p. 2). Our general preference is
+constructive.
+
+Issues to resolve:
+- `ℝ≥0∞` uses classical `ℝ` from Mathlib. Constructive would need Dedekind
+  reals + constructive infinity.
+- Countable choice / dependent choice likely needed for MCT / Fatou.
+- σ-continuity axioms of measure may interact with choice principles.
+- The `sup {∫g dμ | g ≤ f}` in the nonneg integral definition uses classical
+  sup on `[0, ∞]`.
+
+Possible middle-ground: mark explicit classical dependencies, keep as much
+constructive as possible. Our `Reals` and lattice-ring structure on `C X` are
+already fully constructive; integration-specific classical axioms can be
+isolated.
+
+**Status**: open design question. Most likely ZF+DC as Bernardes does, but
+worth marking axiom use at each theorem for a future constructivization pass.
+
+### Q4 — The non-additivity phenomenon
+
+Classically, `∫(f + g) = ∫f + ∫g` always (for integrable f, g). Pointfreely,
+this *fails* in general (Bernardes Section 8). The paper gives sufficient
+conditions via "sum-compatibility" (g and −f sum-compatible + a support
+condition).
+
+**Probability-theoretic framing** (due to user, 2026-04-18): think of this
+as the pointfree analog of
+```
+P(A ∪ B) = P(A) + P(B) - P(A ∩ B).
+```
+The defect `P(A ∩ B)` classically vanishes when A, B are "disjoint enough".
+Pointfreely, we may not have the tools to see that `A ∩ B` is "nothing" even
+when classically it is — the σ-sublocale meet isn't Boolean in general, and
+carries non-trivial structure that flat set-theory flattens out.
+
+More concretely: for simple functions of clopens the identity
+`1_A + 1_B = 1_{A ∪ B} + 1_{A ∩ B}` gives
+`∫(1_A + 1_B) = μ(A ∪ B) + μ(A ∩ B) = μ(A) + μ(B)` via modularity (M3). So
+**additivity holds on simple-function pairs**, exactly because `ClopenSub L`
+is a Boolean algebra and inclusion-exclusion in `𝒞(L)` matches the classical
+formula.
+
+Non-additivity appears via the **sup extension to nonneg functions**:
+`∫ f dμ := sup { ∫g dμ | g simple, 0 ≤ g ≤ f }`. Sup of sums vs. sum of sups
+— `sup(f + g) ≤ sup f + sup g` always, with equality when sups are achieved
+simultaneously. Classically, measurability guarantees alignable monotone
+approximations. Pointfreely, the alignment may fail: approximating simple
+functions for `f` and for `g` may have incompatible "support structures"
+(non-clopen refinements, density mismatches), and their sum is bounded by a
+finer simple function than either factor alone. Hence `∫(f + g) ≤ ∫f + ∫g`
+in general, with strict inequality possible.
+
+Separately, **extended-real edge cases**: `(+∞) + (-∞)` is undefined, hence
+sum-compatibility. This is an orthogonal source of failure from the
+structural one above.
+
+**Open questions**:
+- **Tight characterization** of when additivity holds/fails. Sum-compatibility
+  is sufficient but probably not necessary. Is there a *maximal* class of
+  pairs `(f, g)` with `∫(f + g) = ∫f + ∫g`?
+- **Defect measure**: define `δ(f, g) := ∫f + ∫g - ∫(f + g) ≥ 0`. Is `δ`
+  a bilinear form? Continuous in `(f, g)`? Vanishes under what conditions?
+  Can we interpret `δ` as measuring "pointfree overlap between supports of
+  f and g that classical measure can't see"?
+- **Comparison with `add_max_min`**: our `add_max_min` proves
+  `C.add (C.max f g) (C.min f g) = C.add f g` as a σ-frame-hom equality on
+  the nose. Why does this lattice-ring identity succeed pointfreely while
+  integration-additivity fails? Hypothesis: `add_max_min` is preservation of
+  the value `x + y` under the rearrangement `(x, y) ↦ (max x y, min x y)` at
+  the *structural* level (the σ-frame hom `(Tensor.lift maxHom minHom) ∘ addHom
+  = addHom`). Integration involves a further map to `ℝ≥0∞` via `μ`, and this
+  map is where the rigid structural preservation breaks (μ is continuous but
+  not an isomorphism).
+- **Alternative integration theories**? Could a *different* notion of integral
+  (e.g., a "congruence-resolved" integral that tracks the clopen-decomposition
+  explicitly rather than collapsing to `ℝ≥0∞`) be always additive? Trade-off:
+  finer invariant ↔ harder to compute. Unclear whether this is a reasonable
+  research direction or a distraction.
+- **Connection to Riesz-space integration theory**: in classical Riesz
+  (vector-lattice) theory, integrals on an ordered vector lattice can be
+  non-additive on non-comparable pairs. Pointfree = Riesz-space of `C X`-valued
+  opens + weirdness of the coframe meet. Literature may have handled a version
+  of this.
+
+**Status**: philosophical + technical. Bernardes' sufficient conditions are
+the starting point; extensions, characterizations, and the defect-measure
+theory are open research. The probability-theoretic framing is a useful
+anchor for building intuition.
+
+### Q5 — Fubini / product measures
+
+Pointfreely, we have tensor products of σ-frames (`α ⊗σ β`) and of measures
+(not yet built). For `μ : SigmaValuation α`, `ν : SigmaValuation β`, is there
+a natural `μ ⊗ ν : SigmaValuation (α ⊗σ β)`?
+
+If so, **Fubini**: `∫∫ f dμ dν = ∫ f d(μ ⊗ ν)` for integrable `f : Reals →σ (α
+⊗σ β)`.
+
+**Status**: our tensor machinery is directly relevant. First step would be
+`measureTensor : SigmaValuation α → SigmaValuation β → SigmaValuation (α ⊗σ β)`.
+Unclear if Bernardes addresses; her paper is focused on single-measure
+integration.
+
+### Q6 — L^p spaces
+
+Classical measure theory has `L^p(μ)` = integrable-to-the-p'th-power
+functions. Pointfree analog?
+
+- `L¹(μ) := { f : C (𝒞(L)) | ∫ |f| dμ < ∞ }`.
+- `L²(μ) := { f : C (𝒞(L)) | ∫ |f|² dμ < ∞ }`. Inner product via
+  `⟨f, g⟩ := ∫ f · g dμ` (conditional, per Q4).
+
+**Status**: natural follow-up, unexplored in the locale-theory literature as
+far as we know.
+
+### Q7 — Radon–Nikodym
+
+Given `μ, ν` on the same σ-frame with `ν ≪ μ`, does there exist `f = dν/dμ`
+such that `ν(U) = ∫_U f dμ`?
+
+**Status**: deep. Classical Radon–Nikodym uses duality of L^p spaces. The
+pointfree version likely requires similar machinery.
+
+### Q8 — Connection to Dedekind σ-completeness of the function ring
+
+BGP12 proves for extremally disconnected L, `D(L)` is an order-complete
+archimedean f-ring with unit. This is classical "C-star algebra"-adjacent
+structure. Our `C X` arc has built the algebraic/lattice scaffolding for the
+finite case. An extension to `C̄ X` + extremal disconnectedness would give
+the same result pointfreely.
+
+**Status**: natural synthesis once Arc A lands.
+
+---
+
+## Realistic scoping
+
+**First milestone (Arcs B, C, E-partial, F-partial)**: clopen sublocales +
+characteristic functions + simple functions + simple-function integration +
+Prop 4.1–4.4 + Thm 5.4 (indefinite integral is a measure).
+
+Estimate: **5–7 sessions**. All without extended reals or countable sup on
+functions. Delivers the "pointfree integration works on σ-locales" headline
+result.
+
+**Second milestone (Arc A full + Arc D + Thms 6.x, 7.x)**: extended reals +
+function-sup + MCT + Fatou.
+
+Estimate: **6–8 additional sessions**. Adds the convergence theorems; opens
+up the classical Lebesgue side.
+
+**Third milestone (Arc F-advanced + classical bridge)**: conditional
+additivity + classical Lebesgue extension + integration over non-complemented
+sublocales.
+
+Estimate: **4–6 additional sessions**. Completes the Bernardes program and
+lands the Simpson-style classical bridge (Remark 3.1: measures on all
+subsets of ℝⁿ via `(λⁿ)°`).
+
+**Fourth milestone (extensions)**: Fubini, L^p, Radon–Nikodym.
+
+Estimate: **open-ended research**. Each is a substantial project.
+
+---
+
+## Proposed immediate next step
+
+Start with **Arc B (clopen σ-sublocales)** — predicate + complement + API.
+Small, self-contained, unblocks Arc C (characteristic functions) which unblocks
+Arc E (simple-function integration).
+
+After B, C, and simple-function integration, we hit a decision point:
+continue Arc A (extended reals) or jump to Arc F partial (Thms 4.1–4.4, 5.4
+without extended reals). Recommend the latter first — faster payoff, exercises
+the infrastructure.
