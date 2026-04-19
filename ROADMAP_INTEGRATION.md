@@ -35,6 +35,65 @@ of σ-locale measure theory, extending Simpson (MRS) and unifying:
 - `outerSub μ : SigmaValuation (SigmaSublocale L)` (Simpson Thm 1 for fitted L).
 - `Ran(μ)` (random sublocales, Simpson §6).
 
+## Design commitments (settled in session-27 discussion)
+
+### Generalize from the start (Q1 direction)
+
+Work with an arbitrary σ-frame X as the function target, not specifically
+`𝒞(L)`. "Clopen" becomes **complemented element of X**. Bernardes' `𝒞(L)`
+case drops out as a specialization.
+
+Rationale: Lean makes generalization nearly free; we've consistently profited
+from it throughout the `Reals` / `C X` arc. Committing to Bernardes' specific
+target would force an op-wrapping arc we don't need.
+
+### Orientation cheat sheet
+
+- **Function target** X: σ-frame (so `C X := Reals →σ X` has its ring/lattice
+  structure unchanged).
+- **Measure** μ: `SigmaValuation X` — works because `SigmaValuation` is
+  defined on any `SigmaCompleteLattice`, and σ-frame ⊆ σ-complete-lattice.
+- **Clopen element** of X: element with a complement in the σ-frame.
+
+Specializing to Bernardes:
+- Take `X := (SigmaSublocale L)ᵒᵈ` (the σ-frame of congruences, = Bernardes'
+  `𝒞(L)`). Our `SigmaSublocale L` is registered as `Order.Coframe`; its op is
+  a `SigmaFrame`.
+- A measure μ on this X is the same data (same `X → ℝ≥0∞`) as a
+  `SigmaValuation (SigmaSublocale L)`, just indexed by the opposite order.
+  Our existing `outerSubValuation μ` (Simpson Thm 1) plugs in directly.
+- Clopen elements of `(SigmaSublocale L)ᵒᵈ` are exactly the complemented
+  σ-sublocales of L.
+
+**Op matters only for which direction "join" and "meet" face**. The
+mathematical content is the same; no op-wrapping needed.
+
+### No new `SimpleFun` type — embed as predicate on `C X`
+
+The entire simple-function-integral path lives within `C X`:
+
+```
+χ : {x : X // IsComplemented x} → C X       -- characteristic function hom
+IsSimple : C X → Prop                        -- predicate: f = Σ rᵢ · χ_Sᵢ
+∫_simple : (f : C X) → IsSimple f → SigmaValuation X → ℝ≥0∞
+∫_nonneg : C X → SigmaValuation X → ℝ≥0∞     -- sup over simple below
+∫ : C X → SigmaValuation X → EReal           -- general, via posPart/negPart
+```
+
+Lemmas like `∫(f + g) = ∫f + ∫g` on simples become theorems about `C X` with
+the `IsSimple` hypothesis, not theorems about a separate type. Leverages our
+existing ring-lattice machinery directly; no transfer work.
+
+### Suggested file structure
+
+New folder `LocaleLean/Integration/`:
+- `Clopen.lean` — Arc B: `IsComplemented`, `complement`, lemmas. Boolean
+  algebra structure on complemented elements.
+- `Characteristic.lean` — the `χ` σ-frame hom + its ring-identities.
+- `Simple.lean` — the `IsSimple` predicate + canonical-form normalization.
+- `Integral.lean` — integral operator (simple / nonneg / general).
+- Later: `MCT.lean`, `Fatou.lean`, `Additivity.lean` (once Arcs A, D land).
+
 ## Arc breakdown
 
 ### Arc A — Extended reals `𝔏(ℝ̄) = ExtendedReals`
