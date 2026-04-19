@@ -417,6 +417,256 @@ noncomputable def χ (S : Clopen X) : Reals →σ X :=
   rw [χ_gen, charFun_apply]
   rfl
 
+/-! ### Disjoint additivity: `χ_{S ⊔ T} = χ_S + χ_T`
+
+When `S ⊓ T = ⊥` in `Clopen X`, the characteristic of the union is the
+pointfree sum of characteristics. Classically this is the "additivity of the
+indicator on disjoint sets" identity.
+
+The proof works generator-by-generator. On `gen p q`:
+
+* **LHS** (`(S ⊔ T).χ (gen p q)`) equals `partialChar (α ⊔ β) (α' ⊓ β') _ _`
+  where `α, α', β, β'` are `S.elt, S.compl, T.elt, T.compl`.
+* **RHS** (`C.add S.χ T.χ (gen p q)`) is a σiSup over rectangles `((a, b), (c, d))`
+  satisfying `AddCond (p, q)` of the meets `S.χ (gen a b) ⊓ T.χ (gen c d)`.
+
+The disjointness `α ⊓ β = ⊥` together with complementarity `α ⊓ α' = ⊥,
+β ⊓ β' = ⊥` collapses each meet-of-`partialChar` to three algebraically
+simple terms indexed by the four possible (A, B, C, D) configurations
+(only `(A∧D)`, `(B∧C)`, `(B∧D)` contribute). Each implies its matching
+LHS condition under `AddCond`, and density of rationals furnishes witness
+rectangles for the `≤` direction. -/
+
+section DisjointAdd
+
+variable (S T : Clopen X)
+
+/-- Meet of two `partialChar`s under disjointness + complementarity collapses
+to three labelled branches: the `(A ∧ D)` branch carries `x`, the `(B ∧ C)`
+branch carries `y`, the `(B ∧ D)` branch carries `x' ⊓ y'`. The `(A ∧ C)`
+branch vanishes by `x ⊓ y = ⊥`; `x ⊓ y' = x` and `x' ⊓ y = y` simplify the
+remaining two. -/
+theorem partialChar_inf_disjoint (x x' y y' : X)
+    (hxy : x ⊓ y = ⊥) (hxy' : x ⊓ y' = x) (hx'y : x' ⊓ y = y)
+    (A B C D : Prop) [Decidable A] [Decidable B] [Decidable C] [Decidable D] :
+    partialChar x x' A B ⊓ partialChar y y' C D =
+      (if B ∧ C then y else ⊥) ⊔
+        ((if A ∧ D then x else ⊥) ⊔ (if B ∧ D then x' ⊓ y' else ⊥)) := by
+  unfold partialChar
+  rw [_root_.inf_sup_left, _root_.inf_sup_right, _root_.inf_sup_right]
+  have tAC : (if A then x else (⊥ : X)) ⊓ (if C then y else (⊥ : X)) = ⊥ := by
+    by_cases hA : A
+    · by_cases hC : C
+      · simp [hA, hC, hxy]
+      · simp [hC]
+    · simp [hA]
+  have tAD : (if A then x else (⊥ : X)) ⊓ (if D then y' else (⊥ : X)) =
+      if A ∧ D then x else ⊥ := by
+    by_cases hA : A
+    · by_cases hD : D
+      · simp [hA, hD, hxy']
+      · simp [hA, hD]
+    · simp [hA]
+  have tBC : (if B then x' else (⊥ : X)) ⊓ (if C then y else (⊥ : X)) =
+      if B ∧ C then y else ⊥ := by
+    by_cases hB : B
+    · by_cases hC : C
+      · simp [hB, hC, hx'y]
+      · simp [hB, hC]
+    · simp [hB]
+  have tBD : (if B then x' else (⊥ : X)) ⊓ (if D then y' else (⊥ : X)) =
+      if B ∧ D then x' ⊓ y' else ⊥ := by
+    by_cases hB : B
+    · by_cases hD : D
+      · simp [hB, hD]
+      · simp [hB, hD]
+    · simp [hB]
+  rw [tAC, tAD, tBC, tBD, bot_sup_eq]
+
+/-- **Disjoint additivity of the characteristic function**:
+for `S T : Clopen X` with `S.elt ⊓ T.elt = ⊥`, `(S ⊔ T).χ = C.add S.χ T.χ`.
+Classical analogue: `𝟙_{A ∪ B} = 𝟙_A + 𝟙_B` when `A ∩ B = ∅`. -/
+theorem χ_sup_of_disjoint (hST : S.elt ⊓ T.elt = ⊥) :
+    (S ⊔ T).χ = C.add S.χ T.χ := by
+  -- Abbreviate the four relevant elements and their arithmetic identities.
+  set α := S.elt
+  set α' := S.compl
+  set β := T.elt
+  set β' := T.compl
+  have hαα'_top : α ⊔ α' = ⊤ := S.isCompl'.codisjoint.eq_top
+  have hββ'_top : β ⊔ β' = ⊤ := T.isCompl'.codisjoint.eq_top
+  have hαβ' : α ⊓ β' = α := by
+    have : α = α ⊓ (β ⊔ β') := by rw [hββ'_top, inf_top_eq]
+    conv_rhs => rw [this, _root_.inf_sup_left, hST, bot_sup_eq]
+  have hα'β : α' ⊓ β = β := by
+    have hβα : β ⊓ α = ⊥ := by rw [inf_comm]; exact hST
+    have : β = β ⊓ (α ⊔ α') := by rw [hαα'_top, inf_top_eq]
+    conv_rhs => rw [this, _root_.inf_sup_left, hβα, bot_sup_eq, inf_comm]
+  apply Reals.hom_ext
+  intro p q
+  rw [χ_gen, charFun_apply, C.add_apply_gen]
+  -- LHS in explicit `α ⊔ β` / `α' ⊓ β'` form (definitional unfolding of
+  -- `(S ⊔ T).elt` and `(S ⊔ T).compl`).
+  change partialChar (α ⊔ β) (α' ⊓ β')
+      (p < 1 ∧ 1 < q) (p < 0 ∧ 0 < q) = _
+  -- Each rectangle term in RHS expanded by `partialChar_inf_disjoint`.
+  apply le_antisymm
+  · -- **LHS ≤ RHS**. Expand `partialChar`, split the two indicator branches,
+    -- produce density rectangles for each live branch.
+    unfold partialChar
+    refine sup_le ?first ?second
+    case first =>
+      -- First branch: `if p<1 ∧ 1<q then α ⊔ β else ⊥` ≤ RHS.
+      split_ifs with hpq1 <;> [skip; exact bot_le]
+      obtain ⟨hp1, h1q⟩ := hpq1
+      refine sup_le ?α_part ?β_part
+      case α_part =>
+        -- Witness: r ∈ (p, 1), t ∈ (1, q), s ∈ (p-r, 0), u ∈ (0, q-t).
+        obtain ⟨r, hpr, hr1⟩ := exists_between hp1
+        obtain ⟨t, h1t, htq⟩ := exists_between h1q
+        have hpr_neg : p - r < 0 := by linarith
+        have hqt_pos : 0 < q - t := by linarith
+        obtain ⟨s, hprs, hs0⟩ := exists_between hpr_neg
+        obtain ⟨u, hu0, huqt⟩ := exists_between hqt_pos
+        -- Read off RHS at rectangle ((r, t), (s, u)).
+        have hcond : AddCond (p, q) (((r, t), (s, u)) : RealGen × RealGen) := by
+          refine ⟨?_, ?_⟩
+          · change p < r + s; linarith
+          · change t + u < q; linarith
+        have hle := le_σiSup
+          (fun rs : RealGen × RealGen =>
+            if AddCond (p, q) rs
+            then S.χ (gen rs.1.1 rs.1.2) ⊓ T.χ (gen rs.2.1 rs.2.2)
+            else (⊥ : X)) ((r, t), (s, u))
+        rw [if_pos hcond] at hle
+        refine le_trans ?_ hle
+        -- Lower bound: `α ≤ S.χ(gen r t) ⊓ T.χ(gen s u)` via `α ≤ β'`-shift.
+        rw [χ_gen, charFun_apply, χ_gen, charFun_apply]
+        change (α : X) ≤
+          partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) ⊓
+          partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u)
+        have hSbound : α ≤ partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) := by
+          unfold partialChar
+          apply le_sup_of_le_left
+          rw [if_pos ⟨hr1, h1t⟩]
+        have hTbound : β' ≤ partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u) := by
+          unfold partialChar
+          apply le_sup_of_le_right
+          rw [if_pos ⟨hs0, hu0⟩]
+        calc α = α ⊓ β' := hαβ'.symm
+          _ ≤ partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) ⊓
+              partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u) :=
+            inf_le_inf hSbound hTbound
+      case β_part =>
+        -- Symmetric: witness c ∈ (p, 1), d ∈ (1, q), a ∈ (p-c, 0), b ∈ (0, q-d).
+        obtain ⟨c, hpc, hc1⟩ := exists_between hp1
+        obtain ⟨d, h1d, hdq⟩ := exists_between h1q
+        have hpc_neg : p - c < 0 := by linarith
+        have hqd_pos : 0 < q - d := by linarith
+        obtain ⟨a, hpca, ha0⟩ := exists_between hpc_neg
+        obtain ⟨b, hb0, hbqd⟩ := exists_between hqd_pos
+        have hcond : AddCond (p, q) (((a, b), (c, d)) : RealGen × RealGen) := by
+          refine ⟨?_, ?_⟩
+          · change p < a + c; linarith
+          · change b + d < q; linarith
+        have hle := le_σiSup
+          (fun rs : RealGen × RealGen =>
+            if AddCond (p, q) rs
+            then S.χ (gen rs.1.1 rs.1.2) ⊓ T.χ (gen rs.2.1 rs.2.2)
+            else (⊥ : X)) ((a, b), (c, d))
+        rw [if_pos hcond] at hle
+        refine le_trans ?_ hle
+        rw [χ_gen, charFun_apply, χ_gen, charFun_apply]
+        change (β : X) ≤
+          partialChar α α' (a < 1 ∧ 1 < b) (a < 0 ∧ 0 < b) ⊓
+          partialChar β β' (c < 1 ∧ 1 < d) (c < 0 ∧ 0 < d)
+        have hSbound : α' ≤ partialChar α α' (a < 1 ∧ 1 < b) (a < 0 ∧ 0 < b) := by
+          unfold partialChar
+          apply le_sup_of_le_right
+          rw [if_pos ⟨ha0, hb0⟩]
+        have hTbound : β ≤ partialChar β β' (c < 1 ∧ 1 < d) (c < 0 ∧ 0 < d) := by
+          unfold partialChar
+          apply le_sup_of_le_left
+          rw [if_pos ⟨hc1, h1d⟩]
+        calc β = α' ⊓ β := hα'β.symm
+          _ ≤ partialChar α α' (a < 1 ∧ 1 < b) (a < 0 ∧ 0 < b) ⊓
+              partialChar β β' (c < 1 ∧ 1 < d) (c < 0 ∧ 0 < d) :=
+            inf_le_inf hSbound hTbound
+    case second =>
+      -- Second branch: `if p<0 ∧ 0<q then α' ⊓ β' else ⊥` ≤ RHS.
+      split_ifs with hpq0 <;> [skip; exact bot_le]
+      obtain ⟨hp0, h0q⟩ := hpq0
+      -- Witness: r ∈ (p, 0), t ∈ (0, q), s ∈ (p-r, 0), u ∈ (0, q-t).
+      obtain ⟨r, hpr, hr0⟩ := exists_between hp0
+      obtain ⟨t, h0t, htq⟩ := exists_between h0q
+      have hpr_neg : p - r < 0 := by linarith
+      have hqt_pos : 0 < q - t := by linarith
+      obtain ⟨s, hprs, hs0⟩ := exists_between hpr_neg
+      obtain ⟨u, hu0, huqt⟩ := exists_between hqt_pos
+      have hcond : AddCond (p, q) (((r, t), (s, u)) : RealGen × RealGen) := by
+        refine ⟨?_, ?_⟩
+        · change p < r + s; linarith
+        · change t + u < q; linarith
+      have hle := le_σiSup
+        (fun rs : RealGen × RealGen =>
+          if AddCond (p, q) rs
+          then S.χ (gen rs.1.1 rs.1.2) ⊓ T.χ (gen rs.2.1 rs.2.2)
+          else (⊥ : X)) ((r, t), (s, u))
+      rw [if_pos hcond] at hle
+      refine le_trans ?_ hle
+      rw [χ_gen, charFun_apply, χ_gen, charFun_apply]
+      change (α' ⊓ β' : X) ≤
+        partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) ⊓
+        partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u)
+      have hSbound : α' ≤ partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) := by
+        unfold partialChar
+        apply le_sup_of_le_right
+        rw [if_pos ⟨hr0, h0t⟩]
+      have hTbound : β' ≤ partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u) := by
+        unfold partialChar
+        apply le_sup_of_le_right
+        rw [if_pos ⟨hs0, hu0⟩]
+      exact inf_le_inf hSbound hTbound
+  · -- **RHS ≤ LHS**. Each rectangle term ≤ LHS.
+    apply SigmaCompleteLattice.σiSup_cond_le
+    rintro ⟨⟨a, b⟩, c, d⟩ ⟨hac, hbd⟩
+    -- Goal: `S.χ (gen a b) ⊓ T.χ (gen c d) ≤ partialChar (α ⊔ β) (α' ⊓ β') …`.
+    rw [χ_gen, charFun_apply, χ_gen, charFun_apply,
+        partialChar_inf_disjoint _ _ _ _ hST hαβ' hα'β]
+    -- Now split into the three labelled branches of the collapsed meet.
+    -- Each branch ≤ LHS via its corresponding AddCond implication.
+    refine sup_le ?BC (sup_le ?AD ?BD)
+    case AD =>
+      -- `if (a<1∧1<b) ∧ (c<0∧0<d) then α else ⊥` ≤ LHS via `p<1 ∧ 1<q`.
+      split_ifs with hAD <;> [skip; exact bot_le]
+      obtain ⟨⟨ha1, h1b⟩, hc0, h0d⟩ := hAD
+      have hp1 : p < 1 := lt_of_lt_of_le hac (by linarith)
+      have h1q : 1 < q := lt_of_le_of_lt (by linarith) hbd
+      -- Goal: α ≤ partialChar (α ⊔ β) (α' ⊓ β') (p<1∧1<q) (p<0∧0<q).
+      unfold partialChar
+      apply le_sup_of_le_left
+      rw [if_pos ⟨hp1, h1q⟩]
+      exact le_sup_left
+    case BC =>
+      split_ifs with hBC <;> [skip; exact bot_le]
+      obtain ⟨⟨ha0, h0b⟩, hc1, h1d⟩ := hBC
+      have hp1 : p < 1 := lt_of_lt_of_le hac (by linarith)
+      have h1q : 1 < q := lt_of_le_of_lt (by linarith) hbd
+      unfold partialChar
+      apply le_sup_of_le_left
+      rw [if_pos ⟨hp1, h1q⟩]
+      exact le_sup_right
+    case BD =>
+      split_ifs with hBD <;> [skip; exact bot_le]
+      obtain ⟨⟨ha0, h0b⟩, hc0, h0d⟩ := hBD
+      have hp0 : p < 0 := lt_of_lt_of_le hac (by linarith)
+      have h0q : 0 < q := lt_of_le_of_lt (by linarith) hbd
+      unfold partialChar
+      apply le_sup_of_le_right
+      rw [if_pos ⟨hp0, h0q⟩]
+
+end DisjointAdd
+
 /-! ### Note on monotonicity
 
 The naive `S ≤ T → χ S ≤ χ T` in the **pointwise** σ-frame-hom order
