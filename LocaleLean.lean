@@ -37,3 +37,5 @@ import LocaleLean.Reals.Max
 import LocaleLean.Reals.MinMaxOps
 import LocaleLean.Reals.Lattice
 import LocaleLean.Integration.Clopen
+import LocaleLean.Integration.ClopenSublocale
+import LocaleLean.Integration.Characteristic
