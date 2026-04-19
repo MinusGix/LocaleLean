@@ -302,15 +302,33 @@ structural one above.
   a bilinear form? Continuous in `(f, g)`? Vanishes under what conditions?
   Can we interpret `δ` as measuring "pointfree overlap between supports of
   f and g that classical measure can't see"?
-- **Comparison with `add_max_min`**: our `add_max_min` proves
-  `C.add (C.max f g) (C.min f g) = C.add f g` as a σ-frame-hom equality on
-  the nose. Why does this lattice-ring identity succeed pointfreely while
-  integration-additivity fails? Hypothesis: `add_max_min` is preservation of
-  the value `x + y` under the rearrangement `(x, y) ↦ (max x y, min x y)` at
-  the *structural* level (the σ-frame hom `(Tensor.lift maxHom minHom) ∘ addHom
-  = addHom`). Integration involves a further map to `ℝ≥0∞` via `μ`, and this
-  map is where the rigid structural preservation breaks (μ is continuous but
-  not an isomorphism).
+- **Comparison with `add_max_min` — the "no-ghost vs. ghost" divide**:
+  throughout the function-space arc (sessions 16–27) we've consistently
+  proved *no-ghost* identities — `add_max_min`, Riesz posPart/negPart,
+  triangle inequality, `add_neg_eq_ofReal_zero`, `mul_ofReal_zero`, etc. All
+  succeed pointfreely on the nose as σ-frame-hom equalities. Integration
+  non-additivity is the first genuine *ghost*: pointfree sees something
+  classical doesn't, so classical equality becomes pointfree inequality.
+
+  **Structural hypothesis**: no-ghost results are preservation identities at
+  the σ-frame-hom level (e.g., `add_max_min` reduces to
+  `(Tensor.lift maxHom minHom).comp addHom = addHom`, a hom equality in
+  `Reals →σ Reals ⊗σ Reals`). Integration additivity requires transporting
+  such identities through `μ : X → ℝ≥0∞`, which is *not injective*. The
+  defect
+  ```
+  δ(f, g) := ∫f dμ + ∫g dμ − ∫(f + g) dμ ≥ 0
+  ```
+  is then a measure of what μ collapses — structural "overlap information"
+  visible pointfreely but mapped to 0 in `ℝ≥0∞`, reappearing as missing mass
+  when the rearrangement is performed classically. Heuristically, δ is a
+  *cokernel*-like invariant of the pair `(μ, (f, g))`.
+
+  If this framing is correct, it predicts: no-ghost identities hold in any
+  `C X` for any σ-frame X (true for all our results so far), while
+  integration-level identities require additional structure on μ to be
+  injective / structure-preserving — precisely what "sum-compatibility" and
+  related conditions are encoding.
 - **Alternative integration theories**? Could a *different* notion of integral
   (e.g., a "congruence-resolved" integral that tracks the clopen-decomposition
   explicitly rather than collapsing to `ℝ≥0∞`) be always additive? Trade-off:
@@ -405,9 +423,19 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Proposed immediate next step
 
-Start with **Arc B (clopen σ-sublocales)** — predicate + complement + API.
-Small, self-contained, unblocks Arc C (characteristic functions) which unblocks
-Arc E (simple-function integration).
+Start with **Arc B (generalized)** — not bound to `𝒞(L)`-target, but working
+with any σ-frame X. The "clopen" notion becomes **complemented element of X**;
+Bernardes' `𝒞(L)` case drops out as a specialization when needed. Decided
+in session-27 discussion: we generalize from the start (Q1) rather than
+build a `CongruenceFrame L` op-wrapper to match Bernardes' `F(L)` notation
+faithfully.
+
+Concretely for Arc B:
+- `IsComplemented : X → Prop` (predicate) on elements of a σ-frame X.
+- `complement : ∀ x, IsComplemented x → X` + uniqueness.
+- `ClopenElem X := { x : X // IsComplemented x }` as a Boolean algebra.
+- For `X = SigmaSublocale L`: complemented elements are exactly the
+  clopen σ-sublocales, and the predicate specializes to Bernardes' setting.
 
 After B, C, and simple-function integration, we hit a decision point:
 continue Arc A (extended reals) or jump to Arc F partial (Thms 4.1–4.4, 5.4
