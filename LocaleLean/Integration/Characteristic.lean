@@ -667,6 +667,337 @@ theorem χ_sup_of_disjoint (hST : S.elt ⊓ T.elt = ⊥) :
 
 end DisjointAdd
 
+/-! ### Product-intersection: `χ_{S ⊓ T} = χ_S · χ_T`
+
+For `S T : Clopen X`, the characteristic of the meet equals the pointfree
+product of characteristics, **no disjointness required**.
+
+Classical analogue: `𝟙_{A ∩ B} = 𝟙_A · 𝟙_B`.
+
+Proof strategy on `gen p q`:
+
+* **LHS** = `partialChar (α ⊓ β) (α' ⊔ β') …` where `(α, α', β, β')` are
+  `(S.elt, S.compl, T.elt, T.compl)`. Both branches of LHS are "pointwise
+  labelled": the `1`-branch is `α ⊓ β` (both indicators fire), the
+  `0`-branch is `α' ⊔ β'` (at least one indicator is off).
+* **RHS** = σiSup over rectangles `((a, b), (c, d))` satisfying
+  `MulCond (p, q)` of the meet `S.χ (gen a b) ⊓ T.χ (gen c d)`.
+
+The `≥` direction uses `partialChar_inf_prod` (4-branch meet collapse, no
+disjointness) and evaluates `MulCond` at the four corner points `(1, 1)`,
+`(1, 0)`, `(0, 1)`, `(0, 0)` to extract the required LHS-indicator.
+
+The `≤` direction builds three explicit rectangles: one near `(1, 1)` via
+`exists_MulCond_rect_of_lt` for the `α ⊓ β` branch, and two rational-δ
+rectangles `((-δ, δ), (-1, 2))` / `((-1, 2), (-δ, δ))` for the `α'` and
+`β'` sub-branches of the `0`-branch. The δ-rectangles use
+`mulCond_of_four_corners` to verify `MulCond` via corner-product bounds
+driven by `δ < min(-p/2, q/2)`. -/
+
+section Product
+
+variable (S T : Clopen X)
+
+/-- **Generic meet of `partialChar`s**, no disjointness required: splits into
+the four combinatorial branches. The product-intersection identity only
+uses complementarity (`α ⊔ α' = ⊤`, `β ⊔ β' = ⊤`) in the downstream
+algebra, not here. -/
+theorem partialChar_inf_prod (x x' y y' : X) (A B C D : Prop)
+    [Decidable A] [Decidable B] [Decidable C] [Decidable D] :
+    partialChar x x' A B ⊓ partialChar y y' C D =
+      ((if A ∧ C then x ⊓ y else ⊥) ⊔ (if B ∧ C then x' ⊓ y else ⊥)) ⊔
+        ((if A ∧ D then x ⊓ y' else ⊥) ⊔ (if B ∧ D then x' ⊓ y' else ⊥)) := by
+  unfold partialChar
+  rw [_root_.inf_sup_left, _root_.inf_sup_right, _root_.inf_sup_right]
+  have tAC : (if A then x else (⊥ : X)) ⊓ (if C then y else (⊥ : X)) =
+      if A ∧ C then x ⊓ y else ⊥ := by
+    by_cases hA : A <;> by_cases hC : C <;> simp [hA, hC]
+  have tAD : (if A then x else (⊥ : X)) ⊓ (if D then y' else (⊥ : X)) =
+      if A ∧ D then x ⊓ y' else ⊥ := by
+    by_cases hA : A <;> by_cases hD : D <;> simp [hA, hD]
+  have tBC : (if B then x' else (⊥ : X)) ⊓ (if C then y else (⊥ : X)) =
+      if B ∧ C then x' ⊓ y else ⊥ := by
+    by_cases hB : B <;> by_cases hC : C <;> simp [hB, hC]
+  have tBD : (if B then x' else (⊥ : X)) ⊓ (if D then y' else (⊥ : X)) =
+      if B ∧ D then x' ⊓ y' else ⊥ := by
+    by_cases hB : B <;> by_cases hD : D <;> simp [hB, hD]
+  rw [tAC, tAD, tBC, tBD]
+
+/-- **Product-intersection identity**: the characteristic of the meet is the
+pointfree product of characteristics. No disjointness required. -/
+theorem χ_inf : (S ⊓ T).χ = C.mul S.χ T.χ := by
+  set α := S.elt
+  set α' := S.compl
+  set β := T.elt
+  set β' := T.compl
+  have hαα'_top : α ⊔ α' = ⊤ := S.isCompl'.codisjoint.eq_top
+  have hββ'_top : β ⊔ β' = ⊤ := T.isCompl'.codisjoint.eq_top
+  classical
+  apply Reals.hom_ext
+  intro p q
+  rw [χ_gen, charFun_apply, C.mul_apply_gen]
+  change partialChar (α ⊓ β) (α' ⊔ β')
+      (p < 1 ∧ 1 < q) (p < 0 ∧ 0 < q) = _
+  apply le_antisymm
+  · -- **LHS ≤ RHS**: density rectangles for each live LHS branch.
+    unfold partialChar
+    refine sup_le ?first ?second
+    case first =>
+      -- `p < 1 ∧ 1 < q` branch: LHS value `α ⊓ β`.
+      split_ifs with hpq1 <;> [skip; exact bot_le]
+      obtain ⟨hp1, h1q⟩ := hpq1
+      -- Rectangle near (1, 1) via `exists_MulCond_rect_of_lt`.
+      have hp1_real : ((p : ℚ) : ℝ) < (1 : ℝ) * (1 : ℝ) := by
+        rw [mul_one]; exact_mod_cast hp1
+      have h1q_real : (1 : ℝ) * (1 : ℝ) < ((q : ℚ) : ℝ) := by
+        rw [mul_one]; exact_mod_cast h1q
+      obtain ⟨r, t, s, u, hMulCond, hr1, h1t, hs1, h1u⟩ :=
+        exists_MulCond_rect_of_lt p q (1 : ℝ) (1 : ℝ) hp1_real h1q_real
+      have hr1_rat : r < 1 := by exact_mod_cast hr1
+      have h1t_rat : 1 < t := by exact_mod_cast h1t
+      have hs1_rat : s < 1 := by exact_mod_cast hs1
+      have h1u_rat : 1 < u := by exact_mod_cast h1u
+      have hle := le_σiSup
+        (fun rs : RealGen × RealGen =>
+          if MulCond (p, q) rs
+          then S.χ (gen rs.1.1 rs.1.2) ⊓ T.χ (gen rs.2.1 rs.2.2)
+          else (⊥ : X)) ((r, t), (s, u))
+      rw [if_pos hMulCond] at hle
+      refine le_trans ?_ hle
+      rw [χ_gen, charFun_apply, χ_gen, charFun_apply]
+      change α ⊓ β ≤
+        partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) ⊓
+        partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u)
+      have hSbound : α ≤ partialChar α α' (r < 1 ∧ 1 < t) (r < 0 ∧ 0 < t) := by
+        unfold partialChar
+        apply le_sup_of_le_left
+        rw [if_pos ⟨hr1_rat, h1t_rat⟩]
+      have hTbound : β ≤ partialChar β β' (s < 1 ∧ 1 < u) (s < 0 ∧ 0 < u) := by
+        unfold partialChar
+        apply le_sup_of_le_left
+        rw [if_pos ⟨hs1_rat, h1u_rat⟩]
+      exact inf_le_inf hSbound hTbound
+    case second =>
+      -- `p < 0 ∧ 0 < q` branch: LHS value `α' ⊔ β'`. Two witnesses.
+      split_ifs with hpq0 <;> [skip; exact bot_le]
+      obtain ⟨hp0, h0q⟩ := hpq0
+      -- Pick rational δ with `0 < δ < min(-p/2, q/2)`.
+      have hmin_pos : (0 : ℚ) < min (-p/2) (q/2) :=
+        lt_min (by linarith) (by linarith)
+      obtain ⟨δ, hδ_pos, hδ_upper⟩ := exists_between hmin_pos
+      have hδ_pmin : 2*δ < -p := by
+        have : δ < -p/2 := hδ_upper.trans_le (min_le_left _ _)
+        linarith
+      have hδ_qmin : 2*δ < q := by
+        have : δ < q/2 := hδ_upper.trans_le (min_le_right _ _)
+        linarith
+      have h_neg_δ : -δ < 0 := by linarith
+      refine sup_le ?α'_part ?β'_part
+      case α'_part =>
+        -- Rectangle `((-δ, δ), (-1, 2))`: B∧C∧D live (¬A optional).
+        -- Corner products: δ, -2δ, -δ, 2δ. All in (p, q) since 2δ < -p, q.
+        have hMul : MulCond (p, q) ((((-δ, δ),
+            ((-1 : ℚ), (2 : ℚ))) : RealGen × RealGen)) := by
+          apply mulCond_of_four_corners
+          · -- (-δ)*(-1) = δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((-δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ)
+              have : ((-δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ) = ((δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < δ)
+            · show ((-δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((-δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ) = ((δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : δ < q)
+          · -- (-δ)*2 = -2δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((-δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ)
+              have : ((-δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ) = ((-(2*δ) : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < -(2*δ))
+            · show ((-δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((-δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ) = ((-(2*δ) : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : -(2*δ) < q)
+          · -- δ*(-1) = -δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ)
+              have : ((δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ) = ((-δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < -δ)
+            · show ((δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((δ : ℚ) : ℝ) * ((-1 : ℚ) : ℝ) = ((-δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : -δ < q)
+          · -- δ*2 = 2δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ)
+              have : ((δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ) = ((2*δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < 2*δ)
+            · show ((δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((δ : ℚ) : ℝ) * ((2 : ℚ) : ℝ) = ((2*δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : 2*δ < q)
+        have hle := le_σiSup
+          (fun rs : RealGen × RealGen =>
+            if MulCond (p, q) rs
+            then S.χ (gen rs.1.1 rs.1.2) ⊓ T.χ (gen rs.2.1 rs.2.2)
+            else (⊥ : X)) (((-δ, δ), ((-1 : ℚ), (2 : ℚ))) : RealGen × RealGen)
+        rw [if_pos hMul] at hle
+        refine le_trans ?_ hle
+        rw [χ_gen, charFun_apply, χ_gen, charFun_apply]
+        change α' ≤
+          partialChar α α' (-δ < 1 ∧ 1 < δ) (-δ < 0 ∧ 0 < δ) ⊓
+          partialChar β β' ((-1 : ℚ) < 1 ∧ 1 < (2 : ℚ)) ((-1 : ℚ) < 0 ∧ 0 < (2 : ℚ))
+        have hB : (-δ : ℚ) < 0 ∧ 0 < δ := ⟨h_neg_δ, hδ_pos⟩
+        have hSbound : α' ≤ partialChar α α' (-δ < 1 ∧ 1 < δ) (-δ < 0 ∧ 0 < δ) := by
+          unfold partialChar
+          apply le_sup_of_le_right
+          rw [if_pos hB]
+        have hTtop : partialChar β β' ((-1 : ℚ) < 1 ∧ 1 < (2 : ℚ))
+            ((-1 : ℚ) < 0 ∧ 0 < (2 : ℚ)) = ⊤ := by
+          unfold partialChar
+          rw [if_pos ⟨by norm_num, by norm_num⟩,
+              if_pos ⟨by norm_num, by norm_num⟩]
+          exact hββ'_top
+        rw [hTtop, inf_top_eq]
+        exact hSbound
+      case β'_part =>
+        -- Rectangle `((-1, 2), (-δ, δ))`: A∧B∧D live (¬C).
+        -- Symmetric to α'_part.
+        have hMul : MulCond (p, q) ((((-1 : ℚ), (2 : ℚ)),
+            (-δ, δ)) : RealGen × RealGen) := by
+          apply mulCond_of_four_corners
+          · -- (-1)*(-δ) = δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((-1 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ)
+              have : ((-1 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ) = ((δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < δ)
+            · show ((-1 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((-1 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ) = ((δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : δ < q)
+          · -- (-1)*δ = -δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((-1 : ℚ) : ℝ) * ((δ : ℚ) : ℝ)
+              have : ((-1 : ℚ) : ℝ) * ((δ : ℚ) : ℝ) = ((-δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < -δ)
+            · show ((-1 : ℚ) : ℝ) * ((δ : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((-1 : ℚ) : ℝ) * ((δ : ℚ) : ℝ) = ((-δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : -δ < q)
+          · -- 2*(-δ) = -2δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((2 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ)
+              have : ((2 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ) = ((-(2*δ) : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < -(2*δ))
+            · show ((2 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((2 : ℚ) : ℝ) * ((-δ : ℚ) : ℝ) = ((-(2*δ) : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : -(2*δ) < q)
+          · -- 2*δ = 2δ
+            refine ⟨?_, ?_⟩
+            · show ((p : ℚ) : ℝ) < ((2 : ℚ) : ℝ) * ((δ : ℚ) : ℝ)
+              have : ((2 : ℚ) : ℝ) * ((δ : ℚ) : ℝ) = ((2*δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : p < 2*δ)
+            · show ((2 : ℚ) : ℝ) * ((δ : ℚ) : ℝ) < ((q : ℚ) : ℝ)
+              have : ((2 : ℚ) : ℝ) * ((δ : ℚ) : ℝ) = ((2*δ : ℚ) : ℝ) := by
+                push_cast; ring
+              rw [this]; exact_mod_cast (by linarith : 2*δ < q)
+        have hle := le_σiSup
+          (fun rs : RealGen × RealGen =>
+            if MulCond (p, q) rs
+            then S.χ (gen rs.1.1 rs.1.2) ⊓ T.χ (gen rs.2.1 rs.2.2)
+            else (⊥ : X)) ((((-1 : ℚ), (2 : ℚ)), (-δ, δ)) : RealGen × RealGen)
+        rw [if_pos hMul] at hle
+        refine le_trans ?_ hle
+        rw [χ_gen, charFun_apply, χ_gen, charFun_apply]
+        change β' ≤
+          partialChar α α' ((-1 : ℚ) < 1 ∧ 1 < (2 : ℚ)) ((-1 : ℚ) < 0 ∧ 0 < (2 : ℚ)) ⊓
+          partialChar β β' (-δ < 1 ∧ 1 < δ) (-δ < 0 ∧ 0 < δ)
+        have hD : (-δ : ℚ) < 0 ∧ 0 < δ := ⟨h_neg_δ, hδ_pos⟩
+        have hStop : partialChar α α' ((-1 : ℚ) < 1 ∧ 1 < (2 : ℚ))
+            ((-1 : ℚ) < 0 ∧ 0 < (2 : ℚ)) = ⊤ := by
+          unfold partialChar
+          rw [if_pos ⟨by norm_num, by norm_num⟩,
+              if_pos ⟨by norm_num, by norm_num⟩]
+          exact hαα'_top
+        have hTbound : β' ≤ partialChar β β' (-δ < 1 ∧ 1 < δ) (-δ < 0 ∧ 0 < δ) := by
+          unfold partialChar
+          apply le_sup_of_le_right
+          rw [if_pos hD]
+        rw [hStop, top_inf_eq]
+        exact hTbound
+  · -- **RHS ≤ LHS**: each rectangle's four-branch meet ≤ LHS via `MulCond`
+    -- at corner points (1, 1), (0, 1), (1, 0), (0, 0).
+    apply SigmaCompleteLattice.σiSup_cond_le
+    rintro ⟨⟨a, b⟩, c, d⟩ hMul
+    rw [χ_gen, charFun_apply, χ_gen, charFun_apply,
+        partialChar_inf_prod α α' β β']
+    refine sup_le (sup_le ?AC ?BC) (sup_le ?AD ?BD)
+    case AC =>
+      -- Corner (1, 1) ∈ [a, b] × [c, d] under A∧C. MulCond → p < 1 < q.
+      split_ifs with hAC <;> [skip; exact bot_le]
+      obtain ⟨⟨ha1, h1b⟩, hc1, h1d⟩ := hAC
+      have hbounds := hMul 1 1
+        (by exact_mod_cast ha1.le) (by exact_mod_cast h1b.le)
+        (by exact_mod_cast hc1.le) (by exact_mod_cast h1d.le)
+      rw [mul_one] at hbounds
+      have hp1 : p < 1 := by exact_mod_cast hbounds.1
+      have h1q : 1 < q := by exact_mod_cast hbounds.2
+      unfold partialChar
+      apply le_sup_of_le_left
+      rw [if_pos ⟨hp1, h1q⟩]
+    case BC =>
+      -- Corner (0, 1) under B∧C. MulCond → p < 0 < q. Use `α' ⊓ β ≤ α' ≤ LHS`.
+      split_ifs with hBC <;> [skip; exact bot_le]
+      obtain ⟨⟨ha0, h0b⟩, hc1, h1d⟩ := hBC
+      have hbounds := hMul 0 1
+        (by exact_mod_cast ha0.le) (by exact_mod_cast h0b.le)
+        (by exact_mod_cast hc1.le) (by exact_mod_cast h1d.le)
+      rw [zero_mul] at hbounds
+      have hp0 : p < 0 := by exact_mod_cast hbounds.1
+      have h0q : 0 < q := by exact_mod_cast hbounds.2
+      unfold partialChar
+      apply le_sup_of_le_right
+      rw [if_pos ⟨hp0, h0q⟩]
+      exact le_trans inf_le_left le_sup_left
+    case AD =>
+      -- Corner (1, 0) under A∧D. MulCond → p < 0 < q. Use `α ⊓ β' ≤ β' ≤ LHS`.
+      split_ifs with hAD <;> [skip; exact bot_le]
+      obtain ⟨⟨ha1, h1b⟩, hc0, h0d⟩ := hAD
+      have hbounds := hMul 1 0
+        (by exact_mod_cast ha1.le) (by exact_mod_cast h1b.le)
+        (by exact_mod_cast hc0.le) (by exact_mod_cast h0d.le)
+      rw [mul_zero] at hbounds
+      have hp0 : p < 0 := by exact_mod_cast hbounds.1
+      have h0q : 0 < q := by exact_mod_cast hbounds.2
+      unfold partialChar
+      apply le_sup_of_le_right
+      rw [if_pos ⟨hp0, h0q⟩]
+      exact le_trans inf_le_right le_sup_right
+    case BD =>
+      -- Corner (0, 0) under B∧D. MulCond → p < 0 < q. Use `α' ⊓ β' ≤ α' ≤ LHS`.
+      split_ifs with hBD <;> [skip; exact bot_le]
+      obtain ⟨⟨ha0, h0b⟩, hc0, h0d⟩ := hBD
+      have hbounds := hMul 0 0
+        (by exact_mod_cast ha0.le) (by exact_mod_cast h0b.le)
+        (by exact_mod_cast hc0.le) (by exact_mod_cast h0d.le)
+      rw [mul_zero] at hbounds
+      have hp0 : p < 0 := by exact_mod_cast hbounds.1
+      have h0q : 0 < q := by exact_mod_cast hbounds.2
+      unfold partialChar
+      apply le_sup_of_le_right
+      rw [if_pos ⟨hp0, h0q⟩]
+      exact le_trans inf_le_left le_sup_left
+
+end Product
+
 /-! ### Note on monotonicity
 
 The naive `S ≤ T → χ S ≤ χ T` in the **pointwise** σ-frame-hom order
