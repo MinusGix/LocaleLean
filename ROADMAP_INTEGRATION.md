@@ -37,7 +37,11 @@ bound. See the [decision](docs/decisions/CANTOR_APPROXIMATION.md) for the exact
 statements and APP-02A–C proof route. APP-02A is implemented in
 `Reals/Evaluation.lean` and `Integration/Evaluation.lean`: continuous-function
 conversion, evaluation, analytic-order detection, and the Cantor table error
-equivalence. The approximation existence theorems are not yet proved.
+equivalence. APP-02B–C are proved in `Integration/CantorApproximation.lean`:
+compactness gives uniform finite-prefix oscillation control, rational tables
+approximate every continuous Cantor function, and evaluation transfers the result
+to every pointfree function on Cantor opens. Extending expectation by limits of
+table averages remains APP-04.
 
 ## Driving star
 

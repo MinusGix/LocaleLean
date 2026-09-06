@@ -1,8 +1,10 @@
 # First approximation target: rational Cantor cylinder payoffs
 
 Decision: ARCH-01, 2026-09-06. The concrete target is selected; the theorems below
-are specifications for APP-02. APP-02A is implemented; the approximation
-existence theorems in APP-02B–C remain to be proved.
+are now implemented: APP-02A–C are complete.
+[CantorApproximation.lean](../../LocaleLean/Integration/CantorApproximation.lean)
+proves the ordinary approximation theorem and the analytic-order bound, including
+a version for every pointfree function on Cantor opens.
 See [the feature tracker](../../FEATURE_TRACKER.md) for implementation status.
 
 ## Target and exact scope
@@ -113,7 +115,7 @@ general function-limit construction in ARCH-03.
 
 ## Subsequent payoff: expectation by approximation
 
-Once APP-02 is complete, a separate milestone can define the expectation of a
+APP-04 is the separate next milestone: define the expectation of a
 continuous Cantor function as a limit of its table averages. The existing finite
 absolute-value estimates and the probability normalization should give
 

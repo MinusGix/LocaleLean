@@ -64,15 +64,20 @@ and concrete Cantor expectations are available. **ARCH-01 is resolved for the
 first concrete theorem:** uniform approximation of continuous Cantor functions by
 rational prefix payoffs. See [the decision and exact statements](docs/decisions/CANTOR_APPROXIMATION.md).
 
-1. **APP-02B → APP-02C:** prove uniform rational prefix approximation and transfer
-   its bound to analytic order. **APP-02A is done:** evaluation, continuous-function
-   conversion, and the table error equivalence are available. Investigate **ARCH-02**
-   alongside this if the sublocale route is the intended destination.
+**APP-02 is complete:** both ordinary and pointfree continuous Cantor functions
+admit uniform rational prefix approximation. The finite-prefix oscillation proof
+and the final analytic-order bound are in
+[CantorApproximation.lean](LocaleLean/Integration/CantorApproximation.lean).
+
+1. **APP-04:** extend Cantor expectation by limits of the finite table averages,
+   proving independence from the approximating tables and the basic integral laws.
 2. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
-   integral. These are already available as a parallel branch; their definition does
-   not require the full approximation theorem.
-3. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
-   convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical comparison.
+   integral. This remains an independent branch; its definition does not require
+   the full approximation theorem.
+3. Choose the next substantive payoff: **APP-03 / GEN-03** for general approximation
+   and convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical
+   comparison. Investigate **ARCH-02** alongside the concrete work if the sublocale
+   route is the intended destination.
 
 This order prioritizes a useful model and an explicit approximation statement before
 committing to the broadest general-function architecture. FIN-03 and the larger
@@ -111,11 +116,12 @@ Two constraints should remain visible when these choices change:
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
 | APP-01 | Cantor cylinder expectations | Done | BASE-04, INT-01–04, INT-08 | [Cantor.lean](LocaleLean/Integration/Cantor.lean): `cylinder_probability`, disjoint and exhaustive prefix cylinders, `prefixPayoff_mul_char`, and `expectation_prefixPayoff` (uniform average of any rational payoff table). Includes head-count expectation `n / 2` and centered-flip expectation zero. [ClopenTopology.lean](LocaleLean/Integration/ClopenTopology.lean) bundles topological clopens. No general approximation claim. |
-| APP-02 | Concrete bounded approximation | Planned / M–L | APP-02A–C | Parent milestone: prove both target statements in the [decision](docs/decisions/CANTOR_APPROXIMATION.md). Continuous Cantor functions, rational prefix payoffs, uniform error; no monotonicity assertion. |
+| APP-02 | Concrete bounded approximation | Done | APP-02A–C | Both target statements in the [decision](docs/decisions/CANTOR_APPROXIMATION.md) are proved in [CantorApproximation.lean](LocaleLean/Integration/CantorApproximation.lean). Continuous Cantor functions, rational prefix payoffs, uniform error; no monotonicity or computability assertion. |
 | APP-02A | Ordinary/pointfree function bridge | Done | BASE-03, APP-01 | [Reals/Evaluation.lean](LocaleLean/Reals/Evaluation.lean): `ofContinuous`, `evaluate`, both round trips, continuity, equality and analytic-order detection, and arithmetic. [Integration/Evaluation.lean](LocaleLean/Integration/Evaluation.lean): `evaluate_char`, `evaluate_prefixPayoff`, `prefixPayoff_error_iff`. Works on arbitrary topological spaces for the general bridge. |
-| APP-02B | Uniform rational prefix approximation | Ready / M | ARCH-01, Cantor product topology | Finite-prefix oscillation control and the ordinary `∀ ε > 0, ∃ n q, ∀ x, error < ε` theorem. Can proceed independently of APP-02A. |
-| APP-02C | Pointfree uniform error bound | Planned / S–M | APP-02A, APP-02B | For every positive rational `r`, construct `P = prefixPayoff n q` with `AnLE' (abs (F - P)) (ofReal r)`; audit the theorem. |
+| APP-02B | Uniform rational prefix approximation | Done | ARCH-01, Cantor product topology | `exists_prefix_oscillation` and `exists_rational_prefix_approximation` in [CantorApproximation.lean](LocaleLean/Integration/CantorApproximation.lean), via a finite cylinder subcover and rational coefficient choices. Includes empty-prefix support. |
+| APP-02C | Pointfree uniform error bound | Done | APP-02A, APP-02B | `exists_prefixPayoff_approximation` and `exists_prefixPayoff_approximation_of_pointfree`: every `F : C (Opens (ℕ → Bool))` has a rational prefix payoff with analytic absolute error at most any positive rational `r`. Axiom-audited without `sorryAx`. |
 | APP-03 | Approximation on a general target class | Planned / L–? | ARCH-01; ARCH-03 if limits must be constructed | Construct increasing nonnegative simple approximants under explicit structural hypotheses and prove their supremum is the intended function. APP-02 is helpful evidence, not a logical prerequisite. |
+| APP-04 | Continuous Cantor expectation by approximation | Ready / M–L | APP-02, APP-01, FIN-01 | Show table averages are Cauchy and independent of the approximants; define their real limit, prove agreement with prefix payoffs, linearity and monotonicity. No general integrand convergence theorem or mathlib comparison is included automatically. |
 | GEN-01 | Lower integral defined by a supremum | Ready / S–M | INT-02–04 | Define the supremum of nonnegative simple integrals below a function; prove basic positivity and monotonicity. Make no automatic approximation or additivity claim. |
 | GEN-02 | Agreement on simple functions | Planned / S | GEN-01, INT-04 | Prove the new definition agrees with the existing nonnegative simple integral. |
 | GEN-03 | Monotone convergence for integrands | Planned / L–? | GEN-01–02, ARCH-03, suitable approximation/continuity hypotheses | Prove convergence for a clearly stated class of increasing functions. APP-03 is the anticipated approximation route; audit any additional hypotheses needed to pass from order approximation to integral convergence. |
@@ -171,8 +177,9 @@ flowchart TD
   Simple --> Lower[GEN-01/02: lower integral and agreement]
   Simple --> Cantor[APP-01 completed: cylinder expectations]
   Cantor -.-> Choice[ARCH-01 selected: uniform Cantor approximation]
-  Choice --> Concrete[APP-02: concrete approximation]
+  Choice --> Concrete[APP-02 completed: Cantor approximation]
   Cantor --> Concrete
+  Concrete --> Expectation[APP-04: continuous Cantor expectation]
   Choice --> Approx[APP-03: general approximation]
   Limits[ARCH-03: limits and function class] --> MCT[GEN-03: monotone convergence]
   Limits -.-> Extended[EXT-01: extended reals]

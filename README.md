@@ -49,6 +49,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   Continuous functions and pointfree functions on opens now convert in both
   directions; evaluation preserves arithmetic and detects analytic order. Cantor
   payoffs evaluate to their table entries, with matching uniform error bounds.
+  Every continuous Cantor function, including its pointfree representation, now
+  admits uniform approximation by rational prefix payoffs.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

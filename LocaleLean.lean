@@ -55,3 +55,4 @@ import LocaleLean.Integration.ClopenTopology
 import LocaleLean.Integration.Cantor
 import LocaleLean.Reals.Evaluation
 import LocaleLean.Integration.Evaluation
+import LocaleLean.Integration.CantorApproximation
