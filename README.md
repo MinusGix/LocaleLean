@@ -42,6 +42,10 @@ checks every module under `LocaleLean/`, including files outside the root import
   absolute values preserves simple integrability.
   Signed restriction accepts integrability on the region, preserves the finite
   integral laws, and agrees with clopen indicator multiplication.
+  [Cantor cylinder expectations](LocaleLean/Integration/Cantor.lean) connect this
+  integral to fair coin flips: a rational payoff on the first `n` flips has
+  expectation equal to the average over all bit patterns, the expected number of
+  heads is `n / 2`, and a centered flip has expectation zero.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

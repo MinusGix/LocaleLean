@@ -59,17 +59,17 @@ of the outer measure to the dual function target is part of the completed scope.
 
 ## Recommended sequence
 
-**FIN-01 and FIN-02 are done:** finite estimates, domination, and signed restriction
-are available. The next recommended milestone is a concrete application.
+**FIN-01, FIN-02, and APP-01 are done:** finite estimates, signed restriction,
+and concrete Cantor expectations are available. The next milestone is choosing
+the first approximation statement.
 
-1. **APP-01:** exercise the integration machinery on concrete Cantor cylinder functions.
-2. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
+1. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
    Investigate **ARCH-02** alongside this if the sublocale route is the intended destination.
-3. **APP-02:** prove a bounded approximation theorem in that concrete setting.
-4. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
+2. **APP-02:** prove a bounded approximation theorem in that concrete setting.
+3. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
    integral. These are already available as a parallel branch; their definition does
    not require the full approximation theorem.
-5. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
+4. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
    convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical comparison.
 
 This order prioritizes a useful model and an explicit approximation statement before
@@ -108,7 +108,7 @@ Two constraints should remain visible when these choices change:
 
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
-| APP-01 | Cantor cylinder expectations | Ready / M | BASE-04, INT-01–07 | Bundle cylinder clopens and calculate expectations of representative finite-coordinate functions with the new integral. |
+| APP-01 | Cantor cylinder expectations | Done | BASE-04, INT-01–04, INT-08 | [Cantor.lean](LocaleLean/Integration/Cantor.lean): `cylinder_probability`, disjoint and exhaustive prefix cylinders, `prefixPayoff_mul_char`, and `expectation_prefixPayoff` (uniform average of any rational payoff table). Includes head-count expectation `n / 2` and centered-flip expectation zero. [ClopenTopology.lean](LocaleLean/Integration/ClopenTopology.lean) bundles topological clopens. No general approximation claim. |
 | APP-02 | Concrete bounded approximation | Planned / M–L | APP-01, ARCH-01 | Prove the selected approximation theorem, for example uniform approximation of continuous functions on Cantor space by rational cylinder simples. Record the exact class and convergence notion. |
 | APP-03 | Approximation on a general target class | Planned / L–? | ARCH-01; ARCH-03 if limits must be constructed | Construct increasing nonnegative simple approximants under explicit structural hypotheses and prove their supremum is the intended function. APP-02 is helpful evidence, not a logical prerequisite. |
 | GEN-01 | Lower integral defined by a supremum | Ready / S–M | INT-02–04 | Define the supremum of nonnegative simple integrals below a function; prove basic positivity and monotonicity. Make no automatic approximation or additivity claim. |
@@ -164,7 +164,7 @@ or an optional route. The tables carry qualifications omitted from this sketch.
 flowchart TD
   Simple[Completed simple integration] --> Finite[FIN-01/02 completed]
   Simple --> Lower[GEN-01/02: lower integral and agreement]
-  Simple --> Cantor[APP-01: cylinder expectations]
+  Simple --> Cantor[APP-01 completed: cylinder expectations]
   Cantor -.-> Choice[ARCH-01: approximation target]
   Choice --> Concrete[APP-02: concrete approximation]
   Cantor --> Concrete

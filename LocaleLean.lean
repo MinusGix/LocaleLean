@@ -51,3 +51,5 @@ import LocaleLean.Integration.Density
 import LocaleLean.Integration.Signed
 import LocaleLean.Integration.Estimates
 import LocaleLean.Integration.SignedRestriction
+import LocaleLean.Integration.ClopenTopology
+import LocaleLean.Integration.Cantor

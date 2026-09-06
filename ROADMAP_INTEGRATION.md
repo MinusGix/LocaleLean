@@ -26,6 +26,11 @@ Absolute-value and difference estimates, and integrability under absolute-value
 domination, are proved in `Integration/Estimates.lean` (tracker FIN-01).
 Signed restriction is implemented in `Integration/SignedRestriction.lean` (FIN-02),
 requiring integrability only on the integration region.
+Cantor cylinder expectations are implemented in `Integration/Cantor.lean` (APP-01):
+finite-coordinate cylinders have probability `2⁻¹ ^ card`, rational prefix payoffs
+have the uniform-average expectation, and the expected head count is `n / 2`.
+This applies the simple integral to the existing fair-coin valuation; approximation
+of arbitrary continuous functions remains a separate milestone.
 
 ## Driving star
 

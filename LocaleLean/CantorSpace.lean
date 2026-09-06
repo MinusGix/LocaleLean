@@ -101,7 +101,7 @@ instance : SigmaValuation.IsProbabilityValuation cantorValuation where
 
 /-! ### Singleton measure zero -/
 
-private theorem fairCoin_singleton (b : Bool) : fairCoin {b} = 2⁻¹ := by
+theorem fairCoin_singleton (b : Bool) : fairCoin {b} = 2⁻¹ := by
   change uniformOn Set.univ {b} = 2⁻¹
   rw [uniformOn_univ, Measure.count_singleton, Fintype.card_bool]
   simp
