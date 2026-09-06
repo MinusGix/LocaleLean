@@ -43,3 +43,4 @@ import LocaleLean.Integration.Simple
 import LocaleLean.Integration.Partition
 import LocaleLean.Integration.CommonRefinement
 import LocaleLean.Integration.Integral
+import LocaleLean.Integration.Order

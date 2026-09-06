@@ -5,6 +5,8 @@ through characteristic-function multiplication. Arc C now has finite rational
 representations, ring closure, disjoint partition normalization, and coefficient
 comparison on common refinements. Arc E now has a representation-independent
 nonnegative simple integral, with additivity and nonnegative rational homogeneity.
+Analytic order is characterized by coefficient inequalities on partition overlaps;
+analytic nonnegativity and monotonicity of the simple integral are now proved.
 
 ## Driving star
 
@@ -188,9 +190,11 @@ an `IsSimple : C X → Prop` predicate as settled above.
   nonnegative rational partition representation; `simpleIntegral` sums coefficients
   times valuation in `ℝ≥0∞`. Computation works with any nonnegative expression,
   including overlapping domains. Addition and nonnegative rational scaling are proved.
-- [ ] **Analytic nonnegativity bridge** — relate `IsNonnegSimple f` to
-  `IsSimple f` and nonnegativity in the analytic order. Signed integration still
-  requires a separate treatment of positive/negative parts.
+- [x] **Analytic order and nonnegativity bridge** — `Integration/Order.lean`
+  proves `eval_anLE_iff_coeff_le_on_overlaps` by restricting to open sublocales
+  of partition cells. `isNonnegSimple_iff` identifies `IsNonnegSimple f` with
+  `IsSimple f ∧ C.AnLE' 0 f`. Empty cells impose no coefficient constraint.
+  Signed integration still requires a separate treatment of positive/negative parts.
 
 ### Arc D — Countable sup of functions
 
@@ -235,6 +239,7 @@ Scope: the substantive content.
 - [ ] **Prop 4.2 (char restriction)** — `∫_S f dμ = ∫ f · χ_{S^c} dμ`. Key
   structural result; requires complemented S.
 - [ ] **Prop 4.3 (monotone)** — `f ≤ g → ∫ f ≤ ∫ g`.
+  Implemented for nonnegative simple functions as `simpleIntegral_mono`.
 - [ ] **Prop 4.4 (conditional monotonicity)** — `f ≤ g` may not be necessary;
   sufficient condition involving "sum-compatibility". *This is the non-trivial
   generalization Bernardes' framework permits.*
@@ -503,12 +508,11 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc C / F** with analytic-order comparison of simple functions.
-`Integration/Integral.lean` now supplies the nonnegative simple integral,
-representation independence, additivity, and nonnegative rational homogeneity.
-Relate analytic order to coefficient inequalities on common partitions, connect
-`IsNonnegSimple` to analytic nonnegativity, and use these to prove monotonicity.
-Lattice closure and restricted integrals are the next finite constructions.
+Continue **Arc C / F** with lattice closure or restricted simple integrals.
+`Integration/Order.lean` now connects analytic order to coefficient inequalities
+on common partitions, identifies representation positivity with analytic
+nonnegativity, and proves monotonicity of the simple integral. The cell-restriction
+API provides a basis for identifying analytic min/max with coefficientwise min/max.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on

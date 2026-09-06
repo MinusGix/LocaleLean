@@ -17,7 +17,7 @@ refinement, and coefficient uniqueness proves independence of representation.
 
 `weightedSum` is auxiliary: it clips negative coefficients through `ENNReal.ofReal`.
 The public integral requires `IsNonnegSimple`, so it is not a signed integral.
-The equivalence with nonnegativity in the analytic order is a separate followup.
+The equivalence with nonnegativity in the analytic order is proved in `Integration.Order`.
 -/
 
 universe u
@@ -241,7 +241,7 @@ theorem weightedSum_scale (μ : SigmaValuation X) {q : ℚ} (hq : 0 ≤ q) (s : 
 end SimpleRep
 
 /-- A function admitting a nonnegative rational partition representation.
-This predicate does not yet assert equivalence with the analytic-order API. -/
+`Integration.Order` identifies this with analytically nonnegative simple functions. -/
 def IsNonnegSimple (f : C X) : Prop :=
   ∃ s : SimpleRep X, s.IsDisjointCover ∧ s.Nonneg ∧ s.eval = f
 

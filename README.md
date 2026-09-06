@@ -24,8 +24,9 @@ checks every module under `LocaleLean/`, including files outside the root import
 - `LocaleLean/Integration/`: clopen elements, characteristic functions, and rational
   simple functions with disjoint partition normalization and coefficient comparison
   on common refinements. The nonnegative simple integral is representation-independent,
-  additive, and homogeneous for nonnegative rational scalars. Connecting its
-  nonnegative representations to the analytic order is next.
+  additive, homogeneous for nonnegative rational scalars, and monotone in the
+  analytic order. Analytic nonnegativity is equivalent to having a nonnegative
+  representation. Lattice closure and restricted integrals are next.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
