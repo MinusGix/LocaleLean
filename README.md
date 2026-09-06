@@ -26,7 +26,9 @@ checks every module under `LocaleLean/`, including files outside the root import
   on common refinements. The nonnegative simple integral is representation-independent,
   additive, homogeneous for nonnegative rational scalars, and monotone in the
   analytic order. Analytic nonnegativity is equivalent to having a nonnegative
-  representation. Lattice closure and restricted integrals are next.
+  representation. Simple functions form a sublattice of the analytic function
+  lattice; positive parts, negative parts, and absolute values are nonnegative
+  simple functions. Restricted integrals are next.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

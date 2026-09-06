@@ -7,6 +7,8 @@ comparison on common refinements. Arc E now has a representation-independent
 nonnegative simple integral, with additivity and nonnegative rational homogeneity.
 Analytic order is characterized by coefficient inequalities on partition overlaps;
 analytic nonnegativity and monotonicity of the simple integral are now proved.
+Simple functions also form a sublattice of `AnC X`, with closure under positive
+parts, negative parts, and absolute values.
 
 ## Driving star
 
@@ -184,8 +186,12 @@ an `IsSimple : C X → Prop` predicate as settled above.
 - [x] **Ring closure** — zero/one, rational constants, addition, negation,
   subtraction, multiplication, rational scaling, and finite sums; packaged as
   `simpleSubring X`. Multiplication uses pairwise intersections of domains.
-- [ ] **Lattice closure** — prove closure under the analytic min/max operations
-  on `AnC X` using disjoint partition normalization.
+- [x] **Lattice closure** — `Integration/Lattice.lean` proves that `refineWith`
+  with coefficientwise min/max evaluates to analytic min/max. `IsSimple.min` and
+  `IsSimple.max` give closure, bundled as `simpleSublattice X : Sublattice (AnC X)`.
+  Nonnegative simple functions are closed under both operations. Positive parts,
+  negative parts (`max (-f) 0`), and absolute values of arbitrary simple functions
+  are nonnegative simple functions and therefore admit the existing simple integral.
 - [x] **Nonnegative simple integral** — `IsNonnegSimple` asserts existence of a
   nonnegative rational partition representation; `simpleIntegral` sums coefficients
   times valuation in `ℝ≥0∞`. Computation works with any nonnegative expression,
@@ -508,11 +514,13 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc C / F** with lattice closure or restricted simple integrals.
-`Integration/Order.lean` now connects analytic order to coefficient inequalities
-on common partitions, identifies representation positivity with analytic
-nonnegativity, and proves monotonicity of the simple integral. The cell-restriction
-API provides a basis for identifying analytic min/max with coefficientwise min/max.
+Continue **Arc E / F** with restricted simple integrals and their indicator
+identities. `Integration/Lattice.lean` now identifies analytic min/max with
+coefficientwise min/max on common partitions and proves closure under positive
+parts, negative parts, and absolute values. `SimpleRep.eq_of_restrict_eq` checks
+function equality locally on a clopen cover and can support restriction formulas.
+Signed simple integration is also within reach, but needs an explicit finiteness
+condition to handle subtraction of positive and negative integrals.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on

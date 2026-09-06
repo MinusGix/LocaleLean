@@ -114,6 +114,20 @@ private theorem le_of_cover {s : SimpleRep X} (hs : cover s = ⊤) {x y : X}
         (ih (fun b hb => ht b (List.mem_cons_of_mem _ hb)))
   simpa [hs] using aux s h
 
+/-- Equality of functions can be checked after restriction to every cell of a cover. -/
+theorem eq_of_restrict_eq {s : SimpleRep X} (hs : cover s = ⊤) {f g : C X}
+    (h : ∀ a ∈ s, C.pullback a.2.restrict f = C.pullback a.2.restrict g) : f = g := by
+  ext V
+  apply le_antisymm
+  · apply le_of_cover hs
+    intro a ha
+    have he := congrArg (fun k : C _ => k V) (h a ha)
+    exact ((a.2.restrict_le_iff _ _).mp he.le).trans inf_le_left
+  · apply le_of_cover hs
+    intro a ha
+    have he := congrArg (fun k : C _ => k V) (h a ha)
+    exact ((a.2.restrict_le_iff _ _).mp he.ge).trans inf_le_left
+
 private theorem constants_anLE {Y : Type u} [SigmaFrame Y] {x y : ℝ} (h : x ≤ y) :
     C.AnLE' (C.ofReal x : C Y) (C.ofReal y) := by
   constructor
