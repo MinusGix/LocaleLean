@@ -42,3 +42,4 @@ import LocaleLean.Integration.Characteristic
 import LocaleLean.Integration.Simple
 import LocaleLean.Integration.Partition
 import LocaleLean.Integration.CommonRefinement
+import LocaleLean.Integration.Integral

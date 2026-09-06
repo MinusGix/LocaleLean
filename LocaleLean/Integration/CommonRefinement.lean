@@ -58,7 +58,7 @@ namespace SimpleRep
 def refineWith (c : ℚ → ℚ → ℚ) (s t : SimpleRep X) : SimpleRep X :=
   s.flatMap fun a => t.map fun b => (c a.1 b.1, a.2 ⊓ b.2)
 
-private theorem cover_map_inter (c : ℚ → ℚ → ℚ) (a : ℚ × Clopen X)
+theorem cover_map_inter (c : ℚ → ℚ → ℚ) (a : ℚ × Clopen X)
     (t : SimpleRep X) :
     cover (t.map fun b => (c a.1 b.1, a.2 ⊓ b.2)) = a.2 ⊓ cover t := by
   induction t with

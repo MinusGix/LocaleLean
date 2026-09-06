@@ -80,7 +80,7 @@ theorem IsDisjointCover.addTerm {s : SimpleRep X} (hs : IsDisjointCover s)
 noncomputable def indicatorSum (s : SimpleRep X) : C X :=
   (s.map fun t => t.2.χ).sum
 
-private theorem disjoint_cover (S : Clopen X) {s : SimpleRep X}
+theorem disjoint_cover (S : Clopen X) {s : SimpleRep X}
     (h : ∀ t ∈ s, Disjoint S t.2) : Disjoint S (cover s) := by
   induction s with
   | nil => exact disjoint_bot_right

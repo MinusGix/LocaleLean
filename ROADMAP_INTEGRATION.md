@@ -3,7 +3,8 @@
 **Status**: reviewed 2026-09-05 against the implementation. Arc B is implemented
 through characteristic-function multiplication. Arc C now has finite rational
 representations, ring closure, disjoint partition normalization, and coefficient
-comparison on common refinements.
+comparison on common refinements. Arc E now has a representation-independent
+nonnegative simple integral, with additivity and nonnegative rational homogeneity.
 
 ## Driving star
 
@@ -82,13 +83,13 @@ The entire simple-function-integral path lives within `C X`:
 ```
 χ : {x : X // IsComplemented x} → C X       -- characteristic function hom
 IsSimple : C X → Prop                        -- predicate: f = Σ rᵢ · χ_Sᵢ
-∫_simple : (f : C X) → IsSimple f → SigmaValuation X → ℝ≥0∞
+simpleIntegral : SigmaValuation X → (f : C X) → IsNonnegSimple f → ℝ≥0∞
 ∫_nonneg : C X → SigmaValuation X → ℝ≥0∞     -- sup over simple below
 ∫ : C X → SigmaValuation X → EReal           -- general, via posPart/negPart
 ```
 
 Lemmas like `∫(f + g) = ∫f + ∫g` on simples become theorems about `C X` with
-the `IsSimple` hypothesis, not theorems about a separate type. Leverages our
+the `IsNonnegSimple` hypothesis, not theorems about a separate type. Uses our
 existing ring-lattice machinery directly; no transfer work.
 
 ### Suggested file structure
@@ -175,17 +176,21 @@ an `IsSimple : C X → Prop` predicate as settled above.
   coefficient agreement on nonempty overlaps; `common_eq_of_eval_eq` makes the two
   refined representations literally equal when their functions agree. The proof
   uses multiplication by cell indicators and requires no points of the locale.
-- [ ] **Representation-independent valuation sum** — prove the weighted valuation
-  sum is preserved by refinement, then use common-refinement equality before
-  defining the simple integral.
+- [x] **Representation-independent valuation sum** — `Integration/Integral.lean`
+  proves finite additivity on disjoint clopens, invariance of `weightedSum` under
+  common refinement, and `weightedSum_eq_of_eval_eq` for partition representations.
 - [x] **Ring closure** — zero/one, rational constants, addition, negation,
   subtraction, multiplication, rational scaling, and finite sums; packaged as
   `simpleSubring X`. Multiplication uses pairwise intersections of domains.
 - [ ] **Lattice closure** — prove closure under the analytic min/max operations
   on `AnC X` using disjoint partition normalization.
-- [ ] **Nonnegative simple integral** — finite sums of coefficient times
-  valuation, with a nonnegativity hypothesis or nonnegative representation.
-  Signed integration requires a separate treatment of positive/negative parts.
+- [x] **Nonnegative simple integral** — `IsNonnegSimple` asserts existence of a
+  nonnegative rational partition representation; `simpleIntegral` sums coefficients
+  times valuation in `ℝ≥0∞`. Computation works with any nonnegative expression,
+  including overlapping domains. Addition and nonnegative rational scaling are proved.
+- [ ] **Analytic nonnegativity bridge** — relate `IsNonnegSimple f` to
+  `IsSimple f` and nonnegativity in the analytic order. Signed integration still
+  requires a separate treatment of positive/negative parts.
 
 ### Arc D — Countable sup of functions
 
@@ -207,9 +212,11 @@ version.
 
 Scope: the actual `∫ · dμ` construction.
 
-- [ ] **Integral of nonneg simple functions** (Bernardes [5]):
-  `∫_S g dμ := Σᵢ rᵢ · μ(Sᵢ ⊓ S)`, well-defined via canonical form. Value in
-  `ℝ≥0∞`.
+- [x] **Integral of nonneg simple functions over the whole target**:
+  `simpleIntegral μ f hf`, well-defined by common refinement, with values in `ℝ≥0∞`.
+  Indicator and rational constant formulas hold without a finite-measure assumption.
+- [ ] **Restricted simple integral** (Bernardes [5]):
+  `∫_S g dμ := Σᵢ rᵢ · μ(Sᵢ ⊓ S)` and its restriction identities.
 - [ ] **Integral of nonneg functions** (Bernardes Def 2.2):
   `∫_S f dμ := sup { ∫_S g dμ | g simple, 0 ≤ g ≤ f }`.
 - [ ] **Integral of general functions** (Bernardes Def 2.3):
@@ -224,6 +231,7 @@ Scope: the actual `∫ · dμ` construction.
 Scope: the substantive content.
 
 - [ ] **Prop 4.1 (scalar)** — `∫ λf dμ = λ · ∫ f dμ`. Easy.
+  Nonnegative rational scaling is implemented for nonnegative simple functions.
 - [ ] **Prop 4.2 (char restriction)** — `∫_S f dμ = ∫ f · χ_{S^c} dμ`. Key
   structural result; requires complemented S.
 - [ ] **Prop 4.3 (monotone)** — `f ≤ g → ∫ f ≤ ∫ g`.
@@ -495,17 +503,16 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc C / E** with the nonnegative simple integral. Common refinement
-and coefficient equality are now proved in `Integration/CommonRefinement.lean`.
-Define the finite weighted valuation sum for a partition representation with
-nonnegative coefficients, prove it is unchanged by refinement using finite
-additivity, and use `common_eq_of_eval_eq` to establish independence of the
-chosen partition. Analytic-order comparison and lattice closure remain separate
-followups; the current coefficient comparison theorem characterizes equality.
+Continue **Arc C / F** with analytic-order comparison of simple functions.
+`Integration/Integral.lean` now supplies the nonnegative simple integral,
+representation independence, additivity, and nonnegative rational homogeneity.
+Relate analytic order to coefficient inequalities on common partitions, connect
+`IsNonnegSimple` to analytic nonnegativity, and use these to prove monotonicity.
+Lattice closure and restricted integrals are the next finite constructions.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on
 its order dual. This remains a design obligation, not an implemented transport.
 
-After simple-function integration, decide between Arc A (extended reals) and
+After these finite integration results, decide between Arc A (extended reals) and
 Arc F partial (Thms 4.1–4.4, 5.4 without extended reals).

@@ -23,7 +23,9 @@ checks every module under `LocaleLean/`, including files outside the root import
 - [ROADMAP_INTEGRATION.md](ROADMAP_INTEGRATION.md): integration status and next steps.
 - `LocaleLean/Integration/`: clopen elements, characteristic functions, and rational
   simple functions with disjoint partition normalization and coefficient comparison
-  on common refinements. The representation-independent simple integral is next.
+  on common refinements. The nonnegative simple integral is representation-independent,
+  additive, and homogeneous for nonnegative rational scalars. Connecting its
+  nonnegative representations to the analytic order is next.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
