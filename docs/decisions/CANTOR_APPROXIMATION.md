@@ -1,7 +1,8 @@
 # First approximation target: rational Cantor cylinder payoffs
 
 Decision: ARCH-01, 2026-09-06. The concrete target is selected; the theorems below
-are specifications for APP-02, not claims of completed formalization.
+are specifications for APP-02. APP-02A is implemented; the approximation
+existence theorems in APP-02B–C remain to be proved.
 See [the feature tracker](../../FEATURE_TRACKER.md) for implementation status.
 
 ## Target and exact scope
@@ -57,7 +58,13 @@ A full bundled equivalence or general integration comparison is optional.
 Existing starting points: `Reals.toOpens` and `realsEquivOpens` in
 `Reals/Spatiality.lean`, `pointOfReal_realOfPoint` and `pointEquivReal` in
 `Reals/Point.lean`, and the ray formulas in `Reals/Continuous.lean`.
-The required conversion/evaluation API is still to be implemented.
+Implemented in [Reals/Evaluation.lean](../../LocaleLean/Reals/Evaluation.lean):
+`ofContinuous`, `evaluate`, `continuous_evaluate`, both round trips,
+`evaluate_ext`, `anLE'_iff_evaluate_le`, and arithmetic evaluation.
+[Integration/Evaluation.lean](../../LocaleLean/Integration/Evaluation.lean) proves
+`evaluate_char`, `evaluate_prefixPayoff`, and `prefixPayoff_error_iff`. The last
+theorem directly translates an ordinary table error bound into the required
+pointfree bound; it does not assert the existence of an approximating table.
 
 ### APP-02B: finite prefixes control oscillation
 

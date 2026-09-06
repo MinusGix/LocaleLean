@@ -46,6 +46,9 @@ checks every module under `LocaleLean/`, including files outside the root import
   integral to fair coin flips: a rational payoff on the first `n` flips has
   expectation equal to the average over all bit patterns, the expected number of
   heads is `n / 2`, and a centered flip has expectation zero.
+  Continuous functions and pointfree functions on opens now convert in both
+  directions; evaluation preserves arithmetic and detects analytic order. Cantor
+  payoffs evaluate to their table entries, with matching uniform error bounds.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

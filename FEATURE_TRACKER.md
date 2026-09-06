@@ -64,9 +64,9 @@ and concrete Cantor expectations are available. **ARCH-01 is resolved for the
 first concrete theorem:** uniform approximation of continuous Cantor functions by
 rational prefix payoffs. See [the decision and exact statements](docs/decisions/CANTOR_APPROXIMATION.md).
 
-1. **APP-02A → APP-02B → APP-02C:** build the ordinary/pointfree function bridge,
-   prove uniform rational prefix approximation, and transfer the bound to analytic order.
-   APP-02B can also proceed independently of the bridge. Investigate **ARCH-02**
+1. **APP-02B → APP-02C:** prove uniform rational prefix approximation and transfer
+   its bound to analytic order. **APP-02A is done:** evaluation, continuous-function
+   conversion, and the table error equivalence are available. Investigate **ARCH-02**
    alongside this if the sublocale route is the intended destination.
 2. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
    integral. These are already available as a parallel branch; their definition does
@@ -112,7 +112,7 @@ Two constraints should remain visible when these choices change:
 |---|---|---|---|---|
 | APP-01 | Cantor cylinder expectations | Done | BASE-04, INT-01–04, INT-08 | [Cantor.lean](LocaleLean/Integration/Cantor.lean): `cylinder_probability`, disjoint and exhaustive prefix cylinders, `prefixPayoff_mul_char`, and `expectation_prefixPayoff` (uniform average of any rational payoff table). Includes head-count expectation `n / 2` and centered-flip expectation zero. [ClopenTopology.lean](LocaleLean/Integration/ClopenTopology.lean) bundles topological clopens. No general approximation claim. |
 | APP-02 | Concrete bounded approximation | Planned / M–L | APP-02A–C | Parent milestone: prove both target statements in the [decision](docs/decisions/CANTOR_APPROXIMATION.md). Continuous Cantor functions, rational prefix payoffs, uniform error; no monotonicity assertion. |
-| APP-02A | Ordinary/pointfree function bridge | Ready / M | BASE-03, APP-01 | Continuous-function conversion, evaluation and analytic-order detection on opens; evaluate `prefixPayoff` as its rational table. |
+| APP-02A | Ordinary/pointfree function bridge | Done | BASE-03, APP-01 | [Reals/Evaluation.lean](LocaleLean/Reals/Evaluation.lean): `ofContinuous`, `evaluate`, both round trips, continuity, equality and analytic-order detection, and arithmetic. [Integration/Evaluation.lean](LocaleLean/Integration/Evaluation.lean): `evaluate_char`, `evaluate_prefixPayoff`, `prefixPayoff_error_iff`. Works on arbitrary topological spaces for the general bridge. |
 | APP-02B | Uniform rational prefix approximation | Ready / M | ARCH-01, Cantor product topology | Finite-prefix oscillation control and the ordinary `∀ ε > 0, ∃ n q, ∀ x, error < ε` theorem. Can proceed independently of APP-02A. |
 | APP-02C | Pointfree uniform error bound | Planned / S–M | APP-02A, APP-02B | For every positive rational `r`, construct `P = prefixPayoff n q` with `AnLE' (abs (F - P)) (ofReal r)`; audit the theorem. |
 | APP-03 | Approximation on a general target class | Planned / L–? | ARCH-01; ARCH-03 if limits must be constructed | Construct increasing nonnegative simple approximants under explicit structural hypotheses and prove their supremum is the intended function. APP-02 is helpful evidence, not a logical prerequisite. |
