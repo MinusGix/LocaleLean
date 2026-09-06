@@ -48,3 +48,4 @@ import LocaleLean.Integration.Lattice
 import LocaleLean.Integration.Restriction
 import LocaleLean.Integration.Indefinite
 import LocaleLean.Integration.Density
+import LocaleLean.Integration.Signed

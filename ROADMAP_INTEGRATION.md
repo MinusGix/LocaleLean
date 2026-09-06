@@ -1,6 +1,6 @@
 # Pointfree Integration on σ-Locales — Roadmap
 
-**Status**: reviewed 2026-09-05 against the implementation. Arc B is implemented
+**Status**: reviewed 2026-09-06 against the implementation. Arc B is implemented
 through characteristic-function multiplication. Arc C now has finite rational
 representations, ring closure, disjoint partition normalization, and coefficient
 comparison on common refinements. Arc E now has a representation-independent
@@ -15,6 +15,8 @@ For nonnegative simple integrands, the indefinite integral is now a `SigmaValuat
 with continuity from below and countable additivity over disjoint opens.
 The simple-density formula is proved, including restricted integrals and composition
 of successive weightings.
+Integrable signed simple functions now have a real-valued integral, with a partition
+sum formula, additivity, negation/subtraction, and homogeneity for rational scalars.
 
 ## Driving star
 
@@ -242,7 +244,19 @@ Scope: the actual `∫ · dμ` construction.
 - [ ] **Integral of general functions** (Bernardes Def 2.3):
   `∫_S f dμ := ∫_S f⁺ dμ - ∫_S f⁻ dμ` when at least one is finite. Uses our
   `posPart`/`negPart` identities directly.
+- [x] **Integrable signed simple functions** — `Integration/Signed.lean` defines
+  `SimpleIntegrable μ f` by finiteness of the absolute-value integral and
+  `signedSimpleIntegral μ f hf` as the difference of the finite positive and
+  negative integrals. It computes as `Σᵢ qᵢ * (μ Sᵢ).toReal` on any disjoint
+  partition representation. Integrability is equivalent to finite measure of
+  every cell with nonzero coefficient; zero coefficients may occur on infinite
+  cells. All simple functions are integrable under finite valuations.
+  Integrability is closed under addition, negation, subtraction, and rational
+  scaling; the signed integral respects these operations and agrees with the
+  nonnegative integral when finite. This does not yet define signed integration
+  for nonsimple functions or extended-valued signed integrals.
 - [ ] **`Integrable`, `Summable`** predicates.
+  The simple-function predicate `SimpleIntegrable` is implemented.
 
 **Estimated effort**: 2–3 sessions. Core definitions plus well-definedness.
 
@@ -252,6 +266,7 @@ Scope: the substantive content.
 
 - [ ] **Prop 4.1 (scalar)** — `∫ λf dμ = λ · ∫ f dμ`. Easy.
   Nonnegative rational scaling is implemented for nonnegative simple functions.
+  Arbitrary rational scaling is implemented for integrable signed simple functions.
 - [ ] **Prop 4.2 (char restriction)** — `∫_S f dμ = ∫ f · χ_{S^c} dμ`. Key
   structural result; requires complemented S.
   Our open-region convention is implemented as `simpleIntegralOn_eq_mul_char`:
@@ -539,12 +554,11 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-The density formula and composition of weightings are now proved in
-`Integration/Density.lean`. A natural next **Arc E / F** step is signed simple
-integration: define integrability by finiteness of the absolute-value integral,
-then define a real-valued integral from the positive and negative parts. Establish
-the finite weighted-sum formula and linearity under those hypotheses. The existing
-lattice closure supplies simple positive/negative parts and absolute values.
+Signed simple integration and rational linearity are now proved in
+`Integration/Signed.lean`. Natural next finite results are monotonicity of the
+signed integral, the bound `|∫ f| ≤ ∫ |f|`, and preservation of integrability under
+restriction. These can prepare the transition to the supremum construction for
+general nonnegative functions, while keeping the signed finite API usable.
 The continuity proved here varies the integration region while fixing a simple
 integrand; monotone convergence for varying general integrands is still open.
 
