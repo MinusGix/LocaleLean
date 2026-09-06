@@ -144,6 +144,12 @@ theorem anLE'_iff_evaluate_le (F G : C (Opens α)) :
   rw [point_evaluate, comp_abs, ← point_evaluate]
   rw [← ofReal_Prop_eq_pointOfReal, abs_ofReal, ofReal_Prop_eq_pointOfReal]
 
+@[simp] theorem evaluate_posPart (F : C (Opens α)) (x : α) :
+    evaluate (C.posPart F) x = Max.max (evaluate F x) 0 := by
+  apply pointOfReal_injective
+  rw [point_evaluate, comp_posPart, ← point_evaluate]
+  rw [← ofReal_Prop_eq_pointOfReal, posPart_ofReal, ofReal_Prop_eq_pointOfReal]
+
 /-- Evaluation recovers membership in every represented open. -/
 theorem mem_evaluate (F : C (Opens α)) (x : α) (a : Reals) :
     x ∈ F a ↔ evaluate F x ∈ toOpens a := by

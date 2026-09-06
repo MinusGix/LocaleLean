@@ -44,15 +44,22 @@ to every pointfree function on Cantor opens. APP-04 is implemented in
 `Integration/CantorExpectation.lean`: continuous expectation is the independent
 limit of uniform simple approximations, agrees with the old integral on simples,
 and is real linear, monotone, and continuous under uniform convergence. Uniform
-table errors bound errors in the corresponding averages. General integrand
-convergence and classical integral comparison remain separate.
+table errors bound errors in the corresponding averages. The subsequent spatial
+comparison and convergence results are recorded below.
 GEN-01–02 are implemented in `Integration/Lower.lean`: the supremum over analytic
 nonnegative simple minorants defines an `ℝ≥0∞`-valued lower integral for any
 σ-frame and valuation. It is analytically monotone and agrees with the old
 nonnegative simple integral without finiteness assumptions. Integrands outside
 the nonnegative domain have an empty admissible family and hence value zero;
-this is not a signed integral. Agreement with continuous Cantor expectation
-is the separate compatibility milestone APP-05.
+this is not a signed integral. APP-05 is proved in `Integration/CantorComparison.lean`,
+which identifies it with continuous expectation and, more generally, with the
+classical integral for any finite Borel measure on Cantor space.
+GEN-03–05 are implemented for this spatial class in `Integration/CantorConvergence.lean`:
+monotone convergence, nonnegative additivity, an indefinite valuation on opens,
+Fatou, signed real-linear integration and dominated convergence. These transport
+mathlib results through the proved comparison and require supplied continuous
+limits. The [scope decision](docs/decisions/SPATIAL_CONVERGENCE.md) and tracker
+retain general-locale convergence as GEN-03G–05G.
 
 ## Driving star
 

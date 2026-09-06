@@ -57,7 +57,13 @@ checks every module under `LocaleLean/`, including files outside the root import
   On an arbitrary σ-frame, `lowerIntegral` takes the supremum of nonnegative
   simple integrals below the integrand. It is analytically monotone and agrees
   with the nonnegative simple integral, including infinite values. General
-  approximation, additivity and integrand convergence remain separate.
+  approximation and convergence require additional hypotheses.
+  For continuous Cantor functions and any finite Borel measure, comparison with
+  mathlib now identifies the lower integral and supports monotone convergence,
+  nonnegative additivity, an indefinite valuation, Fatou, signed integration and
+  dominated convergence. See the [scope decision](docs/decisions/SPATIAL_CONVERGENCE.md):
+  limits must belong to the continuous function class; arbitrary-locale convergence
+  remains a separate branch.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
