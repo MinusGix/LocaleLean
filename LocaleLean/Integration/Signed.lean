@@ -340,4 +340,30 @@ theorem signedSimpleIntegral_eq_nonneg (μ : SigmaValuation X) {f : C X}
     signedSimpleIntegral μ 0 (SimpleIntegrable.zero μ) = 0 := by
   simpa using signedSimpleIntegral_eq_nonneg μ (SimpleIntegrable.zero μ) IsNonnegSimple.zero
 
+/-- An analytically nonnegative integrable simple function has nonnegative signed integral. -/
+theorem signedSimpleIntegral_nonneg (μ : SigmaValuation X) {f : C X}
+    (hf : SimpleIntegrable μ f) (h : C.AnLE' 0 f) :
+    0 ≤ signedSimpleIntegral μ f hf := by
+  have hn := (isNonnegSimple_iff f).mpr ⟨hf.isSimple, h⟩
+  rw [signedSimpleIntegral_eq_nonneg μ hf hn]
+  exact ENNReal.toReal_nonneg
+
+/-- The signed integral respects the analytic order on integrable simple functions. -/
+theorem signedSimpleIntegral_mono (μ : SigmaValuation X) {f g : C X}
+    (hf : SimpleIntegrable μ f) (hg : SimpleIntegrable μ g) (h : C.AnLE' f g) :
+    signedSimpleIntegral μ f hf ≤ signedSimpleIntegral μ g hg := by
+  have hd : C.AnLE' 0 (g - f) := by
+    have hh := h.add_right (-f)
+    change C.AnLE' (f + -f) (g + -f) at hh
+    simpa [sub_eq_add_neg] using hh
+  have hi := signedSimpleIntegral_nonneg μ (hg.sub hf) hd
+  rw [signedSimpleIntegral_sub μ hg hf] at hi
+  exact sub_nonneg.mp hi
+
+/-- An analytically nonpositive integrable simple function has nonpositive integral. -/
+theorem signedSimpleIntegral_nonpos (μ : SigmaValuation X) {f : C X}
+    (hf : SimpleIntegrable μ f) (h : C.AnLE' f 0) :
+    signedSimpleIntegral μ f hf ≤ 0 := by
+  simpa using signedSimpleIntegral_mono μ hf (SimpleIntegrable.zero μ) h
+
 end LocaleLean.Integration

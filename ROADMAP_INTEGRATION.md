@@ -17,6 +17,7 @@ The simple-density formula is proved, including restricted integrals and composi
 of successive weightings.
 Integrable signed simple functions now have a real-valued integral, with a partition
 sum formula, additivity, negation/subtraction, and homogeneity for rational scalars.
+The signed integral also respects the analytic order on integrable simple functions.
 
 ## Driving star
 
@@ -253,7 +254,9 @@ Scope: the actual `∫ · dμ` construction.
   cells. All simple functions are integrable under finite valuations.
   Integrability is closed under addition, negation, subtraction, and rational
   scaling; the signed integral respects these operations and agrees with the
-  nonnegative integral when finite. This does not yet define signed integration
+  nonnegative integral when finite. `signedSimpleIntegral_mono` proves analytic-order
+  monotonicity via positivity of the difference; nonnegative/nonpositive integral
+  lemmas are also available. This does not yet define signed integration
   for nonsimple functions or extended-valued signed integrals.
 - [ ] **`Integrable`, `Summable`** predicates.
   The simple-function predicate `SimpleIntegrable` is implemented.
@@ -274,6 +277,7 @@ Scope: the substantive content.
   Matching the paper's sublocale/complement convention still requires the measure bridge.
 - [ ] **Prop 4.3 (monotone)** — `f ≤ g → ∫ f ≤ ∫ g`.
   Implemented for nonnegative simple functions as `simpleIntegral_mono`.
+  Implemented for integrable signed simple functions as `signedSimpleIntegral_mono`.
 - [ ] **Prop 4.4 (conditional monotonicity)** — `f ≤ g` may not be necessary;
   sufficient condition involving "sum-compatibility". *This is the non-trivial
   generalization Bernardes' framework permits.*
@@ -555,8 +559,8 @@ Estimate: **open-ended research**. Each is a substantial project.
 ## Immediate next step
 
 Signed simple integration and rational linearity are now proved in
-`Integration/Signed.lean`. Natural next finite results are monotonicity of the
-signed integral, the bound `|∫ f| ≤ ∫ |f|`, and preservation of integrability under
+`Integration/Signed.lean`, along with signed monotonicity. Natural next finite
+results are the bound `|∫ f| ≤ ∫ |f|` and preservation of integrability under
 restriction. These can prepare the transition to the supremum construction for
 general nonnegative functions, while keeping the signed finite API usable.
 The continuity proved here varies the integration region while fixing a simple

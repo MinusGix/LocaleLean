@@ -35,7 +35,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   Integrating against a simple density equals integrating the product; successive
   weightings multiply their densities.
   Signed simple integration uses a finite absolute-value integral, agrees with the
-  nonnegative integral, and is additive and homogeneous for all rational scalars.
+  nonnegative integral, is additive and homogeneous for all rational scalars, and
+  respects the analytic order on integrable simple functions.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
