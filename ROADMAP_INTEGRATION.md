@@ -11,6 +11,8 @@ Simple functions also form a sublattice of `AnC X`, with closure under positive
 parts, negative parts, and absolute values.
 Restricted simple integrals are implemented over arbitrary opens, with clopen
 indicator identities, monotonicity in the region, and disjoint clopen additivity.
+For nonnegative simple integrands, the indefinite integral is now a `SigmaValuation X`,
+with continuity from below and countable additivity over disjoint opens.
 
 ## Driving star
 
@@ -260,6 +262,13 @@ Scope: the substantive content.
   generalization Bernardes' framework permits.*
 - [ ] **Thm 5.4 (indefinite integral is a measure)** — `η(S) := ∫_S f dμ`
   satisfies M1–M4 on `S(L)` for nonneg integrable f.
+  The nonnegative simple case on our σ-frame target `X` is implemented in
+  `Integration/Indefinite.lean` as `simpleIntegralValuation μ f hf`, with no
+  finiteness assumption. Modularity and σ-continuity pass through the finite
+  weighted sum. The existing valuation API supplies countable additivity over
+  disjoint opens. Indicators recover restricted valuations; total mass is `∫ f dμ`,
+  giving finite/probability valuation criteria. General integrands and the
+  sublocale measure bridge remain open.
 - [ ] **Thm 6.3 (MCT)** — `lim ∫ fₙ dμ = ∫ lim fₙ dμ` for increasing (fₙ) under
   complementation condition. Needs Arcs A and D.
 - [ ] **Thm 7.x (Fatou's Lemma)** — `∫ liminf fₙ dμ ≤ liminf ∫ fₙ dμ`.
@@ -523,13 +532,14 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc F** by bundling the indefinite simple integral
-`U ↦ simpleIntegralOn μ U f hf` as a `SigmaValuation X`. Restricted integration
-already provides monotonicity and the finite weighted-sum formula; modularity and
-σ-continuity should follow by transporting those valuation laws through the finite
-sum. This is a result on the current function target `X`; specializing to measures
-on sublocales remains a separate bridge. Signed simple integration is also within
-reach, but needs a finiteness condition for subtracting positive and negative integrals.
+The indefinite simple integral is now bundled as `simpleIntegralValuation μ f hf`.
+A natural next **Arc F** step is the simple-density formula
+`∫ g d(simpleIntegralValuation μ f hf) = ∫ (f * g) dμ`, followed by the identity
+that weighting twice multiplies the densities. This would connect the new valuation
+to the existing simple-function algebra. Signed simple integration is another next
+step, with a finiteness condition for subtracting positive and negative integrals.
+The continuity proved here varies the integration region while fixing a simple
+integrand; monotone convergence for varying general integrands is still open.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on

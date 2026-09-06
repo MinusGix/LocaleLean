@@ -46,3 +46,4 @@ import LocaleLean.Integration.Integral
 import LocaleLean.Integration.Order
 import LocaleLean.Integration.Lattice
 import LocaleLean.Integration.Restriction
+import LocaleLean.Integration.Indefinite

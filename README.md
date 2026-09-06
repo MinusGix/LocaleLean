@@ -30,6 +30,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   lattice; positive parts, negative parts, and absolute values are nonnegative
   simple functions. Integration over opens uses restricted valuations; over clopens,
   it agrees with multiplication by the indicator and adds over disjoint regions.
+  The indefinite simple integral is itself a σ-valuation, giving continuity from
+  below and countable additivity over disjoint opens.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
