@@ -59,16 +59,17 @@ of the outer measure to the dual function target is part of the completed scope.
 
 ## Recommended sequence
 
-1. **FIN-02:** add the signed restriction API. **FIN-01 is done**: absolute-value
-   estimates, domination, and the integral difference bound are available.
-2. **APP-01:** exercise the integration machinery on concrete Cantor cylinder functions.
-3. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
+**FIN-01 and FIN-02 are done:** finite estimates, domination, and signed restriction
+are available. The next recommended milestone is a concrete application.
+
+1. **APP-01:** exercise the integration machinery on concrete Cantor cylinder functions.
+2. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
    Investigate **ARCH-02** alongside this if the sublocale route is the intended destination.
-4. **APP-02:** prove a bounded approximation theorem in that concrete setting.
-5. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
+3. **APP-02:** prove a bounded approximation theorem in that concrete setting.
+4. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
    integral. These are already available as a parallel branch; their definition does
    not require the full approximation theorem.
-6. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
+5. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
    convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical comparison.
 
 This order prioritizes a useful model and an explicit approximation statement before
@@ -80,7 +81,7 @@ branches are optional; they need not delay that milestone.
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
 | FIN-01 | Absolute-value estimate and domination | Done | INT-03, INT-08 | [Estimates.lean](LocaleLean/Integration/Estimates.lean): `SimpleIntegrable.abs`, `SimpleIntegrable.of_abs_le`, `abs_signedSimpleIntegral_le`, and `abs_signedSimpleIntegral_sub_le`. Domination uses analytic order and requires the dominated function to be simple. |
-| FIN-02 | Signed restriction | Ready / M | INT-05, INT-08 | Restricting the valuation preserves simple integrability; define the signed restricted integral and prove its clopen indicator formula. |
+| FIN-02 | Signed restriction | Done | INT-05, INT-08; FIN-01 for the bound | [SignedRestriction.lean](LocaleLean/Integration/SignedRestriction.lean): `SimpleIntegrable.restrict`, `signedSimpleIntegralOn`, and `signedSimpleIntegralOn_eq_char_mul`. The integral and indicator formula require integrability only on the region. Includes the partition formula, linearity, monotonicity, absolute-value bound, and complementary-region identity. |
 | FIN-03 | Signed density formula | Ready / M | INT-07, INT-08 | Relate integrability under a nonnegative simple density to the weighted product and prove the signed density identity, with explicit finiteness hypotheses. |
 
 ## Architecture decisions
@@ -161,7 +162,7 @@ or an optional route. The tables carry qualifications omitted from this sketch.
 
 ```mermaid
 flowchart TD
-  Simple[Completed simple integration] --> Finite[FIN-01 done / FIN-02 next]
+  Simple[Completed simple integration] --> Finite[FIN-01/02 completed]
   Simple --> Lower[GEN-01/02: lower integral and agreement]
   Simple --> Cantor[APP-01: cylinder expectations]
   Cantor -.-> Choice[ARCH-01: approximation target]

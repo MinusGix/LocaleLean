@@ -50,3 +50,4 @@ import LocaleLean.Integration.Indefinite
 import LocaleLean.Integration.Density
 import LocaleLean.Integration.Signed
 import LocaleLean.Integration.Estimates
+import LocaleLean.Integration.SignedRestriction

@@ -24,6 +24,8 @@ sum formula, additivity, negation/subtraction, and homogeneity for rational scal
 The signed integral also respects the analytic order on integrable simple functions.
 Absolute-value and difference estimates, and integrability under absolute-value
 domination, are proved in `Integration/Estimates.lean` (tracker FIN-01).
+Signed restriction is implemented in `Integration/SignedRestriction.lean` (FIN-02),
+requiring integrability only on the integration region.
 
 ## Driving star
 
@@ -273,6 +275,13 @@ Scope: the actual `∫ · dμ` construction.
   estimate for differences. A simple function satisfying `|f| ≤ |g|` is integrable
   whenever `g` is integrable, and its signed integral is bounded in absolute value
   by the absolute-value integral of `g`. All comparisons use the analytic order.
+- [x] **Signed restriction** — `SimpleIntegrable.restrict` preserves integrability
+  under valuation restriction. `signedSimpleIntegralOn` requires integrability
+  only on the region and has a partition formula, rational linearity, monotonicity
+  in the integrand, and an absolute-value estimate. For clopens, the indicator
+  product is globally integrable whenever the original function is integrable
+  on the region, and its signed integral equals the restricted integral.
+  A clopen and its complement split the integral of a globally integrable function.
 - [ ] **`Integrable`, `Summable`** predicates.
   The simple-function predicate `SimpleIntegrable` is implemented.
 

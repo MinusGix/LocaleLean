@@ -40,6 +40,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   respects the analytic order on integrable simple functions.
   Absolute-value and difference estimates control signed integrals; domination of
   absolute values preserves simple integrability.
+  Signed restriction accepts integrability on the region, preserves the finite
+  integral laws, and agrees with clopen indicator multiplication.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
