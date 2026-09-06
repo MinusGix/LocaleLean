@@ -32,6 +32,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   it agrees with multiplication by the indicator and adds over disjoint regions.
   The indefinite simple integral is itself a σ-valuation, giving continuity from
   below and countable additivity over disjoint opens.
+  Integrating against a simple density equals integrating the product; successive
+  weightings multiply their densities.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

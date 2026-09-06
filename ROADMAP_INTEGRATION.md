@@ -13,6 +13,8 @@ Restricted simple integrals are implemented over arbitrary opens, with clopen
 indicator identities, monotonicity in the region, and disjoint clopen additivity.
 For nonnegative simple integrands, the indefinite integral is now a `SigmaValuation X`,
 with continuity from below and countable additivity over disjoint opens.
+The simple-density formula is proved, including restricted integrals and composition
+of successive weightings.
 
 ## Driving star
 
@@ -269,6 +271,11 @@ Scope: the substantive content.
   disjoint opens. Indicators recover restricted valuations; total mass is `∫ f dμ`,
   giving finite/probability valuation criteria. General integrands and the
   sublocale measure bridge remain open.
+- [x] **Simple-density formula** — `Integration/Density.lean` proves
+  `simpleIntegral_density` and `simpleIntegralOn_density` for nonnegative simple
+  functions, with no finiteness assumption. `simpleIntegralValuation_density`
+  identifies successive weightings with weighting by the product; their order
+  therefore does not matter. `IsNonnegSimple.mul` supplies product closure.
 - [ ] **Thm 6.3 (MCT)** — `lim ∫ fₙ dμ = ∫ lim fₙ dμ` for increasing (fₙ) under
   complementation condition. Needs Arcs A and D.
 - [ ] **Thm 7.x (Fatou's Lemma)** — `∫ liminf fₙ dμ ≤ liminf ∫ fₙ dμ`.
@@ -532,12 +539,12 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-The indefinite simple integral is now bundled as `simpleIntegralValuation μ f hf`.
-A natural next **Arc F** step is the simple-density formula
-`∫ g d(simpleIntegralValuation μ f hf) = ∫ (f * g) dμ`, followed by the identity
-that weighting twice multiplies the densities. This would connect the new valuation
-to the existing simple-function algebra. Signed simple integration is another next
-step, with a finiteness condition for subtracting positive and negative integrals.
+The density formula and composition of weightings are now proved in
+`Integration/Density.lean`. A natural next **Arc E / F** step is signed simple
+integration: define integrability by finiteness of the absolute-value integral,
+then define a real-valued integral from the positive and negative parts. Establish
+the finite weighted-sum formula and linearity under those hypotheses. The existing
+lattice closure supplies simple positive/negative parts and absolute values.
 The continuity proved here varies the integration region while fixing a simple
 integrand; monotone convergence for varying general integrands is still open.
 
