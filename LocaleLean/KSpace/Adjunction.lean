@@ -47,7 +47,8 @@ noncomputable def homInverse (h : α →σ X.Opens) : KSpaceMap X (Sigma.toKSpac
   toFun (x : X.carrier) := (KSpace.pointAt X x).comp h
   preimage_mem := by
     rintro _ ⟨a, rfl⟩
-    convert (h a).2 using 1
+    change (h a : Set X.carrier) ∈ X.opens
+    exact (h a).2
 
 /-- **Σ ⊣ Ω hom-set bijection.** -/
 noncomputable def homEquiv : KSpaceMap X (Sigma.toKSpace α) ≃ (α →σ X.Opens) where
@@ -96,10 +97,10 @@ theorem unitHom_injective_of_spatial (h : IsSpatialσFrame α) :
     have hpt : (¬ a ∈ P) ↔ (¬ b ∈ P) := by
       have heq := congrArg (fun U : (Sigma.toKSpace α).Opens =>
         pointOfPrime P hP ∈ (U.1 : Set (Point α))) hab
-      dsimp at heq
       -- `heq : pointOfPrime P hP ∈ basicOpen α a ↔ ... basicOpen α b`.
       rw [eq_iff_iff] at heq
-      simpa [pointOfPrime_apply, basicOpen] using heq
+      change (pointOfPrime P hP a ↔ pointOfPrime P hP b) at heq
+      simpa only [pointOfPrime_apply] using heq
     classical
     exact ⟨fun hx => Classical.byContradiction fun hb => hpt.mpr hb hx,
            fun hx => Classical.byContradiction fun ha => hpt.mp ha hx⟩
@@ -132,6 +133,7 @@ theorem spatial_of_unitHom_injective
     refine (sigmaFrameHom_le_iff_of_injective unitHom hinj).mp ?_
     -- Goal: `unitHom x ≤ unitHom a`, i.e., `basicOpen α x ⊆ basicOpen α a`.
     intro f hfx
+    change Point α at f
     -- `f : Point α` with `f x`; suppose `f a` fails, then `a ∈ kernel f` (prime).
     -- `hx` applied to `kernel f` gives `x ∈ kernel f`, contradicting `f x`.
     by_contra hfa

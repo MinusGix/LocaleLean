@@ -227,7 +227,7 @@ instance : Min (BooleanSub α) :=
   ⟨fun Y Z => ⟨Y.toSub ⊓ Z.toSub, Y.toCompl ⊔ Z.toCompl, IsCompl.inf Y.isCompl' Z.isCompl'⟩⟩
 instance : Max (BooleanSub α) :=
   ⟨fun Y Z => ⟨Y.toSub ⊔ Z.toSub, Y.toCompl ⊓ Z.toCompl, IsCompl.sup Y.isCompl' Z.isCompl'⟩⟩
-instance : HasCompl (BooleanSub α) := ⟨fun Y => ⟨Y.toCompl, Y.toSub, Y.isCompl'.symm⟩⟩
+instance : Compl (BooleanSub α) := ⟨fun Y => ⟨Y.toCompl, Y.toSub, Y.isCompl'.symm⟩⟩
 
 @[simp] theorem coe_bot : ((⊥ : BooleanSub α) : SigmaSublocale α) = ⊥ := rfl
 @[simp] theorem coe_top : ((⊤ : BooleanSub α) : SigmaSublocale α) = ⊤ := rfl
@@ -263,7 +263,7 @@ instance : BoundedOrder (BooleanSub α) where
 instance : BooleanAlgebra (BooleanSub α) :=
   { (inferInstance : DistribLattice (BooleanSub α)),
     (inferInstance : BoundedOrder (BooleanSub α)),
-    (inferInstance : HasCompl (BooleanSub α)) with
+    (inferInstance : Compl (BooleanSub α)) with
     inf_compl_le_bot := fun Y => by
       change ((Y : SigmaSublocale α) ⊓ Y.toCompl) ≤ ⊥
       exact Y.isCompl'.disjoint.le_bot

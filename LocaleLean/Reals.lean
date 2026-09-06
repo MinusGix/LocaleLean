@@ -77,7 +77,7 @@ end Reals
 
 /-- The pointfree frame of reals — the σ-frame presented by generators
 `RealGen` modulo the four Banaschewski–Mulvey relations. -/
-def Reals : Type := PresentedRel RealGen Reals.relation
+abbrev Reals : Type := PresentedRel RealGen Reals.relation
 
 /-- Notation for the frame of reals. -/
 scoped[Reals] notation "𝔏ℝ" => Reals
@@ -364,11 +364,10 @@ theorem eq_σiSup_gen_le (a : Reals) :
               (fun n => PresentedRel.quotHom (f n)) n
           rw [hprinc, hquot_lift] at hstep
           show (OrderDual.ofDual s).inf (fun pq : RealGen => gen pq.1 pq.2) ≤ a
-          calc (OrderDual.ofDual s).inf (fun pq : RealGen => gen pq.1 pq.2)
-              = (DownSetSigma.liftHom (FreeσFrame.finsetHom
-                  (fun pq : RealGen => gen pq.1 pq.2))) (DownSetSigma.principal s) := by
-                rw [DownSetSigma.liftHom_principal]; rfl
-            _ ≤ a := hstep
+          change (DownSetSigma.liftHom (FreeσFrame.finsetHom
+            (fun pq : RealGen => gen pq.1 pq.2))) (DownSetSigma.principal s) ≤ a at hstep
+          rw [DownSetSigma.liftHom_principal] at hstep
+          exact hstep
         rcases finset_inf_gens_form t with ht | ht | ⟨p, q, hpq, ht⟩
         · -- Empty / full case: t.inf = ⊤, so a = ⊤, approx a = ⊤.
           rw [ht]

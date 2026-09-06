@@ -16,7 +16,7 @@ Constructivity is preferred throughout — avoid classical axioms (choice, LEM, 
 ## Build
 
 - Lean 4 project managed by Lake.
-- Depends on Mathlib (`v4.27.0-rc1`).
+- Depends on Mathlib (`v4.33.1`).
 - Build: `lake build`
 
 ## External AI Assistants

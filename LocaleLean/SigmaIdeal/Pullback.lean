@@ -53,7 +53,7 @@ theorem idealPullback_mono (f : α →σ β) {I J : SigmaIdeal β} (h : I ≤ J)
   fun _ ha => h ha
 
 /-- The kernel σ-ideal of a σ-frame hom: `f⁻¹(⊥)`. -/
-def kernelIdeal (f : α →σ β) : SigmaIdeal α := f.idealPullback ⊥
+noncomputable def kernelIdeal (f : α →σ β) : SigmaIdeal α := f.idealPullback ⊥
 
 @[simp] theorem mem_kernelIdeal {f : α →σ β} {a : α} :
     a ∈ f.kernelIdeal ↔ f a = ⊥ := by

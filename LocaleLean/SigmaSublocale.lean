@@ -596,10 +596,8 @@ This reuses the existing `Lattice` and `BoundedOrder` instances. -/
 instance : CompleteLattice (SigmaSublocale α) where
   sSup := sSup
   sInf := sInf
-  le_sSup _ _ hY := le_sSup hY
-  sSup_le _ _ h := sSup_le h
-  sInf_le _ _ hY := sInf_le hY
-  le_sInf _ _ h := le_sInf h
+  isLUB_sSup _ := ⟨fun _ hY => le_sSup hY, fun _ h => sSup_le h⟩
+  isGLB_sInf _ := ⟨fun _ hY => sInf_le hY, fun _ h => le_sInf h⟩
 
 /-! ### Compatibility: ℕ-indexed ops vs CompleteLattice ops -/
 

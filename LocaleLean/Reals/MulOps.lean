@@ -1536,11 +1536,11 @@ private lemma mul_assoc_le {X : Type u} [SigmaFrame X] (f g h : C X) :
   have h_xi_m_in_pq : ∀ ξ : ℝ, (r's.1.1 : ℝ) ≤ ξ → ξ ≤ r's.1.2 →
       (p : ℝ) < ξ * m_yz ∧ ξ * m_yz < (q : ℝ) := by
     intro ξ hξ1 hξ2
-    rcases le_or_lt (min (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
+    rcases le_or_gt (min (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
                     (min (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2)) with h1 | h1
     · have hm1 : m_yz = min (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) := by
         rw [hm_def, min_eq_left h1]
-      rcases le_or_lt (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) with h2 | h2
+      rcases le_or_gt (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) with h2 | h2
       · have hm : m_yz = r's.2.1 * rs.2.1 := by rw [hm1, min_eq_left h2]
         have hresult := h_anchor ξ r's.2.1 rs.2.1 hξ1 hξ2 (Or.inl rfl) (Or.inl rfl)
         rw [hm]; push_cast
@@ -1553,7 +1553,7 @@ private lemma mul_assoc_le {X : Type u} [SigmaFrame X] (f g h : C X) :
         exact hresult
     · have hm1 : m_yz = min (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) := by
         rw [hm_def, min_eq_right h1.le]
-      rcases le_or_lt (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) with h2 | h2
+      rcases le_or_gt (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) with h2 | h2
       · have hm : m_yz = r's.2.2 * rs.2.1 := by rw [hm1, min_eq_left h2]
         have hresult := h_anchor ξ r's.2.2 rs.2.1 hξ1 hξ2 (Or.inr rfl) (Or.inl rfl)
         rw [hm]; push_cast
@@ -1568,11 +1568,11 @@ private lemma mul_assoc_le {X : Type u} [SigmaFrame X] (f g h : C X) :
   have h_xi_M_in_pq : ∀ ξ : ℝ, (r's.1.1 : ℝ) ≤ ξ → ξ ≤ r's.1.2 →
       (p : ℝ) < ξ * M_yz ∧ ξ * M_yz < (q : ℝ) := by
     intro ξ hξ1 hξ2
-    rcases le_or_lt (max (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
+    rcases le_or_gt (max (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2))
                     (max (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2)) with h1 | h1
     · have hM1 : M_yz = max (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) := by
         rw [hM_def, max_eq_right h1]
-      rcases le_or_lt (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) with h2 | h2
+      rcases le_or_gt (r's.2.2 * rs.2.1) (r's.2.2 * rs.2.2) with h2 | h2
       · have hM : M_yz = r's.2.2 * rs.2.2 := by rw [hM1, max_eq_right h2]
         have hresult := h_anchor ξ r's.2.2 rs.2.2 hξ1 hξ2 (Or.inr rfl) (Or.inr rfl)
         rw [hM]; push_cast
@@ -1585,7 +1585,7 @@ private lemma mul_assoc_le {X : Type u} [SigmaFrame X] (f g h : C X) :
         exact hresult
     · have hM1 : M_yz = max (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) := by
         rw [hM_def, max_eq_left h1.le]
-      rcases le_or_lt (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) with h2 | h2
+      rcases le_or_gt (r's.2.1 * rs.2.1) (r's.2.1 * rs.2.2) with h2 | h2
       · have hM : M_yz = r's.2.1 * rs.2.2 := by rw [hM1, max_eq_right h2]
         have hresult := h_anchor ξ r's.2.1 rs.2.2 hξ1 hξ2 (Or.inl rfl) (Or.inr rfl)
         rw [hM]; push_cast

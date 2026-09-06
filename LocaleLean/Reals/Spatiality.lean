@@ -346,29 +346,34 @@ theorem toOpens_sInf (S : Set Reals) : toOpens (sInf S) = sInf (toOpens '' S) :=
 noncomputable instance : CompleteLattice Reals :=
   { (inferInstance : Lattice Reals), (inferInstance : BoundedOrder Reals),
     (inferInstance : SupSet Reals), (inferInstance : InfSet Reals) with
-    le_sSup := fun S a ha => by
-      change a ≤ realsEquivOpens.symm _
-      rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
-      exact le_sSup (Set.mem_image_of_mem _ ha)
-    sSup_le := fun S a h => by
-      change realsEquivOpens.symm _ ≤ a
-      rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
-      apply sSup_le
-      rintro _ ⟨b, hb, rfl⟩
-      exact realsEquivOpens.le_iff_le.mpr (h b hb)
-    sInf_le := fun S a ha => by
-      change realsEquivOpens.symm _ ≤ a
-      rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
-      exact sInf_le (Set.mem_image_of_mem _ ha)
-    le_sInf := fun S a h => by
-      change a ≤ realsEquivOpens.symm _
-      rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
-      apply le_sInf
-      rintro _ ⟨b, hb, rfl⟩
-      exact realsEquivOpens.le_iff_le.mpr (h b hb) }
+    isLUB_sSup := fun S => by
+      constructor
+      · intro a ha
+        change a ≤ realsEquivOpens.symm _
+        rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
+        exact le_sSup (Set.mem_image_of_mem _ ha)
+      · intro a h
+        change realsEquivOpens.symm _ ≤ a
+        rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
+        apply sSup_le
+        rintro _ ⟨b, hb, rfl⟩
+        exact realsEquivOpens.le_iff_le.mpr (h hb)
+    isGLB_sInf := fun S => by
+      constructor
+      · intro a ha
+        change realsEquivOpens.symm _ ≤ a
+        rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
+        exact sInf_le (Set.mem_image_of_mem _ ha)
+      · intro a h
+        change a ≤ realsEquivOpens.symm _
+        rw [← realsEquivOpens.le_iff_le, realsEquivOpens.apply_symm_apply]
+        apply le_sInf
+        rintro _ ⟨b, hb, rfl⟩
+        exact realsEquivOpens.le_iff_le.mpr (h hb) }
 
-/-- Minimal axioms instance for building the Frame instance. -/
-noncomputable instance : Order.Frame.MinimalAxioms Reals where
+
+/-- Minimal axioms for building the Frame instance. -/
+noncomputable def frameMinimalAxioms : Order.Frame.MinimalAxioms Reals where
   __ := (inferInstance : CompleteLattice Reals)
   inf_sSup_le_iSup_inf a S := by
     rw [← realsEquivOpens.le_iff_le]
@@ -382,6 +387,6 @@ noncomputable instance : Order.Frame.MinimalAxioms Reals where
     have hle : a ⊓ b ≤ ⨆ b ∈ S, a ⊓ b := le_iSup₂ (f := fun x _ => a ⊓ x) b hb
     exact SigmaFrameHomClass.monotone toOpens hle
 
-noncomputable instance : Order.Frame Reals := Order.Frame.ofMinimalAxioms inferInstance
+noncomputable instance : Order.Frame Reals := Order.Frame.ofMinimalAxioms frameMinimalAxioms
 
 end Reals

@@ -184,12 +184,13 @@ theorem sInf_mem_of_mem {S : Set (OpenFilter α)} {F : OpenFilter α}
   · intro h; exact FilterGen.base F (Set.mem_singleton F) U h
 
 instance : CompleteLattice (OpenFilter α) where
-  le_sSup S F hF U hU := hU F hF
-  sSup_le S F h U hU := fun G hG => h G hG U hU
-  sInf_le S F hF U hU := FilterGen.base F hF U hU
-  le_sInf S F h U hU := by
+  isLUB_sSup S := ⟨fun F hF U hU => hU F hF,
+    fun F h U hU G hG => h hG U hU⟩
+  isGLB_sInf S := by
+    refine ⟨fun F hF U hU => FilterGen.base F hF U hU, ?_⟩
+    intro F h U hU
     induction hU with
-    | base G hG W hW => exact h G hG W hW
+    | base G hG W hW => exact h hG W hW
     | top => exact F.top_mem'
     | inf _ _ ih₁ ih₂ => exact F.inf_mem' ih₁ ih₂
     | upward _ hle ih => exact F.upward' ih hle

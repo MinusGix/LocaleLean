@@ -82,7 +82,7 @@ instance : Min (Clopen X) :=
   ⟨fun Y Z => ⟨Y.elt ⊓ Z.elt, Y.compl ⊔ Z.compl, IsCompl.inf_sup Y.isCompl' Z.isCompl'⟩⟩
 instance : Max (Clopen X) :=
   ⟨fun Y Z => ⟨Y.elt ⊔ Z.elt, Y.compl ⊓ Z.compl, IsCompl.sup_inf Y.isCompl' Z.isCompl'⟩⟩
-instance : HasCompl (Clopen X) := ⟨fun Y => ⟨Y.compl, Y.elt, Y.isCompl'.symm⟩⟩
+instance : Compl (Clopen X) := ⟨fun Y => ⟨Y.compl, Y.elt, Y.isCompl'.symm⟩⟩
 
 @[simp] theorem coe_bot : ((⊥ : Clopen X) : X) = ⊥ := rfl
 @[simp] theorem coe_top : ((⊤ : Clopen X) : X) = ⊤ := rfl
@@ -126,7 +126,7 @@ instance : BoundedOrder (Clopen X) where
 instance : BooleanAlgebra (Clopen X) :=
   { (inferInstance : DistribLattice (Clopen X)),
     (inferInstance : BoundedOrder (Clopen X)),
-    (inferInstance : HasCompl (Clopen X)) with
+    (inferInstance : Compl (Clopen X)) with
     inf_compl_le_bot := fun Y => by
       change ((Y : X) ⊓ Y.compl) ≤ ⊥
       exact Y.isCompl'.disjoint.le_bot

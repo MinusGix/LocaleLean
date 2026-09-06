@@ -6,6 +6,7 @@ import LocaleLean.SigmaFrame
 import Mathlib.Data.ENNReal.Operations
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Order.SupIndep
+import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-!
 # Sigma-continuous valuations (measures on σ-complete lattices)
@@ -84,7 +85,7 @@ variable {α : Type u} [SigmaCompleteLattice α]
 
 instance : FunLike (SigmaValuation α) α ℝ≥0∞ where
   coe := toFun
-  coe_injective' f g h := by
+  coe_injective f g h := by
     obtain ⟨_, _, _, _, _⟩ := f
     obtain ⟨_, _, _, _, _⟩ := g
     congr
@@ -286,12 +287,12 @@ def restrict {α : Type u} [SigmaFrame α] (μ : SigmaValuation α) (a : α) :
 
 /-- A restricted valuation is finite whenever the restricting open has finite
 measure. -/
-instance restrict_isFiniteValuation {α : Type u} [SigmaFrame α]
+theorem restrict_isFiniteValuation {α : Type u} [SigmaFrame α]
     (μ : SigmaValuation α) (a : α) (h : μ a ≠ ⊤) :
-    IsFiniteValuation (μ.restrict a) where
-  measure_top_lt_top := by
-    change μ (a ⊓ ⊤) ≠ ⊤
-    rw [inf_top_eq]; exact h
+    IsFiniteValuation (μ.restrict a) := by
+  refine ⟨?_⟩
+  change μ (a ⊓ ⊤) ≠ ⊤
+  rw [inf_top_eq]; exact h
 
 /-! ### Lemma 2.9: finite valuations are stably σ-continuous -/
 
@@ -307,7 +308,7 @@ theorem stablySigmaContinuous_of_finite_sup (μ : SigmaValuation α) {x : α}
     have h_iSup_sub_zero : ⨅ n, (μ (σSup f) - μ (f n)) = 0 := by
       rw [← sub_iSup hfin, μ.σcontinuous hf, tsub_self]
     rw [← tsub_eq_zero_iff_le]
-    apply le_antisymm _ (zero_le _)
+    apply le_antisymm _ (zero_le)
     calc μ (x ⊓ σSup f) - ⨆ n, μ (x ⊓ f n)
         ≤ ⨅ n, (μ (σSup f) - μ (f n)) := by
           apply le_iInf; intro n
@@ -577,10 +578,9 @@ def toCompleteLattice : CompleteLattice α where
   __ := ‹SigmaCompleteLattice α›
   sSup := sSup
   sInf := sInf
-  le_sSup _ _ ha := (isLUB_sSup _).1 ha
-  sSup_le _ _ ha := (isLUB_sSup _).2 ha
-  sInf_le s _ ha := (isLUB_sSup (lowerBounds s)).2 fun _ hb => hb ha
-  le_sInf s _ ha := (isLUB_sSup (lowerBounds s)).1 ha
+  isLUB_sSup s := isLUB_sSup s
+  isGLB_sInf s := ⟨fun _ ha => (isLUB_sSup (lowerBounds s)).2 fun _ hb => hb ha,
+    fun _ ha => (isLUB_sSup (lowerBounds s)).1 ha⟩
 
 end CountableSubcoverProperty
 

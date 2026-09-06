@@ -59,7 +59,7 @@ namespace Opens
 
 instance : SetLike X.Opens X.carrier where
   coe U := U.1
-  coe_injective' U V h := Subtype.ext h
+  coe_injective U V h := Subtype.ext h
 
 /-- Countable union of κ-opens, indexed by ℕ. -/
 def σSup (f : ℕ → X.Opens) : X.Opens :=
@@ -249,7 +249,7 @@ variable {X Y Z : KSpace.{u}}
 
 instance : FunLike (KSpaceMap X Y) X.carrier Y.carrier where
   coe f := f.toFun
-  coe_injective' f g h := by
+  coe_injective f g h := by
     cases f; cases g; congr
 
 @[ext] theorem ext {f g : KSpaceMap X Y} (h : ∀ x, f x = g x) : f = g :=
@@ -358,7 +358,8 @@ noncomputable def counit : KSpaceMap X (Sigma.toKSpace X.Opens) where
   toFun := pointAt X
   preimage_mem := by
     rintro _ ⟨V, rfl⟩
-    convert V.2 using 1
+    change (V : Set X.carrier) ∈ X.opens
+    exact V.2
 
 @[simp] theorem counit_apply (x : X.carrier) : counit X x = pointAt X x := rfl
 

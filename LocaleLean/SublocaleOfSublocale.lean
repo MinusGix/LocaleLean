@@ -222,7 +222,7 @@ noncomputable def restrictedMeasure (μ : SigmaValuation α)
           | zero => exact h.1
           | succ _ => exact h.2
       have hσSup : SigmaCompleteLattice.σSup f = U ⊔ V := by
-        simpa [f] using (SigmaCompleteLattice.sup_eq_σSup U V).symm
+        exact (SigmaCompleteLattice.sup_eq_σSup U V).symm
       calc
         (openSub U ⊓ Y) ⊔ (openSub V ⊓ Y)
             = (Y ⊓ openSub U) ⊔ (Y ⊓ openSub V) := by

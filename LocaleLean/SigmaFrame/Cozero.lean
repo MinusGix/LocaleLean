@@ -141,7 +141,7 @@ instance : Top ↥(Coz α) := ⟨⟨⊤, IsCozero.top⟩⟩
 
 instance : DistribLattice ↥(Coz α) :=
   Function.Injective.distribLattice Subtype.val Subtype.val_injective
-    (fun _ _ => rfl) (fun _ _ => rfl)
+    Iff.rfl Iff.rfl (fun _ _ => rfl) (fun _ _ => rfl)
 
 instance : OrderBot ↥(Coz α) where
   bot_le a := show (⊥ : α) ≤ a.1 from bot_le
@@ -319,7 +319,7 @@ requires cozero *separators*, which is strictly stronger than
 `CompletelyBelow` in the ambient `α`. Proving that separators can be
 made cozero likely requires the frame of reals `𝔏(ℝ)` infrastructure
 (PP XIV.6.2.1) or an explicit scale construction. -/
-noncomputable instance Coz.instIsCompletelyRegularσFrame_frame
+noncomputable def Coz.instIsCompletelyRegularσFrame_frame
     (hCR : IsCompletelyRegularFrame α) :
     IsCompletelyRegularσFrame ↥(Coz α) where
   exists_completely_below := by

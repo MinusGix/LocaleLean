@@ -89,7 +89,7 @@ noncomputable instance : SigmaFrame (CongruenceFrame α) :=
     (SigmaFrame (SigmaSublocale.generated (@CongruenceFrame.Rel α _ _)).Quotient)
 
 /-- Shorthand for the quotient σ-congruence underlying `𝔠L`. -/
-abbrev cong (α : Type u) [SigmaFrame α] [DecidableEq α] :
+noncomputable abbrev cong (α : Type u) [SigmaFrame α] [DecidableEq α] :
     SigmaSublocale (FreeσFrame (Gen α)) :=
   SigmaSublocale.generated (@CongruenceFrame.Rel α _ _)
 

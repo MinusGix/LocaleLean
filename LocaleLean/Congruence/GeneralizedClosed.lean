@@ -46,7 +46,9 @@ variable {α : Type*} [SigmaFrame α]
 
 instance : SetLike (SigmaIdeal α) α where
   coe I := I.carrier
-  coe_injective' := by rintro ⟨_, _, _, _⟩ ⟨_, _, _, _⟩ rfl; rfl
+  coe_injective := by rintro ⟨_, _, _, _⟩ ⟨_, _, _, _⟩ rfl; rfl
+
+instance : PartialOrder (SigmaIdeal α) := .ofSetLike (SigmaIdeal α) α
 
 @[simp] theorem coe_mk (carrier : Set α) (h₁ h₂ h₃) :
     ((⟨carrier, h₁, h₂, h₃⟩ : SigmaIdeal α) : Set α) = carrier := rfl
@@ -135,6 +137,7 @@ identifications). -/
   intro a b
   refine ⟨fun h => ?_, fun h => ?_⟩
   · change a ⊔ ⊥ = b ⊔ ⊥ at h
+    change a = b
     simpa using h
   · change a ⊔ ⊥ = b ⊔ ⊥
     cases h; rfl

@@ -1,6 +1,7 @@
 # Pointfree Integration on σ-Locales — Roadmap
 
-**Status**: planning, 2026-04-18. Post-session-27 snapshot.
+**Status**: reviewed 2026-09-05 against the implementation. Arc B is implemented
+through characteristic-function multiplication; Arc C is the next development step.
 
 ## Driving star
 
@@ -23,7 +24,7 @@ of σ-locale measure theory, extending Simpson (MRS) and unifying:
   `C̄(L)`, and the almost-reals `D(L)`. Primary reference for Arc A below.
 - **Simpson MRS** — `docs/mrs.pdf`. Our anchor for the measure side.
 
-## Current assets (as of session 27)
+## Current assets
 
 - `Reals = 𝔏(ℝ)`, Banaschewski–Mulvey presentation via `PresentedRel`.
 - `C X := Reals →σ X` with `CommRing (C X)`.
@@ -34,6 +35,10 @@ of σ-locale measure theory, extending Simpson (MRS) and unifying:
 - `SigmaSublocale α` (coframe of σ-congruences, `𝒞(L)^op`).
 - `outerSub μ : SigmaValuation (SigmaSublocale L)` (Simpson Thm 1 for fitted L).
 - `Ran(μ)` (random sublocales, Simpson §6).
+- `Integration.Clopen X`: complemented elements with a bundled complement and
+  Boolean algebra structure; dual equivalence and principal sublocale constructors.
+- `Integration.Clopen.χ : Clopen X → C X`: characteristic functions, including
+  top/bottom/complement, disjoint additivity, and product-intersection identities.
 
 ## Design commitments (settled in session-27 discussion)
 
@@ -59,14 +64,14 @@ Specializing to Bernardes:
 - Take `X := (SigmaSublocale L)ᵒᵈ` (the σ-frame of congruences, = Bernardes'
   `𝒞(L)`). Our `SigmaSublocale L` is registered as `Order.Coframe`; its op is
   a `SigmaFrame`.
-- A measure μ on this X is the same data (same `X → ℝ≥0∞`) as a
-  `SigmaValuation (SigmaSublocale L)`, just indexed by the opposite order.
-  Our existing `outerSubValuation μ` (Simpson Thm 1) plugs in directly.
+- The measure bridge to this X is still open: reversing the order reverses
+  monotonicity and exchanges bottom/top and joins/meets. An existing
+  `SigmaValuation (SigmaSublocale L)` cannot simply be reused on the dual.
 - Clopen elements of `(SigmaSublocale L)ᵒᵈ` are exactly the complemented
   σ-sublocales of L.
 
-**Op matters only for which direction "join" and "meet" face**. The
-mathematical content is the same; no op-wrapping needed.
+The clopen dual equivalence is implemented; transporting valuations needs
+its own construction and hypotheses.
 
 ### No new `SimpleFun` type — embed as predicate on `C X`
 
@@ -130,49 +135,36 @@ extended-real complications (±∞ edge cases throughout R1–R4 analogs).
 
 ### Arc B — Clopen / complemented σ-sublocales
 
-Scope: the structural predicate enabling characteristic functions.
+Scope: complemented elements and their characteristic functions, generalized to X.
 
-- [ ] **`IsClopen : SigmaSublocale L → Prop`** — has a complement (equivalently,
-  complemented element in the `𝒞(L)` frame). Mathlib `IsComplemented` exists;
-  check applicability to `SigmaSublocale`.
-- [ ] **`compl`, `compl_unique`** — uniqueness of complements in the
-  coframe/frame.
-- [ ] **Basic API**: `IsClopen.top`, `IsClopen.bot`, `IsClopen.inf`,
-  `IsClopen.sup`, `IsClopen.compl`. Closure under finite ops.
-- [ ] **`openSub W` and `closedSub W`** are clopen (each other's complement).
-- [ ] **Lattice of clopen σ-sublocales** `ClopenSub L`: Boolean algebra
-  structure. Subset of `SigmaSublocale L`. *Potential Mathlib
-  interop*: `BooleanAlgebra (ClopenSub L)`.
-- [ ] **Characteristic function** `χ : ClopenSub L → (Reals →σ 𝒞(L))`, defined on
-  generators `(p, q)`:
-  - `χ_S (p, q) = ⊤` if `(0, 1) ⊆ (p, q)` (the generator is "everywhere").
-  - `χ_S (p, q) = S` if `0 ∈ (p, q)` but `1 ∉ (p, q)` (we're in the "0" part).
-  - etc. See Bernardes' paper p. 4 for the exact cases.
-  Really this is a Banaschewski-style two-valued hom picking S or S^c per
-  interval. Direct via `Reals.lift` after verifying R1–R4 preservation.
-- [ ] **`χ_S + χ_{S'} = χ_{S ⊔ S'}`** for disjoint clopens, etc. The
-  characteristic-algebra identities.
-
-**Estimated effort**: 2–3 sessions. Straightforward once the notion is laid
-down.
+- [x] **`Integration.Clopen X`** — bundles `elt`, its `compl`, and an `IsCompl`
+  witness in a bounded lattice. No separate `IsClopen` predicate is needed.
+- [x] **Boolean algebra and uniqueness** — `Clopen.ext`, top/bottom, finite
+  joins/meets, complement, and `Clopen.dualEquiv`.
+- [x] **Principal sublocales** — `Clopen.ofClosedSub`, `Clopen.ofOpenSub`,
+  `χClosedSub`, and `χOpenSub` in `Integration/ClopenSublocale.lean`.
+- [x] **Characteristic function** — `Clopen.χ : Clopen X → (Reals →σ X)`
+  in `Integration/Characteristic.lean`, with generator formula
+  `(if p < 1 ∧ 1 < q then S.elt else ⊥) ⊔
+   (if p < 0 ∧ 0 < q then S.compl else ⊥)`.
+- [x] **Characteristic algebra** — `χ_top`, `χ_bot`, `χ_compl_gen`,
+  `χ_sup_of_disjoint`, and `χ_inf` (product-intersection).
 
 ### Arc C — Simple functions
 
-Scope: finite rational linear combinations of characteristic functions.
+Scope: finite rational linear combinations of characteristic functions, using
+an `IsSimple : C X → Prop` predicate as settled above.
 
-- [ ] **`SimpleFun L`** — structure encoding `Σᵢ rᵢ · χ_{Sᵢ}`:
-  - Finite list of (rational, clopen-sublocale) pairs.
-  - Canonical-form normalization: `r₁ < ... < rₙ` and `Sᵢ` pairwise disjoint
-    with `⊔ᵢ Sᵢ = ⊤`.
-- [ ] **Embedding `SimpleFun L → (Reals →σ 𝒞(L))`** (= C (𝒞(L)) or some
-  synonym).
-- [ ] **Ring/lattice ops on `SimpleFun`**: pointwise addition via common
-  refinement; pointwise min/max via per-piece min/max. *Interesting check*: the
-  ring operations should agree with those on the ambient `C (𝒞(L))` after
-  embedding.
-- [ ] **`SimpleFun` → nonneg bilinear form** for integration.
-
-**Estimated effort**: 2–3 sessions.
+- [ ] **`IsSimple`** — a finite rational characteristic-function representation
+  of an element of `C X`; auxiliary representation data may support proofs.
+- [ ] **Normalization** — refine to pairwise disjoint clopens covering `⊤`,
+  with coefficients grouped as needed. Prove independence of representation
+  before defining the integral from a finite sum.
+- [ ] **Closure under ring/lattice operations** — use common refinement and
+  the existing operations on `C X` (analytic lattice on `AnC X`).
+- [ ] **Nonnegative simple integral** — finite sums of coefficient times
+  valuation, with a nonnegativity hypothesis or nonnegative representation.
+  Signed integration requires a separate treatment of positive/negative parts.
 
 ### Arc D — Countable sup of functions
 
@@ -480,23 +472,15 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ---
 
-## Proposed immediate next step
+## Immediate next step
 
-Start with **Arc B (generalized)** — not bound to `𝒞(L)`-target, but working
-with any σ-frame X. The "clopen" notion becomes **complemented element of X**;
-Bernardes' `𝒞(L)` case drops out as a specialization when needed. Decided
-in session-27 discussion: we generalize from the start (Q1) rather than
-build a `CongruenceFrame L` op-wrapper to match Bernardes' `F(L)` notation
-faithfully.
+Start **Arc C** in `LocaleLean/Integration/Simple.lean`: define `IsSimple`
+on `C X`, prove characteristic functions are simple, and develop common-refinement
+and representation-independence lemmas using the completed Arc B identities.
 
-Concretely for Arc B:
-- `IsComplemented : X → Prop` (predicate) on elements of a σ-frame X.
-- `complement : ∀ x, IsComplemented x → X` + uniqueness.
-- `ClopenElem X := { x : X // IsComplemented x }` as a Boolean algebra.
-- For `X = SigmaSublocale L`: complemented elements are exactly the
-  clopen σ-sublocales, and the predicate specializes to Bernardes' setting.
+Before specializing an integral to sublocales, check the measure/order bridge:
+a valuation on `SigmaSublocale L` does not automatically become a valuation on
+its order dual. This remains a design obligation, not an implemented transport.
 
-After B, C, and simple-function integration, we hit a decision point:
-continue Arc A (extended reals) or jump to Arc F partial (Thms 4.1–4.4, 5.4
-without extended reals). Recommend the latter first — faster payoff, exercises
-the infrastructure.
+After simple-function integration, decide between Arc A (extended reals) and
+Arc F partial (Thms 4.1–4.4, 5.4 without extended reals).

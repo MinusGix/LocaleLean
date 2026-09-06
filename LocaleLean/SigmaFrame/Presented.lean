@@ -115,7 +115,7 @@ noncomputable def map (f : G → H) (hf : ∀ {a b}, R a b → R' (f a) (f b)) :
 
 @[simp] theorem map_unit (f : G → H) (hf : ∀ {a b}, R a b → R' (f a) (f b)) (g : G) :
     map f hf (unit g) = unit (f g) :=
-  lift_unit _ _ g
+  lift_unit _ (fun {_ _} hab => unit_eq_of_R (hf hab)) g
 
 /-- Refining a presentation by adding more relations gives a quotient hom. -/
 noncomputable def ofLe {R₁ R₂ : G → G → Prop} (h : ∀ {a b}, R₁ a b → R₂ a b) :

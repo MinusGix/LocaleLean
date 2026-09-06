@@ -142,10 +142,10 @@ theorem clearCongr_bot : clearCongr (⊥ : SigmaIdeal α) = densestSub := by
     (clearCongr I).rel ⊥ a ↔ a ∈ I := by
   simp only [clearCongr_rel]
   refine ⟨fun h => ?_, fun ha x => ?_⟩
-  · have := (h ⊤).mp (by simpa using I.bot_mem)
+  · have := (h ⊤).mp (by simpa using I.bot_mem')
     simpa using this
   · refine ⟨fun _ => I.down_closed inf_le_left ha, fun _ => ?_⟩
-    simpa using I.bot_mem
+    simpa using I.bot_mem'
 
 /-- **Manuell Cor 2.36 / direction 1:** `clearCongr I` refines `generalizedClosed I`
 in Manuell's congruence order (i.e., `∇̃_I ≤ ∂_I`); in our sublocale order this

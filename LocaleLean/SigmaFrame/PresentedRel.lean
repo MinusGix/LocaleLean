@@ -40,7 +40,7 @@ variable {G : Type u} [DecidableEq G]
 
 /-- The σ-frame presented by generators `G` and a relation `R` on free-σ-frame
 expressions. -/
-def PresentedRel (G : Type u) [DecidableEq G]
+abbrev PresentedRel (G : Type u) [DecidableEq G]
     (R : FreeσFrame G → FreeσFrame G → Prop) : Type u :=
   (SigmaSublocale.generated R).Quotient
 

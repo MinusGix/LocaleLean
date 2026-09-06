@@ -60,7 +60,7 @@ theorem ext {I J : DownSetSigma S} (h : I.carrier = J.carrier) : I = J := by
 
 instance : SetLike (DownSetSigma S) S where
   coe I := I.carrier
-  coe_injective' _ _ h := ext h
+  coe_injective _ _ h := ext h
 
 theorem mem_coe {I : DownSetSigma S} {s : S} : s ∈ (I : Set S) ↔ s ∈ I.carrier := Iff.rfl
 
@@ -74,8 +74,8 @@ instance : LE (DownSetSigma S) := ⟨fun I J => I.carrier ⊆ J.carrier⟩
 theorem le_def {I J : DownSetSigma S} : I ≤ J ↔ I.carrier ⊆ J.carrier := Iff.rfl
 
 instance : PartialOrder (DownSetSigma S) where
-  le_refl _ := subset_refl _
-  le_trans _ _ _ := subset_trans
+  le_refl _ _ hs := hs
+  le_trans _ _ _ hIJ hJK _ hs := hJK (hIJ hs)
   le_antisymm I J h1 h2 := ext (subset_antisymm h1 h2)
 
 /-! ### Top and Bottom -/
@@ -160,7 +160,7 @@ instance : Lattice (DownSetSigma S) where
   sup := (· ⊔ ·)
   inf_le_left _ _ := Set.inter_subset_left
   inf_le_right _ _ := Set.inter_subset_right
-  le_inf _ _ _ h1 h2 := Set.subset_inter h1 h2
+  le_inf _ _ _ h1 h2 _ hs := ⟨h1 hs, h2 hs⟩
   le_sup_left _ _ := Set.subset_union_left
   le_sup_right _ _ := Set.subset_union_right
   sup_le _ _ _ h1 h2 := Set.union_subset h1 h2

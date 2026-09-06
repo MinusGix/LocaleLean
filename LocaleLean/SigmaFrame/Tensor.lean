@@ -79,7 +79,7 @@ inductive TensorRel : FreeσFrame (α ⊕ β) → FreeσFrame (α ⊕ β) → Pr
 
 /-- The σ-frame tensor product of `α` and `β`: the universal σ-frame with
 canonical σ-hom injections from each. -/
-def Tensor : Type u := PresentedRel (α ⊕ β) (TensorRel α β)
+abbrev Tensor : Type u := PresentedRel (α ⊕ β) (TensorRel α β)
 
 end Defn
 

@@ -44,11 +44,7 @@ variable {α : Type u} {β : Type v}
 
 namespace FrameHom
 
-variable [CompleteLattice α] [CompleteLattice β]
-
-/-- Right adjoint `f_*(y) := sSup {x | f x ≤ y}` of a frame hom `f`. -/
-noncomputable def rightAdjoint (f : FrameHom α β) (y : β) : α :=
-  sSup {x : α | f x ≤ y}
+variable [Order.Frame α] [Order.Frame β]
 
 theorem map_sSup (f : FrameHom α β) (S : Set α) :
     f (sSup S) = sSup (f '' S) := f.map_sSup' S
@@ -59,17 +55,6 @@ theorem monotone (f : FrameHom α β) : Monotone f := by
   calc f a = f (a ⊓ b) := by rw [this]
     _ = f a ⊓ f b := InfHomClass.map_inf f a b
     _ ≤ f b := inf_le_right
-
-/-- Galois unit: `f x ≤ y → x ≤ f_* y`. -/
-theorem le_rightAdjoint (f : FrameHom α β) {x : α} {y : β} (h : f x ≤ y) :
-    x ≤ f.rightAdjoint y :=
-  le_sSup (s := {z | f z ≤ y}) h
-
-/-- Galois counit: `f (f_* y) ≤ y`. -/
-theorem map_rightAdjoint_le (f : FrameHom α β) (y : β) :
-    f (f.rightAdjoint y) ≤ y := by
-  rw [rightAdjoint, f.map_sSup]
-  exact sSup_le (by rintro _ ⟨z, hz, rfl⟩; exact hz)
 
 /-- For a surjective frame hom, the counit is an equality: `f ∘ f_* = id`. -/
 theorem map_rightAdjoint (f : FrameHom α β) (hsurj : Function.Surjective f)

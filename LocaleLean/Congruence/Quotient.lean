@@ -125,7 +125,7 @@ open SigmaSublocale.Quotient
 variable (Y : SigmaSublocale α) (a : α)
 
 /-- The closed σ-sublocale of `Y.Quotient` cut out by `[a]`. -/
-abbrev closedSubMk : SigmaSublocale Y.Quotient := closedSub (mkHom Y a)
+noncomputable abbrev closedSubMk : SigmaSublocale Y.Quotient := closedSub (mkHom Y a)
 
 /-- The composite `α →σ Y.Quotient →σ (closedSubMk Y a).Quotient`. -/
 noncomputable def composite : α →σ (closedSubMk Y a).Quotient :=

@@ -112,7 +112,7 @@ theorem cantorMeasure_singleton (x : ℕ → Bool) : cantorMeasure {x} = 0 := by
   rw [Measure.infinitePi_singleton]
   simp_rw [fairCoin_singleton]
   -- Goal: ∏' i : ℕ, (2⁻¹ : ℝ≥0∞) = 0
-  apply le_antisymm _ (zero_le _)
+  apply le_antisymm _ (zero_le)
   -- ∀ n, (∏' i : ℕ, 2⁻¹) ≤ 2⁻¹ ^ n
   have h_le : ∀ n : ℕ, (∏' _ : ℕ, (2⁻¹ : ℝ≥0∞)) ≤ 2⁻¹ ^ n := by
     intro n

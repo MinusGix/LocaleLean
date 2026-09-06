@@ -113,15 +113,15 @@ lemma min_corners_le_mul (a b c d x y : ℝ)
     (hxa : a ≤ x) (hxb : x ≤ b) (hyc : c ≤ y) (hyd : y ≤ d) :
     min (min (a*c) (a*d)) (min (b*c) (b*d)) ≤ x * y := by
   have step1 : min (a*y) (b*y) ≤ x * y := by
-    rcases le_or_lt 0 y with hy | hy
+    rcases le_or_gt 0 y with hy | hy
     · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_right hxa hy)
     · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_right hxb hy.le)
   have step2 : min (a*c) (a*d) ≤ a * y := by
-    rcases le_or_lt 0 a with ha | ha
+    rcases le_or_gt 0 a with ha | ha
     · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left hyc ha)
     · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left hyd ha.le)
   have step3 : min (b*c) (b*d) ≤ b * y := by
-    rcases le_or_lt 0 b with hb | hb
+    rcases le_or_gt 0 b with hb | hb
     · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left hyc hb)
     · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left hyd hb.le)
   calc min (min (a*c) (a*d)) (min (b*c) (b*d))
@@ -133,15 +133,15 @@ lemma mul_le_max_corners (a b c d x y : ℝ)
     (hxa : a ≤ x) (hxb : x ≤ b) (hyc : c ≤ y) (hyd : y ≤ d) :
     x * y ≤ max (max (a*c) (a*d)) (max (b*c) (b*d)) := by
   have step1 : x * y ≤ max (a*y) (b*y) := by
-    rcases le_or_lt 0 y with hy | hy
+    rcases le_or_gt 0 y with hy | hy
     · exact (mul_le_mul_of_nonneg_right hxb hy).trans (le_max_right _ _)
     · exact (mul_le_mul_of_nonpos_right hxa hy.le).trans (le_max_left _ _)
   have step2 : a * y ≤ max (a*c) (a*d) := by
-    rcases le_or_lt 0 a with ha | ha
+    rcases le_or_gt 0 a with ha | ha
     · exact (mul_le_mul_of_nonneg_left hyd ha).trans (le_max_right _ _)
     · exact (mul_le_mul_of_nonpos_left hyc ha.le).trans (le_max_left _ _)
   have step3 : b * y ≤ max (b*c) (b*d) := by
-    rcases le_or_lt 0 b with hb | hb
+    rcases le_or_gt 0 b with hb | hb
     · exact (mul_le_mul_of_nonneg_left hyd hb).trans (le_max_right _ _)
     · exact (mul_le_mul_of_nonpos_left hyc hb.le).trans (le_max_left _ _)
   calc x * y ≤ max (a*y) (b*y) := step1
@@ -567,6 +567,7 @@ private lemma mul_corner_diff_abs (a a' b b' B : ℚ)
     _ ≤ B * |a - a'| + B * |b - b'| := by
         gcongr
 
+set_option maxHeartbeats 400000 in
 private lemma mulFun_case_helper (p q r s r'' t'' s'' u'' : ℚ)
     (h₂ : r < q) (hcond : MulCond (p, s) ((r'', t''), (s'', u'')))
     (hrt : r'' < t'') (hsu : s'' < u'') :

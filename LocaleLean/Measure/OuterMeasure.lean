@@ -57,7 +57,7 @@ theorem outerFilter_bot (μ : SigmaValuation α) :
     outerFilter μ ⊥ = 0 := by
   apply le_antisymm
   · exact le_trans (iInf₂_le ⊥ trivial) (le_of_eq μ.map_bot)
-  · exact zero_le _
+  · exact zero_le
 
 /-! ### Modularity of μ° (Prop 5.2)
 
@@ -181,11 +181,10 @@ theorem outerFilter_σcontinuous_le (μ : SigmaValuation α) {F : ℕ → OpenFi
     intro i
     have hlt : g i < g i + δ i := by
       exact ENNReal.lt_add_right (hg_fin i).ne (hδ_pos i).ne'
-    have hlt' : (⨅ U ∈ {U : α | (F i).mem U}, μ U) < g i + δ i := by
-      simpa [g, outerFilter, iInf_subtype']
-        using hlt
-    obtain ⟨U, hU, hμU⟩ := (biInf_lt_iff).1 hlt'
-    exact ⟨U, hU, hμU⟩
+    change (⨅ U, ⨅ _ : (F i).mem U, μ.toFun U) < g i + δ i at hlt
+    obtain ⟨U, hU⟩ := iInf_lt_iff.mp hlt
+    obtain ⟨hmem, hμU⟩ := iInf_lt_iff.mp hU
+    exact ⟨U, hmem, hμU⟩
   choose V hVmem hVbound using hchoose
   let S : ℕ → α := fun n => partialSup V (n + 1)
   have hS_succ : ∀ n, S (n + 1) = V (n + 1) ⊔ S n := by

@@ -1,13 +1,29 @@
 # LocaleLean
 
-## GitHub configuration
+Locale theory in Lean 4 and mathlib, following Alex Simpson's *Measure,
+Randomness, and Sublocales*, with further work on congruence frames, pointfree
+reals, and integration.
 
-To set up your new GitHub repository, follow these steps:
+## Build
 
-* Under your repository name, click **Settings**.
-* In the **Actions** section of the sidebar, click "General".
-* Check the box **Allow GitHub Actions to create and approve pull requests**.
-* Click the **Pages** section of the settings sidebar.
-* In the **Source** dropdown menu, select "GitHub Actions".
+The project pins Lean and mathlib to **v4.33.1**. With `elan` installed:
 
-After following the steps above, you can remove this section from the README file.
+```sh
+lake exe cache get
+lake build
+```
+
+`lean-toolchain`, `lakefile.toml`, and `lake-manifest.json` record the compiler
+and dependency versions. Update them together when migrating. `lake build`
+checks every module under `LocaleLean/`, including files outside the root imports.
+
+## Where to resume
+
+- [ROADMAP.md](ROADMAP.md): the broader mathematical development and open problems.
+- [ROADMAP_INTEGRATION.md](ROADMAP_INTEGRATION.md): integration status and next steps.
+- `LocaleLean/Integration/`: clopen elements and characteristic functions;
+  simple functions are the next planned step.
+
+The source contains three existing `sorry` placeholders: unconditional
+`pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
+of the cozero σ-frame. A successful build does not discharge these proof gaps.
