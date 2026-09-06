@@ -21,8 +21,8 @@ checks every module under `LocaleLean/`, including files outside the root import
 
 - [ROADMAP.md](ROADMAP.md): the broader mathematical development and open problems.
 - [ROADMAP_INTEGRATION.md](ROADMAP_INTEGRATION.md): integration status and next steps.
-- `LocaleLean/Integration/`: clopen elements and characteristic functions;
-  simple functions are the next planned step.
+- `LocaleLean/Integration/`: clopen elements, characteristic functions, and rational
+  simple functions. Disjoint partition normalization is the next planned step.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

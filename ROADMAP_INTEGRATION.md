@@ -1,7 +1,8 @@
 # Pointfree Integration on σ-Locales — Roadmap
 
 **Status**: reviewed 2026-09-05 against the implementation. Arc B is implemented
-through characteristic-function multiplication; Arc C is the next development step.
+through characteristic-function multiplication. Arc C now has finite rational
+representations, ring closure, and evaluation-preserving domain refinement.
 
 ## Driving star
 
@@ -155,13 +156,20 @@ Scope: complemented elements and their characteristic functions, generalized to 
 Scope: finite rational linear combinations of characteristic functions, using
 an `IsSimple : C X → Prop` predicate as settled above.
 
-- [ ] **`IsSimple`** — a finite rational characteristic-function representation
-  of an element of `C X`; auxiliary representation data may support proofs.
+- [x] **`IsSimple`** — finite rational characteristic-function representations
+  in `Integration/Simple.lean`. `SimpleRep` is auxiliary list data, with evaluation
+  into `C X`; `IsSimple.induction_on` supports proofs about represented functions.
+- [x] **Domain splitting** — `Clopen.χ_split`, `SimpleRep.eval_split`, and
+  `eval_refineAlong`: splitting along finitely many clopens preserves evaluation.
+  `eval_eq_of_perm` also handles reordering terms.
 - [ ] **Normalization** — refine to pairwise disjoint clopens covering `⊤`,
   with coefficients grouped as needed. Prove independence of representation
   before defining the integral from a finite sum.
-- [ ] **Closure under ring/lattice operations** — use common refinement and
-  the existing operations on `C X` (analytic lattice on `AnC X`).
+- [x] **Ring closure** — zero/one, rational constants, addition, negation,
+  subtraction, multiplication, rational scaling, and finite sums; packaged as
+  `simpleSubring X`. Multiplication uses pairwise intersections of domains.
+- [ ] **Lattice closure** — prove closure under the analytic min/max operations
+  on `AnC X` using disjoint partition normalization.
 - [ ] **Nonnegative simple integral** — finite sums of coefficient times
   valuation, with a nonnegativity hypothesis or nonnegative representation.
   Signed integration requires a separate treatment of positive/negative parts.
@@ -474,9 +482,11 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Start **Arc C** in `LocaleLean/Integration/Simple.lean`: define `IsSimple`
-on `C X`, prove characteristic functions are simple, and develop common-refinement
-and representation-independence lemmas using the completed Arc B identities.
+Continue **Arc C** with disjoint partition normalization. `Integration/Simple.lean`
+now provides `IsSimple`, finite representations, ring closure, and iterated
+domain splitting. Next prove that representations can be collected on a common
+pairwise disjoint clopen partition covering `⊤`, then establish the coefficient
+comparison needed for representation-independent integration.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on
