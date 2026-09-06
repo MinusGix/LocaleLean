@@ -66,6 +66,10 @@ checks every module under `LocaleLean/`, including files outside the root import
   limits must belong to the continuous function class; arbitrary-locale convergence
   remains a separate branch.
 
+- [Simple integral transport](LocaleLean/Integration/Pullback.lean): measure-preserving
+  σ-frame maps preserve nonnegative and signed simple integrals and absolute
+  integrability. The [random quotient specialization](LocaleLean/Integration/RandomQuotient.lean)
+  requires a finite source valuation and a fitted source σ-frame.
 - [Random quotient valuation](LocaleLean/Measure/RandomQuotient.lean): for a finite
   valuation on a fitted σ-frame, the quotient carries a unique compatible
   valuation preserving total mass. It is faithful and remains a probability

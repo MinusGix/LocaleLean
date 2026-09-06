@@ -94,11 +94,17 @@ to its random quotient, preserving mass and becoming faithful. General quotient
 descent needs only constancy on congruence classes; its proof does not require
 finiteness or fittedness. See the [quotient decision](docs/decisions/RANDOM_QUOTIENT_VALUATION.md).
 
-1. **PROB-01B:** prove preservation of rational simple integration through the
-   quotient map. The algebraic preservation theorem is ready; a concrete random
-   example also needs its fittedness or an alternative descent proof discharged.
-   Investigate **ARCH-02** alongside this; the outer-measure/order-dual problem
-   remains distinct from the quotient valuation already constructed.
+**PROB-01B is complete under explicit hypotheses:** measure-preserving σ-frame
+maps preserve rational simplicity, nonnegative simple integrals, absolute
+integrability and signed simple integrals. The random quotient specialization
+uses the finite valuation and fitted source from PROB-01A. The concrete example
+obligation is now tracked separately as PROB-01D.
+
+1. **PROB-01D / GAP-04:** discharge source fittedness or prove an alternative
+   descent criterion for an existing concrete random locale. `Regularity.lean`
+   explicitly leaves the structural fittedness proof unfinished; its rejected
+   nucleus argument cannot fill this obligation. Investigate **ARCH-02** alongside
+   this; the outer-measure/order-dual problem remains distinct.
 2. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
    the meaning and scope of lower reals, with a small presentation and embedding
    milestone before committing to an integration architecture.
@@ -251,7 +257,7 @@ Important boundaries for this branch:
 | BRIDGE-01 | Integrate with the existing outer measure on sublocales | Planned / L–? | ARCH-02, BASE-02, INT-01–07 | Connect the finite integral to the chosen sublocale interpretation. Prioritizes the project's original measure/randomness direction. |
 | EXT-01 | Pointfree extended reals | Exploratory / L | BASE-03, ARCH-03; ARCH-04 to compare alternatives | Build a two-sided extended-real presentation and a precise comparison with finite reals; then construct selected limits. Compare its extra arithmetic and endpoint obligations with the narrower lower-real route. Not a prerequisite for every bounded theorem. |
 | COMP-01 | Classical comparison | Done (finite-measure Cantor model); broader scope exploratory | INT-04–08, APP-02, APP-04 | [CantorComparison.lean](LocaleLean/Integration/CantorComparison.lean) compares signed/nonnegative simples and nonnegative continuous lower integrals for any finite Borel measure on Cantor space; fair-coin continuous expectation also agrees. Other spaces, infinite measures and broader measurable function targets remain separate. |
-| PROB-01 | Expectations on random locales | Planned / L–? | PROB-01A–C | Parent target: connect `Ran(μ)` with integration, first preserving rational simple integrals under the quotient and then extending the result under explicit hypotheses. The broad outer-measure bridge is helpful but not assumed to be the only route. |
+| PROB-01 | Expectations on random locales | Planned / L–? | PROB-01A–D | Parent target: connect `Ran(μ)` with integration, first preserving rational simple integrals under the quotient and then extending the result under explicit hypotheses. The broad outer-measure bridge is helpful but not assumed to be the only route. |
 | L1-01 | Complete integrable simples in integral distance | Planned / L | L1-01A–C | Parent target: quotient zero-distance simples, complete, and extend the integral. Start with rational linear structure; real scalars and identification with a function space are explicit additional milestones. This route need not first represent every limit as a pointfree real function. |
 | CONSTR-01 | Constructive audit and redesign | Exploratory / ? | Existing proofs and axiom audits | Identify essential uses of classical choice and the real-number infrastructure; choose one statement to reformulate constructively. This may change representations and output-number types. |
 | PRODUCT-01 | Product valuations and Fubini | Exploratory / L–? | BASE-01 tensor machinery, BASE-02, selected integration model | Start with a product valuation and finite rectangle/simple identities; general Fubini needs further convergence results. |
@@ -261,8 +267,9 @@ Important boundaries for this branch:
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
 | PROB-01A | Compatible valuation on the random quotient | Done | BASE-01–02; finite valuation and fitted source for the random specialization | [QuotientValuation.lean](LocaleLean/Measure/QuotientValuation.lean): `descend`, uniqueness, `exists_descend_iff`, preservation of mass/finiteness/probability. [RandomQuotient.lean](LocaleLean/Measure/RandomQuotient.lean): `quotientValuation`, preservation on representatives, faithfulness, zero iff bottom, and nontriviality for positive total mass. No fittedness assumption on the quotient and no use of spatial points. |
-| PROB-01B | Simple integral preservation on the quotient | Ready (general theorem); concrete hypotheses pending / M | PROB-01A, INT-01–08 | Prove pullback/restriction preserves simplicity and the nonnegative integral; state and prove the signed version with integrability hypotheses. Exercise the result on a concrete existing random locale once its hypotheses are discharged. |
+| PROB-01B | Simple integral preservation on the quotient | Done (conditional random specialization) | PROB-01A, INT-01–08 | [Pullback.lean](LocaleLean/Integration/Pullback.lean) proves simplicity, nonnegative integral and signed integral preservation for any measure-preserving σ-frame map, with no finite-mass assumption. Absolute integrability is equivalent for a source simple function. [RandomQuotient.lean](LocaleLean/Integration/RandomQuotient.lean) specializes to a finite valuation and fitted source. Concrete application remains PROB-01D. |
 | PROB-01C | Expectation preservation beyond simples | Planned / L–? | PROB-01B and a chosen approximation/completion route | Extend preservation to a precisely specified function class. Establish descent, approximation and limit compatibility; full measure or absence of points alone is not the proof. L1-01 or lower-real integration may provide an alternate route to BRIDGE-01. |
+| PROB-01D | Concrete random-quotient integration example | Ready / M–? | PROB-01A–B; source fittedness or alternative congruence-constancy proof | Discharge the hypotheses for an existing Cantor or Lebesgue random locale, then instantiate simple-integral preservation. Regularity currently supplies the closed-sublocale neighborhood characterization, not full source fittedness. Pointlessness alone is insufficient. |
 
 ### Completion milestones
 
@@ -287,7 +294,7 @@ actual theorem dependencies and axiom audits. GAP-04 records that triage task.
 | GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
 | GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
 | GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
-| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. Next audit a concrete random specialization and PROB-01B, including fittedness obligations. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
+| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. The concrete PROB-01D application still requires fittedness or an alternative descent proof. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
 
 ## At-a-glance dependency sketches
 
@@ -316,7 +323,7 @@ flowchart TD
   API[API-01/02: public interfaces] -.-> Quotient[PROB-01A completed: quotient valuation]
   Pairing[ARCH-02: measure/function pairing] -.-> Quotient
   Pairing --> Bridge[BRIDGE-01: outer-measure integration]
-  Quotient --> Transfer[PROB-01B: simple integral preservation]
+  Quotient --> Transfer[PROB-01B completed: simple integral preservation]
   Transfer --> Random[PROB-01C: broader expectation preservation]
   Distance[L1-01A: integral-distance quotient] --> Completion[L1-01B/C: completion and real scalars]
   Completion -.-> Random

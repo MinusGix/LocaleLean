@@ -1,7 +1,6 @@
 # Valuation descent to the random quotient
 
-Implemented 2026-09-06 as PROB-01A. This is the first step toward preserving
-integration on random locales; integral preservation is still PROB-01B.
+Implemented 2026-09-06 as PROB-01A, extended by PROB-01B for simple integration.
 
 ## The general descent criterion
 
@@ -66,7 +65,26 @@ hypothesis. A concrete specialization must supply fittedness or prove constancy
 on its random congruence by another route. The generic descent criterion makes
 that alternative precise.
 
-PROB-01B can now use the quotient map and its preservation-of-measure equation to
-prove characteristic and rational-simple integral preservation. The signed
-version must also transfer the finite-absolute-integral hypothesis. Extension
-beyond simples remains a separate approximation or completion task.
+## Simple-integral preservation (PROB-01B)
+
+[Pullback.lean](../../LocaleLean/Integration/Pullback.lean) works with any map
+`h : X →σ Y` and valuations satisfying `∀ a, ν (h a) = μ a`. It transports
+complemented cells and their complements, retaining the coefficients of each
+simple expression. Characteristic functions commute with this transport.
+Consequently the same finite weighted sum computes the integral on both sides.
+No injectivity, surjectivity, or finite total mass is assumed.
+
+Absolute values, positive parts and negative parts also commute with transport.
+This proves preservation of absolute integrability and signed simple integrals.
+The integrability equivalence assumes the original function is simple: simplicity
+cannot in general be recovered from its image under a map that collapses cells.
+
+[The random specialization](../../LocaleLean/Integration/RandomQuotient.lean)
+uses the quotient valuation above, with its finite-source and fittedness
+hypotheses. All three public specialization theorems are axiom-audited without
+`sorryAx`. PROB-01D tracks discharging the hypotheses for a concrete random locale.
+`Regularity.lean` documents a failed nucleus argument and leaves the correct
+structural fittedness proof for future work; this is not a proof that fittedness
+is false. Extension beyond simples remains PROB-01C and needs approximation or
+completion: transporting existing simple functions does not show that every
+simple function below a quotient function lifts to the source.

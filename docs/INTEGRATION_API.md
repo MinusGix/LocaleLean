@@ -75,3 +75,21 @@ clopen-approximation obstruction. See [the tracker](../FEATURE_TRACKER.md) for
 lower reals, completion, and general-locale integration plans, and the
 [spatial scope decision](decisions/SPATIAL_CONVERGENCE.md) for current convergence
 hypotheses.
+
+## Transport through a measure-preserving map
+
+Import `LocaleLean.Integration.Pullback`. For `h : X →σ Y`, source valuation `μ`
+and target valuation `ν`, supply `hm : ∀ a, ν (h a) = μ a`.
+
+- `IsSimple.pullback` and `IsNonnegSimple.pullback` transport the function class.
+- `simpleIntegral_pullback` preserves nonnegative simple integrals, including infinity.
+- `SimpleIntegrable.pullback` transfers absolute integrability.
+- `simpleIntegrable_pullback_iff` gives equivalence when the source function is simple.
+- `signedSimpleIntegral_pullback` preserves signed simple integrals.
+
+These results do not require finite total mass. Import
+`LocaleLean.Integration.RandomQuotient` for `Random.simpleIntegral_quotient`,
+`Random.simpleIntegrable_quotient` and `Random.signedSimpleIntegral_quotient`.
+Those specializations require a finite source valuation and an explicit proof
+that the source σ-frame is fitted. Beyond-simple quotient integration and the
+concrete source-fittedness application remain tracked separately.
