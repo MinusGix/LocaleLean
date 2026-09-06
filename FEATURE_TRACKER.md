@@ -73,9 +73,13 @@ and the final analytic-order bound are in
 functional, obtained as a choice-independent limit of simple expectations. Uniform
 error controls expectation error, and uniform limits preserve expectation.
 
-1. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
-   integral. This remains an independent branch; its definition does not require
-   the full approximation theorem.
+**GEN-01 and GEN-02 are complete:** the extended-nonnegative lower integral is
+defined for any σ-frame and valuation, is analytically monotone, and agrees
+with the nonnegative simple integral. No general approximation hypothesis is assumed.
+
+1. **APP-05:** connect the two completed constructions on nonnegative Cantor
+   functions: prove that the lower integral equals the continuous expectation
+   after converting the latter to `ℝ≥0∞`.
 2. Choose the next substantive payoff: **APP-03 / GEN-03** for general approximation
    and convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical
    comparison. Investigate **ARCH-02** alongside the concrete work if the sublocale
@@ -124,8 +128,9 @@ Two constraints should remain visible when these choices change:
 | APP-02C | Pointfree uniform error bound | Done | APP-02A, APP-02B | `exists_prefixPayoff_approximation` and `exists_prefixPayoff_approximation_of_pointfree`: every `F : C (Opens (ℕ → Bool))` has a rational prefix payoff with analytic absolute error at most any positive rational `r`. Axiom-audited without `sorryAx`. |
 | APP-03 | Approximation on a general target class | Planned / L–? | ARCH-01; ARCH-03 if limits must be constructed | Construct increasing nonnegative simple approximants under explicit structural hypotheses and prove their supremum is the intended function. APP-02 is helpful evidence, not a logical prerequisite. |
 | APP-04 | Continuous Cantor expectation by approximation | Done | APP-02, APP-01, INT-08 | [CantorExpectation.lean](LocaleLean/Integration/CantorExpectation.lean): `continuousExpectation`, `tendsto_expectation_of_uniform`, `continuousExpectation_eq_simple`, `continuousExpectationLinear` (real linearity), monotonicity, real constants, uniform error bounds, and uniform-limit continuity. Includes table-average convergence and quantitative approximation error. The finite error estimate uses signed monotonicity and rational constants directly. No general monotone/dominated convergence or mathlib integral comparison is claimed. |
-| GEN-01 | Lower integral defined by a supremum | Ready / S–M | INT-02–04 | Define the supremum of nonnegative simple integrals below a function; prove basic positivity and monotonicity. Make no automatic approximation or additivity claim. |
-| GEN-02 | Agreement on simple functions | Planned / S | GEN-01, INT-04 | Prove the new definition agrees with the existing nonnegative simple integral. |
+| APP-05 | Lower integral and continuous Cantor expectation agree | Ready / M | GEN-01–02, APP-02, APP-04 | For analytically nonnegative `F : C (Opens (ℕ → Bool))`, prove `lowerIntegral cantorValuation F = ENNReal.ofReal (continuousExpectation F)`. Construct nonnegative simple minorants from the uniform approximants; this is distinct from comparison with mathlib. |
+| GEN-01 | Lower integral defined by a supremum | Done | INT-02–04 | [Lower.lean](LocaleLean/Integration/Lower.lean): `lowerIntegral`, lower/upper bound rules, `lowerIntegral_mono`, and `lowerIntegral_pos_iff`. Works for any σ-frame and valuation, with values in `ℝ≥0∞`. Intended for analytic nonnegative integrands; outside that domain the admissible family is empty and the value is zero. No general approximation or additivity claim. |
+| GEN-02 | Agreement on simple functions | Done | GEN-01, INT-04 | [Lower.lean](LocaleLean/Integration/Lower.lean): `lowerIntegral_eq_simpleIntegral`, including zero, indicator and nonnegative rational constant formulas, and simple-majorant bounds. No finiteness assumption; infinite simple integrals remain valid. |
 | GEN-03 | Monotone convergence for integrands | Planned / L–? | GEN-01–02, ARCH-03, suitable approximation/continuity hypotheses | Prove convergence for a clearly stated class of increasing functions. APP-03 is the anticipated approximation route; audit any additional hypotheses needed to pass from order approximation to integral convergence. |
 | GEN-04 | General nonnegative additivity and indefinite valuation | Planned / L–? | GEN-01–02; suitable approximation results, likely GEN-03 | Establish the strongest justified additivity and region-continuity statements, with their structural or compatibility assumptions stated. Do not infer them merely from the supremum definition. |
 | GEN-05 | Fatou, signed general integration, dominated convergence | Planned / L | GEN-03; relevant GEN-04 results and limit constructions | Split into separate features once the general function class is fixed. Generalize the simple API with precise integrability hypotheses. |
@@ -176,7 +181,7 @@ or an optional route. The tables carry qualifications omitted from this sketch.
 ```mermaid
 flowchart TD
   Simple[Completed simple integration] --> Finite[FIN-01/02 completed]
-  Simple --> Lower[GEN-01/02: lower integral and agreement]
+  Simple --> Lower[GEN-01/02 completed: lower integral and agreement]
   Simple --> Cantor[APP-01 completed: cylinder expectations]
   Cantor -.-> Choice[ARCH-01 selected: uniform Cantor approximation]
   Choice --> Concrete[APP-02 completed: Cantor approximation]
@@ -187,6 +192,8 @@ flowchart TD
   Limits -.-> Extended[EXT-01: extended reals]
   Approx -.-> MCT
   Lower --> MCT
+  Lower --> Compatibility[APP-05: Cantor compatibility]
+  Expectation --> Compatibility
   MCT --> General[GEN-04/05: general integration theorems]
   BridgeChoice[ARCH-02: measure/function pairing] --> Bridge[BRIDGE-01: sublocale integration]
   Simple --> Bridge

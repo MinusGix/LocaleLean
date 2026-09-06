@@ -57,3 +57,4 @@ import LocaleLean.Reals.Evaluation
 import LocaleLean.Integration.Evaluation
 import LocaleLean.Integration.CantorApproximation
 import LocaleLean.Integration.CantorExpectation
+import LocaleLean.Integration.Lower

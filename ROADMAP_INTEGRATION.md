@@ -29,8 +29,8 @@ requiring integrability only on the integration region.
 Cantor cylinder expectations are implemented in `Integration/Cantor.lean` (APP-01):
 finite-coordinate cylinders have probability `2⁻¹ ^ card`, rational prefix payoffs
 have the uniform-average expectation, and the expected head count is `n / 2`.
-This applies the simple integral to the existing fair-coin valuation; approximation
-of arbitrary continuous functions remains a separate milestone.
+This applies the simple integral to the existing fair-coin valuation; APP-02
+builds the continuous-function approximation theorem on this foundation.
 ARCH-01 now selects uniform rational prefix approximation for continuous Cantor
 functions, with an explicit ordinary/pointfree bridge and analytic-order error
 bound. See the [decision](docs/decisions/CANTOR_APPROXIMATION.md) for the exact
@@ -46,6 +46,13 @@ limit of uniform simple approximations, agrees with the old integral on simples,
 and is real linear, monotone, and continuous under uniform convergence. Uniform
 table errors bound errors in the corresponding averages. General integrand
 convergence and classical integral comparison remain separate.
+GEN-01–02 are implemented in `Integration/Lower.lean`: the supremum over analytic
+nonnegative simple minorants defines an `ℝ≥0∞`-valued lower integral for any
+σ-frame and valuation. It is analytically monotone and agrees with the old
+nonnegative simple integral without finiteness assumptions. Integrands outside
+the nonnegative domain have an empty admissible family and hence value zero;
+this is not a signed integral. Agreement with continuous Cantor expectation
+is the separate compatibility milestone APP-05.
 
 ## Driving star
 
