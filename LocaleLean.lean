@@ -60,3 +60,5 @@ import LocaleLean.Integration.CantorExpectation
 import LocaleLean.Integration.Lower
 import LocaleLean.Integration.CantorComparison
 import LocaleLean.Integration.CantorConvergence
+import LocaleLean.Integration.Nonnegative
+import LocaleLean.Integration.NonnegativeCantor

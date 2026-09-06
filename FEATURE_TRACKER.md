@@ -85,20 +85,22 @@ Fatou, signed integration and dominated convergence are now proved. The
 [scope decision](docs/decisions/SPATIAL_CONVERGENCE.md) records the exact hypotheses
 and the use of mathlib's classical convergence theorems through the comparison.
 
-1. **API-01/02:** make the nonnegative domain explicit and consolidate the public
-   integral interfaces. Keep this focused; it should support the next theorem.
-2. **PROB-01A → PROB-01B:** construct the compatible valuation on the random
+**API-01/02 are complete:** `NonnegFunction` carries the nonnegativity proof,
+`nonnegIntegral` exposes the intended domain, and the
+[API guide](docs/INTEGRATION_API.md) selects public entry points and comparison rules.
+
+1. **PROB-01A → PROB-01B:** construct the compatible valuation on the random
    quotient, then prove preservation of rational simple integration. Investigate
    **ARCH-02** alongside this; do not assume the quotient route must first solve
    the entire outer-measure/order-dual problem.
-3. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
+2. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
    the meaning and scope of lower reals, with a small presentation and embedding
    milestone before committing to an integration architecture.
-4. Use that evidence to choose the next substantial branch: **PROB-01C** for
+3. Use that evidence to choose the next substantial branch: **PROB-01C** for
    expectation beyond simples on random locales; **L1-01A–C** for completion in
    integral distance; or **LREAL-02/03, APP-03 and GEN-03G–05G** for integration
    and convergence under explicit pointfree structural hypotheses.
-5. **EX-01** is a useful independent example. Revisit **GAP-04** when a selected
+4. **EX-01** is a useful independent example. Revisit **GAP-04** when a selected
    theorem meets an existing proof gap. Broader classical comparison remains an
    alternative once its space, measure and function class are chosen.
 
@@ -125,8 +127,8 @@ pointlessness or full measure alone.
 
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
-| API-01 | Make the lower integral's intended domain explicit | Ready / S–M | GEN-01–02 | Add a bundled analytic-nonnegative function type or a clearly documented proof-taking front end, with compatibility to `lowerIntegral`. Make its empty-family zero convention visible; do not silently reinterpret the existing definition as a signed or positive-part integral. |
-| API-02 | Preferred public integration interface | Ready / S–M | INT-08, APP-04–05, GEN-05B, COMP-01 | Choose and document the entry points for nonnegative, signed and spatial integration; make agreement and restriction lemmas easy to find and use. Preserve the distinct hypotheses and number types, and avoid a speculative repository-wide rewrite. |
+| API-01 | Make the lower integral's intended domain explicit | Done | GEN-01–02 | [Nonnegative.lean](LocaleLean/Integration/Nonnegative.lean): `NonnegFunction` with analytic order, explicit constructors, and `nonnegIntegral`; compatibility, monotonicity, simple agreement and bounds. [NonnegativeCantor.lean](LocaleLean/Integration/NonnegativeCantor.lean) supplies ordinary continuous inputs and bundled spatial comparison/additivity/restriction. The old empty-family convention is unchanged. |
+| API-02 | Preferred public integration interface | Done | API-01, INT-08, APP-04–05, GEN-05B, COMP-01 | [API guide](docs/INTEGRATION_API.md) selects nonnegative, simple signed and spatial entry points, documents their hypotheses and output types, and locates comparison/restriction lemmas. Existing definitions remain compatible. |
 | EX-01 | Dominated convergence beyond uniform convergence | Ready / S–M | GEN-05C, APP-01 | Exhibit continuous Cantor payoffs converging pointwise to a continuous limit but not uniformly, with a common integrable bound; prove convergence of their expectations and the failure of uniform convergence. |
 
 ## Near-term finite work
