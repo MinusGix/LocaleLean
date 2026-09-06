@@ -50,7 +50,10 @@ checks every module under `LocaleLean/`, including files outside the root import
   directions; evaluation preserves arithmetic and detects analytic order. Cantor
   payoffs evaluate to their table entries, with matching uniform error bounds.
   Every continuous Cantor function, including its pointfree representation, now
-  admits uniform approximation by rational prefix payoffs.
+  admits uniform approximation by rational prefix payoffs. Their averages define
+  continuous Cantor expectation, independently of the approximations chosen. This
+  extends the simple integral, is real linear and monotone, and preserves uniform
+  limits; table approximation errors bound the errors in their averages.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity

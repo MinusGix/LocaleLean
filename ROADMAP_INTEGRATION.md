@@ -40,8 +40,12 @@ conversion, evaluation, analytic-order detection, and the Cantor table error
 equivalence. APP-02B–C are proved in `Integration/CantorApproximation.lean`:
 compactness gives uniform finite-prefix oscillation control, rational tables
 approximate every continuous Cantor function, and evaluation transfers the result
-to every pointfree function on Cantor opens. Extending expectation by limits of
-table averages remains APP-04.
+to every pointfree function on Cantor opens. APP-04 is implemented in
+`Integration/CantorExpectation.lean`: continuous expectation is the independent
+limit of uniform simple approximations, agrees with the old integral on simples,
+and is real linear, monotone, and continuous under uniform convergence. Uniform
+table errors bound errors in the corresponding averages. General integrand
+convergence and classical integral comparison remain separate.
 
 ## Driving star
 

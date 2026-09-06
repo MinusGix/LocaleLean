@@ -115,17 +115,25 @@ general function-limit construction in ARCH-03.
 
 ## Subsequent payoff: expectation by approximation
 
-APP-04 is the separate next milestone: define the expectation of a
-continuous Cantor function as a limit of its table averages. The existing finite
-absolute-value estimates and the probability normalization should give
+APP-04 is implemented in
+[CantorExpectation.lean](../../LocaleLean/Integration/CantorExpectation.lean).
+`continuousExpectation` is defined by a limit of simple expectations; every
+uniform simple approximation converges to that same value. Completeness is
+needed only in `ℝ` for this construction.
 
-```text
-|expectation P - expectation Q| ≤ r
-```
+The key finite estimate is `abs_expectation_sub_le`: if two simple payoffs differ
+by at most a real `r` everywhere, their expectations differ by at most `r`.
+It follows directly from signed monotonicity, expectation of rational constants,
+and density of the rationals. This makes approximating averages Cauchy and makes
+the limit independent of all approximation choices.
 
-whenever the two simple payoffs differ by at most a positive rational `r`
-everywhere. This would make the averages Cauchy and their limit independent of
-the approximating tables. Completeness is needed only in `ℝ` for this route.
-The extension, its laws, and comparison with mathlib's integral are additional
-proofs; APP-02 alone does not define general expectation or prove monotone
-convergence for integrands.
+The extension agrees with every existing rational simple expectation, preserves
+constants and analytic order, and is linear over all real scalars. Real
+homogeneity follows from additivity and continuity in the scalar, using boundedness
+of continuous functions on compact Cantor space.
+
+`tendsto_prefixPayoff_averages` gives the explicit table-average convergence law.
+`continuousExpectation_prefixPayoff_error` bounds the error in an average by the
+uniform error in the table. Uniform limits of continuous functions also preserve
+expectation. These results do not establish monotone or dominated convergence
+for more general integrands; comparison with mathlib's integral remains separate.
