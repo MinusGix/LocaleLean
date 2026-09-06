@@ -9,6 +9,8 @@ Analytic order is characterized by coefficient inequalities on partition overlap
 analytic nonnegativity and monotonicity of the simple integral are now proved.
 Simple functions also form a sublattice of `AnC X`, with closure under positive
 parts, negative parts, and absolute values.
+Restricted simple integrals are implemented over arbitrary opens, with clopen
+indicator identities, monotonicity in the region, and disjoint clopen additivity.
 
 ## Driving star
 
@@ -225,8 +227,12 @@ Scope: the actual `∫ · dμ` construction.
 - [x] **Integral of nonneg simple functions over the whole target**:
   `simpleIntegral μ f hf`, well-defined by common refinement, with values in `ℝ≥0∞`.
   Indicator and rational constant formulas hold without a finite-measure assumption.
-- [ ] **Restricted simple integral** (Bernardes [5]):
-  `∫_S g dμ := Σᵢ rᵢ · μ(Sᵢ ⊓ S)` and its restriction identities.
+- [x] **Restricted simple integral over opens** — `Integration/Restriction.lean`
+  defines `simpleIntegralOn μ U f hf` using `μ.restrict U`. The computation rule
+  is `Σᵢ rᵢ · μ(U ⊓ Sᵢ)`, also for overlapping nonnegative expressions.
+  Function additivity/scaling, monotonicity in the function and region, and
+  intersection of successive restrictions are proved. For clopen regions,
+  disjoint unions add and a region plus its complement recovers the whole integral.
 - [ ] **Integral of nonneg functions** (Bernardes Def 2.2):
   `∫_S f dμ := sup { ∫_S g dμ | g simple, 0 ≤ g ≤ f }`.
 - [ ] **Integral of general functions** (Bernardes Def 2.3):
@@ -244,6 +250,9 @@ Scope: the substantive content.
   Nonnegative rational scaling is implemented for nonnegative simple functions.
 - [ ] **Prop 4.2 (char restriction)** — `∫_S f dμ = ∫ f · χ_{S^c} dμ`. Key
   structural result; requires complemented S.
+  Our open-region convention is implemented as `simpleIntegralOn_eq_mul_char`:
+  `simpleIntegralOn μ S.elt f hf = simpleIntegral μ (f * S.χ) _`.
+  Matching the paper's sublocale/complement convention still requires the measure bridge.
 - [ ] **Prop 4.3 (monotone)** — `f ≤ g → ∫ f ≤ ∫ g`.
   Implemented for nonnegative simple functions as `simpleIntegral_mono`.
 - [ ] **Prop 4.4 (conditional monotonicity)** — `f ≤ g` may not be necessary;
@@ -514,13 +523,13 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc E / F** with restricted simple integrals and their indicator
-identities. `Integration/Lattice.lean` now identifies analytic min/max with
-coefficientwise min/max on common partitions and proves closure under positive
-parts, negative parts, and absolute values. `SimpleRep.eq_of_restrict_eq` checks
-function equality locally on a clopen cover and can support restriction formulas.
-Signed simple integration is also within reach, but needs an explicit finiteness
-condition to handle subtraction of positive and negative integrals.
+Continue **Arc F** by bundling the indefinite simple integral
+`U ↦ simpleIntegralOn μ U f hf` as a `SigmaValuation X`. Restricted integration
+already provides monotonicity and the finite weighted-sum formula; modularity and
+σ-continuity should follow by transporting those valuation laws through the finite
+sum. This is a result on the current function target `X`; specializing to measures
+on sublocales remains a separate bridge. Signed simple integration is also within
+reach, but needs a finiteness condition for subtracting positive and negative integrals.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on

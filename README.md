@@ -28,7 +28,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   analytic order. Analytic nonnegativity is equivalent to having a nonnegative
   representation. Simple functions form a sublattice of the analytic function
   lattice; positive parts, negative parts, and absolute values are nonnegative
-  simple functions. Restricted integrals are next.
+  simple functions. Integration over opens uses restricted valuations; over clopens,
+  it agrees with multiplication by the indicator and adds over disjoint regions.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
