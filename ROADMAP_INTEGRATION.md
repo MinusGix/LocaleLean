@@ -31,6 +31,10 @@ finite-coordinate cylinders have probability `2⁻¹ ^ card`, rational prefix pa
 have the uniform-average expectation, and the expected head count is `n / 2`.
 This applies the simple integral to the existing fair-coin valuation; approximation
 of arbitrary continuous functions remains a separate milestone.
+ARCH-01 now selects uniform rational prefix approximation for continuous Cantor
+functions, with an explicit ordinary/pointfree bridge and analytic-order error
+bound. See the [decision](docs/decisions/CANTOR_APPROXIMATION.md) for the exact
+statements and APP-02A–C proof route; these approximation theorems are not yet proved.
 
 ## Driving star
 

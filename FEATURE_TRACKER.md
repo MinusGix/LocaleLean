@@ -60,16 +60,18 @@ of the outer measure to the dual function target is part of the completed scope.
 ## Recommended sequence
 
 **FIN-01, FIN-02, and APP-01 are done:** finite estimates, signed restriction,
-and concrete Cantor expectations are available. The next milestone is choosing
-the first approximation statement.
+and concrete Cantor expectations are available. **ARCH-01 is resolved for the
+first concrete theorem:** uniform approximation of continuous Cantor functions by
+rational prefix payoffs. See [the decision and exact statements](docs/decisions/CANTOR_APPROXIMATION.md).
 
-1. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
-   Investigate **ARCH-02** alongside this if the sublocale route is the intended destination.
-2. **APP-02:** prove a bounded approximation theorem in that concrete setting.
-3. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
+1. **APP-02A → APP-02B → APP-02C:** build the ordinary/pointfree function bridge,
+   prove uniform rational prefix approximation, and transfer the bound to analytic order.
+   APP-02B can also proceed independently of the bridge. Investigate **ARCH-02**
+   alongside this if the sublocale route is the intended destination.
+2. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
    integral. These are already available as a parallel branch; their definition does
    not require the full approximation theorem.
-4. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
+3. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
    convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical comparison.
 
 This order prioritizes a useful model and an explicit approximation statement before
@@ -88,7 +90,7 @@ branches are optional; they need not delay that milestone.
 
 | ID | Question | Status / size | Inputs | A useful resolution |
 |---|---|---|---|---|
-| ARCH-01 | Which functions can our simple functions approximate? | Decision / ? | INT-01–04; APP-01 helpful | State the target class, order, approximation mode, and hypotheses ensuring enough complemented cells. Separate a concrete first theorem from a general theorem. |
+| ARCH-01 | Which functions can our simple functions approximate? | Done (concrete target) | INT-01–04; APP-01 | [Decision](docs/decisions/CANTOR_APPROXIMATION.md): continuous real-valued functions on Cantor space, uniformly approximated by rational prefix payoffs; pointfree error expressed with `AnLE'`. General structural hypotheses remain APP-03. This selects statements; it does not prove approximation. |
 | ARCH-02 | How does the existing sublocale measure pair with the function target? | Decision / ? | BASE-01–03, INT-05–06 | Specify the measure domain, function codomain, complement convention, and required construction. A theorem or a demonstrated obstruction is a useful result. |
 | ARCH-03 | What is the first function-limit construction? | Decision / ? | BASE-03, ARCH-01 | Choose bounded real limits, extended-real functions, or a lower-semicontinuous setting; state exactly which suprema should exist. |
 
@@ -109,7 +111,10 @@ Two constraints should remain visible when these choices change:
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
 | APP-01 | Cantor cylinder expectations | Done | BASE-04, INT-01–04, INT-08 | [Cantor.lean](LocaleLean/Integration/Cantor.lean): `cylinder_probability`, disjoint and exhaustive prefix cylinders, `prefixPayoff_mul_char`, and `expectation_prefixPayoff` (uniform average of any rational payoff table). Includes head-count expectation `n / 2` and centered-flip expectation zero. [ClopenTopology.lean](LocaleLean/Integration/ClopenTopology.lean) bundles topological clopens. No general approximation claim. |
-| APP-02 | Concrete bounded approximation | Planned / M–L | APP-01, ARCH-01 | Prove the selected approximation theorem, for example uniform approximation of continuous functions on Cantor space by rational cylinder simples. Record the exact class and convergence notion. |
+| APP-02 | Concrete bounded approximation | Planned / M–L | APP-02A–C | Parent milestone: prove both target statements in the [decision](docs/decisions/CANTOR_APPROXIMATION.md). Continuous Cantor functions, rational prefix payoffs, uniform error; no monotonicity assertion. |
+| APP-02A | Ordinary/pointfree function bridge | Ready / M | BASE-03, APP-01 | Continuous-function conversion, evaluation and analytic-order detection on opens; evaluate `prefixPayoff` as its rational table. |
+| APP-02B | Uniform rational prefix approximation | Ready / M | ARCH-01, Cantor product topology | Finite-prefix oscillation control and the ordinary `∀ ε > 0, ∃ n q, ∀ x, error < ε` theorem. Can proceed independently of APP-02A. |
+| APP-02C | Pointfree uniform error bound | Planned / S–M | APP-02A, APP-02B | For every positive rational `r`, construct `P = prefixPayoff n q` with `AnLE' (abs (F - P)) (ofReal r)`; audit the theorem. |
 | APP-03 | Approximation on a general target class | Planned / L–? | ARCH-01; ARCH-03 if limits must be constructed | Construct increasing nonnegative simple approximants under explicit structural hypotheses and prove their supremum is the intended function. APP-02 is helpful evidence, not a logical prerequisite. |
 | GEN-01 | Lower integral defined by a supremum | Ready / S–M | INT-02–04 | Define the supremum of nonnegative simple integrals below a function; prove basic positivity and monotonicity. Make no automatic approximation or additivity claim. |
 | GEN-02 | Agreement on simple functions | Planned / S | GEN-01, INT-04 | Prove the new definition agrees with the existing nonnegative simple integral. |
@@ -165,7 +170,7 @@ flowchart TD
   Simple[Completed simple integration] --> Finite[FIN-01/02 completed]
   Simple --> Lower[GEN-01/02: lower integral and agreement]
   Simple --> Cantor[APP-01 completed: cylinder expectations]
-  Cantor -.-> Choice[ARCH-01: approximation target]
+  Cantor -.-> Choice[ARCH-01 selected: uniform Cantor approximation]
   Choice --> Concrete[APP-02: concrete approximation]
   Cantor --> Concrete
   Choice --> Approx[APP-03: general approximation]
