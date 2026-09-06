@@ -15,8 +15,9 @@ Representations may overlap, repeat domains, or contain zero coefficients.
 
 Concatenation, coefficient scaling, and pairwise intersection of domains realize
 addition, rational scaling, and multiplication in the ambient ring `C X`.
-Disjoint partition normalization and representation-independent integration are
-subsequent steps; no uniqueness of these raw representations is asserted.
+`Integration/Partition.lean` normalizes expressions to disjoint clopen partitions.
+Representation-independent integration is a subsequent step; no uniqueness of
+these raw representations is asserted.
 -/
 
 universe u

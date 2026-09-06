@@ -40,3 +40,4 @@ import LocaleLean.Integration.Clopen
 import LocaleLean.Integration.ClopenSublocale
 import LocaleLean.Integration.Characteristic
 import LocaleLean.Integration.Simple
+import LocaleLean.Integration.Partition

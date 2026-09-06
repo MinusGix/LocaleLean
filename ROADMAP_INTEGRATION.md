@@ -2,7 +2,7 @@
 
 **Status**: reviewed 2026-09-05 against the implementation. Arc B is implemented
 through characteristic-function multiplication. Arc C now has finite rational
-representations, ring closure, and evaluation-preserving domain refinement.
+representations, ring closure, and disjoint partition normalization.
 
 ## Driving star
 
@@ -162,9 +162,13 @@ an `IsSimple : C X → Prop` predicate as settled above.
 - [x] **Domain splitting** — `Clopen.χ_split`, `SimpleRep.eval_split`, and
   `eval_refineAlong`: splitting along finitely many clopens preserves evaluation.
   `eval_eq_of_perm` also handles reordering terms.
-- [ ] **Normalization** — refine to pairwise disjoint clopens covering `⊤`,
-  with coefficients grouped as needed. Prove independence of representation
-  before defining the integral from a finite sum.
+- [x] **Disjoint partition normalization** — `SimpleRep.normalize` in
+  `Integration/Partition.lean` returns pairwise disjoint, nonempty clopens covering
+  `⊤`, preserves evaluation, and has no repeated domains. Zero coefficients are
+  retained. `IsSimple.exists_partition` gives this representation for every simple
+  function. The output is not canonically ordered or grouped by equal coefficient.
+- [ ] **Representation independence** — compare two representations on a common
+  refinement and prove the weighted valuation sum agrees before defining the integral.
 - [x] **Ring closure** — zero/one, rational constants, addition, negation,
   subtraction, multiplication, rational scaling, and finite sums; packaged as
   `simpleSubring X`. Multiplication uses pairwise intersections of domains.
@@ -482,11 +486,11 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc C** with disjoint partition normalization. `Integration/Simple.lean`
-now provides `IsSimple`, finite representations, ring closure, and iterated
-domain splitting. Next prove that representations can be collected on a common
-pairwise disjoint clopen partition covering `⊤`, then establish the coefficient
-comparison needed for representation-independent integration.
+Continue **Arc C** with comparison on common refinements. `Integration/Partition.lean`
+now normalizes each representation to a disjoint clopen partition without changing
+its function. Next intersect the cells of two partitions, express both functions on
+that shared partition, and establish coefficient comparison on nonempty cells.
+This supports lattice closure and representation-independent integration.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on
