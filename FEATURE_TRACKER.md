@@ -54,8 +54,9 @@ change; avoid maintaining competing next-task lists in the other roadmaps.
 
 The recent integration theorems have been axiom-audited without `sorryAx` dependencies.
 “Done” for the foundations does not mean the entire repository is gap-free: see the
-independent proof-gap lane below. Neither general-function convergence nor transport
-of the outer measure to the dual function target is part of the completed scope.
+independent proof-gap lane below. Arbitrary-locale integrand convergence and transport
+of the outer measure to the dual function target remain outside the completed scope;
+the later tables record the completed spatial convergence results.
 
 ## Recommended sequence
 
@@ -84,16 +85,49 @@ Fatou, signed integration and dominated convergence are now proved. The
 [scope decision](docs/decisions/SPATIAL_CONVERGENCE.md) records the exact hypotheses
 and the use of mathlib's classical convergence theorems through the comparison.
 
-1. **ARCH-02:** resolve the sublocale measure/function pairing to return to the
-   project's original measure-and-randomness target.
-2. **APP-03 and GEN-03G–05G:** choose structural approximation and limit hypotheses
-   for a general locale theorem. The spatial results do not discharge this lane.
-3. Alternatively, extend the concrete comparison to other spaces or broader
-   measurable function classes; split COMP-01 further once the target is chosen.
+1. **API-01/02:** make the nonnegative domain explicit and consolidate the public
+   integral interfaces. Keep this focused; it should support the next theorem.
+2. **PROB-01A → PROB-01B:** construct the compatible valuation on the random
+   quotient, then prove preservation of rational simple integration. Investigate
+   **ARCH-02** alongside this; do not assume the quotient route must first solve
+   the entire outer-measure/order-dual problem.
+3. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
+   the meaning and scope of lower reals, with a small presentation and embedding
+   milestone before committing to an integration architecture.
+4. Use that evidence to choose the next substantial branch: **PROB-01C** for
+   expectation beyond simples on random locales; **L1-01A–C** for completion in
+   integral distance; or **LREAL-02/03, APP-03 and GEN-03G–05G** for integration
+   and convergence under explicit pointfree structural hypotheses.
+5. **EX-01** is a useful independent example. Revisit **GAP-04** when a selected
+   theorem meets an existing proof gap. Broader classical comparison remains an
+   alternative once its space, measure and function class are chosen.
 
-This order prioritizes a useful model and an explicit approximation statement before
-committing to the broadest general-function architecture. FIN-03 and the larger
-branches are optional; they need not delay that milestone.
+This ordering is provisional. Lower reals are a newly prioritized architectural
+candidate, not an instruction to replace the current reals or integral outputs.
+The quotient, completion and lower-real routes may ultimately cooperate.
+
+## Strategic targets and tradeoffs
+
+| Target | Why pursue it | First observable payoff | Main unresolved issue |
+|---|---|---|---|
+| Expectation on random locales | Connect the integration development with the project's original randomness theory | Restricting an integrable rational simple function to a random quotient preserves its integral | Construct and verify a compatible quotient valuation; state all fittedness, finiteness and descent hypotheses |
+| Completion in integral distance | Admit limits without first representing every limit as a pointfree real function | A complete space obtained from simples modulo zero integral distance, with an extended integral | Scalar extension, interpretation of zero distance, and identification with a function space are separate proofs |
+| Structural pointfree convergence | Extend the theory beyond its current spatial comparison | An additivity or monotone-convergence theorem with explicit sufficient hypotheses, plus an important verified instance | Enough approximants, a valid function-limit construction, and valuation continuity must fit together |
+| Lower-real functions | Explore one-sided information and approximation from below as a function architecture | A lower-real target, embedding of suitable existing functions, and a proved increasing-limit construction | The presentation, endpoints, available arithmetic and integration family need decisions; signed theory needs additional structure |
+
+The random-locale target is particularly distinctive: the repo already proves
+full-measure properties of `Ran(μ)` and excludes ordinary points in the Cantor
+and Lebesgue examples. Preserving integrals there would connect those results to
+expectation. It is a proposed theorem, not a consequence already obtained from
+pointlessness or full measure alone.
+
+## API consolidation and examples
+
+| ID | Feature | Status / size | Depends on | Completion criterion |
+|---|---|---|---|---|
+| API-01 | Make the lower integral's intended domain explicit | Ready / S–M | GEN-01–02 | Add a bundled analytic-nonnegative function type or a clearly documented proof-taking front end, with compatibility to `lowerIntegral`. Make its empty-family zero convention visible; do not silently reinterpret the existing definition as a signed or positive-part integral. |
+| API-02 | Preferred public integration interface | Ready / S–M | INT-08, APP-04–05, GEN-05B, COMP-01 | Choose and document the entry points for nonnegative, signed and spatial integration; make agreement and restriction lemmas easy to find and use. Preserve the distinct hypotheses and number types, and avoid a speculative repository-wide rewrite. |
+| EX-01 | Dominated convergence beyond uniform convergence | Ready / S–M | GEN-05C, APP-01 | Exhibit continuous Cantor payoffs converging pointwise to a continuous limit but not uniformly, with a common integrable bound; prove convergence of their expectations and the failure of uniform convergence. |
 
 ## Near-term finite work
 
@@ -109,7 +143,8 @@ branches are optional; they need not delay that milestone.
 |---|---|---|---|---|
 | ARCH-01 | Which functions can our simple functions approximate? | Done (concrete target) | INT-01–04; APP-01 | [Decision](docs/decisions/CANTOR_APPROXIMATION.md): continuous real-valued functions on Cantor space, uniformly approximated by rational prefix payoffs; pointfree error expressed with `AnLE'`. General structural hypotheses remain APP-03. This selects statements; it does not prove approximation. |
 | ARCH-02 | How does the existing sublocale measure pair with the function target? | Decision / ? | BASE-01–03, INT-05–06 | Specify the measure domain, function codomain, complement convention, and required construction. A theorem or a demonstrated obstruction is a useful result. |
-| ARCH-03 | What is the first function-limit construction? | Done (concrete scope); general decision remains | BASE-03, ARCH-01, APP-04 | [Decision](docs/decisions/SPATIAL_CONVERGENCE.md): evaluated almost-everywhere limits supplied as continuous Cantor functions; finite Borel measures. No arbitrary frame-hom supremum or extended-real function construction. General limits remain GEN-03G inputs. |
+| ARCH-03 | What is the first function-limit construction? | Done (concrete scope); general decision remains | BASE-03, ARCH-01, APP-04; ARCH-04 helpful | [Decision](docs/decisions/SPATIAL_CONVERGENCE.md): evaluated almost-everywhere limits supplied as continuous Cantor functions; finite Borel measures. General choice remains among a lower-real target, structural limits in an appropriate real-function class, and completion in integral distance. Each requires its own interpretation and comparison. |
+| ARCH-04 | Which lower reals, and in which role? | Decision / ? | BASE-03, GEN-01; ARCH-01–03 as context | Specify value domain versus pointfree function target versus valuation/integral output. Choose signed or nonnegative range, inclusion of infinities, cut/presentation axioms, and required countable or directed suprema. Record the relation to the existing `Reals`, `ℝ≥0∞`, and clopen-simple approximation family before implementing a broad replacement. |
 
 Two constraints should remain visible when these choices change:
 
@@ -143,8 +178,8 @@ Two constraints should remain visible when these choices change:
 | GEN-05A | Fatou inequality | Done (spatial scope) | Concrete COMP-01, GEN-01–02 | `lowerIntegral_fatou`: a nonnegative continuous minorant of the a.e. extended-nonnegative liminf gives the integral liminf bound. The liminf itself need not be continuous. |
 | GEN-05B | Signed spatial integration | Done (spatial scope) | Concrete COMP-01, GEN-01–02 | `spatialIntegral`, `spatialIntegralLinear`, `spatialIntegral_mono`, `spatialIntegral_eq_signedSimpleIntegral`, `spatialIntegral_eq_lower_parts`. Every continuous Cantor function is integrable for a finite Borel measure. |
 | GEN-05C | Dominated convergence | Done (spatial scope) | Concrete COMP-01, GEN-05B | `spatialIntegral_dominated_convergence` and `continuousExpectation_dominated_convergence`: continuous integrands and supplied continuous limit, a.e. convergence, any real integrable bound; uniform convergence is unnecessary. |
-| GEN-03G | General-locale integrand convergence | Planned / L–? | APP-03, general ARCH-03, GEN-01–02 | Choose and construct a suitable class of function limits, then prove monotone convergence without relying on the concrete spatial comparison. |
-| GEN-04G | General-locale additivity and indefinite valuation | Planned / L–? | GEN-03G or alternate structural hypotheses, GEN-01–02 | Prove nonnegative additivity and region continuity under explicit approximation and valuation compatibility assumptions. |
+| GEN-03G | General-locale integrand convergence | Planned / L–? | APP-03 or an explicitly justified alternative family, general ARCH-03; LREAL-02/03 if selected | Choose a function class and prove sufficient approximation/continuity hypotheses, then monotone convergence without the concrete spatial comparison. Verify an important instance of those hypotheses; do not merely assume the desired convergence conclusion. |
+| GEN-04G | General-locale additivity and indefinite valuation | Planned / L–? | GEN-03G or alternate structural hypotheses; GEN-01–02 or LREAL-03 as appropriate | Prove nonnegative additivity and region continuity under explicit approximation and valuation compatibility assumptions; verify a substantive model and record which integral construction is used. |
 | GEN-05G | General-locale Fatou and signed convergence | Planned / L–? | GEN-03G, GEN-04G, general limit architecture | Extend Fatou, signed integration and dominated convergence to the chosen general function class. The spatial results do not settle these hypotheses. |
 
 Important distinctions:
@@ -152,23 +187,82 @@ Important distinctions:
 - **An infinite integral value already exists in the current API.** Extended-real
   *functions* are a separate issue. GEN-01 can return infinity without building them.
 - INT-06 proves continuity when the **region varies and the simple integrand stays
-  fixed**. GEN-03 varies the integrand and is not already proved.
+  fixed**. GEN-03 varies the integrand and is proved only in the stated spatial
+  class; it is not supplied by INT-06 or GEN-01–02.
 - The pointwise join of frame-hom values is not in general an analytic supremum of
   real functions. Function limits must respect the ray presentation and analytic order.
 - A lower integral can be well-defined and agree on simples while still having too
   few approximants to capture the intended general functions. GEN-02 does not settle ARCH-01.
+
+## Lower reals: a candidate architecture
+
+The suggested first investigation is nonnegative lower-real functions with a
+possible `+∞` value, but ARCH-04 must record the choice. The underlying idea is to
+retain evidence of `q < f` for rational thresholds, without requiring matching
+upper-cut information. In the current real presentation these threshold opens
+are named **`upperRay q`**; “lower real” must not be confused with `lowerRay q`,
+which expresses `f < q`.
+
+[Point.lean](LocaleLean/Reals/Point.lean) already has `Reals.lowerCut` for recovering
+a classical real from a point of `Reals`. That is supporting infrastructure, not
+an implemented lower-real domain or lower-real function target.
+
+| ID | Feature | Status / size | Depends on | Completion criterion |
+|---|---|---|---|---|
+| LREAL-01 | Lower-real values and presentation | Planned / M–L | ARCH-04 | Implement the selected rounded lower-cut domain and/or σ-frame presentation, with rational constants, order, chosen endpoint conventions and the specified increasing/directed joins. Prove how existing real values embed or compare; state the use of classical principles. |
+| LREAL-02 | Pointfree lower-real functions and limits | Planned / M–L | LREAL-01, general ARCH-03 | Define the function target using the chosen presentation or equivalent threshold-open data. Prove an embedding of suitable existing `C X` functions, its order behavior, and the selected countable increasing-limit theorem. Give a spatial lower-semicontinuous interpretation as a comparison target. |
+| LREAL-03 | Integration for lower-real functions | Planned / L–? | LREAL-02, BASE-02; ARCH-01 for approximation choice | Choose an integration family compatible with threshold opens, potentially using open indicators in the new target. Prove normalization, monotonicity, justified simple agreement and then selected continuity/additivity laws with explicit hypotheses. Establish compatibility with the current lower integral only where its clopen approximants are adequate. |
+| LREAL-04 | Lower-real-valued valuations or integral outputs | Exploratory / L–? | ARCH-04, LREAL-01; CONSTR-01 helpful | Decide whether one-sided value information is needed in the output as well as the integrand. If selected, specify valuation axioms and operations and prove a comparison with the existing `ℝ≥0∞`-valued theory. No output migration is currently required. |
+
+Important boundaries for this branch:
+
+- **More functions does not imply more clopen cells.** A new lower-real target
+  alone does not repair the old approximation obstruction on connected spaces.
+  If we introduce open indicators or another family, its integral and compatibility
+  with the old clopen-simple construction require proofs.
+- **The current `lowerIntegral` is a construction, not a lower-real function type.**
+  Its inputs are still `C X`; its output is already `ℝ≥0∞`. The word “lower” in its
+  name does not settle ARCH-04 or implement LREAL-01–04.
+- **Endpoint conventions matter.** In a cut model, requiring inhabited or proper
+  cuts changes which infinities are admitted. Nonnegative lower reals need their
+  own range convention; choose the smallest domain supporting the target theorem.
+- **Specify the joins actually needed.** Countable increasing joins may suffice
+  for the first σ-locale theorem; arbitrary directed completeness is a separate
+  requirement. Prove the target's presentation relations survive the construction.
+- **Signed arithmetic is additional work.** Lower information alone does not
+  supply general subtraction, absolute-value distances, or a signed dominated
+  convergence theorem. Record what extra upper information, finiteness, or
+  completion is needed before connecting this branch to GEN-05G.
+- **Constructive benefit needs an audit.** A one-sided presentation is a promising
+  design option; it does not itself remove the existing uses of classical choice.
 
 ## Larger branches and their payoffs
 
 | ID | Branch | Status / size | Starting dependencies | First milestone / tradeoff |
 |---|---|---|---|---|
 | BRIDGE-01 | Integrate with the existing outer measure on sublocales | Planned / L–? | ARCH-02, BASE-02, INT-01–07 | Connect the finite integral to the chosen sublocale interpretation. Prioritizes the project's original measure/randomness direction. |
-| EXT-01 | Pointfree extended reals | Exploratory / L | BASE-03, ARCH-03 | Build the extended-real presentation and a precise comparison with finite reals; then construct selected limits. Expect partial arithmetic around infinities. Not a prerequisite for every bounded theorem. |
+| EXT-01 | Pointfree extended reals | Exploratory / L | BASE-03, ARCH-03; ARCH-04 to compare alternatives | Build a two-sided extended-real presentation and a precise comparison with finite reals; then construct selected limits. Compare its extra arithmetic and endpoint obligations with the narrower lower-real route. Not a prerequisite for every bounded theorem. |
 | COMP-01 | Classical comparison | Done (finite-measure Cantor model); broader scope exploratory | INT-04–08, APP-02, APP-04 | [CantorComparison.lean](LocaleLean/Integration/CantorComparison.lean) compares signed/nonnegative simples and nonnegative continuous lower integrals for any finite Borel measure on Cantor space; fair-coin continuous expectation also agrees. Other spaces, infinite measures and broader measurable function targets remain separate. |
-| PROB-01 | Expectations on random locales | Exploratory / L–? | BASE-04, APP-01; possibly BRIDGE-01 | Connect expectation calculations to the existing `Ran(μ)` construction, with explicit transfer statements. Gives a concrete probability application. |
-| L1-01 | Complete integrable simples in the integral norm | Exploratory / L | FIN-01, INT-08 | Form the seminorm, quotient zero-distance functions, and complete. Decide how to extend rational scalars to real scalars; identifying the completion with a general function space is additional work. |
+| PROB-01 | Expectations on random locales | Planned / L–? | PROB-01A–C | Parent target: connect `Ran(μ)` with integration, first preserving rational simple integrals under the quotient and then extending the result under explicit hypotheses. The broad outer-measure bridge is helpful but not assumed to be the only route. |
+| L1-01 | Complete integrable simples in integral distance | Planned / L | L1-01A–C | Parent target: quotient zero-distance simples, complete, and extend the integral. Start with rational linear structure; real scalars and identification with a function space are explicit additional milestones. This route need not first represent every limit as a pointfree real function. |
 | CONSTR-01 | Constructive audit and redesign | Exploratory / ? | Existing proofs and axiom audits | Identify essential uses of classical choice and the real-number infrastructure; choose one statement to reformulate constructively. This may change representations and output-number types. |
 | PRODUCT-01 | Product valuations and Fubini | Exploratory / L–? | BASE-01 tensor machinery, BASE-02, selected integration model | Start with a product valuation and finite rectangle/simple identities; general Fubini needs further convergence results. |
+
+### Random-quotient milestones
+
+| ID | Feature | Status / size | Depends on | Completion criterion |
+|---|---|---|---|---|
+| PROB-01A | Compatible valuation on the random quotient | Decision / M–? | BASE-01–02; ARCH-02 helpful | Specify the quotient map and hypotheses, prove the measure descends through its congruence, and construct the induced valuation. A demonstrated obstruction with the missing hypothesis identified is a useful design result. |
+| PROB-01B | Simple integral preservation on the quotient | Planned / M | PROB-01A, INT-01–08 | Prove pullback/restriction preserves simplicity and the nonnegative integral; state and prove the signed version with integrability hypotheses. Exercise the result on a concrete existing random locale once its hypotheses are discharged. |
+| PROB-01C | Expectation preservation beyond simples | Planned / L–? | PROB-01B and a chosen approximation/completion route | Extend preservation to a precisely specified function class. Establish descent, approximation and limit compatibility; full measure or absence of points alone is not the proof. L1-01 or lower-real integration may provide an alternate route to BRIDGE-01. |
+
+### Completion milestones
+
+| ID | Feature | Status / size | Depends on | Completion criterion |
+|---|---|---|---|---|
+| L1-01A | Integral distance and the zero-distance quotient | Ready / M | FIN-01, INT-08 | Bundle integrable rational simples; prove pseudometric laws for `d(f,g) = ∫ abs(f-g)` and well-defined rational linear operations and integral on the quotient. Prove any identification with a.e. equality separately. |
+| L1-01B | Completion and extension of the integral | Planned / M–L | L1-01A | Complete the separated metric space, extend the integral by continuity, and prove agreement and uniqueness. State what algebraic structure extends without assuming a pointwise representative for each limit. |
+| L1-01C | Real scalars and interpretation of completed elements | Planned / L–? | L1-01B; COMP-01 or PROB-01 as appropriate | Extend rational scalars to real scalars and prove the normed-space laws. Separately choose and prove a classical `L¹` comparison or an interpretation on a random locale; completion alone supplies neither. |
 
 These are branching choices, not a mandatory sequence. A Cantor comparison can be
 useful before full extended reals; an `L1` completion need not wait for a pointwise
@@ -176,39 +270,56 @@ representation of every limit; the sublocale bridge can be investigated immediat
 
 ## Independent proof-gap lane
 
-These predate the recent integration work. They are not blanket prerequisites for
-that work; follow actual theorem dependencies and axiom audits.
+The three gaps below predate the recent integration work. They are not blanket
+prerequisites: prioritize them when they obstruct a selected target, following
+actual theorem dependencies and axiom audits. GAP-04 records that triage task.
 
 | ID | Existing gap | Status | Location |
 |---|---|---|---|
 | GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
 | GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
 | GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
+| GAP-04 | Audit gaps against the selected next theorem | Ready | Trace dependencies for PROB-01A/B or the selected structural theorem; record which existing gaps actually block it, their hypotheses, and the narrowest justified repair. Avoid unrelated gap-filling as a prerequisite. |
 
-## At-a-glance dependency sketch
+## At-a-glance dependency sketches
 
-Solid arrows summarize the proposed prerequisites; dotted arrows mark useful input
-or an optional route. The tables carry qualifications omitted from this sketch.
+Solid arrows summarize proposed prerequisites; dotted arrows mark helpful input
+or an optional route. These omit qualifications recorded in the tables.
+
+Completed concrete development:
+
+```mermaid
+flowchart LR
+  Simple[Simple integration] --> Lower[Lower integral and simple agreement]
+  Simple --> Cantor[Cylinder expectations]
+  Cantor --> Approx[Uniform Cantor approximation]
+  Approx --> Expectation[Continuous expectation]
+  Simple --> Comparison[Classical comparison on Cantor space]
+  Approx --> Comparison
+  Expectation --> Comparison
+  Lower --> Comparison
+  Comparison --> Spatial[Spatial GEN-03–05]
+```
+
+Candidate next developments:
 
 ```mermaid
 flowchart TD
-  Simple[Completed simple integration] --> Finite[FIN-01/02 completed]
-  Simple --> Lower[GEN-01/02 completed: lower integral and agreement]
-  Simple --> Cantor[APP-01 completed: cylinder expectations]
-  Cantor -.-> Choice[ARCH-01 selected: uniform Cantor approximation]
-  Choice --> Concrete[APP-02 completed: Cantor approximation]
-  Cantor --> Concrete
-  Concrete --> Expectation[APP-04 completed: continuous Cantor expectation]
-  Choice --> Approx[APP-03: general approximation]
-  Limits[ARCH-03: limits and function class] --> MCT[GEN-03 completed: spatial monotone convergence]
-  Limits -.-> Extended[EXT-01: extended reals]
-  Approx -.-> MCT
-  Lower --> MCT
-  Lower --> Compatibility[APP-05 completed: Cantor compatibility]
-  Expectation --> Compatibility
-  MCT --> General[GEN-04/05 completed: spatial integral laws]
-  BridgeChoice[ARCH-02: measure/function pairing] --> Bridge[BRIDGE-01: sublocale integration]
-  Simple --> Bridge
-  Finite -.-> L1[L1-01: completion]
-  Concrete -.-> Compare[COMP-01: classical comparison]
+  API[API-01/02: public interfaces] -.-> Quotient[PROB-01A: quotient valuation]
+  Pairing[ARCH-02: measure/function pairing] -.-> Quotient
+  Pairing --> Bridge[BRIDGE-01: outer-measure integration]
+  Quotient --> Transfer[PROB-01B: simple integral preservation]
+  Transfer --> Random[PROB-01C: broader expectation preservation]
+  Distance[L1-01A: integral-distance quotient] --> Completion[L1-01B/C: completion and real scalars]
+  Completion -.-> Random
+  Choice[ARCH-04: lower-real design] --> Values[LREAL-01: values and presentation]
+  Values --> Functions[LREAL-02: functions and limits]
+  Functions --> LowerIntegration[LREAL-03: integration and compatibility]
+  Values -.-> Outputs[LREAL-04: optional lower-real outputs]
+  LowerIntegration -.-> Random
+  Functions -.-> Structure[APP-03 and general ARCH-03: structural hypotheses]
+  Structure --> General[GEN-03G–05G: general-locale convergence]
+  LowerIntegration -.-> General
+  Gaps[GAP-04: dependency audit] -.-> Quotient
+  Gaps -.-> Structure
 ```
