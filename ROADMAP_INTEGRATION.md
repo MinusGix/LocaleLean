@@ -22,6 +22,8 @@ of successive weightings.
 Integrable signed simple functions now have a real-valued integral, with a partition
 sum formula, additivity, negation/subtraction, and homogeneity for rational scalars.
 The signed integral also respects the analytic order on integrable simple functions.
+Absolute-value and difference estimates, and integrability under absolute-value
+domination, are proved in `Integration/Estimates.lean` (tracker FIN-01).
 
 ## Driving star
 
@@ -266,6 +268,11 @@ Scope: the actual `∫ · dμ` construction.
   monotonicity via positivity of the difference; nonnegative/nonpositive integral
   lemmas are also available. This does not yet define signed integration
   for nonsimple functions or extended-valued signed integrals.
+- [x] **Finite integral estimates and domination** — `Integration/Estimates.lean`
+  proves integrability of absolute values, `|∫ f| ≤ ∫ |f|`, and the corresponding
+  estimate for differences. A simple function satisfying `|f| ≤ |g|` is integrable
+  whenever `g` is integrable, and its signed integral is bounded in absolute value
+  by the absolute-value integral of `g`. All comparisons use the analytic order.
 - [ ] **`Integrable`, `Summable`** predicates.
   The simple-function predicate `SimpleIntegrable` is implemented.
 

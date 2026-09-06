@@ -59,7 +59,8 @@ of the outer measure to the dual function target is part of the completed scope.
 
 ## Recommended sequence
 
-1. **FIN-01 and FIN-02:** finish the useful finite estimates and signed restriction API.
+1. **FIN-02:** add the signed restriction API. **FIN-01 is done**: absolute-value
+   estimates, domination, and the integral difference bound are available.
 2. **APP-01:** exercise the integration machinery on concrete Cantor cylinder functions.
 3. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
    Investigate **ARCH-02** alongside this if the sublocale route is the intended destination.
@@ -78,7 +79,7 @@ branches are optional; they need not delay that milestone.
 
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
-| FIN-01 | Absolute-value estimate and domination | Ready / S–M | INT-03, INT-08 | Prove integrability of `abs f`, `abs (signedIntegral f) ≤ (integral (abs f)).toReal`, and a domination criterion for simple functions. |
+| FIN-01 | Absolute-value estimate and domination | Done | INT-03, INT-08 | [Estimates.lean](LocaleLean/Integration/Estimates.lean): `SimpleIntegrable.abs`, `SimpleIntegrable.of_abs_le`, `abs_signedSimpleIntegral_le`, and `abs_signedSimpleIntegral_sub_le`. Domination uses analytic order and requires the dominated function to be simple. |
 | FIN-02 | Signed restriction | Ready / M | INT-05, INT-08 | Restricting the valuation preserves simple integrability; define the signed restricted integral and prove its clopen indicator formula. |
 | FIN-03 | Signed density formula | Ready / M | INT-07, INT-08 | Relate integrability under a nonnegative simple density to the weighted product and prove the signed density identity, with explicit finiteness hypotheses. |
 
@@ -160,7 +161,7 @@ or an optional route. The tables carry qualifications omitted from this sketch.
 
 ```mermaid
 flowchart TD
-  Simple[Completed simple integration] --> Finite[FIN-01/02: estimates and restriction]
+  Simple[Completed simple integration] --> Finite[FIN-01 done / FIN-02 next]
   Simple --> Lower[GEN-01/02: lower integral and agreement]
   Simple --> Cantor[APP-01: cylinder expectations]
   Cantor -.-> Choice[ARCH-01: approximation target]

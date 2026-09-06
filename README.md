@@ -38,6 +38,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   Signed simple integration uses a finite absolute-value integral, agrees with the
   nonnegative integral, is additive and homogeneous for all rational scalars, and
   respects the analytic order on integrable simple functions.
+  Absolute-value and difference estimates control signed integrals; domination of
+  absolute values preserves simple integrability.
 
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
