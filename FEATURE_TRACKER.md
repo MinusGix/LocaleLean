@@ -105,16 +105,24 @@ spaces. The random Cantor quotient has an unconditional faithful probability
 valuation and preserves rational simple expectations, including cylinder
 probabilities, finite payoff averages, heads counts and centered flips.
 
-1. **PROB-01C:** choose a precise beyond-simple target. Uniform limits of Cantor
-   prefix payoffs are the nearest existing approximation route; prove quotient
-   limit compatibility before claiming preservation of the lower integral.
-   Investigate **ARCH-02** alongside this; the outer-measure/order-dual problem
-   remains distinct from the completed quotient construction.
+**PROB-01C is complete for uniform simple limits under probability valuations:**
+`uniformIntegral` is defined intrinsically on functions admitting analytic uniform
+simple approximations. Every such approximation has the same integral limit,
+and measure-preserving maps preserve it. Every continuous Cantor function
+transports into this domain on the random quotient, retaining its continuous
+expectation. This does not identify the quotient lower integral or assert that
+all quotient functions are uniformly simple-approximable.
+
+1. **PROB-01E:** compare the uniform integral with the nonnegative lower integral
+   on their common domain, then specialize to the random Cantor quotient. This
+   should connect the two existing integration interfaces without requiring all
+   quotient simples to lift. **ARCH-02** remains a separate outer-measure/order-dual
+   question.
 2. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
    the meaning and scope of lower reals, with a small presentation and embedding
    milestone before committing to an integration architecture.
-3. Use that evidence to choose the next substantial branch: **PROB-01C** for
-   expectation beyond simples on random locales; **L1-01A–C** for completion in
+3. Use that evidence to choose the next substantial branch: **PROB-01E** for
+   the uniform/lower-integral comparison; **L1-01A–C** for completion in
    integral distance; or **LREAL-02/03, APP-03 and GEN-03G–05G** for integration
    and convergence under explicit pointfree structural hypotheses.
 4. **EX-01** is a useful independent example. Revisit **GAP-04** when a selected
@@ -262,7 +270,7 @@ Important boundaries for this branch:
 | BRIDGE-01 | Integrate with the existing outer measure on sublocales | Planned / L–? | ARCH-02, BASE-02, INT-01–07 | Connect the finite integral to the chosen sublocale interpretation. Prioritizes the project's original measure/randomness direction. |
 | EXT-01 | Pointfree extended reals | Exploratory / L | BASE-03, ARCH-03; ARCH-04 to compare alternatives | Build a two-sided extended-real presentation and a precise comparison with finite reals; then construct selected limits. Compare its extra arithmetic and endpoint obligations with the narrower lower-real route. Not a prerequisite for every bounded theorem. |
 | COMP-01 | Classical comparison | Done (finite-measure Cantor model); broader scope exploratory | INT-04–08, APP-02, APP-04 | [CantorComparison.lean](LocaleLean/Integration/CantorComparison.lean) compares signed/nonnegative simples and nonnegative continuous lower integrals for any finite Borel measure on Cantor space; fair-coin continuous expectation also agrees. Other spaces, infinite measures and broader measurable function targets remain separate. |
-| PROB-01 | Expectations on random locales | Planned / L–? | PROB-01A–D | Parent target: connect `Ran(μ)` with integration, first preserving rational simple integrals under the quotient and then extending the result under explicit hypotheses. The broad outer-measure bridge is helpful but not assumed to be the only route. |
+| PROB-01 | Expectations on random locales | Done for transported continuous Cantor functions; broader scope planned | PROB-01A–E | Parent target: connect `Ran(μ)` with integration, first preserving rational simple integrals under the quotient and then extending the result under explicit hypotheses. The broad outer-measure bridge is helpful but not assumed to be the only route. |
 | L1-01 | Complete integrable simples in integral distance | Planned / L | L1-01A–C | Parent target: quotient zero-distance simples, complete, and extend the integral. Start with rational linear structure; real scalars and identification with a function space are explicit additional milestones. This route need not first represent every limit as a pointfree real function. |
 | CONSTR-01 | Constructive audit and redesign | Exploratory / ? | Existing proofs and axiom audits | Identify essential uses of classical choice and the real-number infrastructure; choose one statement to reformulate constructively. This may change representations and output-number types. |
 | PRODUCT-01 | Product valuations and Fubini | Exploratory / L–? | BASE-01 tensor machinery, BASE-02, selected integration model | Start with a product valuation and finite rectangle/simple identities; general Fubini needs further convergence results. |
@@ -273,8 +281,9 @@ Important boundaries for this branch:
 |---|---|---|---|---|
 | PROB-01A | Compatible valuation on the random quotient | Done | BASE-01–02; finite valuation and fitted source for the random specialization | [QuotientValuation.lean](LocaleLean/Measure/QuotientValuation.lean): `descend`, uniqueness, `exists_descend_iff`, preservation of mass/finiteness/probability. [RandomQuotient.lean](LocaleLean/Measure/RandomQuotient.lean): `quotientValuation`, preservation on representatives, faithfulness, zero iff bottom, and nontriviality for positive total mass. No fittedness assumption on the quotient and no use of spatial points. |
 | PROB-01B | Simple integral preservation on the quotient | Done (conditional random specialization) | PROB-01A, INT-01–08 | [Pullback.lean](LocaleLean/Integration/Pullback.lean) proves simplicity, nonnegative integral and signed integral preservation for any measure-preserving σ-frame map, with no finite-mass assumption. Absolute integrability is equivalent for a source simple function. [RandomQuotient.lean](LocaleLean/Integration/RandomQuotient.lean) specializes to a finite valuation and fitted source. Concrete Cantor application is completed in PROB-01D. |
-| PROB-01C | Expectation preservation beyond simples | Planned / L–? | PROB-01B and a chosen approximation/completion route | Extend preservation to a precisely specified function class. Establish descent, approximation and limit compatibility; full measure or absence of points alone is not the proof. L1-01 or lower-real integration may provide an alternate route to BRIDGE-01. |
+| PROB-01C | Expectation preservation beyond simples | Done (uniform simple limits; probability valuations) | PROB-01B, APP-02B, APP-04 | [Uniform.lean](LocaleLean/Integration/Uniform.lean) defines intrinsic `uniformIntegral`, proves existence, independence of all analytic uniform simple approximations, agreement on simples, and map preservation. [RandomCantorContinuous.lean](LocaleLean/Integration/RandomCantorContinuous.lean) proves continuous Cantor expectation preservation, dependence only on the quotient function, convergence for arbitrary quotient simple approximations, real linearity and prefix-table error bounds. No assertion of approximation for all quotient functions or equality with its lower integral. |
 | PROB-01D | Concrete random-quotient integration example | Done (Cantor) | PROB-01A–B; regularity | [Fitted.lean](LocaleLean/Fitted.lean) proves the closed-to-general fittedness criterion; [Regularity.lean](LocaleLean/Regularity.lean) gives `isFitted_opens` for regular second-countable spaces. [RandomCantor.lean](LocaleLean/Integration/RandomCantor.lean) constructs the faithful probability valuation, proves quotient nontriviality, and preserves nonnegative simple integrals and signed expectations. Cylinder probabilities, rational prefix payoff averages, heads counts and centered flips are instantiated without extra fittedness hypotheses. |
+| PROB-01E | Uniform/lower integral comparison | Ready / M | PROB-01C, GEN-01–02 | For nonnegative uniformly simple-approximable functions under probability valuations, identify `lowerIntegral` with `ENNReal.ofReal uniformIntegral`; specialize to transported continuous Cantor functions. Prove both inequalities, accounting for arbitrary simple minorants on the target. |
 
 ### Completion milestones
 
@@ -299,7 +308,7 @@ actual theorem dependencies and axiom audits. GAP-04 records that triage task.
 | GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
 | GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
 | GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
-| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. PROB-01D discharges Cantor fittedness and is also audited without `sorryAx`; the new structural proof avoids GAP-01–03. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
+| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. PROB-01D discharges Cantor fittedness; PROB-01C supplies the uniform extension. Both are audited without `sorryAx`, avoiding GAP-01–03. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
 
 ## At-a-glance dependency sketches
 
@@ -329,7 +338,7 @@ flowchart TD
   Pairing[ARCH-02: measure/function pairing] -.-> Quotient
   Pairing --> Bridge[BRIDGE-01: outer-measure integration]
   Quotient --> Transfer[PROB-01B completed: simple integral preservation]
-  Transfer --> Random[PROB-01C: broader expectation preservation]
+  Transfer --> Random[PROB-01C completed: uniform expectation preservation]
   Distance[L1-01A: integral-distance quotient] --> Completion[L1-01B/C: completion and real scalars]
   Completion -.-> Random
   Choice[ARCH-04: lower-real design] --> Values[LREAL-01: values and presentation]

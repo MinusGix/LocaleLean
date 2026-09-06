@@ -82,9 +82,9 @@ cannot in general be recovered from its image under a map that collapses cells.
 [The random specialization](../../LocaleLean/Integration/RandomQuotient.lean)
 uses the quotient valuation above, with its finite-source and fittedness
 hypotheses. All three public specialization theorems are axiom-audited without
-`sorryAx`. Extension beyond simples remains PROB-01C and needs approximation or
-completion: transporting existing simple functions does not show that every
-simple function below a quotient function lifts to the source.
+`sorryAx`. PROB-01C now extends this to uniform simple limits, as described below.
+Transporting existing simple functions still does not show that every simple
+function below a quotient function lifts to the source.
 
 ## Discharging fittedness and the Cantor example (PROB-01D)
 
@@ -111,3 +111,31 @@ The existing `ran_has_no_points` says no evaluation point of the original Cantor
 space lives in this sublocale. That fact coexists with its nontrivial probability
 valuation and the preserved expectations; it is not used to prove preservation.
 The new fittedness and integration results are audited without `sorryAx`.
+
+## Uniform-limit extension (PROB-01C)
+
+The selected class is functions admitting analytic uniform approximations by
+rational simples, under probability valuations. [Uniform.lean](../../LocaleLean/Integration/Uniform.lean)
+defines this property intrinsically on any σ-frame. A rational uniform error
+bounds the difference of simple integrals by the same amount. Consequently their
+integrals are Cauchy and converge in ℝ. Comparing any two approximations through
+their common target proves independence of the approximation sequence.
+
+`uniformIntegral` chooses this unique limit. The domain transports through any
+σ-frame map, and the integral transports through a measure-preserving map between
+probability valuations. Thus the construction on the quotient does not depend on
+choosing a source representative or on lifting arbitrary quotient simples.
+
+[RandomCantorContinuous.lean](../../LocaleLean/Integration/RandomCantorContinuous.lean)
+converts the existing spatial Cantor approximation into analytic uniform
+approximation. Every continuous Cantor function transports into the uniform
+integral's domain, and its quotient integral equals `continuousExpectation`.
+All simple approximations on the quotient converge to this same answer; equality
+of quotient functions implies equality of expectations. Constants, addition,
+real scalar multiplication, and prefix-payoff error estimates are preserved.
+
+All audited results avoid `sorryAx`. The scope does not assert that all continuous
+functions on the quotient lift, nor that all quotient functions admit uniform
+simple approximation. Comparison with the quotient nonnegative lower integral
+is PROB-01E. Extension of this interface to non-probability finite valuations is
+also separate; finite mass would scale the error bound.

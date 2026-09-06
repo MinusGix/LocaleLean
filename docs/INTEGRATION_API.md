@@ -99,5 +99,34 @@ the nontrivial quotient. `randomExpectation_eq` identifies the transported signe
 simple expectation with the original `expectation`; `random_simpleIntegral` gives
 the nonnegative version. Use `randomExpectation_prefixPayoff` for finite rational
 payoff tables, `randomExpectation_headsCount` for the expected number of heads,
-and `randomExpectation_centered_flip` for a signed example. Beyond-simple
-quotient integration remains PROB-01C.
+and `randomExpectation_centered_flip` for a signed example.
+
+## Uniform simple limits, including on the random quotient
+
+Import `LocaleLean.Integration.Uniform`. For a probability valuation `μ`, use
+`uniformIntegral μ F hF`, where `hF : UniformSimple F` supplies a sequence of
+rational simple functions uniformly approximating `F` in the analytic order.
+Here `LocaleLean.Integration.UniformlyApproximates` means that for every positive
+rational error bound, the absolute difference is eventually below that constant.
+It uses no spatial points; the older `CantorSpace.UniformlyApproximates` uses
+ordinary values, with a conversion theorem in the continuous random interface.
+
+- `tendsto_uniformIntegral` handles every analytic uniform simple approximation.
+- `uniformIntegral_eq_simple` recovers the signed simple integral.
+- `UniformSimple.pullback` transports the domain through any σ-frame map.
+- `uniformIntegral_pullback` preserves the integral for measure-preserving maps
+  between probability valuations.
+
+Import `LocaleLean.Integration.RandomCantorContinuous` for
+`CantorSpace.randomContinuousExpectation F`. This is the intrinsic uniform
+integral of the transported quotient function. `randomContinuousExpectation_eq`
+identifies it with `continuousExpectation F`, and
+`randomContinuousExpectation_congr` shows that equality of quotient functions
+suffices. `tendsto_quotient_simpleIntegrals` accepts arbitrary quotient simple
+approximations, with no lifting hypothesis. Real linearity and certified prefix
+payoff error bounds are also provided.
+
+This domain is explicitly functions admitting uniform simple approximation. We
+do not claim every quotient function belongs to it, or identify this integral
+with `lowerIntegral` yet; the latter is PROB-01E. General finite-mass valuations
+are not yet supported by this uniform interface.
