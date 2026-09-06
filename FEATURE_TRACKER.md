@@ -89,10 +89,16 @@ and the use of mathlib's classical convergence theorems through the comparison.
 `nonnegIntegral` exposes the intended domain, and the
 [API guide](docs/INTEGRATION_API.md) selects public entry points and comparison rules.
 
-1. **PROB-01A → PROB-01B:** construct the compatible valuation on the random
-   quotient, then prove preservation of rational simple integration. Investigate
-   **ARCH-02** alongside this; do not assume the quotient route must first solve
-   the entire outer-measure/order-dual problem.
+**PROB-01A is complete:** a finite valuation on a fitted σ-frame descends uniquely
+to its random quotient, preserving mass and becoming faithful. General quotient
+descent needs only constancy on congruence classes; its proof does not require
+finiteness or fittedness. See the [quotient decision](docs/decisions/RANDOM_QUOTIENT_VALUATION.md).
+
+1. **PROB-01B:** prove preservation of rational simple integration through the
+   quotient map. The algebraic preservation theorem is ready; a concrete random
+   example also needs its fittedness or an alternative descent proof discharged.
+   Investigate **ARCH-02** alongside this; the outer-measure/order-dual problem
+   remains distinct from the quotient valuation already constructed.
 2. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
    the meaning and scope of lower reals, with a small presentation and embedding
    milestone before committing to an integration architecture.
@@ -254,8 +260,8 @@ Important boundaries for this branch:
 
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
-| PROB-01A | Compatible valuation on the random quotient | Decision / M–? | BASE-01–02; ARCH-02 helpful | Specify the quotient map and hypotheses, prove the measure descends through its congruence, and construct the induced valuation. A demonstrated obstruction with the missing hypothesis identified is a useful design result. |
-| PROB-01B | Simple integral preservation on the quotient | Planned / M | PROB-01A, INT-01–08 | Prove pullback/restriction preserves simplicity and the nonnegative integral; state and prove the signed version with integrability hypotheses. Exercise the result on a concrete existing random locale once its hypotheses are discharged. |
+| PROB-01A | Compatible valuation on the random quotient | Done | BASE-01–02; finite valuation and fitted source for the random specialization | [QuotientValuation.lean](LocaleLean/Measure/QuotientValuation.lean): `descend`, uniqueness, `exists_descend_iff`, preservation of mass/finiteness/probability. [RandomQuotient.lean](LocaleLean/Measure/RandomQuotient.lean): `quotientValuation`, preservation on representatives, faithfulness, zero iff bottom, and nontriviality for positive total mass. No fittedness assumption on the quotient and no use of spatial points. |
+| PROB-01B | Simple integral preservation on the quotient | Ready (general theorem); concrete hypotheses pending / M | PROB-01A, INT-01–08 | Prove pullback/restriction preserves simplicity and the nonnegative integral; state and prove the signed version with integrability hypotheses. Exercise the result on a concrete existing random locale once its hypotheses are discharged. |
 | PROB-01C | Expectation preservation beyond simples | Planned / L–? | PROB-01B and a chosen approximation/completion route | Extend preservation to a precisely specified function class. Establish descent, approximation and limit compatibility; full measure or absence of points alone is not the proof. L1-01 or lower-real integration may provide an alternate route to BRIDGE-01. |
 
 ### Completion milestones
@@ -281,7 +287,7 @@ actual theorem dependencies and axiom audits. GAP-04 records that triage task.
 | GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
 | GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
 | GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
-| GAP-04 | Audit gaps against the selected next theorem | Ready | Trace dependencies for PROB-01A/B or the selected structural theorem; record which existing gaps actually block it, their hypotheses, and the narrowest justified repair. Avoid unrelated gap-filling as a prerequisite. |
+| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. Next audit a concrete random specialization and PROB-01B, including fittedness obligations. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
 
 ## At-a-glance dependency sketches
 
@@ -307,7 +313,7 @@ Candidate next developments:
 
 ```mermaid
 flowchart TD
-  API[API-01/02: public interfaces] -.-> Quotient[PROB-01A: quotient valuation]
+  API[API-01/02: public interfaces] -.-> Quotient[PROB-01A completed: quotient valuation]
   Pairing[ARCH-02: measure/function pairing] -.-> Quotient
   Pairing --> Bridge[BRIDGE-01: outer-measure integration]
   Quotient --> Transfer[PROB-01B: simple integral preservation]

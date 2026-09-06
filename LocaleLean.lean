@@ -62,3 +62,5 @@ import LocaleLean.Integration.CantorComparison
 import LocaleLean.Integration.CantorConvergence
 import LocaleLean.Integration.Nonnegative
 import LocaleLean.Integration.NonnegativeCantor
+import LocaleLean.Measure.QuotientValuation
+import LocaleLean.Measure.RandomQuotient

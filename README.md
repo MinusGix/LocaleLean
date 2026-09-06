@@ -66,6 +66,11 @@ checks every module under `LocaleLean/`, including files outside the root import
   limits must belong to the continuous function class; arbitrary-locale convergence
   remains a separate branch.
 
+- [Random quotient valuation](LocaleLean/Measure/RandomQuotient.lean): for a finite
+  valuation on a fitted σ-frame, the quotient carries a unique compatible
+  valuation preserving total mass. It is faithful and remains a probability
+  valuation when the original one is.
+
 The source contains three existing `sorry` placeholders: unconditional
 `pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
 of the cozero σ-frame. A successful build does not discharge these proof gaps.
