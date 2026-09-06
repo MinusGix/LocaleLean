@@ -97,14 +97,19 @@ finiteness or fittedness. See the [quotient decision](docs/decisions/RANDOM_QUOT
 **PROB-01B is complete under explicit hypotheses:** measure-preserving σ-frame
 maps preserve rational simplicity, nonnegative simple integrals, absolute
 integrability and signed simple integrals. The random quotient specialization
-uses the finite valuation and fitted source from PROB-01A. The concrete example
-obligation is now tracked separately as PROB-01D.
+uses the finite valuation and fitted source from PROB-01A. The concrete Cantor example is now complete as PROB-01D.
 
-1. **PROB-01D / GAP-04:** discharge source fittedness or prove an alternative
-   descent criterion for an existing concrete random locale. `Regularity.lean`
-   explicitly leaves the structural fittedness proof unfinished; its rejected
-   nucleus argument cannot fill this obligation. Investigate **ARCH-02** alongside
-   this; the outer-measure/order-dual problem remains distinct.
+**PROB-01D is complete for Cantor space:** the new closed-to-general fittedness
+criterion proves `RegularFitted.isFitted_opens` for regular second-countable
+spaces. The random Cantor quotient has an unconditional faithful probability
+valuation and preserves rational simple expectations, including cylinder
+probabilities, finite payoff averages, heads counts and centered flips.
+
+1. **PROB-01C:** choose a precise beyond-simple target. Uniform limits of Cantor
+   prefix payoffs are the nearest existing approximation route; prove quotient
+   limit compatibility before claiming preservation of the lower integral.
+   Investigate **ARCH-02** alongside this; the outer-measure/order-dual problem
+   remains distinct from the completed quotient construction.
 2. **ARCH-04 / LREAL-01** can be investigated alongside the quotient work: choose
    the meaning and scope of lower reals, with a small presentation and embedding
    milestone before committing to an integration architecture.
@@ -267,9 +272,9 @@ Important boundaries for this branch:
 | ID | Feature | Status / size | Depends on | Completion criterion |
 |---|---|---|---|---|
 | PROB-01A | Compatible valuation on the random quotient | Done | BASE-01–02; finite valuation and fitted source for the random specialization | [QuotientValuation.lean](LocaleLean/Measure/QuotientValuation.lean): `descend`, uniqueness, `exists_descend_iff`, preservation of mass/finiteness/probability. [RandomQuotient.lean](LocaleLean/Measure/RandomQuotient.lean): `quotientValuation`, preservation on representatives, faithfulness, zero iff bottom, and nontriviality for positive total mass. No fittedness assumption on the quotient and no use of spatial points. |
-| PROB-01B | Simple integral preservation on the quotient | Done (conditional random specialization) | PROB-01A, INT-01–08 | [Pullback.lean](LocaleLean/Integration/Pullback.lean) proves simplicity, nonnegative integral and signed integral preservation for any measure-preserving σ-frame map, with no finite-mass assumption. Absolute integrability is equivalent for a source simple function. [RandomQuotient.lean](LocaleLean/Integration/RandomQuotient.lean) specializes to a finite valuation and fitted source. Concrete application remains PROB-01D. |
+| PROB-01B | Simple integral preservation on the quotient | Done (conditional random specialization) | PROB-01A, INT-01–08 | [Pullback.lean](LocaleLean/Integration/Pullback.lean) proves simplicity, nonnegative integral and signed integral preservation for any measure-preserving σ-frame map, with no finite-mass assumption. Absolute integrability is equivalent for a source simple function. [RandomQuotient.lean](LocaleLean/Integration/RandomQuotient.lean) specializes to a finite valuation and fitted source. Concrete Cantor application is completed in PROB-01D. |
 | PROB-01C | Expectation preservation beyond simples | Planned / L–? | PROB-01B and a chosen approximation/completion route | Extend preservation to a precisely specified function class. Establish descent, approximation and limit compatibility; full measure or absence of points alone is not the proof. L1-01 or lower-real integration may provide an alternate route to BRIDGE-01. |
-| PROB-01D | Concrete random-quotient integration example | Ready / M–? | PROB-01A–B; source fittedness or alternative congruence-constancy proof | Discharge the hypotheses for an existing Cantor or Lebesgue random locale, then instantiate simple-integral preservation. Regularity currently supplies the closed-sublocale neighborhood characterization, not full source fittedness. Pointlessness alone is insufficient. |
+| PROB-01D | Concrete random-quotient integration example | Done (Cantor) | PROB-01A–B; regularity | [Fitted.lean](LocaleLean/Fitted.lean) proves the closed-to-general fittedness criterion; [Regularity.lean](LocaleLean/Regularity.lean) gives `isFitted_opens` for regular second-countable spaces. [RandomCantor.lean](LocaleLean/Integration/RandomCantor.lean) constructs the faithful probability valuation, proves quotient nontriviality, and preserves nonnegative simple integrals and signed expectations. Cylinder probabilities, rational prefix payoff averages, heads counts and centered flips are instantiated without extra fittedness hypotheses. |
 
 ### Completion milestones
 
@@ -294,7 +299,7 @@ actual theorem dependencies and axiom audits. GAP-04 records that triage task.
 | GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
 | GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
 | GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
-| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. The concrete PROB-01D application still requires fittedness or an alternative descent proof. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
+| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. PROB-01D discharges Cantor fittedness and is also audited without `sorryAx`; the new structural proof avoids GAP-01–03. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
 
 ## At-a-glance dependency sketches
 

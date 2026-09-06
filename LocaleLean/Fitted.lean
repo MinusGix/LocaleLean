@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license.
 -/
 import LocaleLean.OpenFilter
+import LocaleLean.SigmaFrame.Quotient
 
 /-!
 # Fitted σ-locales
@@ -121,5 +122,52 @@ theorem filterMeet_sInf_neighFilter_le (hfit : IsFitted α)
   exact OpenFilter.filterMeet_mono (_root_.sInf_le
     (show OpenFilter.neighFilter Y ∈ OpenFilter.neighFilter '' C from
       Set.mem_image_of_mem _ hY))
+
+/-- Identifying `a` and `b` forces inclusion in their open/closed constraint. -/
+theorem le_openSub_sup_closedSub_of_rel (Y : SigmaSublocale α) {a b : α}
+    (hab : Y.rel a b) : Y ≤ openSub a ⊔ closedSub b := by
+  intro x y hxy
+  obtain ⟨hi, hs⟩ := hxy
+  apply Quotient.mk_eq_mk.mp
+  apply eq_of_inf_eq_sup_eq (W := Quotient.mk Y a)
+  · change Quotient.mk Y (x ⊓ a) = Quotient.mk Y (y ⊓ a)
+    exact congrArg (Quotient.mk Y) hi
+  · rw [Quotient.mk_eq_mk.mpr hab]
+    change Quotient.mk Y (x ⊔ b) = Quotient.mk Y (y ⊔ b)
+    exact congrArg (Quotient.mk Y) hs
+
+/-- Closed sublocales suffice to test fittedness. The coframe law distributes
+an open/closed constraint over the open neighborhoods of its closed part. -/
+theorem isFitted_of_closedSub_eq_sInf
+    (hc : ∀ b : α, closedSub b =
+      SigmaSublocale.sInf {W | ∃ U, closedSub b ≤ openSub U ∧ W = openSub U}) :
+    IsFitted α := by
+  intro Y Z hZ a b hab
+  have hconstraint : ∀ c d, Y.rel c d → Z ≤ openSub c ⊔ closedSub d := by
+    intro c d hcd
+    have hY := le_openSub_sup_closedSub_of_rel Y hcd
+    rw [hc d]
+    change Z ≤ openSub c ⊔ InfSet.sInf
+      {W | ∃ U, closedSub d ≤ openSub U ∧ W = openSub U}
+    rw [SigmaSublocale.sup_sInf]
+    apply SigmaSublocale.le_sInf
+    rintro _ ⟨W, ⟨U, hU, rfl⟩, rfl⟩
+    change Z ≤ openSub c ⊔ openSub U
+    rw [← openSub_sup]
+    apply hZ
+    rw [openSub_sup]
+    exact hY.trans (sup_le_sup_left hU _)
+  have hrel : Y.rel (a ⊓ b) (a ⊔ b) := by
+    have hi : Y.rel (a ⊓ b) b := by
+      simpa using Y.inf_congr hab (Y.refl b)
+    have hs : Y.rel b (a ⊔ b) := by
+      simpa using Y.sup_congr (Y.symm hab) (Y.refl b)
+    exact Y.trans hi hs
+  apply hconstraint (a ⊓ b) (a ⊔ b) hrel a b
+  constructor
+  · change a ⊓ (a ⊓ b) = b ⊓ (a ⊓ b)
+    simp
+  · change a ⊔ (a ⊔ b) = b ⊔ (a ⊔ b)
+    simp
 
 end SigmaSublocale

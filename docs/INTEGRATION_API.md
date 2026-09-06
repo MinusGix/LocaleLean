@@ -90,6 +90,14 @@ and target valuation `ν`, supply `hm : ∀ a, ν (h a) = μ a`.
 These results do not require finite total mass. Import
 `LocaleLean.Integration.RandomQuotient` for `Random.simpleIntegral_quotient`,
 `Random.simpleIntegrable_quotient` and `Random.signedSimpleIntegral_quotient`.
-Those specializations require a finite source valuation and an explicit proof
-that the source σ-frame is fitted. Beyond-simple quotient integration and the
-concrete source-fittedness application remain tracked separately.
+Those generic specializations require a finite source valuation and an explicit
+proof that the source σ-frame is fitted.
+
+For Cantor space, import `LocaleLean.Integration.RandomCantor`: fittedness is
+proved, and `CantorSpace.randomValuation` is a faithful probability valuation on
+the nontrivial quotient. `randomExpectation_eq` identifies the transported signed
+simple expectation with the original `expectation`; `random_simpleIntegral` gives
+the nonnegative version. Use `randomExpectation_prefixPayoff` for finite rational
+payoff tables, `randomExpectation_headsCount` for the expected number of heads,
+and `randomExpectation_centered_flip` for a signed example. Beyond-simple
+quotient integration remains PROB-01C.

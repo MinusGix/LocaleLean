@@ -221,6 +221,11 @@ theorem closedSub_eq_sInf_openNeighbours [RegularSpace X] [SecondCountableTopolo
           exact le_trans hSC fun a b hab => closedSub_rel_implies_openSub_rel hVC hab
       simpa [hσSup] using hsInf_le
 
+/-- Every σ-sublocale of a regular second-countable space is fitted. -/
+theorem isFitted_opens [RegularSpace X] [SecondCountableTopology X] :
+    SigmaSublocale.IsFitted (Opens X) :=
+  isFitted_of_closedSub_eq_sInf closedSub_eq_sInf_openNeighbours
+
 end RegularFitted
 
 /-! ### Zero-dimensional case: profinite spaces -/
@@ -261,10 +266,9 @@ is **false** in general. Concrete counterexample:
 - Then `j(∅) = {2}`, but `C ≤ openSub({2})` fails:
   take `x = {1}, y = ∅`: `x ⊓ {2} = ∅ = y ⊓ {2}` but `x ⊓ {1} = {1} ≠ ∅ = y ⊓ {1}`.
 
-The correct path to fittedness needs a different structural argument (e.g., Simpson's
-Prop 4.2 going through Condition 2 ⇒ Condition 1 via decomposition of arbitrary
-sublocales into opens and closeds). This is left as future work.
-
-What IS proved here (sorry-free): `closedSub_eq_sInf_openNeighbours` (Prop 4.2 Condition 2)
-for regular second-countable spaces.
+The completed proof instead uses `isFitted_of_closedSub_eq_sInf` from `Fitted.lean`:
+open/closed constraints determine arbitrary congruences, and the coframe law
+expresses each constraint as a meet of open neighborhoods. Thus
+`closedSub_eq_sInf_openNeighbours` (Condition 2) implies `isFitted_opens`
+(Condition 1) for regular second-countable spaces, without the false nucleus lemma.
 -/

@@ -59,11 +59,11 @@ ARCH-02 remains unresolved. It also does not prove that taking the random
 sublocale of the quotient returns top without any additional hypotheses needed
 for that statement.
 
-No unconditional Cantor or Lebesgue specialization is added here. Existing
-pointlessness results do not by themselves discharge the source fittedness
-hypothesis. A concrete specialization must supply fittedness or prove constancy
-on its random congruence by another route. The generic descent criterion makes
-that alternative precise.
+The Cantor specialization is now unconditional (PROB-01D). Its fittedness comes
+from regularity and second countability, via the structural criterion below.
+A Lebesgue random-quotient integration interface has not yet been instantiated;
+the full Lebesgue valuation is infinite, so the finite-source random construction
+would first need a bounded restriction or a separate extension.
 
 ## Simple-integral preservation (PROB-01B)
 
@@ -82,9 +82,32 @@ cannot in general be recovered from its image under a map that collapses cells.
 [The random specialization](../../LocaleLean/Integration/RandomQuotient.lean)
 uses the quotient valuation above, with its finite-source and fittedness
 hypotheses. All three public specialization theorems are axiom-audited without
-`sorryAx`. PROB-01D tracks discharging the hypotheses for a concrete random locale.
-`Regularity.lean` documents a failed nucleus argument and leaves the correct
-structural fittedness proof for future work; this is not a proof that fittedness
-is false. Extension beyond simples remains PROB-01C and needs approximation or
+`sorryAx`. Extension beyond simples remains PROB-01C and needs approximation or
 completion: transporting existing simple functions does not show that every
 simple function below a quotient function lifts to the source.
+
+## Discharging fittedness and the Cantor example (PROB-01D)
+
+[Fitted.lean](../../LocaleLean/Fitted.lean) proves
+`isFitted_of_closedSub_eq_sInf`. Every relation imposed by a sublocale can be
+encoded by a join of an open and a closed sublocale. If each closed sublocale
+is a meet of open neighborhoods, the coframe law distributes that join over the
+meet. Each resulting join of two open sublocales is open again. Thus open
+neighborhoods determine every sublocale, which is fittedness.
+
+[Regularity.lean](../../LocaleLean/Regularity.lean) already proved the closed
+case for regular second-countable spaces; `RegularFitted.isFitted_opens` now
+completes the argument. The earlier false nucleus lemma is retained only as a
+historical explanation of why that route was rejected.
+
+[RandomCantor.lean](../../LocaleLean/Integration/RandomCantor.lean) instantiates
+this result for `ℕ → Bool`. It defines `randomMap`, `randomValuation` and
+`randomExpectation`, proves faithfulness and nontriviality, and proves equality
+with the original fair-coin simple expectation. Concrete consequences include
+cylinder probabilities, the uniform average of any rational prefix payoff table,
+expected heads count `n / 2`, and zero expectation for a centered flip.
+
+The existing `ran_has_no_points` says no evaluation point of the original Cantor
+space lives in this sublocale. That fact coexists with its nontrivial probability
+valuation and the preserved expectations; it is not used to prove preservation.
+The new fittedness and integration results are audited without `sorryAx`.

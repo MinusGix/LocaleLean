@@ -70,6 +70,10 @@ checks every module under `LocaleLean/`, including files outside the root import
   σ-frame maps preserve nonnegative and signed simple integrals and absolute
   integrability. The [random quotient specialization](LocaleLean/Integration/RandomQuotient.lean)
   requires a finite source valuation and a fitted source σ-frame.
+- [Random Cantor expectations](LocaleLean/Integration/RandomCantor.lean): fittedness
+  is proved from regularity and second countability. The random quotient carries
+  a faithful probability valuation and preserves finite coin-flip payoff averages,
+  expected heads counts and centered-flip expectations.
 - [Random quotient valuation](LocaleLean/Measure/RandomQuotient.lean): for a finite
   valuation on a fitted σ-frame, the quotient carries a unique compatible
   valuation preserving total mass. It is faithful and remains a probability

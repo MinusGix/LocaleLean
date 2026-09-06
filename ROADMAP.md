@@ -145,10 +145,13 @@ IsSigmaFiniteValuation μ    -- class, ∃ covering with finite values
   but is **false in general**. Counterexample: `α = P({1,2})`, `C = openSub({1})`,
   `a = ∅`. Nucleus `j(∅) = {2}`, but `C ≤ openSub({2})` fails.
 
-**OPEN (requires a different approach):**
-- `isFitted_of_profinite` / `isFitted_of_regularSpace` / `isFitted_cantorSpace`:
-  need a non-nucleus route. Likely Simpson's Prop 4.2 Condition 2 ⇒ 1 via
-  sublocale decomposition, or direct spatial argument.
+**DONE (2026-09-06, PROB-01D):**
+- `SigmaSublocale.isFitted_of_closedSub_eq_sInf` proves Condition 2 ⇒ 1 using
+  open/closed constraints and the coframe law.
+- `RegularFitted.isFitted_opens` proves fittedness for regular second-countable
+  spaces. `CantorSpace.opens_isFitted` supplies the concrete Cantor case.
+- `Integration/RandomCantor.lean` constructs the random quotient probability
+  valuation and preserves rational simple expectations, with concrete coin-flip examples.
 
 ## 6. Filters of opens and outer measure (MRS Section 5)
 
@@ -294,13 +297,10 @@ The technical heart of the paper.
   - `le_openSub_nucleus` as originally stated is **false**. Counterexample:
     `C = openSub({1})`, `a = ∅` on `P({1,2})`: nucleus `j(∅) = {2}`, but
     `C ≤ openSub({2})` fails (x = {1}, y = ∅ satisfy openSub({2}) but not C).
-    The fittedness proof for regular spaces needs a different route (possibly via
-    Simpson's Prop 4.2 Condition 3 → 1, or direct spatial decomposition).
+    Fittedness for regular second-countable spaces is now proved by Condition 2 ⇒ 1,
+    using open/closed constraints and the coframe law.
 
 **OPEN (in priority order for extensions):**
-- **Fittedness for regular 2nd-countable spaces** (Simpson Prop 4.2, Condition 2 ⇒ 1):
-  would unblock `pullback_sup_of_fitted` for the relevant cases, and
-  `isFitted_cantorSpace`. Not via the nucleus approach (false as shown above).
 - **Targeted Manuell formalization** (independently useful): Lemma 2.17 principal
   congruence = `closedSub b ⊔ openSub a`, Cor 2.18 structure theorem, dense
   congruences (§2.6) for Booleanization support.
@@ -456,13 +456,10 @@ basis+covers reformulation of `SigmaFrame` itself; not done.
      - [ ] **Explicit `outerSub` on closed sublocales** — BLOCKED by
        `IsFitted Reals`. Theorems in `Measure/MeasureCongr.lean` like
        `outerSub_closedSub` all take `IsFitted α` as an explicit argument.
-       `IsFitted Reals` is an open problem: `Regularity.lean` notes the
-       nucleus approach fails by counterexample (`α = P({1,2})`), and
-       `closedSub_eq_sInf_openNeighbours` for regular second-countable
-       spaces is proved but doesn't suffice for the full `IsFitted`
-       conclusion. Possible path: Simpson Prop 4.2 Cond 2 ⇒ Cond 1 via
-       sublocale decomposition, or transport from a fitted classical
-       structure. Substantial separate effort.
+       `IsFitted (Opens ℝ)` now follows from `RegularFitted.isFitted_opens`.
+       The remaining step for this interface is transport to the pointfree
+       `Reals` presentation through its spatial equivalence; that specialization
+       has not been added in the Cantor PROB-01D milestone.
    - [ ] **Lebesgue measure on `Reals` (pointfree/direct)** — same target but
      defined on generators via `μ(gen p q) := max 0 (q - p)` and verified on
      R1–R4 without transport. More "in the spirit" of pointfree analysis but
