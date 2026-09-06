@@ -19,6 +19,7 @@ checks every module under `LocaleLean/`, including files outside the root import
 
 ## Where to resume
 
+- [FEATURE_TRACKER.md](FEATURE_TRACKER.md): living feature queue, dependencies, and architectural choices.
 - [ROADMAP.md](ROADMAP.md): the broader mathematical development and open problems.
 - [ROADMAP_INTEGRATION.md](ROADMAP_INTEGRATION.md): integration status and next steps.
 - `LocaleLean/Integration/`: clopen elements, characteristic functions, and rational

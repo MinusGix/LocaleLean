@@ -1,5 +1,9 @@
 # Pointfree Integration on σ-Locales — Roadmap
 
+Use [FEATURE_TRACKER.md](FEATURE_TRACKER.md) for current feature ordering, dependencies,
+and architectural decisions. This roadmap retains the mathematical background and
+research directions; its older session estimates are historical.
+
 **Status**: reviewed 2026-09-06 against the implementation. Arc B is implemented
 through characteristic-function multiplication. Arc C now has finite rational
 representations, ring closure, disjoint partition normalization, and coefficient
@@ -61,8 +65,9 @@ of σ-locale measure theory, extending Simpson (MRS) and unifying:
 ### Generalize from the start (Q1 direction)
 
 Work with an arbitrary σ-frame X as the function target, not specifically
-`𝒞(L)`. "Clopen" becomes **complemented element of X**. Bernardes' `𝒞(L)`
-case drops out as a specialization.
+`𝒞(L)`. "Clopen" becomes **complemented element of X**. The function-side
+construction specializes to `𝒞(L)`; pairing it with the existing measure on
+sublocales still requires the bridge described below (tracker ARCH-02).
 
 Rationale: Lean makes generalization nearly free; we've consistently profited
 from it throughout the `Reals` / `C X` arc. Committing to Bernardes' specific
@@ -215,8 +220,11 @@ an `IsSimple : C X → Prop` predicate as settled above.
 
 Scope: increasing-sequence sup on `C X` / `C̄ X`.
 
-- [ ] **`C.σSup : (ℕ → C X) → C X`** defined pointwise: `(σSup f) U := σSup_n (f n U)`.
-  Needs verification of σ-frame hom laws (preserves ⊓, ⊤, σSup in source).
+- [ ] **Function supremum construction** — choose a class of sequences and a
+  function target for which analytic suprema exist (tracker ARCH-03). The earlier
+  candidate `(σSup f) U := σSup_n (f n U)` is not valid in general: pointwise joins
+  of inverse-image values need not be frame homomorphisms or analytic suprema.
+  Use a justified ray-based or other limit construction with explicit hypotheses.
 - [ ] **Monotone limit**: when `(fₙ)` is AnLE'-increasing, `σSup` is the
   supremum in the AnLE'-lattice `AnC X`.
 - [ ] **Bernardes-style limit** (Lemma 6.1 p2517.pdf): for `(fₙ)` extended-real
@@ -558,17 +566,7 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Signed simple integration and rational linearity are now proved in
-`Integration/Signed.lean`, along with signed monotonicity. Natural next finite
-results are the bound `|∫ f| ≤ ∫ |f|` and preservation of integrability under
-restriction. These can prepare the transition to the supremum construction for
-general nonnegative functions, while keeping the signed finite API usable.
-The continuity proved here varies the integration region while fixing a simple
-integrand; monotone convergence for varying general integrands is still open.
-
-Before specializing an integral to sublocales, check the measure/order bridge:
-a valuation on `SigmaSublocale L` does not automatically become a valuation on
-its order dual. This remains a design obligation, not an implemented transport.
-
-After these finite integration results, decide between Arc A (extended reals) and
-Arc F partial (Thms 4.1–4.4, 5.4 without extended reals).
+Follow the recommended sequence in [FEATURE_TRACKER.md](FEATURE_TRACKER.md).
+The tracker separates finite API work, approximation, the lower-integral definition,
+function limits, and the sublocale measure bridge, and records alternative branches.
+Update priorities there as the intended application and theorem hypotheses become clearer.

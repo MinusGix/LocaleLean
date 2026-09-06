@@ -1,0 +1,179 @@
+# Feature tracker and dependency order
+
+Updated: 2026-09-06.
+
+This is the living work queue for LocaleLean, currently focused on the transition
+from simple integration to approximation and general integration. Reorder, split,
+and extend it as the mathematics becomes clearer. A recommended order is a guide,
+not a commitment to complete every branch.
+
+Use this document for **current status, dependencies, and next choices**.
+[ROADMAP_INTEGRATION.md](ROADMAP_INTEGRATION.md) retains the mathematical motivation,
+paper references, and longer-term questions; [ROADMAP.md](ROADMAP.md) covers the
+broader locale, congruence, measure, and randomness development. Older session
+estimates in those roadmaps are historical, not current effort estimates.
+
+## Reading and maintaining the tracker
+
+- **Done**: implemented and checked within the scope stated in the row.
+- **Ready**: the prerequisites exist; the feature itself still needs work.
+- **Planned**: implementation prerequisites are unfinished.
+- **Decision**: the target statement, hypotheses, or construction needs to be chosen.
+- **Exploratory**: a possible branch without an agreed implementation plan.
+- Size **S / M / L** means a small API extension / a substantial theorem or module /
+  a multi-module development. **?** means research uncertainty dominates. These are
+  relative estimates, not promises about elapsed time.
+
+Dependencies describe the proposed proof route. For unfinished mathematics they are
+provisional: discovering a better proof can remove an edge. “Helpful” and “parallel”
+notes are not hard prerequisites. In particular, a decision can be investigated
+before the implementation it will eventually govern.
+
+Keep IDs stable when reordering. On completing a feature, record its theorem/file,
+actual hypotheses, and any narrower scope than originally proposed. Add new rows
+with a dependency and an observable completion criterion. Split large rows when
+one part can ship independently. Update the short recommended sequence as priorities
+change; avoid maintaining competing next-task lists in the other roadmaps.
+
+## Completed foundations
+
+| ID | Feature and actual scope | Evidence |
+|---|---|---|
+| BASE-01 | σ-frames, homomorphisms, sublocales, congruences, and substantial presentation machinery | [ROADMAP.md](ROADMAP.md), sections 1–6 and 9 |
+| BASE-02 | Valuations, restriction, countable additivity, outer extension, and random sublocales | [SigmaValuation.lean](LocaleLean/Measure/SigmaValuation.lean), [Random.lean](LocaleLean/Random.lean) |
+| BASE-03 | Pointfree real functions `C X`, real algebra, analytic lattice, and Riesz identities | [Algebra.lean](LocaleLean/Reals/Algebra.lean), [Lattice.lean](LocaleLean/Reals/Lattice.lean), [MinMaxOps.lean](LocaleLean/Reals/MinMaxOps.lean) |
+| BASE-04 | Cantor probability valuation and the random-sequence locale | [CantorSpace.lean](LocaleLean/CantorSpace.lean), [CantorRandom.lean](LocaleLean/CantorRandom.lean) |
+| INT-01 | Clopen indicators and rational simple functions; ring closure | [Characteristic.lean](LocaleLean/Integration/Characteristic.lean), [Simple.lean](LocaleLean/Integration/Simple.lean) |
+| INT-02 | Disjoint normalization, common refinements, coefficient equality and analytic-order comparison | [Partition.lean](LocaleLean/Integration/Partition.lean), [CommonRefinement.lean](LocaleLean/Integration/CommonRefinement.lean), [Order.lean](LocaleLean/Integration/Order.lean) |
+| INT-03 | Simple-function lattice closure, positive/negative parts, and absolute value | [Lattice.lean](LocaleLean/Integration/Lattice.lean) |
+| INT-04 | Representation-independent nonnegative simple integral; additivity, rational homogeneity, and monotonicity | [Integral.lean](LocaleLean/Integration/Integral.lean), [Order.lean](LocaleLean/Integration/Order.lean) |
+| INT-05 | Restricted nonnegative simple integrals on opens, with clopen indicator identities | [Restriction.lean](LocaleLean/Integration/Restriction.lean) |
+| INT-06 | Indefinite simple integral is a valuation; continuity from below in the region and countable additivity | [Indefinite.lean](LocaleLean/Integration/Indefinite.lean) |
+| INT-07 | Nonnegative simple-density formula and composition of weightings | [Density.lean](LocaleLean/Integration/Density.lean) |
+| INT-08 | Absolutely integrable signed simples, partition formula, rational linearity, and analytic monotonicity | [Signed.lean](LocaleLean/Integration/Signed.lean) |
+
+The recent integration theorems have been axiom-audited without `sorryAx` dependencies.
+“Done” for the foundations does not mean the entire repository is gap-free: see the
+independent proof-gap lane below. Neither general-function convergence nor transport
+of the outer measure to the dual function target is part of the completed scope.
+
+## Recommended sequence
+
+1. **FIN-01 and FIN-02:** finish the useful finite estimates and signed restriction API.
+2. **APP-01:** exercise the integration machinery on concrete Cantor cylinder functions.
+3. **ARCH-01:** choose a precise first approximation theorem, informed by APP-01.
+   Investigate **ARCH-02** alongside this if the sublocale route is the intended destination.
+4. **APP-02:** prove a bounded approximation theorem in that concrete setting.
+5. **GEN-01 and GEN-02:** define the lower integral and prove that it extends the simple
+   integral. These are already available as a parallel branch; their definition does
+   not require the full approximation theorem.
+6. Choose the next substantive payoff: **APP-03 / GEN-03** for approximation and
+   convergence, **BRIDGE-01** for the sublocale theory, or **COMP-01** for classical comparison.
+
+This order prioritizes a useful model and an explicit approximation statement before
+committing to the broadest general-function architecture. FIN-03 and the larger
+branches are optional; they need not delay that milestone.
+
+## Near-term finite work
+
+| ID | Feature | Status / size | Depends on | Completion criterion |
+|---|---|---|---|---|
+| FIN-01 | Absolute-value estimate and domination | Ready / S–M | INT-03, INT-08 | Prove integrability of `abs f`, `abs (signedIntegral f) ≤ (integral (abs f)).toReal`, and a domination criterion for simple functions. |
+| FIN-02 | Signed restriction | Ready / M | INT-05, INT-08 | Restricting the valuation preserves simple integrability; define the signed restricted integral and prove its clopen indicator formula. |
+| FIN-03 | Signed density formula | Ready / M | INT-07, INT-08 | Relate integrability under a nonnegative simple density to the weighted product and prove the signed density identity, with explicit finiteness hypotheses. |
+
+## Architecture decisions
+
+| ID | Question | Status / size | Inputs | A useful resolution |
+|---|---|---|---|---|
+| ARCH-01 | Which functions can our simple functions approximate? | Decision / ? | INT-01–04; APP-01 helpful | State the target class, order, approximation mode, and hypotheses ensuring enough complemented cells. Separate a concrete first theorem from a general theorem. |
+| ARCH-02 | How does the existing sublocale measure pair with the function target? | Decision / ? | BASE-01–03, INT-05–06 | Specify the measure domain, function codomain, complement convention, and required construction. A theorem or a demonstrated obstruction is a useful result. |
+| ARCH-03 | What is the first function-limit construction? | Decision / ? | BASE-03, ARCH-01 | Choose bounded real limits, extended-real functions, or a lower-semicontinuous setting; state exactly which suprema should exist. |
+
+Two constraints should remain visible when these choices change:
+
+- **Enough cells is substantive.** Our simples use complemented elements of `X`.
+  In the frame of opens of a connected space, the only such cells are empty and
+  whole, so these simples are rational constants. An unrestricted approximation
+  claim for arbitrary `X` would therefore be wrong. Possible responses include
+  additional hypotheses, a richer function target, or a different approximation family.
+- **Order duality is not valuation transport.** The outer extension is a valuation
+  on `SigmaSublocale L`; the proposed general-function target is its order dual.
+  Monotonicity and joins/meets change under duality. ARCH-02 must resolve this;
+  existing clopen dual equivalences do not settle it.
+
+## Approximation and general integration
+
+| ID | Feature | Status / size | Depends on | Completion criterion |
+|---|---|---|---|---|
+| APP-01 | Cantor cylinder expectations | Ready / M | BASE-04, INT-01–07 | Bundle cylinder clopens and calculate expectations of representative finite-coordinate functions with the new integral. |
+| APP-02 | Concrete bounded approximation | Planned / M–L | APP-01, ARCH-01 | Prove the selected approximation theorem, for example uniform approximation of continuous functions on Cantor space by rational cylinder simples. Record the exact class and convergence notion. |
+| APP-03 | Approximation on a general target class | Planned / L–? | ARCH-01; ARCH-03 if limits must be constructed | Construct increasing nonnegative simple approximants under explicit structural hypotheses and prove their supremum is the intended function. APP-02 is helpful evidence, not a logical prerequisite. |
+| GEN-01 | Lower integral defined by a supremum | Ready / S–M | INT-02–04 | Define the supremum of nonnegative simple integrals below a function; prove basic positivity and monotonicity. Make no automatic approximation or additivity claim. |
+| GEN-02 | Agreement on simple functions | Planned / S | GEN-01, INT-04 | Prove the new definition agrees with the existing nonnegative simple integral. |
+| GEN-03 | Monotone convergence for integrands | Planned / L–? | GEN-01–02, ARCH-03, suitable approximation/continuity hypotheses | Prove convergence for a clearly stated class of increasing functions. APP-03 is the anticipated approximation route; audit any additional hypotheses needed to pass from order approximation to integral convergence. |
+| GEN-04 | General nonnegative additivity and indefinite valuation | Planned / L–? | GEN-01–02; suitable approximation results, likely GEN-03 | Establish the strongest justified additivity and region-continuity statements, with their structural or compatibility assumptions stated. Do not infer them merely from the supremum definition. |
+| GEN-05 | Fatou, signed general integration, dominated convergence | Planned / L | GEN-03; relevant GEN-04 results and limit constructions | Split into separate features once the general function class is fixed. Generalize the simple API with precise integrability hypotheses. |
+
+Important distinctions:
+
+- **An infinite integral value already exists in the current API.** Extended-real
+  *functions* are a separate issue. GEN-01 can return infinity without building them.
+- INT-06 proves continuity when the **region varies and the simple integrand stays
+  fixed**. GEN-03 varies the integrand and is not already proved.
+- The pointwise join of frame-hom values is not in general an analytic supremum of
+  real functions. Function limits must respect the ray presentation and analytic order.
+- A lower integral can be well-defined and agree on simples while still having too
+  few approximants to capture the intended general functions. GEN-02 does not settle ARCH-01.
+
+## Larger branches and their payoffs
+
+| ID | Branch | Status / size | Starting dependencies | First milestone / tradeoff |
+|---|---|---|---|---|
+| BRIDGE-01 | Integrate with the existing outer measure on sublocales | Planned / L–? | ARCH-02, BASE-02, INT-01–07 | Connect the finite integral to the chosen sublocale interpretation. Prioritizes the project's original measure/randomness direction. |
+| EXT-01 | Pointfree extended reals | Exploratory / L | BASE-03, ARCH-03 | Build the extended-real presentation and a precise comparison with finite reals; then construct selected limits. Expect partial arithmetic around infinities. Not a prerequisite for every bounded theorem. |
+| COMP-01 | Classical comparison | Exploratory / M–L | INT-04–08 and a chosen classical model | First compare a concrete class of simple integrals with mathlib. A general comparison additionally needs approximation/convergence. Do not assume ordinary clopen indicators represent arbitrary measurable sets. |
+| PROB-01 | Expectations on random locales | Exploratory / L–? | BASE-04, APP-01; possibly BRIDGE-01 | Connect expectation calculations to the existing `Ran(μ)` construction, with explicit transfer statements. Gives a concrete probability application. |
+| L1-01 | Complete integrable simples in the integral norm | Exploratory / L | FIN-01, INT-08 | Form the seminorm, quotient zero-distance functions, and complete. Decide how to extend rational scalars to real scalars; identifying the completion with a general function space is additional work. |
+| CONSTR-01 | Constructive audit and redesign | Exploratory / ? | Existing proofs and axiom audits | Identify essential uses of classical choice and the real-number infrastructure; choose one statement to reformulate constructively. This may change representations and output-number types. |
+| PRODUCT-01 | Product valuations and Fubini | Exploratory / L–? | BASE-01 tensor machinery, BASE-02, selected integration model | Start with a product valuation and finite rectangle/simple identities; general Fubini needs further convergence results. |
+
+These are branching choices, not a mandatory sequence. A Cantor comparison can be
+useful before full extended reals; an `L1` completion need not wait for a pointwise
+representation of every limit; the sublocale bridge can be investigated immediately.
+
+## Independent proof-gap lane
+
+These predate the recent integration work. They are not blanket prerequisites for
+that work; follow actual theorem dependencies and axiom audits.
+
+| ID | Existing gap | Status | Location |
+|---|---|---|---|
+| GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
+| GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
+| GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
+
+## At-a-glance dependency sketch
+
+Solid arrows summarize the proposed prerequisites; dotted arrows mark useful input
+or an optional route. The tables carry qualifications omitted from this sketch.
+
+```mermaid
+flowchart TD
+  Simple[Completed simple integration] --> Finite[FIN-01/02: estimates and restriction]
+  Simple --> Lower[GEN-01/02: lower integral and agreement]
+  Simple --> Cantor[APP-01: cylinder expectations]
+  Cantor -.-> Choice[ARCH-01: approximation target]
+  Choice --> Concrete[APP-02: concrete approximation]
+  Cantor --> Concrete
+  Choice --> Approx[APP-03: general approximation]
+  Limits[ARCH-03: limits and function class] --> MCT[GEN-03: monotone convergence]
+  Limits -.-> Extended[EXT-01: extended reals]
+  Approx -.-> MCT
+  Lower --> MCT
+  MCT --> General[GEN-04/05: general integration theorems]
+  BridgeChoice[ARCH-02: measure/function pairing] --> Bridge[BRIDGE-01: sublocale integration]
+  Simple --> Bridge
+  Finite -.-> L1[L1-01: completion]
+  Concrete -.-> Compare[COMP-01: classical comparison]
+```

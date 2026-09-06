@@ -904,7 +904,8 @@ Key issues:
 
 ## 11. Pointfree integration on σ-locales (Bernardes 2025)
 
-**See `ROADMAP_INTEGRATION.md`** for the full plan.
+See [FEATURE_TRACKER.md](FEATURE_TRACKER.md) for current status and dependency order,
+and [ROADMAP_INTEGRATION.md](ROADMAP_INTEGRATION.md) for mathematical background.
 
 Arc-level summary:
 - **Arc A**: Extended reals `𝔏(ℝ̄)` (parallel to `Reals`, with ±∞).
@@ -916,9 +917,10 @@ Arc-level summary:
 - **Arc F**: Integration theorems (Props 4.1–4.4, Thm 5.4, MCT, Fatou,
   conditional additivity, classical Lebesgue bridge).
 
-Critical path (first milestone): B → C → E → Thm 5.4, bypassing A and D.
-Delivers "pointfree integration on σ-locales works" without extended reals.
-Estimate 5–7 sessions for this.
+The finite milestone B → C → E is implemented, including signed simple integration
+and the indefinite nonnegative simple integral as a valuation on the function target.
+The general-function and sublocale versions of Thm 5.4 remain beyond that scope.
+Current sequencing and architectural choices are tracked in `FEATURE_TRACKER.md`.
 
 Open questions documented in `ROADMAP_INTEGRATION.md`: generalization beyond
 `𝒞(L)` target, extension past complemented sublocales, constructivity,
