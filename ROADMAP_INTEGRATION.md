@@ -2,7 +2,8 @@
 
 **Status**: reviewed 2026-09-05 against the implementation. Arc B is implemented
 through characteristic-function multiplication. Arc C now has finite rational
-representations, ring closure, and disjoint partition normalization.
+representations, ring closure, disjoint partition normalization, and coefficient
+comparison on common refinements.
 
 ## Driving star
 
@@ -167,8 +168,16 @@ an `IsSimple : C X → Prop` predicate as settled above.
   `⊤`, preserves evaluation, and has no repeated domains. Zero coefficients are
   retained. `IsSimple.exists_partition` gives this representation for every simple
   function. The output is not canonically ordered or grouped by equal coefficient.
-- [ ] **Representation independence** — compare two representations on a common
-  refinement and prove the weighted valuation sum agrees before defining the integral.
+- [x] **Common refinements and coefficient equality** — `Integration/CommonRefinement.lean`
+  gives `commonLeft`/`commonRight`, with the same nonempty disjoint domains and
+  unchanged evaluations. `IsSimple.exists_common_partition` applies to any two
+  simple functions. `eval_eq_iff_coeff_eq_on_overlaps` characterizes equality by
+  coefficient agreement on nonempty overlaps; `common_eq_of_eval_eq` makes the two
+  refined representations literally equal when their functions agree. The proof
+  uses multiplication by cell indicators and requires no points of the locale.
+- [ ] **Representation-independent valuation sum** — prove the weighted valuation
+  sum is preserved by refinement, then use common-refinement equality before
+  defining the simple integral.
 - [x] **Ring closure** — zero/one, rational constants, addition, negation,
   subtraction, multiplication, rational scaling, and finite sums; packaged as
   `simpleSubring X`. Multiplication uses pairwise intersections of domains.
@@ -486,11 +495,13 @@ Estimate: **open-ended research**. Each is a substantial project.
 
 ## Immediate next step
 
-Continue **Arc C** with comparison on common refinements. `Integration/Partition.lean`
-now normalizes each representation to a disjoint clopen partition without changing
-its function. Next intersect the cells of two partitions, express both functions on
-that shared partition, and establish coefficient comparison on nonempty cells.
-This supports lattice closure and representation-independent integration.
+Continue **Arc C / E** with the nonnegative simple integral. Common refinement
+and coefficient equality are now proved in `Integration/CommonRefinement.lean`.
+Define the finite weighted valuation sum for a partition representation with
+nonnegative coefficients, prove it is unchanged by refinement using finite
+additivity, and use `common_eq_of_eval_eq` to establish independence of the
+chosen partition. Analytic-order comparison and lattice closure remain separate
+followups; the current coefficient comparison theorem characterizes equality.
 
 Before specializing an integral to sublocales, check the measure/order bridge:
 a valuation on `SigmaSublocale L` does not automatically become a valuation on
