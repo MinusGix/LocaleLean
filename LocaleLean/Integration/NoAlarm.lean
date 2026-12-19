@@ -19,6 +19,50 @@ open SigmaCompleteLattice SigmaValuation
 open scoped LocaleIntegral ENNReal
 noncomputable section
 
+/-- Every open in Cantor space is a countable union of prefixes. -/
+theorem prefix_cover (A : Opens (ℕ → Bool)) :
+    ∃ C : ℕ → Clopen (Opens (ℕ → Bool)), σSup (fun n => (C n).elt) = A ∧
+      ∀ i, C i = ⊥ ∨ ∃ (n : ℕ) (w : Fin n → Bool), C i = prefixCylinder w := by
+  classical
+  obtain ⟨e, he⟩ := exists_surjective_nat (Σ n, Fin n → Bool)
+  let B (i : ℕ) := prefixCylinder (e i).2
+  let C (i : ℕ) := if (B i).elt ≤ A then B i else ⊥
+  refine ⟨C, ?_, fun i => ?_⟩
+  · apply le_antisymm
+    · apply σSup_le
+      intro i
+      unfold C
+      split
+      · assumption
+      · exact bot_le (α := Opens (ℕ → Bool))
+    intro x hx
+    obtain ⟨s, t, ht, hs⟩ := isOpen_pi_iff.mp A.isOpen _ hx
+    let n := s.sup id + 1
+    let w : Fin n → Bool := fun j => x j
+    obtain ⟨i, hi⟩ := he ⟨n, w⟩
+    have hb : B i = prefixCylinder w := by unfold B; rw [hi]
+    have le : (B i).elt ≤ A := by
+      rw [hb]
+      intro y hy
+      apply hs
+      intro j hj
+      have hjn : j < n := Nat.lt_succ_of_le (Finset.le_sup (f := id) hj)
+      have h : y j = x j := (mem_prefix _ _).mp hy ⟨j, hjn⟩
+      rw [h]
+      exact (ht j hj).2
+    apply le_σSup (fun k => (C k).elt) i
+    rw [show C i = B i from ite_eq_left le, hb]
+    exact (mem_prefix _ _).mpr fun _ => rfl
+  · unfold C
+    split
+    · exact Or.inr ⟨_, (e i).2, rfl⟩
+    · exact Or.inl rfl
+
+theorem cantor_clopen_cover (A : Opens (ℕ → Bool)) :
+    ∃ C : ℕ → Clopen (Opens (ℕ → Bool)), σSup (fun n => (C n).elt) = A := by
+  obtain ⟨C, h, _⟩ := prefix_cover A
+  exact ⟨C, h⟩
+
 /-- Finite words give a countable basis even after passage to the quotient.
 Only this presentation argument uses the original space of streams. -/
 theorem random_prefix_cover (U : RandomOpens) :
@@ -27,49 +71,16 @@ theorem random_prefix_cover (U : RandomOpens) :
   classical
   induction U using SigmaSublocale.Quotient.inductionOn
   rename_i A
-  obtain ⟨e, he⟩ := exists_surjective_nat (Σ n, Fin n → Bool)
-  let B (i : ℕ) := prefixCylinder (e i).2
-  let C (i : ℕ) := if (B i).elt ≤ A then (B i).map randomMap else ⊥
-  refine ⟨C, ?_, fun i => ?_⟩
-  · let D (i : ℕ) := if (B i).elt ≤ A then (B i).elt else ⊥
-    have eq : σSup D = A := by
-      apply le_antisymm
-      · apply σSup_le
-        intro i
-        unfold D
-        split
-        · assumption
-        · exact bot_le
-      intro x hx
-      obtain ⟨s, t, ht, hs⟩ := isOpen_pi_iff.mp A.isOpen _ hx
-      let n := s.sup id + 1
-      let w : Fin n → Bool := fun j => x j
-      obtain ⟨i, hi⟩ := he ⟨n, w⟩
-      have hb : B i = prefixCylinder w := by unfold B; rw [hi]
-      have le : (B i).elt ≤ A := by
-        rw [hb]
-        intro y hy
-        apply hs
-        intro j hj
-        have hjn : j < n := Nat.lt_succ_of_le (Finset.le_sup (f := id) hj)
-        have h : y j = x j := (mem_prefix _ _).mp hy ⟨j, hjn⟩
-        rw [h]
-        exact (ht j hj).2
-      apply le_σSup D i
-      rw [show D i = (B i).elt from ite_eq_left le, hb]
-      exact (mem_prefix _ _).mpr fun _ => rfl
-    change σSup (fun i => (C i).elt) = randomMap A
-    rw [← eq, randomMap.map_σSup]
-    congr 1
-    funext i
-    unfold C D
-    split
-    · rfl
-    · exact randomMap.map_bot.symm
-  · unfold C
-    split
-    · exact Or.inr ⟨_, (e i).2, rfl⟩
-    · exact Or.inl rfl
+  obtain ⟨C, h, hc⟩ := prefix_cover A
+  refine ⟨fun i => (C i).map randomMap, ?_, fun i => ?_⟩
+  · change σSup (fun i => randomMap (C i).elt) = randomMap A
+    rw [← randomMap.map_σSup, h]
+  · dsimp only
+    rcases hc i with e | ⟨n, w, e⟩
+    · rw [e]
+      exact .inl (Clopen.ext randomMap.map_bot)
+    · rw [e]
+      exact .inr ⟨n, w, rfl⟩
 
 theorem random_clopen_cover (U : RandomOpens) :
     ∃ C : ℕ → Clopen RandomOpens, σSup (fun n => (C n).elt) = U := by

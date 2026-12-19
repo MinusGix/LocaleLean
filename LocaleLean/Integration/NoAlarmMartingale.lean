@@ -90,8 +90,10 @@ def child {n : ℕ} (w : Fin n → Bool) (b : Bool) : Fin (n+1) → Bool :=
   Fin.snoc w b
 
 /-- The two possible quotes after one more fair toss average to today's quote. -/
-theorem price_children (n : ℕ) (w : Fin n → Bool) :
-    price n w = (price (n+1) (child w false) + price (n+1) (child w true)) / 2 := by
+theorem quote_children (s : L¹ₗ randomValuation) (n : ℕ) (w : Fin n → Bool) :
+    (prefixObservation n).quote s w =
+      ((prefixObservation (n+1)).quote s (child w false) +
+        (prefixObservation (n+1)).quote s (child w true)) / 2 := by
   let A := (prefixObservation n).cell w
   let B := fun b => (prefixObservation (n+1)).cell (child w b)
   have sub (b) : B b ≤ A := by
@@ -120,24 +122,28 @@ theorem price_children (n : ℕ) (w : Fin n → Bool) :
     rw [randomValuation.map_sup_of_Disjoint dis, ENNReal.toReal_add
       (randomValuation.measure_ne_top _) (randomValuation.measure_ne_top _), mass, mass,
       add_halves]
-  have add : prize.integralOn A = prize.integralOn (B false) + prize.integralOn (B true) := by
-    have hd : Disjoint (alarm ⊓ B false) (alarm ⊓ B true) :=
-      dis.mono inf_le_right inf_le_right
-    rw [← cover, value_eq, value_eq, value_eq, inf_sup_left,
-      randomValuation.map_sup_of_Disjoint dis,
-      randomValuation.map_sup_of_Disjoint hd, ENNReal.toReal_add (randomValuation.measure_ne_top _)
-      (randomValuation.measure_ne_top _), ENNReal.toReal_add (randomValuation.measure_ne_top _)
-      (randomValuation.measure_ne_top _)]
-    ring
-  have eq (b) : price (n+1) (child w b) * ((randomValuation A).toReal / 2) =
-      prize.integralOn (B b) := by
+  have add : s.integralOn A = s.integralOn (B false) + s.integralOn (B true) := by
+    rw [← cover]
+    induction s using Quotient.inductionOn with
+    | _ p =>
+      change p.integralOn _ = p.integralOn _ + p.integralOn _
+      simp only [IntegrablePair.integralOn, SigmaValuation.map_sup_of_Disjoint _ dis,
+        ENNReal.toReal_add (p.pos_fin_on _) (p.pos_fin_on _),
+        ENNReal.toReal_add (p.neg_fin_on _) (p.neg_fin_on _)]
+      ring
+  have eq (b) : (prefixObservation (n+1)).quote s (child w b) * ((randomValuation A).toReal / 2) =
+      s.integralOn (B b) := by
     rw [← mass b]
-    exact (prefixObservation (n+1)).quote_mul prize _
+    exact (prefixObservation (n+1)).quote_mul s _
   have hw : 0 < (randomValuation A).toReal := (prefixObservation n).weight_pos w
   apply (div_eq_iff hw.ne').mpr
-  change prize.integralOn A = _ * (randomValuation A).toReal
+  change s.integralOn A = _ * (randomValuation A).toReal
   rw [add, ← eq, ← eq]
   ring
+
+theorem price_children (n : ℕ) (w : Fin n → Bool) :
+    price n w = (price (n+1) (child w false) + price (n+1) (child w true)) / 2 :=
+  quote_children prize n w
 
 theorem price_lt_one (n : ℕ) (w : Fin n → Bool) : 0 ≤ price n w ∧ price n w < 1 := by
   let V := (prefixObservation n).cell w

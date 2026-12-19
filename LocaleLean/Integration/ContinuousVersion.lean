@@ -34,13 +34,12 @@ theorem Version.integralOn (r : Version h hm s F) (g : LayerIntegrable ν F) (U 
   obtain ⟨p, rfl, a, e⟩ := r
   exact (congrFun ((SignedLayer.mk_eq_iff _ _).mp e) (h U)).trans (p.integralOn_pullback h hm U)
 
-theorem Version.represents [IsFiniteValuation μ] (fit : IsFitted X)
-    (hν : Random.IsFaithful ν) (r : Version h hm s F)
-    (p : IntegrablePair μ) (hp : SignedLayer.mk p = s) :
-    (SignedLayer.mk (p.pullback h hm)).Represents F := by
-  obtain ⟨q, rfl, rq⟩ := r
-  suffices e : SignedLayer.mk (p.pullback h hm) = SignedLayer.mk (q.pullback h hm) by
-    rw [e]; exact rq
+/-- A law-preserving map into a faithful target respects equality of
+signed classes, independently of any choice of a continuous version. -/
+theorem pullback_mk_eq [IsFiniteValuation μ] (fit : IsFitted X) (hν : Random.IsFaithful ν)
+    (h : X →σ Y) (hm : ∀ U, ν (h U) = μ U) {p q : IntegrablePair μ}
+    (hp : SignedLayer.mk p = SignedLayer.mk q) :
+    SignedLayer.mk (p.pullback h hm) = SignedLayer.mk (q.pullback h hm) := by
   apply (SignedLayer.mk_eq_iff _ _).mpr
   apply (IntegrablePair.integralOn_eq_iff _ _).mpr
   apply congrArg (fun k => k •ₗ ν)
@@ -55,6 +54,14 @@ theorem Version.represents [IsFiniteValuation μ] (fit : IsFitted X)
     exact (hν (h (U ⊓ V)) (h U) (h.monotone inf_le_left) (by rw [hm, hm, ha])).symm.trans
       (hν _ (h V) (h.monotone inf_le_right) (by rw [hm, hm, hb]))
   exact aux _ _ a b
+
+theorem Version.represents [IsFiniteValuation μ] (fit : IsFitted X)
+    (hν : Random.IsFaithful ν) (r : Version h hm s F)
+    (p : IntegrablePair μ) (hp : SignedLayer.mk p = s) :
+    (SignedLayer.mk (p.pullback h hm)).Represents F := by
+  obtain ⟨q, rfl, rq⟩ := r
+  rw [pullback_mk_eq fit hν h hm hp]
+  exact rq
 
 theorem Version.unique [IsFiniteValuation μ] [IsFiniteValuation ν] (fit : IsFitted X)
     (hν : Random.IsFaithful ν) {G : C Y} (r : Version h hm s F) (t : Version h hm s G) :
