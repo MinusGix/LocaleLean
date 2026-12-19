@@ -4,9 +4,127 @@ Locale theory in Lean 4 and mathlib, following Alex Simpson's *Measure,
 Randomness, and Sublocales*, with further work on congruence frames, pointfree
 reals, and integration.
 
+## What does probability zero leave behind?
+
+On the random fair-coin locale, every finite word occurs again after
+any chosen time. The next occurrence gives an actual natural number
+locally. The empirical frequency also comes back arbitrarily close to
+one half. Yet a dense, nonempty part sees deviations greater than a
+quarter arbitrarily late. Its probability is zero.
+
+- [Almost sure laws](docs/ALMOST_SURE_LAWS.md) separates finding a witness,
+  eliminating a failure and certifying a deadline. One bounded price gives
+  countably many L¹-bounded martingales continuous limits and local
+  uniform convergence on the same increasing clopen cover.
+- [A continuous limit with no uniform patch](docs/LOCAL_CONVERGENCE.md)
+  gives a bounded fair game with empty divergence. A run of heads
+  certifies any requested precision. No finite list of extra bits
+  supplies one cover for all precisions, yet one integer does.
+- [One stream, every bias](docs/COIN_FREQUENCIES.md) shows how mutually
+  singular coin laws can share a dense random part. Even the common part
+  of **all** interior biases is strictly larger than the smallest dense
+  sublocale.
+- [The internal structure of probability zero](docs/PROBABILITY_ZERO.md)
+  shows that every sublocale of the random fair-coin space is the join
+  of its null parts. No nonempty null part there carries a probability
+  σ-valuation of its own.
+- [Can we isolate an exception?](docs/EXACT_EXCEPTIONS.md) gives the
+  same criterion for a game, an observation and a sequence of rare
+  errors. One nonempty null region has no nonempty part that any of
+  these can isolate.
+- [Conditioning at zero](docs/CONDITIONING_AT_ZERO.md) constructs opposite
+  limiting bets from the same filter of reports and tests finite
+  coherence against countable purchases.
+- [Two fair streams](docs/JOINT_RANDOMNESS.md) compares copying with
+  independence. The diagonal is a null copy of the whole random coin
+  locale. After taking the joint random quotient the first disagreement
+  has mean waiting time two and its parity becomes decidable.
+- [Limiting prices](docs/LIMITING_PRICES.md) explains why one null
+  region can imitate every ambient probability law on clopens, another
+  permits only copying, and a third experiment admits no limiting law.
+  In each experiment a cheap open bet must oscillate.
+- [Every countable list, or every bet?](docs/COUNTABLE_TESTS.md)
+  gives an example where every ticket in a countable partition of
+  certainty has limiting price zero. Convergence on all clopens would
+  force a probability law.
+- [Change of law](docs/CHANGE_OF_LAW.md) characterizes signed L¹ densities
+  by preservation of null sublocales for finite laws on a fitted base.
+
+See [the research directions](docs/RESEARCH_DIRECTIONS.md) for the remaining
+questions and [the Lean entry points](docs/INTEGRATION_API.md#almost-sure-laws-and-null-sublocales)
+for the precise hypotheses.
+
+## What survives without points?
+
+[Read the illustrated introduction](output/pdf/LocaleLean.pdf). Start with a
+coin, a bell and a question about how long to wait. Pages 2–17 follow the Lean
+examples below. The last two pages give background on impossible lists and
+Banach–Tarski, outside the scope of the formalization.
+
+- [Probability without points](LocaleLean/Integration/RandomCantorPoint.lean).
+  The random Cantor quotient has a faithful probability valuation and no
+  σ-frame points, even abstract homomorphisms to `Prop`.
+- [When is the first heads?](LocaleLean/Integration/FirstHeads.lean).
+  On this quotient the event “the first heads occurs on an odd-numbered toss”
+  is clopen. Its indicator has expectation 2/3. No clopen of the original
+  Cantor space represents this event on the quotient.
+- [An increasing sequence of bets](LocaleLean/Integration/LayerCantor.lean).
+  On the original space an open indicator suffices. The finite bets have
+  expectations 1/2, 5/8, 21/32, … and converge in expectation to 2/3.
+  A second bet paying for an opening tail raises the expectation to 7/6.
+  Both bets pay with probability 1/6. Given an opening tail, the original
+  bet wins with probability 1/3, even on the pointless quotient.
+- [Two independent coin streams](LocaleLean/Integration/TonelliCantor.lean).
+  Pay once if the first stream gets its first head on an odd toss or the
+  second starts with tails. Both orders of integration give 5/6 on a
+  product that itself has no points.
+- [The exceptional coin stream](LocaleLean/Integration/FubiniCantor.lean).
+  Every play pays a finite amount. Fixing one stream at all tails gives
+  infinite average winnings and infinite average losses. The random
+  quotient removes that exceptional section. Both integration orders give 1/3.
+  The [average over Ben](LocaleLean/Integration/FirstHeadRepresentative.lean)
+  is the continuous indicator that Ada’s first head lands on an even toss.
+- [A game with no local bound](LocaleLean/Integration/UnboundedSections.lean).
+  The payoff is continuous with expectation one. After averaging over
+  Ben, every nonempty open on Ada’s random quotient still allows
+  arbitrarily large averages.
+- [A prize that needs losses](docs/SIGNED_GAMES.md). Pay one coin if an
+  alarm never rings. A continuous game can match the prize on average
+  with arbitrarily small expected losses. No such game avoids losses
+  entirely. [The ticket construction](LocaleLean/Integration/RandomTicket.lean)
+  also realizes every random Cantor open indicator as an average.
+- [Play just one row](docs/POINTFREE_L1.md). Every signed L¹ class on
+  random Cantor space is the average of a continuous two-stream game.
+  Its norm is the infimum of the expected absolute payouts.
+- [Would you sell for 99 cents?](docs/MARTINGALES.md) The fair price of
+  the no-alarm prize converges in L¹. A single open of arbitrarily small
+  probability accounts for the exceptions to uniform stabilization.
+  Yet even a price above 99 cents can still fall to zero.
+- [Can a new open tell us anything new?](docs/CONTINUOUS_CONDITIONING.md)
+  The no-alarm prize becomes continuous after adding one open. Asking
+  for every conditional probability gives a space determined entirely by
+  the measured reports, even when the hidden experiment changes.
+- [How many rounds of observation are there?](docs/CONDITIONING_ITERATION.md)
+  Full conditioning stabilizes in one round. Request individual alarms
+  instead and every subset of ℕ gives a distinct collection of tests,
+  ordered exactly by inclusion.
+- [Double or nothing](LocaleLean/Integration/DoubleOrNothing.lean).
+  Bet everything on tails at each round. Expected wealth stays at one
+  coin while the almost sure limit is zero. Every fixed clipping tends
+  to zero in L¹, yet the original tables are never Cauchy in L¹.
+- [The unit interval](LocaleLean/Integration/UnitInterval.lean). For the payoff
+  `f(x) = x`, clopen simple minorants give zero. Horizontal integration gives
+  1/2 and [agrees with mathlib](LocaleLean/Integration/LayerSpatial.lean)
+  for every nonnegative lower semicontinuous function and Borel measure.
+
+Edit the text and vector illustrations in [docs/showcase.py](docs/showcase.py).
+Regenerate the PDF with `uv run --with reportlab==4.4.10 python docs/showcase.py`
+or use Python with ReportLab installed. The script uses fontconfig, DejaVu
+and optionally Literata 36pt. It runs separately from the Lean build.
+
 ## Build
 
-The project pins Lean and mathlib to **v4.33.1**. With `elan` installed:
+The project pins Lean and mathlib to **v4.36.0**. With `elan` installed:
 
 ```sh
 lake exe cache get
@@ -17,8 +135,33 @@ lake build
 and dependency versions. Update them together when migrating. `lake build`
 checks every module under `LocaleLean/`, including files outside the root imports.
 
+## Pointfree integration in Lean
+
+The [notation](LocaleLean/Integration/Notation.lean) is opt-in. The function
+already describes a payoff on the entire locale, so the integral needs no
+point variable. Here `g •ₗ μ` gives each open the integral of g over it.
+
+```lean
+import LocaleLean.Integration.LayerDensity
+open LocaleLean.Integration
+open scoped LocaleIntegral
+
+variable {X : Type*} [SigmaFrame X] (μ : SigmaValuation X) (f g : 𝓛₊ X)
+
+example : (∫ₗ f ∂(g •ₗ μ)) = ∫ₗ g * f ∂μ :=
+  layerIntegral_density μ g f
+
+example (U : X) : (∫ₗ 𝟙ₒ U * f ∂μ) = ∫ₗ[U] f ∂μ :=
+  layerIntegral_indicator_mul μ U f
+```
+
+[Change of density](LocaleLean/Integration/LayerDensity.lean) allows infinite
+mass and infinite payoffs. It [agrees with mathlib’s `withDensity`](LocaleLean/Integration/LayerDensityComparison.lean)
+for Borel measures.
+
 ## Where to resume
 
+- [Lower reals and threshold opens](docs/LOWER_REALS.md) explains the presentation, increasing limits and horizontal integral.
 - [Integration API guide](docs/INTEGRATION_API.md): choosing an integral and packaging nonnegative inputs.
 - [FEATURE_TRACKER.md](FEATURE_TRACKER.md): living feature queue, dependencies, and architectural choices.
 - [ROADMAP.md](ROADMAP.md): the broader mathematical development and open problems.
@@ -63,9 +206,77 @@ checks every module under `LocaleLean/`, including files outside the root import
   mathlib now identifies the lower integral and supports monotone convergence,
   nonnegative additivity, an indefinite valuation, Fatou, signed integration and
   dominated convergence. See the [scope decision](docs/decisions/SPATIAL_CONVERGENCE.md):
-  limits must belong to the continuous function class; arbitrary-locale convergence
-  remains a separate branch.
-
+  limits there must belong to the continuous function class.
+- [Horizontal integration](LocaleLean/Integration/Layer.lean) works on arbitrary
+  σ-frames for nonnegative extended [lower-real functions](LocaleLean/LowerReals.lean).
+  It integrates indicators of arbitrary opens, commutes with increasing limits
+  and measure-preserving pullback, and gives a σ-valuation on regions.
+  [Additivity](LocaleLean/Integration/LayerAdd.lean) follows from increasing
+  [approximation by open steps](LocaleLean/LowerReals/Approximation.lean).
+  This also gives a countable sum formula with no finiteness assumptions.
+  [Comparison](LocaleLean/Integration/LayerComparison.lean) with the clopen
+  construction gives an inequality in general and equality for nonnegative
+  uniform simple limits under probability valuations.
+- [Product valuations](LocaleLean/Integration/Product.lean) on the σ-frame
+  tensor are uniquely determined by rectangle masses. [Pointfree Tonelli](LocaleLean/Integration/Tonelli.lean)
+  identifies both iterated integrals with the product integral for every
+  nonnegative extended lower function. Neither valuation needs to be σ-finite.
+  See the [proof idea](docs/LOWER_REALS.md#two-independent-coin-streams)
+  and [Lean examples](docs/INTEGRATION_API.md#products-and-tonelli).
+- [Signed Fubini](LocaleLean/Integration/Fubini.lean) works for differences
+  of integrable lower functions and for [pointfree real functions with
+  finite absolute integral](LocaleLean/Integration/FubiniContinuous.lean).
+  The exceptional sublocale has outer measure zero. On finite fitted bases
+  the [random quotient](LocaleLean/Integration/SignedLayer.lean) turns
+  agreement of signed integrals on opens into equality of cross sums.
+  See the [signed API](docs/INTEGRATION_API.md#signed-fubini).
+- [Continuous representatives](LocaleLean/Integration/Representative.lean)
+  exist exactly when some presentation of the class on the random quotient
+  has separated cuts for both parts. See [how to obtain an open cover](docs/LOWER_REALS.md#what-supplies-an-open-cover)
+  and [the Lean tests](docs/INTEGRATION_API.md#continuous-representatives).
+- [Pointfree L¹](LocaleLean/Integration/L1Representation.lean) is a real Banach
+  space of signed classes. When every open is a countable join of clopens,
+  it is the completion of integrable rational tables in integral distance.
+  [Converse Fubini](LocaleLean/Integration/ConverseFubini.lean) realizes
+  every class using a geometric draw. For finite valuations on fitted bases,
+  [passage to Ran](LocaleLean/Integration/L1Random.lean) is a linear isometry
+  onto the whole signed space. See the [Lean API](docs/INTEGRATION_API.md#pointfree-l1-and-converse-fubini).
+- [Conditional expectation](LocaleLean/Integration/ConditionalExpectation.lean)
+  gives contractive projections for finite observations and their increasing
+  limits. [Uniformly integrable martingales](LocaleLean/Integration/Martingale.lean)
+  converge in L¹. The [maximal inequality](LocaleLean/Integration/Maximal.lean)
+  controls the entire tail. With only an L¹ bound the
+  [almost sure limit](LocaleLean/Integration/AlmostSure.lean) is integrable
+  and the [divergence sublocale](LocaleLean/Integration/MartingaleDivergence.lean)
+  has outer measure zero. On generating filtrations the cell ratios
+  [characterize signed densities](LocaleLean/Integration/ValuationDerivative.lean).
+  See the [Lean API](docs/INTEGRATION_API.md#conditional-expectation-and-martingales).
+- [Continuous conditioning](LocaleLean/Integration/ConditionalLaw.lean)
+  gives simultaneous event probabilities on a canonical refinement of
+  a finite faithful fitted report space with generating finite reports.
+  [Calibration](LocaleLean/Integration/ConditioningCalibration.lean)
+  on the old opens determines each continuous probability. See the
+  [Lean API](docs/INTEGRATION_API.md#continuous-conditioning) and
+  [research directions](docs/RESEARCH_DIRECTIONS.md).
+- [What does the measure algebra forget?](docs/MEASURE_ALGEBRA.md)
+  For a finite Borel measure on fitted opens, full conditioning gives
+  exactly the classical measure algebra. An interior operator recovers
+  the random quotient. On fair coins the possible operators contain the
+  inclusion order of all subsets of ℕ. See the
+  [Lean API](docs/INTEGRATION_API.md#measure-algebra).
+- [Which events can we certify?](docs/INTERIOR_REPRESENTATION.md)
+  Two tests characterize the interiors on a probability algebra that
+  arise from fitted random locales. The mass of the certifiable part
+  of each event determines the entire operator. Both tests are necessary
+  even on the fair-coin algebra.
+- [Certified bets](docs/CERTIFIED_BETS.md) characterize the same random
+  locales using only ticket prices. The ordinary probability of a bet
+  is the largest limiting certified price along decreasing approximations.
+  See the [Lean API](docs/INTEGRATION_API.md#certified-bets).
+- [Dutch-book games](docs/DUTCH_BOOKS.md) distinguish defense against a
+  sure loss from the ability to hedge. Changing the order of moves in
+  the resale game tests whether the opposite answer is observable.
+  See the [Lean API](docs/INTEGRATION_API.md#betting-strategies).
 - [Simple integral transport](LocaleLean/Integration/Pullback.lean): measure-preserving
   σ-frame maps preserve nonnegative and signed simple integrals and absolute
   integrability. The [random quotient specialization](LocaleLean/Integration/RandomQuotient.lean)
@@ -74,6 +285,8 @@ checks every module under `LocaleLean/`, including files outside the root import
   valuations, analytic uniform simple approximations have a unique intrinsic integral
   limit, preserved by measure-preserving maps. [Continuous random Cantor expectations](LocaleLean/Integration/RandomCantorContinuous.lean)
   agree with their source expectations, with real linearity and finite-table error bounds.
+  [UniformLower.lean](LocaleLean/Integration/UniformLower.lean) identifies the
+  lower integral on the common nonnegative domain, including after transport.
 - [Random Cantor expectations](LocaleLean/Integration/RandomCantor.lean): fittedness
   is proved from regularity and second countability. The random quotient carries
   a faithful probability valuation and preserves finite coin-flip payoff averages,
