@@ -22,15 +22,19 @@ open SigmaSublocale (IsFitted)
 noncomputable section
 universe u
 variable {X Y : Type u} [SigmaFrame X] [SigmaFrame Y] {μ : SigmaValuation X}
-  [IsFiniteValuation μ] {ν : SigmaValuation Y} (fit : IsFitted X)
+  {ν : SigmaValuation Y} (fit : IsFitted X)
   (faith : Random.IsFaithful ν) (b : X →σ Y) (hm : ∀ U, ν (b U) = μ U)
+
+section
+variable (compatible : ∀ {p q : IntegrablePair μ}, mk p = mk q →
+  mk (p.pullback b hm) = mk (q.pullback b hm))
 
 private def move : L¹ₗ μ → L¹ₗ ν :=
   Quotient.lift (fun p : IntegrablePair μ => mk (p.pullback b hm))
-    (fun _ _ e => pullback_mk_eq fit faith b hm (Quotient.sound e))
+    (fun _ _ e => compatible (Quotient.sound e))
 
 private def moving : L¹ₗ μ →+ L¹ₗ ν :=
-  AddMonoidHom.mk' (move fit faith b hm) (by
+  AddMonoidHom.mk' (move b hm compatible) (by
     intro x y
     induction x using Quotient.inductionOn with
     | _ p =>
@@ -42,16 +46,28 @@ private def moving : L¹ₗ μ →+ L¹ₗ ν :=
           simp [IntegrablePair.pullback, IntegrablePair.add])
 
 private theorem variation_move (x : L¹ₗ μ) :
-    (moving fit faith b hm x).variation ≤ x.variation := by
+    (moving b hm compatible x).variation ≤ x.variation := by
   apply le_iInf₂
   intro p hp
   rw [← hp, ← p.cost_pullback b hm]
   exact variation_le _ rfl
 
-def transport : L¹ₗ μ →L[ℝ] L¹ₗ ν :=
-  (moving fit faith b hm).toRealLinearMap (AddMonoidHomClass.continuous_of_bound _ 1 fun x => by
+/-- Pullback whenever equivalent representatives remain equivalent. -/
+def transportOfCompatible : L¹ₗ μ →L[ℝ] L¹ₗ ν :=
+  (moving b hm compatible).toRealLinearMap (AddMonoidHomClass.continuous_of_bound _ 1 fun x => by
     rw [one_mul, norm_eq, norm_eq]
-    exact ENNReal.toReal_mono x.variation_ne_top (variation_move fit faith b hm x))
+    exact ENNReal.toReal_mono x.variation_ne_top (variation_move b hm compatible x))
+
+theorem norm_transportOfCompatible_le (x : L¹ₗ μ) :
+    ‖transportOfCompatible b hm compatible x‖ ≤ ‖x‖ :=
+  ENNReal.toReal_mono x.variation_ne_top (variation_move b hm compatible x)
+
+end
+
+variable [IsFiniteValuation μ]
+
+def transport : L¹ₗ μ →L[ℝ] L¹ₗ ν :=
+  transportOfCompatible b hm (pullback_mk_eq fit faith b hm)
 
 theorem transport_mk (p : IntegrablePair μ) :
     transport fit faith b hm (mk p) = mk (p.pullback b hm) := rfl

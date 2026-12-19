@@ -202,6 +202,21 @@ one cannot get this information just by waiting for a finite prefix.
 See [the two theorems for this game](../LocaleLean/Integration/StakeInformation.lean)
 and [the general construction](../LocaleLean/Integration/DeadlineIndex.lean).
 
+### Is there a weakest way to obtain the deadlines?
+
+[No.](CERTIFICATION.md) For every proposed extra test and every
+positive budget, one integer below that mean budget gives a common
+cover while leaving the test unobservable. Thus no solution is below
+all the others. The [Lean proof](../LocaleLean/Integration/StakeRefinements.lean)
+applies the general theorem for decreasing open violations to the
+separate deadline covers and the absence of an old uniform patch.
+
+[The stronger result](SOLUTION_ORDER.md) uses the size of the next
+jump as a decidable alarm. Every countable family of successful observers
+admits a single strictly weaker solution, again within any positive
+mean-label budget. Prescribing a feasible eventual schedule instead
+determines a canonical weakest observer for the jump questions.
+
 ## What this separates
 
 | Example | What succeeds | What still fails |
@@ -211,8 +226,10 @@ and [the general construction](../LocaleLean/Integration/DeadlineIndex.lean).
 | The reversing stake | A continuous limit and a cover for each precision | No nonempty patch works for all precisions |
 | The same stake with the integer | One increasing clopen cover works for all precisions | Every finite cutoff on the label leaves a positive tail |
 
-The alarm row concerns general decreasing open tails. The other rows
-concern martingales. A next question is whether **empty divergence
-alone** forces a cover for each accuracy for a bounded martingale on
-the original random fair-coin locale. The general alarm example does
-not decide that more specific question.
+[One-jump bets](MARTINGALE_OBSERVERS.md) realize the alarm row by
+bounded martingales on the original random fair-coin locale. Empty
+divergence can therefore miss even one accuracy. On a faithful
+finite fitted base with a generating filtration, promotion from
+separate to common covers for all bounded martingales is equivalent
+to local compactness. See also the [null obstruction](DEADLINE_OBSTRUCTION.md)
+for the original reversing stake.

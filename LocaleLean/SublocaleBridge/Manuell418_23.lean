@@ -36,7 +36,7 @@ private theorem mem_sndImg_iff {S : Set (α × α)} {y : α} :
 /-- **Stage (a).** Under hereditary Lindelöfness, a σ-frame congruence is
 closed under arbitrary set-indexed joins. -/
 theorem sigmaSublocale_sSup_rel_of_isHereditarilyLindelof
-    (hHL : IsHereditarilyLindelof α) (Y : SigmaSublocale α)
+    (hHL : Frame.IsHereditarilyLindelof α) (Y : SigmaSublocale α)
     (S : Set (α × α)) (hS : ∀ p ∈ S, Y.rel p.1 p.2) :
     Y.rel (sSup (_root_.fstImg S)) (sSup (_root_.sndImg S)) := by
   have hLelem := isHereditarilyLindelof_iff_forall_isLindelofElem.mp hHL
@@ -140,7 +140,7 @@ from a σ-frame congruence when `α` is hereditarily Lindelöf. -/
 noncomputable def SigmaSublocale.toFn (Y : SigmaSublocale α) (x : α) : α :=
   frameSup ({y : α | Y.rel y x} : Set α)
 
-theorem SigmaSublocale.toFn_rel_self (hHL : IsHereditarilyLindelof α)
+theorem SigmaSublocale.toFn_rel_self (hHL : Frame.IsHereditarilyLindelof α)
     (Y : SigmaSublocale α) (x : α) : Y.rel (Y.toFn x) x := by
   have hstage := sigmaSublocale_sSup_rel_of_isHereditarilyLindelof hHL Y
     ((fun y : α => (y, x)) '' ({y | Y.rel y x} : Set α))
@@ -175,14 +175,14 @@ theorem SigmaSublocale.toFn_mono (Y : SigmaSublocale α) : Monotone Y.toFn :=
       rwa [sup_of_le_right hle] at h1
     exact le_sup_left.trans (le_frameSup this)
 
-theorem SigmaSublocale.toFn_idem (hHL : IsHereditarilyLindelof α)
+theorem SigmaSublocale.toFn_idem (hHL : Frame.IsHereditarilyLindelof α)
     (Y : SigmaSublocale α) (x : α) : Y.toFn (Y.toFn x) = Y.toFn x := by
   refine le_antisymm ?_ (Y.le_toFn _)
   refine frameSup_le fun y hy => ?_
   have hyx : Y.rel y x := Y.trans hy (Y.toFn_rel_self hHL x)
   exact le_frameSup hyx
 
-theorem SigmaSublocale.toFn_inf (hHL : IsHereditarilyLindelof α)
+theorem SigmaSublocale.toFn_inf (hHL : Frame.IsHereditarilyLindelof α)
     (Y : SigmaSublocale α) (x y : α) :
     Y.toFn (x ⊓ y) = Y.toFn x ⊓ Y.toFn y := by
   refine le_antisymm ?_ ?_
@@ -201,14 +201,14 @@ theorem SigmaSublocale.toFn_inf (hHL : IsHereditarilyLindelof α)
 
 /-- The nucleus built from a σ-congruence `Y` on a hereditarily Lindelöf frame. -/
 noncomputable def SigmaSublocale.toNucleus_of_hL
-    (hHL : IsHereditarilyLindelof α) (Y : SigmaSublocale α) : Nucleus α where
+    (hHL : Frame.IsHereditarilyLindelof α) (Y : SigmaSublocale α) : Nucleus α where
   toFun := Y.toFn
   map_inf' := Y.toFn_inf hHL
   idempotent' x := (Y.toFn_idem hHL x).le
   le_apply' := Y.le_toFn
 
 @[simp] theorem SigmaSublocale.toNucleus_of_hL_apply
-    (hHL : IsHereditarilyLindelof α) (Y : SigmaSublocale α) (x : α) :
+    (hHL : Frame.IsHereditarilyLindelof α) (Y : SigmaSublocale α) (x : α) :
     (Y.toNucleus_of_hL hHL) x = Y.toFn x := rfl
 
 /-! ### Stage (c): the constructed sublocale recovers Y -/
@@ -216,7 +216,7 @@ noncomputable def SigmaSublocale.toNucleus_of_hL
 /-- The σ-congruence induced by `Y.toNucleus_of_hL hHL` (via the Nucleus →
 SigmaSublocale bridge) equals `Y`. -/
 theorem SigmaSublocale.toSigmaSublocale_toNucleus_of_hL
-    (hHL : IsHereditarilyLindelof α) (Y : SigmaSublocale α) :
+    (hHL : Frame.IsHereditarilyLindelof α) (Y : SigmaSublocale α) :
     Nucleus.toSigmaSublocale (Y.toNucleus_of_hL hHL) = Y := by
   apply SigmaSublocale.ext
   intro a b
@@ -240,7 +240,7 @@ theorem SigmaSublocale.toSigmaSublocale_toNucleus_of_hL
 /-- **Lemma 4.18, 2 ⇒ 3.** If `α` is hereditarily Lindelöf, every σ-frame
 congruence is a frame congruence. -/
 theorem isℂL_eq_ℂκL_of_isHereditarilyLindelof
-    (hHL : IsHereditarilyLindelof α) : IsℂL_eq_ℂκL α := by
+    (hHL : Frame.IsHereditarilyLindelof α) : IsℂL_eq_ℂκL α := by
   intro Y
   refine ⟨(Y.toNucleus_of_hL hHL).toSublocale, ?_⟩
   -- Sublocale.toSigmaSublocale = Nucleus.toSigmaSublocale ∘ Sublocale.toNucleus
@@ -262,7 +262,7 @@ theorem isℂL_eq_ℂκL_of_isHereditarilyLindelof
 3. `IsℂL_eq_ℂκL α` (every σ-frame congruence is a frame congruence). -/
 theorem Manuell_4_18_TFAE :
     List.TFAE [Frame.IsLindelof (Sublocale α)ᵒᵈ,
-               IsHereditarilyLindelof α,
+               Frame.IsHereditarilyLindelof α,
                IsℂL_eq_ℂκL α] := by
   tfae_have 1 → 2 := Sublocale.isHereditarilyLindelof_of_isLindelof_sublocale_dual
   tfae_have 2 → 3 := isℂL_eq_ℂκL_of_isHereditarilyLindelof

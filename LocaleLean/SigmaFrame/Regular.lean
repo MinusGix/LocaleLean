@@ -366,29 +366,39 @@ end CompletelyBelow
 
 namespace CompletelyBelow
 
-/-- **Sublattice lemma** (Picado–Pultr III.5.5): if `a ≺≺ c` and `b ≺≺ c`,
-then `a ⊓ b ≺≺ a ⊓ c` (= `a` when `a ≤ c`).
+/-- Complete approximation of an element by itself is exactly
+complementedness. The constant relation gives the reverse direction. -/
+theorem self_iff [Lattice α] [BoundedOrder α] {a : α} :
+    CompletelyBelow a a ↔ IsComplementedElem a := by
+  refine ⟨fun h => h.ratherBelow, fun h => ?_⟩
+  refine ⟨fun u v => u = a ∧ v = a, ⟨rfl, rfl⟩, ?_, ?_⟩
+  · rintro _ _ ⟨rfl, rfl⟩
+    exact h.ratherBelow_self
+  rintro _ _ ⟨rfl, rfl⟩
+  exact ⟨_, ⟨rfl, rfl⟩, rfl, rfl⟩
 
-The natural candidate relation `S x y := ∃ u v, R_b u v ∧ x = a ⊓ u ∧
-y = a ⊓ v` satisfies `S ⊆ ≺σ` on the first half of the separator
-(`(a ⊓ u) ⊓ s ≤ u ⊓ s = ⊥`) and interpolates trivially. The obstacle
-is the second half: `(a ⊓ v) ⊔ s = ⊤` requires interleaving the scales
-from both `a ≺≺ c` and `b ≺≺ c` — the separator from `b`'s scale must
-be "dominated" by an element in `a`'s scale. This interleaving argument
-is the technical core of Picado–Pultr III.5.4 and requires either a
-ℚ-indexed scale construction or a more elaborate witnessing relation.
-See `docs/FramesAndLocales.pdf` III.5.4–5.5 for the full argument. -/
-theorem inf_completelyBelow_of_completelyBelow [Order.Frame α] {a b c : α}
-    (ha : CompletelyBelow a c) (hb : CompletelyBelow b c) :
-    CompletelyBelow (a ⊓ b) (a ⊓ c) := by
-  sorry
+/-- Restriction to a complemented element preserves complete approximation.
+The meet rule is Picado–Pultr V.5.7(6). -/
+theorem inf_completelyBelow_of_completelyBelow [DistribLattice α] [BoundedOrder α]
+    {a b c : α} (ha : IsComplementedElem a) (hb : CompletelyBelow b c) :
+    CompletelyBelow (a ⊓ b) (a ⊓ c) :=
+  (self_iff.mpr ha).inf_congr hb
 
-/-- Corollary: if `a ≺≺ c` and `b ≺≺ c` with `a ≤ c`, then `a ⊓ b ≺≺ a`. -/
-theorem inf_completelyBelow_left [Order.Frame α] {a b c : α}
-    (ha : CompletelyBelow a c) (hb : CompletelyBelow b c) :
-    CompletelyBelow (a ⊓ b) a := by
-  have h := inf_completelyBelow_of_completelyBelow ha hb
-  exact h.le_of_le_right inf_le_left
+theorem inf_completelyBelow_left [DistribLattice α] [BoundedOrder α]
+    {a b c : α} (ha : IsComplementedElem a) (hb : CompletelyBelow b c) :
+    CompletelyBelow (a ⊓ b) a :=
+  (inf_completelyBelow_of_completelyBelow ha hb).le_of_le_right inf_le_left
+
+/-- The extra hypothesis on the fixed factor is sharp. Merely assuming
+it completely below the common upper bound would allow b = a and c = ⊤,
+forcing even the middle element of a three-element chain to be complemented. -/
+theorem inf_preserves_iff [DistribLattice α] [BoundedOrder α] (a : α) :
+    (∀ b c, CompletelyBelow a c → CompletelyBelow b c →
+      CompletelyBelow (a ⊓ b) (a ⊓ c)) ↔ IsComplementedElem a := by
+  constructor
+  · intro h
+    exact self_iff.mp (by simpa using h a ⊤ self_top self_top)
+  exact fun ha _ _ _ hb => inf_completelyBelow_of_completelyBelow ha hb
 
 end CompletelyBelow
 

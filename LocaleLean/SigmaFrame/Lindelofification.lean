@@ -69,7 +69,7 @@ end FrameHom
 
 /-- A frame is *hereditarily Lindelöf* if every (frame-quotient) image under a
 surjective frame hom is Lindelöf. -/
-def IsHereditarilyLindelof (α : Type u) [Order.Frame α] : Prop :=
+def Frame.IsHereditarilyLindelof (α : Type u) [Order.Frame α] : Prop :=
   ∀ {β : Type u} [Order.Frame β] (f : FrameHom α β),
     Function.Surjective f → IsLindelof β
 
@@ -82,7 +82,7 @@ countable subcover; forwarding via `f ∘ f_* = id` (surjectivity) gives a
 countable subcover of `S` in `β`. -/
 theorem isHereditarilyLindelof_of_forall_isLindelofElem
     [Order.Frame α] (h : ∀ a : α, IsLindelofElem a) :
-    IsHereditarilyLindelof α := by
+    Frame.IsHereditarilyLindelof α := by
   intro β _ f hsurj S hcover
   -- Lift `S` to `α` via the right adjoint and cover the resulting `b`.
   let b : α := sSup (f.rightAdjoint '' S)
@@ -173,8 +173,8 @@ Proof: apply the hereditary hypothesis to the surjective frame hom
 `restrictHom : α →fr ↓a`, obtaining `IsLindelof ↓a`. A cover `a ≤ sSup S`
 in `α` restricts to a cover `⊤ ≤ sSup (restrict a '' S)` in `↓a`; extract
 a countable subcover, pull back through `restrict a` by choice. -/
-theorem IsHereditarilyLindelof.forall_isLindelofElem
-    [Order.Frame α] (h : IsHereditarilyLindelof α) :
+theorem Frame.IsHereditarilyLindelof.forall_isLindelofElem
+    [Order.Frame α] (h : Frame.IsHereditarilyLindelof α) :
     ∀ a : α, IsLindelofElem a := by
   classical
   intro a S hS
@@ -215,6 +215,6 @@ theorem IsHereditarilyLindelof.forall_isLindelofElem
 /-- **Manuell Lemma 4.17.** A frame is hereditarily Lindelöf iff every element
 is Lindelöf. -/
 theorem isHereditarilyLindelof_iff_forall_isLindelofElem [Order.Frame α] :
-    IsHereditarilyLindelof α ↔ ∀ a : α, IsLindelofElem a :=
-  ⟨IsHereditarilyLindelof.forall_isLindelofElem,
+    Frame.IsHereditarilyLindelof α ↔ ∀ a : α, IsLindelofElem a :=
+  ⟨Frame.IsHereditarilyLindelof.forall_isLindelofElem,
    isHereditarilyLindelof_of_forall_isLindelofElem⟩

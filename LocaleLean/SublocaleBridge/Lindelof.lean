@@ -173,7 +173,7 @@ end Sublocale
 
 /-! ### Lemma 4.18, implication 1 ⇒ 2
 
-`Frame.IsLindelof (Sublocale α)ᵒᵈ` implies `IsHereditarilyLindelof α`.
+`Frame.IsLindelof (Sublocale α)ᵒᵈ` implies `Frame.IsHereditarilyLindelof α`.
 
 **Strategy (Manuell §4.2).** By `isHereditarilyLindelof_iff_forall_isLindelofElem`
 it suffices to show every `a : α` is a Lindelöf element. Transport the
@@ -195,7 +195,7 @@ def orderIsoNucleus : (Sublocale α)ᵒᵈ ≃o Nucleus α :=
 /-- **Lemma 4.18, 1 ⇒ 2.** If `(Sublocale α)ᵒᵈ` is σ-Lindelöf, then `α` is
 hereditarily Lindelöf. -/
 theorem isHereditarilyLindelof_of_isLindelof_sublocale_dual
-    (h : Frame.IsLindelof (Sublocale α)ᵒᵈ) : IsHereditarilyLindelof α := by
+    (h : Frame.IsLindelof (Sublocale α)ᵒᵈ) : Frame.IsHereditarilyLindelof α := by
   -- Transport to `Nucleus α`.
   have hNuc : Frame.IsLindelof (Nucleus α) :=
     h.orderIso orderIsoNucleus

@@ -52,9 +52,10 @@ change; avoid maintaining competing next-task lists in the other roadmaps.
 | INT-07 | Nonnegative simple-density formula and composition of weightings | [Density.lean](LocaleLean/Integration/Density.lean) |
 | INT-08 | Absolutely integrable signed simples, partition formula, rational linearity, and analytic monotonicity | [Signed.lean](LocaleLean/Integration/Signed.lean) |
 
-The recent integration theorems have been axiom-audited without `sorryAx` dependencies.
-“Done” for the foundations does not mean the entire repository is gap-free: see the
-independent proof-gap lane below. General monotone convergence now holds for
+The [axiom audit](scripts/CheckAxioms.lean) checks the dependencies of
+declarations in every project module. The previous foundational gaps
+are addressed [below](#independent-proof-gap-lane).
+General monotone convergence now holds for
 `layerIntegral`. Signed convergence on arbitrary locales and transport of the
 outer measure to the dual function target remain open.
 
@@ -297,6 +298,17 @@ The audited results use classical choice.
 | PRODUCT-04 | Closed prizes and sampled indicators | Done | PRODUCT-03 | [ClosedDensity](LocaleLean/Integration/ClosedDensity.lean) characterizes lower densities of closed restrictions. [NoAlarm](LocaleLean/Integration/NoAlarm.lean) and [RandomTicket](LocaleLean/Integration/RandomTicket.lean) prove that the infimum expected loss among continuous games matching a prize can be zero and unattained. |
 | PRODUCT-05 | Converse Fubini and game costs | Done on clopen-generated bases with a geometric auxiliary draw | PRODUCT-02, L1-01 | [ConverseFubini](LocaleLean/Integration/ConverseFubini.lean) proves continuous realization, the infimum formula and equality of open balls under partial integration. [L1Cantor](LocaleLean/Integration/L1Cantor.lean) proves sharpness for the no-alarm prize. |
 
+### Observer and task results
+
+| Area | Checked boundary |
+|---|---|
+| [Local certification](docs/ANSWER_TABLES.md) | Exact answer families, arbitrary binary menus and increasing covers have distinct promotion criteria. |
+| [Fitted observers](docs/OBSERVER_LATTICE.md) | Complete lattice over a fixed base, forced reports and a criterion for the least solution to any hereditary event task. |
+| [Generating reports](docs/PRICE_OBSERVERS.md) | Greatest price and decision parts, and characterization of a single positive observation. |
+| [Solution order](docs/SOLUTION_ORDER.md) | The reversing stake has no minimal solution. Other tasks have [incomparable minimal refinements](docs/MINIMAL_OBSERVERS.md). |
+| [Task space](docs/TASK_LOCALE.md) | Implication, recovery of the observer by binary menus and an exact criterion for preservation of arbitrary joins. |
+| [Observation maps](docs/CONDITIONING_STAGES.md) | Conditional towers, determining maps, interval of future observers and two-stage price requests. |
+
 ### Random-quotient milestones
 
 | ID | Feature | Status / size | Depends on | Completion criterion |
@@ -322,16 +334,15 @@ representation of every limit; the sublocale bridge can be investigated immediat
 
 ## Independent proof-gap lane
 
-The three gaps below predate the recent integration work. They are not blanket
-prerequisites: prioritize them when they obstruct a selected target, following
-actual theorem dependencies and axiom audits. GAP-04 records that triage task.
+The three placeholders present at `64b18c4` have been removed.
+One purported result required a change of statement.
 
-| ID | Existing gap | Status | Location |
-|---|---|---|---|
-| GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
-| GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
-| GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
-| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. PROB-01D discharges Cantor fittedness; PROB-01C supplies the uniform extension. The main results of PROB-01A–F are audited without `sorryAx`, avoiding GAP-01–03. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
+| ID | Original gap | Resolution |
+|---|---|---|
+| GAP-01 | Unconditional `pullback_sup` | Proved by decomposing into closed and open generators. See [PullbackSublocale](LocaleLean/PullbackSublocale.lean), including composition and identity. |
+| GAP-02 | `inf_completelyBelow_of_completelyBelow` | False with the old premises, as is `inf_completelyBelow_left`. Take both lower arguments equal to the middle of a three-element chain and the upper argument equal to the top. [Regular](LocaleLean/SigmaFrame/Regular.lean) now requires a complemented restricting element and proves the converse in `CompletelyBelow.inf_preserves_iff`. |
+| GAP-03 | Complete regularity of the cozero σ-frame | Proved for any σ-frame in [Cozero](LocaleLean/SigmaFrame/Cozero.lean). See also [cozero price scales](LocaleLean/LowerReals/Cozero.lean). |
+| GAP-04 | Axiom coverage | After `lake build` run `lake env lean scripts/CheckAxioms.lean`. Allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`. |
 
 ## At-a-glance dependency sketches
 

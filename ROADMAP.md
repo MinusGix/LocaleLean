@@ -248,16 +248,22 @@ The technical heart of the paper.
 - **Prop 3.12**: `S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}` — sublocales of sublocales.
   Relative opens, down-set closure, fittedness characterization, Corollary 1.
 
-**IN PROGRESS:**
-- **Prop 3.11**: Pullback `f⁻¹ : S(Y) → S(X)` for σ-continuous `f : X → Y`.
-  Done: definition (`PullbackRel` inductive), `pullback_openSub` (Prop 3.11.1),
-  monotonicity, ⊤/⊥ preservation, `pullback_sInf` (Prop 3.11.3, sorry-free).
-  Principal congruences: `principalCongr`, `pullback_principalCongr`, `eq_sInf_principalCongr`.
-  **1 sorry**: `pullbackRel_median` base case (hard direction of `⊔`-preservation).
+- **Prop 3.11**. Pullback along a σ-frame hom preserves arbitrary infima
+  and binary suprema, with no fittedness assumption. In
+  [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean),
+  `closed_open_principal` and `eq_sInf_closed_open` implement the
+  principal decomposition (Manuell Lemma 2.17 and Corollary 2.18)
+  in the reversed order of σ-sublocales. Pullback preserves both
+  generators. Apply the coframe law twice to get `pullback_sup`.
+  The dual hom `pullbackHom` preserves composition and identity.
+  `pullback_sup_of_fitted` is retained as a specialization.
 
-  **The `pullback_sup` problem (detailed analysis, 2026-04-09):**
+<details>
+<summary>Earlier approaches to pullback, April 2026</summary>
 
-  The hard direction is: `pullback f Z₁ ⊔ pullback f Z₂ ≤ pullback f (Z₁ ⊔ Z₂)`.
+**The `pullback_sup` problem (detailed analysis, 2026-04-09):**
+
+  The hard direction was `pullback f (Z₁ ⊔ Z₂) ≤ pullback f Z₁ ⊔ pullback f Z₂`.
   Equivalently: if both pullback congruences identify `a` with `b`, so does the
   pullback of their intersection.
 
@@ -286,14 +292,11 @@ The technical heart of the paper.
   ideal frame of `P(ω)` is a frame but not a coframe, so the dual ordering is not a frame.
   Manuell's result gives us `sdiff` (co-Heyting), not `himp` (Heyting).
 
-  **Resolution: Fittedness + coframe law**
+The earlier fitted proof used the coframe law with just opens.
+Adding closed generators gives the general proof above.
 
-  - `Order.Coframe (SigmaSublocale α)` is now registered (SigmaSublocale.lean).
-  - `pullback_sup_of_fitted` is proved (PullbackSublocale.lean): given `IsFitted β`,
-    `pullback f (Z₁ ⊔ Z₂) = pullback f Z₁ ⊔ pullback f Z₂`. Uses the sInf characterization
-    `pullback_eq_sInf_openSub_of_fitted` + the coframe law on `SigmaSublocale α`.
-  - The **unconditional** `pullback_sup` sorry remains open: requires either proving
-    fittedness holds for the relevant σ-frames, or a genuinely different approach.
+</details>
+
   - `le_openSub_nucleus` as originally stated is **false**. Counterexample:
     `C = openSub({1})`, `a = ∅` on `P({1,2})`: nucleus `j(∅) = {2}`, but
     `C ≤ openSub({2})` fails (x = {1}, y = ∅ satisfy openSub({2}) but not C).
@@ -301,9 +304,7 @@ The technical heart of the paper.
     using open/closed constraints and the coframe law.
 
 **OPEN (in priority order for extensions):**
-- **Targeted Manuell formalization** (independently useful): Lemma 2.17 principal
-  congruence = `closedSub b ⊔ openSub a`, Cor 2.18 structure theorem, dense
-  congruences (§2.6) for Booleanization support.
+- Dense congruences (Manuell §2.6) for Booleanization support.
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
 - **Prop 2.4**: σ-complete boolean algebra ↔ countably additive (routine, deferred).
 
@@ -549,14 +550,15 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
 
 - ✅ §1.1 Frames / κ-frames — `LocaleLean/SigmaFrame.lean`, `SigmaFrameHom.lean`.
 - 🚧 §1.2 Regular / completely regular σ-frames — `LocaleLean/SigmaFrame/Regular.lean`:
-  ✅ `RatherBelow` (≺σ), `CompletelyBelow` (≺≺σ, sequential form),
+  ✅ `RatherBelow` (≺σ), `CompletelyBelow` (≺≺σ, interpolating relation),
   `IsRegularσFrame`, `IsCompletelyRegularσFrame`, `IsZeroDimensionalσFrame`
   (+ implications between them); `SigmaFrameHom.IsDense`, `IsCodense`;
   ✅ codense hom from regular σ-frame is injective
   (`IsCodense.injective_of_regular_domain`).
-  ⏳ Remaining: interpolation `a ≺σ b → ∃ c, a ≺σ c ≺σ b` in regular frames;
-  `≺σ` preserved by binary ⊔/⊓; ℚ-indexed `≺≺σ` (current sequential form is
-  working approximation).
+  ✅ Binary joins and meets preserve approximation. Under σ-regularity
+  `IsRegularσFrame.interpolates` and `completelyBelow_iff` identify
+  the two approximation relations. See [Normal](LocaleLean/SigmaFrame/Normal.lean)
+  and [rational cozero scales](LocaleLean/LowerReals/Cozero.lean).
 - 🚧 §1.3 **Heyting algebras and right adjoints**.
   - ✅ Right adjoint `f_* : M → L` of any σ-frame hom `f : L →σ M` from a frame
     source (`SigmaFrameHom.rightAdjoint`, `galoisConnection_of_sSup_preserving`,
@@ -778,7 +780,7 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
 
   **Statement (TFAE for `α : Order.Frame`):**
   1. `IsLindelof (Sublocale α)ᵒᵈ` (ℂL is κ-Lindelöf as a frame).
-  2. `IsHereditarilyLindelof α` (every quotient frame is Lindelöf).
+  2. `Frame.IsHereditarilyLindelof α` (every quotient frame is Lindelöf).
   3. `Sublocale.toSigmaSublocale` is surjective (every σ-frame congruence is
      a frame congruence; ℂL = ℂ_κL).
 

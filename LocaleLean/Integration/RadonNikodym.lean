@@ -34,9 +34,12 @@ theorem ran_le_of_density {x : L¹ₗ μ} (hx : ∀ U, x.integralOn U = (ν U).t
   rw [← hx, ← hx, ← integralOn_toRandom fit x U, e, integralOn_toRandom]
 
 include fit in
-/-- Take the L¹ limit of increasingly accurate finite open bets. -/
-theorem density_of_ran_le (le : Random.ran ν ≤ Random.ran μ) :
-    ∃! x : L¹ₗ μ, ∀ U, x.integralOn U = (ν U).toReal := by
+/-- Approximate in norm and simultaneously on all complemented sublocales. -/
+theorem density_with_approximation (le : Random.ran ν ≤ Random.ran μ) :
+    ∃ x : L¹ₗ μ, (∀ U, x.integralOn U = (ν U).toReal) ∧
+      ∀ ε : ℝ, 0 < ε → ∃ y : L¹ₗ μ, ‖x - y‖ < ε ∧ ∃ f, OpenSum μ f ∧
+        (∀ U, y.integralOn U = f (openSub U)) ∧
+        ∀ T, IsComplemented T → |f T - subMass ν T| < ε := by
   let r := fun n : ℕ => 1 / (n + 1 : ℝ)
   have zero : Tendsto r atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   choose f sums err using fun n => DensityApproximation.approximate μ ν fit le
@@ -65,6 +68,17 @@ theorem density_of_ran_le (le : Random.ran ν ≤ Random.ran μ) :
     change dist ((x n).integralOn U) (ν U).toReal < ε
     rw [hx, Real.dist_eq, ← subMass.opened]
     exact (err n _ ⟨_, openSub_isCompl_closedSub U⟩).trans hn
+  refine ⟨y, rep, fun ε he => ?_⟩
+  obtain ⟨n, hn, en⟩ := ((Metric.tendsto_nhds.mp hy ε he).and
+    (zero.eventually (gt_mem_nhds he))).exists
+  rw [dist_comm, dist_eq_norm] at hn
+  exact ⟨x n, hn, f n, sums n, hx n, fun T ht => (err n T ht).trans en⟩
+
+include fit in
+/-- Take the L¹ limit of increasingly accurate finite open bets. -/
+theorem density_of_ran_le (le : Random.ran ν ≤ Random.ran μ) :
+    ∃! x : L¹ₗ μ, ∀ U, x.integralOn U = (ν U).toReal := by
+  obtain ⟨y, rep, _⟩ := density_with_approximation μ ν fit le
   exact ⟨y, rep, fun z hz => SignedLayer.ext fun U => (hz U).trans (rep U).symm⟩
 
 include fit in

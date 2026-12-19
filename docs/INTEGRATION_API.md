@@ -471,6 +471,37 @@ example {E : ℕ → Z} (he : Monotone E) (q : ℚ) :
   takes versions of the transported classes. `oneEvent μ U` specializes
   to a single missing complement. See [the alarm](../LocaleLean/Integration/NoAlarmConditioning.lean).
 
+## Observers and certification
+
+See [the survey](OBSERVERS.md) for the hypotheses and
+[the task space](TASK_LOCALE.md) for the order of nuclei.
+Each file is under `LocaleLean.Integration`. The names below
+use that namespace.
+
+| Question | Import | Entry points |
+|---|---|---|
+| Common local answer tables | `ObserverFrame` | `Certification.common_iff_tables`, `Conditioning.ObservationInterior.common_iff_events`, `Conditioning.ObservationInterior.meet_reports` |
+| Exact or binary answers | `JointAnswers`, `BinaryPromotion` | `EventTask.exact_promotion_iff`, `Certification.measured_binary_iff` |
+| Increasing deadlines | `Certification`, `SolutionOrder` | `Certification.common_iff_eventually`, `Certification.increasing_iff`, `TailLaw.solution_order` |
+| Order of fitted observers | `ObserverLattice` | `TailLaw.Observer`, `TailLaw.Observer.join_reports`, `TailLaw.Observer.meet_reports` |
+| Weakest fitted solution | `TaskRefinements`, `TracePatches` | `EventTask.traces_iff`, `EventTask.least_iff`, `EventTask.least_patches_iff` |
+| Specified decisions or real prices | `DecisionCore`, `PriceCore`, `LabelPrice` | `Conditioning.HullPlacement.priceGenerated_iff_regular`, `label_price`, `EventTask.least_prices_iff` |
+| Compare feasible tasks | `TaskImplication`, `TaskLocale` | `EventTask.implication_iff`, `EventTask.box_le_iff_binary`, `EventTask.least_iff_open`, `EventTask.change_base` |
+| Compare infinite joins | `LogicJoins`, `StakeLogic` | `EventTask.joins_iff_fullPieces`, `EventTask.chains_iff_fullPieces`, `CantorSpace.Stake.logic_gap` |
+| Conditional expectations and towers | `ConditionalClass`, `ConditionalTower` | `Conditioning.expect`, `Conditioning.expect_comp`, `Conditioning.Kernel.tower` |
+| Successive price requests | `Acquisition` | `Conditioning.HullPlacement.interval`, `Conditioning.HullPlacement.successive_iso` |
+
+[Martingale observers](MARTINGALE_OBSERVERS.md) gives the quantifiers
+for the following entry points in `ObservationFiltration`.
+
+| Import | Entry points |
+|---|---|
+| `OneJump`, `MartingaleObserver` | `OneJump.deadlines_iff`, `OneJump.least`, `CantorSpace.AlarmBet.no_universal_patch` |
+| `ContinuousLimit`, `UniformPrice` | `Martingale.local_iff_continuous`, `Generates.common_iff` |
+| `CompactnessTest` | `Generates.compactness_test`, `Generates.locallyCompact_iff_martingales` |
+| `AdaptedPrices`, `IntegerPayoffs` | `exists_generating_iff`, `Generates.adapt_iff`, `Generates.cheap_iff_locallyCompact` |
+| `LocalFiltration`, `WeakerFiltrations` | `locallySubordinate_iff`, `descending`, `no_minimal_common` |
+
 ## Iteration
 
 [Full and selective iteration](CONDITIONING_ITERATION.md) use the same

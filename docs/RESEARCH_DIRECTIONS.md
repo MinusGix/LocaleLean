@@ -26,6 +26,16 @@ divergence and a continuous limit, the precision you request can change
 which reports suffice. Finitely many extra bits cannot supply a single
 cover for all precisions. An integer of arbitrarily small mean can.
 
+The [observer research map](OBSERVERS.md) asks what every solution
+must reveal. For decreasing open violations there is an
+[exact test for a least fitted refinement](CERTIFICATION.md). If a
+countably based faithful observer already has deadlines separately,
+a least refinement for a common cover exists exactly when the original
+observer already has such a cover. For clopen alarms when promotion
+fails, the [order of solving observers](SOLUTION_ORDER.md) towards
+weaker solutions has the cofinal type of eventual domination. This
+applies to the reversing stake by inspecting one jump at a time.
+
 Then ask what can be done with the strong law's exception.
 
 * [One extra report](ALMOST_SURE_LAWS.md#one-integer-can-select-deadlines-for-all-accuracies)
@@ -50,7 +60,7 @@ same probability law.
 | Question | Checked result | Next test |
 |---|---|---|
 | Which almost sure laws become exact on Ran? | [Every finite word](ALMOST_SURE_LAWS.md#every-word-arbitrarily-late) has a next occurrence. Empirical frequencies revisit the bias arbitrarily late. | Recurrence and time averages for stationary processes. |
-| What makes convergence local? | [One bounded price](ALMOST_SURE_LAWS.md#countably-many-martingales-on-one-cover) gives a common clopen cover, continuous limits and deadlines for a countable family of L¹-bounded martingales. | Does empty divergence of a bounded martingale give [local bounds at each accuracy](LOCAL_CONVERGENCE.md)? |
+| What makes convergence local? | [One bounded price](ALMOST_SURE_LAWS.md#countably-many-martingales-on-one-cover) gives a common clopen cover, continuous limits and deadlines for a countable family of L¹-bounded martingales. | [A one-jump bet](MARTINGALE_OBSERVERS.md) has empty divergence and no deadline even at accuracy ½. Which finite observations make a specified price converge uniformly? |
 | Which exceptions survive observation? | [Dense null oscillations](ALMOST_SURE_LAWS.md#revealing-the-limit-can-leave-dense-divergence) can survive any preselected countable family of prices and even revelation of the limiting bit. | Characterize what survives a fixed family of finite-valued observations. |
 | Can we isolate one exception? | [A finite-cost game, one bounded observation and summably rare clopen errors](EXACT_EXCEPTIONS.md) isolate exactly the null $G_\delta$ sublocales under the stated hypotheses. | Characterize exact divergence regions of bounded martingales. Which null $G_\delta$ regions qualify? |
 | What does zero remember? | [Every region is a join of null pieces](PROBABILITY_ZERO.md#every-region-is-determined-by-its-null-parts) on random Cantor space. Nullity there is exactly inability to carry any probability σ-valuation. | Reconstruct the space from the incidence of its null parts. Find which hypotheses survive atoms. |
@@ -152,14 +162,31 @@ mean, gives no such order-density statement.
 
 ### Conditioning in stages
 
-A related question concerns conditioning in stages. For a chain of
-observation maps, compare the direct conditional probabilities with
-integration against the two successive conditional laws. First put both
-calculations on a common refinement. Calibration plus uniqueness should
-then identify them if the iterated expression is continuous, bounded and
-calibrated. The [finite tower laws](../LocaleLean/Integration/ConditionalExpectation.lean)
-supply a test case. The passage to continuous laws on different bases
-is the open step.
+**Proved.** [Conditioning in stages](CONDITIONING_STAGES.md)
+gives the signed and kernel tower laws without a generating
+filtration. The first kernel must price events on the space where
+the second kernel is displayed. Determining maps are exactly the
+maps inducing isomorphisms on measured Boolean hulls. After such
+a map the order of possible future observers is the interval
+above its reports. Two successive families of signed price
+requests combine into one family over the original law.
+
+### When can answers be combined?
+
+[Observers and certification](OBSERVERS.md) surveys the checked
+results. [The task space](TASK_LOCALE.md) gives a way to compare
+requests without first choosing a solver. The open request for
+a feasible task is the infimum of the task nuclei of its solutions.
+[Old traces](OBSERVER_LATTICE.md) determine whether that infimum
+comes from a fitted observer. Combining infinitely many requests
+creates a second obstruction, already detected by the convergence
+deadlines of the reversing stake.
+
+[Recognition of observer nuclei](LOGIC_RECOGNITION.md) gives an
+intrinsic description of the image of the observer embedding.
+Further questions include closure under joins of increasing
+sequences without a basis hypothesis, and how much of this
+calculus survives for tasks with compatibility on overlaps.
 
 ## 2. Can two mutually singular laws share a random sublocale?
 

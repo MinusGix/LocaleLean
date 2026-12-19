@@ -63,7 +63,9 @@ private theorem fix_bits (faith : Random.IsFaithful μ) (S : ι → Clopen H)
 
 variable (s : ι → L¹ₗ μ)
 
-private theorem on_piece (S : ι → Clopen H) (bit : ∀ i, price fit (s i) = (S i).χ)
+/-- On a region fixing all displayed bits, every report agrees with an old one.
+No finiteness of the family is needed once the region is given. -/
+theorem report_on_piece (S : ι → Clopen H) (bit : ∀ i, price fit (s i) = (S i).χ)
     {D : H} (dec : ∀ i, D ≤ (S i).elt ∨ D ≤ (S i).compl) (A : Space fit s) :
     ∃ B : X, incl fit s A ⊓ D = J B ⊓ D := by
   suffices aux : ∀ a, Test fit s a → ∃ B : X, a ⊓ D = J B ⊓ D from aux _ A.property
@@ -107,7 +109,7 @@ theorem finite_bits_patch [Finite ι] (faith : Random.IsFaithful μ)
     have cov : σSup (fun i => K (W i)) = ⊤ := by rw [← K.map_σSup, cover, K.map_top]
     rw [← top_inf_eq (J V ⊓ D), ← cov, SigmaFrame.σSup_inf_eq]
     exact bot_unique (σSup_le _ _ fun i => (zero i).le)
-  obtain ⟨B, eq⟩ := on_piece fit s S h (fun j => dec j (Set.mem_univ j)) (W i)
+  obtain ⟨B, eq⟩ := report_on_piece fit s S h (fun j => dec j (Set.mem_univ j)) (W i)
   have sub : J (B ⊓ V) ⊓ D = K (W i) ⊓ (J V ⊓ D) := by
     rw [(J).map_inf, inf_right_comm, ← eq, inf_right_comm, inf_assoc]
   refine ⟨i, B ⊓ V, inf_le_right.trans le, fun z => hit ?_, ?_⟩

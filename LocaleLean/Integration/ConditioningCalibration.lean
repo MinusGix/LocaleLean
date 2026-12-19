@@ -68,7 +68,7 @@ theorem approximate_complement (A : Space fit s) {ε : ℝ≥0∞} (he : 0 < ε)
   obtain ⟨U, ht, hl⟩ := hull_cover fit (incl fit s A) he
   exact ⟨U, incl_injective fit s ht, hl⟩
 
-private theorem determines_of_cover [IsFiniteValuation ν] (h : X →σ Y)
+theorem determines_of_cover [IsFiniteValuation ν] (h : X →σ Y)
     (cover : ∀ A, ∀ ε : ℝ≥0∞, 0 < ε → ∃ U, A ⊔ h U = ⊤ ∧ ν (A ⊓ h U) < ε) :
     Determining h ν := by
   have aux (a b : SigmaValuation Y) (ha : ∀ V, a V ≤ ν V)
@@ -107,7 +107,7 @@ theorem Determining.unique {h : Y →σ X} (d : Determining h μ) (hμ : Random.
       (layerIntegral_mono μ hf)
   exact d _ _ (bound hf) (bound hg) eq
 
-private theorem lift_nonneg (h : X →σ Y) (F : NonnegFunction X) :
+theorem lift_nonneg (h : X →σ Y) (F : NonnegFunction X) :
     C.AnLE' 0 (C.pullback h F.toC) := by
   have a : C.AnLE' (C.pullback h 0) (C.pullback h F.toC) :=
     ⟨fun q => h.monotone (F.nonneg.1 q), fun q => h.monotone (F.nonneg.2 q)⟩

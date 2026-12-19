@@ -4,6 +4,27 @@ Locale theory in Lean 4 and mathlib, following Alex Simpson's *Measure,
 Randomness, and Sublocales*, with further work on congruence frames, pointfree
 reals, and integration.
 
+## When is information available?
+
+[Observers, answers and information acquisition](docs/OBSERVERS.md)
+maps the results and the open problems. A single probability algebra
+can support different notions of positive evidence.
+
+- [Local answer tables](docs/ANSWER_TABLES.md) distinguish answering
+  one question at a time from making a report that works for every
+  later question.
+- [The observer lattice](docs/OBSERVER_LATTICE.md) computes the
+  reports that all solutions share. A task may have a weakest
+  observer, [several minimal ones or none](docs/MINIMAL_OBSERVERS.md).
+- [The task space](docs/TASK_LOCALE.md) characterizes implication
+  between tasks and when combining observations agrees with combining
+  their consequences for all tasks.
+- [Prices and decisions](docs/PRICE_OBSERVERS.md) characterize which
+  refinements continuous real prices can generate.
+- [Conditioning in stages](docs/CONDITIONING_STAGES.md) proves the
+  tower laws on different spaces and combines successive requests
+  into a single price family.
+
 ## What does probability zero leave behind?
 
 On the random fair-coin locale, every finite word occurs again after
@@ -20,6 +41,16 @@ quarter arbitrarily late. Its probability is zero.
   gives a bounded fair game with empty divergence. A run of heads
   certifies any requested precision. No finite list of extra bits
   supplies one cover for all precisions, yet one integer does.
+- [Martingale deadlines and finite tests](docs/MARTINGALE_OBSERVERS.md)
+  gives a bounded martingale with empty divergence and no deadline
+  at accuracy ½. Another single payoff tests local compactness.
+- [When does a task have a weakest observer?](docs/CERTIFICATION.md)
+  A test is forced if it agrees with an old report on every closed
+  region supporting all deadlines.
+- [How much weaker can a solution be?](docs/SOLUTION_ORDER.md)
+  Every countable list of solutions for the reversing stake has a
+  strictly weaker common solution. A specified feasible schedule of
+  jump bounds has a weakest observer.
 - [One stream, every bias](docs/COIN_FREQUENCIES.md) shows how mutually
   singular coin laws can share a dense random part. Even the common part
   of **all** interior biases is strictly larger than the smallest dense
@@ -296,6 +327,8 @@ for Borel measures.
   valuation preserving total mass. It is faithful and remains a probability
   valuation when the original one is.
 
-The source contains three existing `sorry` placeholders: unconditional
-`pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
-of the cozero σ-frame. A successful build does not discharge these proof gaps.
+After `lake build`, run `lake env lean scripts/CheckAxioms.lean` to
+check the axiom dependencies of every project declaration. The audit
+also checks coverage of the source modules. See the [proof-gap
+record](FEATURE_TRACKER.md#independent-proof-gap-lane) for the corrected
+hypotheses on restriction of the completely below relation.
