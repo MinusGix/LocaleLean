@@ -52,7 +52,6 @@ theorem eval_mapCoeff_pos {s : SimpleRep X} (hs : IsDisjointCover s) :
   intro Y _ q
   rw [C.posPart_ofReal]
   congr 1
-  simp
 
 theorem eval_mapCoeff_neg {s : SimpleRep X} (hs : IsDisjointCover s) :
     eval (mapCoeff (fun q => max (-q) 0) s) = C.negPart s.eval := by
@@ -60,7 +59,6 @@ theorem eval_mapCoeff_neg {s : SimpleRep X} (hs : IsDisjointCover s) :
   intro Y _ q
   rw [C.negPart_ofReal]
   congr 1
-  simp
 
 theorem eval_mapCoeff_abs {s : SimpleRep X} (hs : IsDisjointCover s) :
     eval (mapCoeff abs s) = C.abs s.eval := by
@@ -68,7 +66,6 @@ theorem eval_mapCoeff_abs {s : SimpleRep X} (hs : IsDisjointCover s) :
   intro Y _ q
   rw [C.abs_ofReal]
   congr 1
-  simp
 
 /-- A real weighted sum for signed coefficients. -/
 noncomputable def signedSum (μ : SigmaValuation X) (s : SimpleRep X) : ℝ :=

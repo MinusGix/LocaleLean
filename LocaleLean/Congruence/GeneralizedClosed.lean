@@ -48,7 +48,7 @@ instance : SetLike (SigmaIdeal α) α where
   coe I := I.carrier
   coe_injective := by rintro ⟨_, _, _, _⟩ ⟨_, _, _, _⟩ rfl; rfl
 
-instance : PartialOrder (SigmaIdeal α) := .ofSetLike (SigmaIdeal α) α
+instance : PartialOrder (SigmaIdeal α) := .ofSetLike (SigmaIdeal α)
 
 @[simp] theorem coe_mk (carrier : Set α) (h₁ h₂ h₃) :
     ((⟨carrier, h₁, h₂, h₃⟩ : SigmaIdeal α) : Set α) = carrier := rfl

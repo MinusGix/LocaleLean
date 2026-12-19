@@ -247,7 +247,7 @@ classical opens of `ℝ`. -/
 
 /-- Translation `x ↦ x + c : ℝ → ℝ` packaged as a `ContinuousMap`. -/
 noncomputable def continuousTranslate (c : ℚ) : C(ℝ, ℝ) :=
-  ⟨fun x => x + (c : ℝ), continuous_add_right _⟩
+  ⟨fun x => x + (c : ℝ), continuous_add_const _⟩
 
 @[simp] theorem continuousTranslate_apply (c : ℚ) (x : ℝ) :
     continuousTranslate c x = x + (c : ℝ) := rfl

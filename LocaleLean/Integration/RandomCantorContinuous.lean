@@ -5,18 +5,18 @@ Authors: LocaleLean contributors
 -/
 import LocaleLean.Integration.RandomCantor
 import LocaleLean.Integration.CantorExpectation
-import LocaleLean.Integration.Uniform
+import LocaleLean.Integration.UniformLower
 
 /-! # Continuous Cantor expectations on the random quotient
 
 Every continuous Cantor function transports to a uniformly simple-approximable
 function on the random quotient. Its intrinsic uniform integral equals its
-source continuous expectation. No lifting of arbitrary quotient functions or
-comparison with the quotient lower integral is asserted here.
+source continuous expectation. For nonnegative functions this also computes the
+quotient lower integral, without lifting arbitrary quotient functions.
 -/
 namespace CantorSpace
 open Reals TopologicalSpace LocaleLean.Integration Filter
-open scoped Topology
+open scoped Topology ENNReal
 
 /-- Spatial uniform approximation implies analytic uniform approximation. -/
 theorem UniformlyApproximates.analytic {F : C (Opens (ℕ → Bool))}
@@ -52,6 +52,17 @@ theorem randomContinuousExpectation_eq (F : C (Opens (ℕ → Bool))) :
   unfold randomContinuousExpectation
   rw [uniformIntegral_pullback cantorValuation randomValuation randomMap (fun _ => rfl)
       (continuous_uniformSimple F),
+    uniformIntegral_eq_continuousExpectation]
+
+/-- The quotient lower integral recovers the original nonnegative continuous
+expectation, even when quotient clopens have no clopen lift. -/
+theorem random_lowerIntegral_eq_continuousExpectation {F : C (Opens (ℕ → Bool))}
+    (hF : C.AnLE' 0 F) :
+    lowerIntegral randomValuation (C.pullback randomMap F) =
+      ENNReal.ofReal (continuousExpectation F) := by
+  rw [lowerIntegral_pullback_of_uniformSimple cantorValuation randomValuation randomMap
+      (fun _ => rfl) (continuous_uniformSimple F) hF,
+    lowerIntegral_eq_ofReal_uniformIntegral cantorValuation (continuous_uniformSimple F) hF,
     uniformIntegral_eq_continuousExpectation]
 
 /-- Equality of quotient functions suffices: the chosen source representative is irrelevant. -/

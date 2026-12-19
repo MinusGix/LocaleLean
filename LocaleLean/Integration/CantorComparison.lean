@@ -14,9 +14,8 @@ namespace CantorSpace
 open Reals TopologicalSpace LocaleLean.Integration MeasureTheory Filter
 open scoped ENNReal Topology
 
-instance finiteValuation_ofMeasure (ν : Measure (ℕ → Bool)) [IsFiniteMeasure ν] :
-    SigmaValuation.IsFiniteValuation (SigmaValuation.ofMeasure ν) where
-  measure_top_lt_top := measure_ne_top ν _
+theorem finiteValuation_ofMeasure (ν : Measure (ℕ → Bool)) [IsFiniteMeasure ν] :
+    SigmaValuation.IsFiniteValuation (SigmaValuation.ofMeasure ν) := inferInstance
 
 theorem integrable_evaluate (ν : Measure (ℕ → Bool)) [IsFiniteMeasure ν]
     (F : C (Opens (ℕ → Bool))) : Integrable (C.evaluate F) ν :=

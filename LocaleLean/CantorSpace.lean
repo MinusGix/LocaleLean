@@ -67,6 +67,10 @@ def ofMeasure [BorelSpace α] (μ : Measure α) :
       (U : Set α) V.2.measurableSet).symm
   σcontinuous' := fun f hf => measure_σSup_eq μ f hf
 
+instance finite_ofMeasure [BorelSpace α] (μ : Measure α) [IsFiniteMeasure μ] :
+    IsFiniteValuation (ofMeasure μ) where
+  measure_top_lt_top := MeasureTheory.measure_ne_top μ _
+
 end SigmaValuation
 
 /-! ## Uniform probability measure on Cantor space `ℕ → Bool` -/
@@ -79,7 +83,7 @@ open ProbabilityTheory MeasureTheory Measure SigmaValuation
 noncomputable def fairCoin : Measure Bool := uniformOn Set.univ
 
 instance fairCoin_isProbabilityMeasure : IsProbabilityMeasure fairCoin :=
-  uniformOn_isProbabilityMeasure Set.finite_univ ⟨true, Set.mem_univ _⟩
+  isProbabilityMeasure_uniformOn Set.finite_univ ⟨true, Set.mem_univ _⟩
 
 /-- The uniform probability measure on Cantor space `ℕ → Bool`:
 the infinite product of fair coin flips. -/

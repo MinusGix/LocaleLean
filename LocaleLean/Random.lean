@@ -174,14 +174,11 @@ theorem ran_eq_measureCongr (hfit : SigmaSublocale.IsFitted α) :
 
 /-! ### Prop 6.1: congruence characterization -/
 
-/-- **Prop 6.1**: `U =_{Ran(μ)} V ↔ μ(U) = μ(U ⊓ V) ∧ μ(V) = μ(U ⊓ V)`.
-
-Proof: Ran(μ) = r(F_M) where F_M = {W | μ(W) = M}. By Lemma 5.4, for any W ∈ F_M
-with μ(W) = M < ∞: μ(W ⊓ U) - μ(W ⊓ U ⊓ V) ≤ μ(W) - μ°(F_M) = M - M = 0.
-Taking W = ⊤: μ(U) - μ(U ⊓ V) = 0, so μ(U) = μ(U ⊓ V). Similarly μ(V) = μ(U ⊓ V). -/
-theorem ran_rel_iff (hfit : SigmaSublocale.IsFitted α) (U V : α) :
-    (ran μ).rel U V ↔ (μ U = μ (U ⊓ V) ∧ μ V = μ (U ⊓ V)) := by
-  rw [ran_eq_measureCongr μ hfit]
+/-- The full-measure filter detects equality in measure even before
+identifying its measure congruence with the random sublocale. -/
+theorem fullMeasure_rel_iff (U V : α) :
+    (measureCongr μ (fullMeasureFilter μ) (fullMeasureFilter_lt_top μ)).rel U V ↔
+      μ U = μ (U ⊓ V) ∧ μ V = μ (U ⊓ V) := by
   constructor
   · intro hrel
     have hW : (fullMeasureFilter μ).mem ⊤ := rfl
@@ -211,6 +208,12 @@ theorem ran_rel_iff (hfit : SigmaSublocale.IsFitted α) (U V : α) :
       rw [show W ⊓ (V ⊓ U) = W ⊓ U ⊓ V from by grind,
           show V ⊓ U = U ⊓ V from by grind] at h
       rw [hV, tsub_self] at h; exact h
+
+/-- **Prop 6.1**: two opens agree on Ran precisely when both have the
+same measure as their intersection. -/
+theorem ran_rel_iff (hfit : SigmaSublocale.IsFitted α) (U V : α) :
+    (ran μ).rel U V ↔ (μ U = μ (U ⊓ V) ∧ μ V = μ (U ⊓ V)) := by
+  rw [ran_eq_measureCongr μ hfit, fullMeasure_rel_iff]
 
 /-! ### Prop 6.3 + Def 6.4 -/
 

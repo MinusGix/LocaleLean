@@ -35,7 +35,6 @@ theorem eval_refineWith_min {s t : SimpleRep X}
     C.min_pullback, restrict_eval_of_mem hs.1 hb inf_le_left,
     restrict_eval_of_mem ht.1 hc inf_le_right, C.min_ofReal_ofReal]
   congr 1
-  exact Rat.cast_min b.1 c.1
 
 /-- Maximum on the common intersection partition. -/
 theorem eval_refineWith_max {s t : SimpleRep X}
@@ -51,7 +50,6 @@ theorem eval_refineWith_max {s t : SimpleRep X}
     C.max_pullback, restrict_eval_of_mem hs.1 hb inf_le_left,
     restrict_eval_of_mem ht.1 hc inf_le_right, C.max_ofReal_ofReal]
   congr 1
-  exact Rat.cast_max b.1 c.1
 
 end SimpleRep
 
