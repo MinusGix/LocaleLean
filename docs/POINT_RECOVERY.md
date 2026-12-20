@@ -1,0 +1,158 @@
+# Points, probabilities and the regions they see
+
+What survives when the observations and all numerical prices have been
+erased? Fair mixing alone recovers the **points**. Marking which faces
+express certainty of complemented regions gives them a Hausdorff topology.
+Its closed sets give exactly the point traces of regions. They give the
+regions themselves iff every nonempty region contains a point.
+
+These statements apply to every σ-frame $X$. In particular there is no
+countable basis, faithful law or extension hypothesis. On the random
+fair-coin locale there are no points, even though there are many laws.
+The two tests below explain exactly where a point description stops.
+
+## What all probabilities see
+
+Write $L=\mathcal S(X)$. The [mixing construction](MIXTURE_BANDS.md)
+gives a complete Boolean algebra $B$ of probability bands. Its elements
+can be read as countably closed faces of the probabilities. The certainty
+face $b(A)$ consists of the laws carried by $A\in L$. Its
+[price](BAND_REPRESENTATION.md) for a law is the Boolean price of $A$.
+Let $M$ be the family of these faces for complemented $A$.
+
+The image $b(L)$ consists **exactly** of arbitrary meets in $B$ of
+members of $M$, including the empty meet. Indeed $b$ preserves arbitrary
+meets and every region is a meet of complemented regions. The support
+map $s$ joins the carriers of the laws in a band and satisfies
+
+$$
+     s(U)\le A \quad\Longleftrightarrow\quad U\le b(A).
+$$
+
+Consequently $b(L)$ is order isomorphic to the regions which are joins
+of carriers. A complete Boolean map taking marks to marks restricts to
+the two images. The following are equivalent.
+
+* Every nonempty region carries a probability.
+* Every region is a join of carriers.
+* $b$ reflects order.
+
+For the first implication, if $A\not\le D$, choose a complemented
+superset of $D$ which fails to contain $A$. Its complement cuts out a
+nonempty part of $A$ disjoint from $D$. A probability there witnesses
+$b(A)\not\le b(D)$. Now use $b(s(b(A)))=b(A)$ and $b(0)=0$ for the
+other implications. Under these conditions the [discrete test](DISCRETE_TEST.md)
+always passes. The more general test can still work when $b$ loses
+information. See [VisibleRegions](../LocaleLean/Integration/VisibleRegions.lean),
+`closed_iff`, `visible`, `detects_iff_supported` and `Detects.represents`.
+
+### Countably many regions
+
+There is also a local criterion. For any sequence $A_n$,
+
+$$
+ b(A)\le\bigvee_n b(A_n)
+ \quad\Longleftrightarrow\quad
+ \text{no part of } A \text{ disjoint from every } A_n
+ \text{ carries a probability}.
+$$
+
+The forward implication uses finite meets. For the reverse, a failure
+of the event inequality provides a finite law giving each $A_n$ Boolean
+price zero and $A$ positive price. Cover the $A_n$ by finite Boolean
+combinations of opens with arbitrarily small **total** cost. Intersect
+$A$ with their complements. Its band is the old one cut by the complement
+of the join of the covering events. The law therefore still gives this
+part positive price if the budget was small enough. This proof never
+requires distribution of region intersection over an infinite join.
+
+In fact the complement of $\bigvee_n b(A_n)$ is the join of the events
+$b(D)$ for $D$ disjoint from all $A_n$.
+See [AvoidingRegions](../LocaleLean/Integration/AvoidingRegions.lean),
+`avoid_cheap`, `cover_iff` and `complement_join`.
+
+## Which laws are points?
+
+Consider the following descriptions.
+
+1. A σ-frame point $x:X\to\mathbf 2$.
+2. A region atom $r_x$.
+3. A band atom $b(r_x)$.
+4. A probability $p$ which satisfies
+   $m(q,r)=p\Rightarrow q=r=p$, for fair mixing $m$.
+
+All four correspond bijectively. The last one requires just the
+midpoint operation. For (1) and (2), the point kernel gives an atom
+and an atom decides each observable by containment in its open region.
+For (2) and (3), each atom carries its Dirac law. It decides the bands
+of opens, hence every band by complete Boolean generation. Conversely
+a band atom has nonzero support. If that support had a proper nonzero
+part, separating it by a complemented region would contradict the
+atom's decision of that region's event or its complement.
+
+For (4), the midpoint condition makes $\{p\}$ a face. Closure under
+countable mixing follows from uniqueness of a sequence of successive
+midpoints with specified terms. Thus it is an atom among the faces.
+The entire face of a point atom consists of its one Dirac law. Indeed
+a law carried by it agrees in price on opens with the same truth value
+there, so each open has the price of either bottom or top.
+
+Lean proofs are in [PointAtoms](../LocaleLean/SigmaSublocale/PointAtoms.lean),
+[BandAtoms](../LocaleLean/Integration/BandAtoms.lean) and
+[ExtremeProbabilities](../LocaleLean/Integration/ExtremeProbabilities.lean),
+especially `Band.points`, `extreme_iff_point` and `point_mem`.
+
+## What the points see
+
+Restrict all the marked faces to these extreme probabilities. Use the
+resulting sets as a basis. This is the topology generated by the open
+tests and their complements, often called the Skula topology on a space
+of points with its original open tests. For σ-frame points the definition
+here uses exactly the given tests. In Lean `Point.patch` is a local
+topology to keep it separate from any previously chosen topology.
+
+The closed sets are precisely
+
+$$
+    T(A)=\{x\mid r_x\le A\},\qquad A\in L .
+$$
+
+These traces preserve arbitrary meets and finite joins. Complemented
+regions separate unequal atoms and supply a clopen basis. Thus the
+topology is Hausdorff. When every nonempty region contains a point,
+the same complemented cut argument as above proves $T$ reflects order.
+Conversely a region with no point has the same trace as bottom. In the
+positive case every region is the join of the atoms in it and every
+clopen subset comes from a complemented region.
+
+A coframe map $L_Y\to L_X$ sends a probability on $X$ to a probability
+on $Y$ via its induced event map, and sends Dirac laws to Dirac laws.
+On points this gives a continuous function $f:X_{\rm pt}\to Y_{\rm pt}$
+whose inverse image acts on traces. If $L_X$ is atomic, **every** such
+continuous function lifts to a unique coframe map. No atomicity assumption
+on $L_Y$ is needed. For maps of the original logics, the action on
+observable opens is an additional condition.
+
+* [PointTopology](../LocaleLean/Integration/PointTopology.lean) constructs
+  the space, its basis and separation.
+* [PointRecovery](../LocaleLean/Integration/PointRecovery.lean) proves
+  `atomic_recovery`, `recover` and `all_marks`.
+* [PointMaps](../LocaleLean/Integration/PointMaps.lean) proves
+  `acts_on_dirac`, `action_comp` and `continuous_iff`.
+
+### A different atomicity test
+
+Taking the set of atoms in an event maps $B$ onto the powerset of the
+points. It gives an isomorphism iff $B$ is atomic. For a countable set
+of points $S$, the event $b(A)$ lies below the join of their singleton
+events iff every part of $A$ carrying probability contains a point of
+$S$. This is the countable criterion above. If there are only countably
+many points, $B$ is atomic iff every probability-bearing region contains
+a point. Together with detection by all probabilities this is then
+equivalent to atomicity of $L$.
+See [AtomicBands](../LocaleLean/Integration/AtomicBands.lean).
+
+[Filter examples](FILTER_LOGICS.md) exhibit the distinct roles of the
+point topology, the order of complemented regions and ordinary prices.
+[Recovery from a single point law](ONE_POINT_RECONSTRUCTION.md) works
+even when the other regions have no points at all.

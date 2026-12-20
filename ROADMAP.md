@@ -255,6 +255,10 @@ The technical heart of the paper.
   principal decomposition (Manuell Lemma 2.17 and Corollary 2.18)
   in the reversed order of σ-sublocales. Pullback preserves both
   generators. Apply the coframe law twice to get `pullback_sup`.
+  The direct image is left adjoint to pullback. The general formula
+  `pullback_eq_sInf_constraints` gives one open and closed constraint per
+  related pair. By `pullback_unique`, the action on opens determines the
+  entire map preserving arbitrary meets and finite joins.
   The dual hom `pullbackHom` preserves composition and identity.
   `pullback_sup_of_fitted` is retained as a specialization.
 

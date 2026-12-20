@@ -14,6 +14,19 @@ access to existing definitions.
 | Continuous pointfree Cantor payoff under fair coins | `CantorSpace.continuousExpectation F` | `ℝ`; compactness supplies integrability. Real linearity, monotonicity and the stated spatial convergence laws are proved. |
 | Continuous pointfree Cantor payoff under another finite Borel measure | `CantorSpace.spatialIntegral ν F` | `ℝ`; requires `IsFiniteMeasure ν`. This agrees with signed simple integration and uses the proved classical comparison. |
 
+For order and valuation questions start with the
+[reconstruction guide](RECONSTRUCTION_GUIDE.md).
+[Null orders](NULL_RECONSTRUCTION.md), [exact tests](EXACT_RECONSTRUCTION.md)
+and [coframe maps](NULL_MAPS.md) have separate interfaces.
+For the kernel of a change of observations see
+[survival](SURVIVAL.md). For measured maps between regular pointless
+logics with faithful probabilities see [copy actions](COPY_ACTIONS.md).
+For extensions use [ordinary outer prices](BEYOND_FITTED.md) or
+[Boolean prices](BOOLEAN_EXTENSION.md), then
+[countable selection](COUNTABLE_EXTENSION.md) for uniqueness.
+For absolute continuity across arbitrary σ-frames see the
+[finite decomposition](LEBESGUE_DECOMPOSITION.md).
+
 ## Notation and change of density
 
 Import `LocaleLean.Integration.LayerDensity` and use `open scoped LocaleIntegral`.
@@ -417,6 +430,19 @@ example (A : ℕ → ℕ → X) (ha : ∀ k, Antitone (A k))
 | [Which regions have zero mass?](PROBABILITY_ZERO.md) | `Random.null_iff_no_closed`, `Random.null_iff_no_probability`, `Conditioning.null_iff_infinite`, `Conditioning.null_iff_bounded_price` |
 | [Which exceptions can be isolated exactly?](EXACT_EXCEPTIONS.md) | `TailLaw.exact_exception`, `TailLaw.countable_errors_iff`, `Conditioning.le_null_iff_removal`, `CantorSpace.NullPieces.no_gdelta_inside` |
 | [How much do null parts determine?](PROBABILITY_ZERO.md#every-region-is-determined-by-its-null-parts) | `CantorSpace.NullPieces.separates`, `CantorSpace.NullPieces.join_null`, `SigmaValuation.outerSub_iSup_null` |
+| [Reconstruction and symmetries](NULL_RECONSTRUCTION.md) | `CantorSpace.NullPieces.reconstruction`, `Order.BoundedJoinIdeal.extends_iff`, `CantorSpace.NullPieces.extend_unique`, `CantorSpace.NullPieces.exists_nonobservable_symmetry` |
+| [Boolean pieces and observables](BOOLEAN_RECONSTRUCTION.md) | `SigmaSublocale.BooleanOrder.fromRelation`, `SigmaValuation.logicOnNullJoin`, `CantorSpace.NullPieces.marked_opens`, `CantorSpace.NullPieces.marked_iff` |
+| [Dense exact exceptions](DENSE_RECONSTRUCTION.md) | `CantorSpace.NullPieces.fromDenseExact`, `CantorSpace.NullPieces.fromDenseExact_mark`, `CantorSpace.NullPieces.denseExactEquiv`, `SigmaValuation.FiniteLaw.exact_decomposition` |
+| [Intervals and self-maps](INTERVALS.md) | `SigmaSublocale.witness_iff_presentable`, `CantorSpace.NullPieces.copy_iff_relative`, `CantorSpace.NullPieces.CopyInterval.priced`, `CantorSpace.NullPieces.erase_orders` |
+| [Zero increments](RELATIVE_NULLS.md) | `SigmaValuation.relativeFilters`, `SigmaValuation.samePriceIdeals`, `SigmaValuation.modularInterval_iff_law`, `SigmaValuation.samePrice_intrinsic` |
+| [Quotient laws](QUOTIENT_LAWS.md) | `SigmaValuation.FiniteLaw.quotientLaws`, `SigmaValuation.FiniteLaw.faithful_iff_regular`, `SigmaValuation.RegionLaw.quotientIso` |
+| [Internal rarity](INTERNAL_RARITY.md) | `SigmaValuation.RegularAvoidance.intrinsicRecovery`, `SigmaValuation.RegularAvoidance.intrinsicIso`, `SigmaValuation.RegularAvoidance.antichain_avoiding` |
+| [Small cuts](LOCAL_CUTS.md) and [markings](UPPER_MARKINGS.md) | `Order.IntervalWitness.cut_recovery`, `Order.Markings.classify`, `CantorSpace.NullPieces.Separation.priced_iff` |
+| [Upper lifts](UPPER_EXTENSIONS.md) and [counterexamples](BOUNDARY_TWINS.md) | `CantorSpace.NullPieces.Separation.incoming_iff`, `CantorSpace.NullPieces.Separation.twins`, `CantorSpace.NullPieces.Separation.Spectra.examples` |
+| [Order of markings](MARKING_ORDER.md) | `CantorSpace.NullPieces.Separation.countable_iff`, `CantorSpace.NullPieces.Separation.between`, `CantorSpace.NullPieces.Separation.price_count` |
+| [Test numbers](TEST_SPECTRUM.md) and [products](NULL_PRODUCTS.md) | `SigmaSublocale.exact_size_iff`, `Order.CutFamily.exactProduct`, `SigmaValuation.RegularAvoidance.realize_size`, `SigmaValuation.RegularAvoidance.exact_free`, `SigmaValuation.RegularAvoidance.strict_gap` |
+| [Faithful realizations](FAITHFUL_OBSTRUCTION.md) | `CantorSpace.NullPieces.Rows.faithful_iff`, `CantorSpace.NullPieces.Rows.unrestricted` |
+| [Atoms, exact exceptions and laws](NULL_RECONSTRUCTION.md) | `SigmaValuation.nullIntervalIso`, `SigmaValuation.le_join_null_iff`, `SigmaSublocale.null_gdelta_iff`, `SigmaValuation.finiteLawEquiv` |
 | [What can be priced at zero?](CONDITIONING_AT_ZERO.md) | `AtZero.steer`, `CantorSpace.RareBlocks.opposite_prices`, `ClopenPrice.null_iff`, `CantorSpace.NullPieces.unattained` |
 | [Which laws can be imitated?](LIMITING_PRICES.md) | `AtZero.clopen_limit_iff`, `AtZero.limits_iff_adherence`, `AtZero.matches_iff`, `CantorSpace.RareBlocks.any_clopen_law` |
 | [Must some open price oscillate?](LIMITING_PRICES.md#one-cheap-open-bet-must-swing) | `AtZero.open_oscillation`, `AtZero.Approach.oscillation`, `CantorSpace.RareBlocks.fair_oscillation` |

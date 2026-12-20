@@ -89,7 +89,7 @@ private theorem closed_indexed {ι : Type*} [Encodable ι] (f : ι → X) (Z : S
   · exact h _
   · simp
 
-private theorem interval_inside {p q r t : ℚ} (hp : p < r) (hq : t < q) :
+theorem interval_inside {p q r t : ℚ} (hp : p < r) (hq : t < q) :
     WellInside (gen r t) (gen p q) := by
   refine ⟨lowerRay r ⊔ upperRay t, ?_, ?_⟩
   · rw [gen_eq_upperRay_inf_lowerRay, inf_sup_left, inf_right_comm,

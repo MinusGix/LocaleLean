@@ -3,6 +3,7 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
+import LocaleLean.Integration.BorelCantelli
 import LocaleLean.Integration.CountablePrices
 import LocaleLean.Integration.IntrinsicNull
 import LocaleLean.Integration.BoundedPrice
@@ -120,23 +121,33 @@ end
 end CantorSpace.NullPieces
 
 namespace SigmaValuation
-open LocaleLean.Integration LocaleLean.Integration.Conditioning
-variable {X : Type*} [SigmaFrame X] {μ : SigmaValuation X} [IsFiniteValuation μ]
+open LocaleLean.Integration
+variable {X : Type*} [SigmaFrame X] {μ : SigmaValuation X}
+
+/-- Countable subadditivity of outer mass on arbitrary σ-sublocales.
+Summable errors in the open neighborhoods suffice even at infinite total mass. -/
+theorem outerSub_countable_subadditive (μ : SigmaValuation X) (Z : ℕ → SigmaSublocale X) :
+    μ.outerSub (SigmaSublocale.iSup Z) ≤ ∑' i, μ.outerSub (Z i) := by
+  apply ENNReal.le_of_forall_pos_le_add
+  intro ε pos fin
+  obtain ⟨δ, hd, small⟩ := ENNReal.exists_pos_sum_of_countable' (ENNReal.coe_pos.mpr pos).ne' ℕ
+  have pick (i : ℕ) : ∃ U, Z i ≤ openSub U ∧ μ U ≤ μ.outerSub (Z i) + δ i := by
+    have lt := ENNReal.lt_add_right (ne_top_of_tsum_ne_top fin.ne i) (hd i).ne'
+    obtain ⟨U, h⟩ := iInf_lt_iff.mp lt
+    obtain ⟨le, hu⟩ := iInf_lt_iff.mp h
+    exact ⟨U, le, hu.le⟩
+  choose U le cost using pick
+  have cov := SigmaSublocale.iSup_le Z (openSub (σSup U)) fun i =>
+    (le i).trans (openSub_mono (le_σSup U i))
+  refine (μ.outerSub_le_of_le cov).trans ((TailLaw.countable_subadditive _ μ).trans
+    ((tsum_le_tsum cost).trans ?_))
+  rw [tsum_add]
+  exact add_le_add le_rfl small.le
 
 /-- Countable joins of null sublocales remain null. This contrasts with
 the join of all null pieces on the random coin space. -/
 theorem outerSub_iSup_null {Z : ℕ → SigmaSublocale X} (h : ∀ i, μ.outerSub (Z i) = 0) :
-    μ.outerSub (SigmaSublocale.iSup Z) = 0 := by
-  by_contra bad
-  have fin := ne_top_of_le_ne_top (μ.measure_ne_top _) (μ.outerSub_le_top (SigmaSublocale.iSup Z))
-  obtain ⟨U, small, good⟩ := ObservationFiltration.small_union (μ := μ)
-    (ENNReal.toReal_pos bad fin) (fun i V => Z i ≤ openSub V) (fun i => null_neighborhood (h i))
-  apply small.not_ge
-  apply ENNReal.toReal_mono (μ.measure_ne_top _)
-  apply μ.outerSub_le_of_le
-  apply SigmaSublocale.iSup_le
-  intro i
-  obtain ⟨V, le, hv⟩ := good i
-  exact hv.trans (openSub_mono le)
+    μ.outerSub (SigmaSublocale.iSup Z) = 0 :=
+  le_zero_iff.mp ((μ.outerSub_countable_subadditive Z).trans (by simp [h]))
 
 end SigmaValuation

@@ -25,7 +25,7 @@ variable {X : Type u} [SigmaFrame X] (μ : SigmaValuation X) [IsFiniteValuation 
 
 /-- Outside U, decisions concerning opens below U contribute no new
 reports. Joining with U describes restriction to its closed complement. -/
-private theorem lift_off (T : Set ℕ) (U : X) (sub : ∀ i, i ∉ T → E i ≤ U)
+theorem lift_off (T : Set ℕ) (U : X) (sub : ∀ i, i ∉ T → E i ≤ U)
     (A : Space fit (requests μ E Set.univ)) :
     ∃ B, widen μ fit E (Set.subset_univ T) B =
       A ⊔ base fit (requests μ E Set.univ) U := by

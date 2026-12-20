@@ -1,0 +1,148 @@
+/-
+Copyright (c) 2026 LocaleLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LocaleLean contributors
+-/
+import LocaleLean.SigmaSublocale.IdealLattice
+import LocaleLean.SigmaSublocale.SharpReconstruction
+
+/-! # Selection on just one summand
+
+A lower countably closed family P already contains all parts of any
+one of its members K. If K is complemented it suffices to assume the
+countable selection theorem on the complementary summand R.
+-/
+
+namespace Order.BoundedJoinIdeal
+variable {L M : Type*} [Coframe L] [CompleteLattice M]
+  {P : Set L} (lower : IsLowerSet P) (closed : CountablyClosed P)
+
+include lower in
+/-- Membership below a single piece can be tested by a local upper bound. -/
+theorem mem_of_bounds (I : BoundedJoinIdeal P) (x : P)
+    (h : ∀ b : L, (∀ p ∈ I.val, p.val ≤ x.val → p.val ≤ b) → x.val ≤ b) :
+    x ∈ I.val := by
+  let S := {p : P | p ∈ I.val ∧ p ≤ x}
+  obtain ⟨q, lub, _⟩ := lub_of_bound lower S x.property (fun _ ht => ht.2)
+  exact I.property.1 (show x ≤ q from h q.val fun p hp le => lub.1 ⟨hp, le⟩)
+    (I.property.2 S (fun _ ht => ht.1) q lub)
+
+variable {R K : L} (comp : IsCompl R K) (mem : K ∈ P)
+  (e : M ≃o Set.Iic R) (gen : GeneratedByCountableSubcovers M)
+
+include lower comp in
+/-- A complemented cut commutes with realization of every ideal. -/
+theorem realize_inf_trace (I : BoundedJoinIdeal P) :
+    (I ⊓ trace lower R).realize = I.realize ⊓ R := by
+  refine le_antisymm (sSup_le ?_) (comp.le_sup_right_iff_inf_left_le.mp (sSup_le ?_))
+  · rintro _ ⟨p,hp,rfl⟩
+    obtain ⟨hi,hr⟩ := mem_inf.mp hp
+    exact le_inf (le_sSup (Set.mem_image_of_mem _ hi)) hr
+  rintro _ ⟨p,hp,rfl⟩
+  apply comp.le_sup_right_iff_inf_left_le.mpr
+  let r : P := ⟨p.val ⊓ R, lower inf_le_left p.property⟩
+  exact le_sSup ⟨r,mem_inf.mpr ⟨I.property.1 (show r ≤ p from inf_le_left) hp,inf_le_right⟩,rfl⟩
+
+include lower in
+theorem mem_of_realize_mem (I : BoundedJoinIdeal P) (bound : I.realize ∈ P)
+    (x : P) (le : x.val ≤ I.realize) : x ∈ I.val := by
+  obtain ⟨p,mem,eq⟩ := realize_mem lower I (Set.Subset.refl _) bound
+  exact I.property.1 (show x ≤ p from le.trans eq.ge) mem
+
+include lower comp mem in
+theorem le_on_piece (I : BoundedJoinIdeal P) {a b : L}
+    (le : a ≤ I.realize) (h : ∀ p ∈ I.val, p.val ≤ a → p.val ≤ b) : a ⊓ K ≤ b := by
+  let z : P := ⟨a ⊓ K, lower inf_le_right mem⟩
+  have eq := realize_inf_trace lower comp.symm I
+  have sub : (I ⊓ trace lower K).realize ∈ P := lower (eq.le.trans inf_le_right) mem
+  have hit := mem_of_realize_mem lower _ sub z ((inf_le_inf_right K le).trans eq.ge)
+  exact h z (mem_inf.mp hit).1 inf_le_left
+
+include lower closed e gen in
+/-- Selection on an interval suffices for the comparison there when
+the realization under consideration commutes with that restriction. -/
+theorem le_on_interval (I : BoundedJoinIdeal P) {a b : L}
+    (le : a ≤ I.realize) (h : ∀ p ∈ I.val, p.val ≤ a → p.val ≤ b)
+    (cap : I.realize ⊓ R ≤ (I ⊓ trace lower R).realize) : a ⊓ R ≤ b := by
+  let f (p : P) := e.symm ⟨p.val ⊓ R, inf_le_right⟩
+  let A := e.symm ⟨a ⊓ R, inf_le_right⟩
+  let B := e.symm ⟨b ⊓ R, inf_le_right⟩
+  have cov : A ≤ sSup (f '' I.val) := by
+    unfold A
+    rw [e.symm_apply_le]
+    refine (inf_le_inf_right R le).trans (cap.trans (sSup_le ?_))
+    rintro _ ⟨p, hp, rfl⟩
+    obtain ⟨hi,hr⟩ := mem_inf.mp hp
+    have sub : p.val ≤ R := hr
+    have h' := e.symm_apply_le.mp (le_sSup (Set.mem_image_of_mem f hi))
+    exact (le_inf le_rfl sub).trans (show p.val ⊓ R ≤ _ from h')
+  have main : A ≤ B := by
+    apply gen
+    intro k hk sub
+    obtain ⟨T, incl, ct, cover⟩ := hk _ (sub.trans cov)
+    have pick (y : T) : ∃ p ∈ I.val, f p = y.val := incl y.property
+    choose p hp eq using pick
+    have : Countable T := ct.to_subtype
+    let S := Set.range (fun y => (p y).val)
+    have small : sSup S ∈ P := closed S (by rintro _ ⟨i,rfl⟩; exact (p i).property)
+      (Set.countable_range _)
+    obtain ⟨q, memq, hq⟩ := realize_mem lower I
+      (show S ⊆ Subtype.val '' I.val from by rintro _ ⟨i,rfl⟩; exact ⟨_, hp i,rfl⟩) small
+    have bound : (e k).val ≤ q.val := by
+      have le' : k ≤ e.symm ⟨q.val ⊓ R, inf_le_right⟩ := by
+        refine cover.trans (sSup_le fun x hx => ?_)
+        let i : T := ⟨x,hx⟩
+        rw [← show f (p i) = x from eq i]
+        apply e.symm.monotone
+        exact inf_le_inf_right R (hq ▸ (le_sSup (Set.mem_range_self i)) :
+          (p i).val ≤ q.val)
+      exact (show (e k).val ≤ q.val ⊓ R from e.le_symm_apply.mp le').trans inf_le_left
+    let r : P := ⟨(e k).val, lower bound q.property⟩
+    have ra : r.val ≤ a :=
+      (show (e k).val ≤ a ⊓ R from e.le_symm_apply.mp sub).trans inf_le_left
+    apply e.le_symm_apply.mpr
+    exact le_inf (h r (I.property.1 (show r ≤ q from bound) memq) ra) (e k).property
+  exact (show a ⊓ R ≤ b ⊓ R from e.symm.le_iff_le.mp main).trans inf_le_left
+
+include lower closed comp mem e gen in
+/-- Every part of a realization is generated by members of the ideal
+that are already below the part. -/
+theorem le_of_complement (I : BoundedJoinIdeal P) {a b : L}
+    (le : a ≤ I.realize) (h : ∀ p ∈ I.val, p.val ≤ a → p.val ≤ b) : a ≤ b := by
+  have side := le_on_piece lower comp mem I le h
+  have main := le_on_interval lower closed e gen I le h (realize_inf_trace lower comp I).ge
+  simpa only [← inf_sup_left, comp.sup_eq_top, inf_top_eq] using sup_le main side
+
+theorem le_realize_top {a : L} (h : a ≤ sSup P) :
+    a ≤ (⊤ : BoundedJoinIdeal P).realize :=
+  h.trans (sSup_le fun x hx => le_sSup ⟨⟨x,hx⟩, mem_top _, rfl⟩)
+
+/-- A single local comparison property gives the two inverse formulas. -/
+noncomputable def intervalIsoOfLocal (localTest : ∀ (I : BoundedJoinIdeal P) {a b : L},
+    a ≤ I.realize → (∀ p ∈ I.val, p.val ≤ a → p.val ≤ b) → a ≤ b) :
+    Set.Iic (sSup P) ≃o BoundedJoinIdeal P where
+  toFun a := trace lower a.val
+  invFun I := ⟨I.realize, sSup_le (by rintro _ ⟨x, _, rfl⟩; exact le_sSup x.property)⟩
+  left_inv a := by
+    apply Subtype.ext
+    refine le_antisymm (sSup_le (by rintro _ ⟨x, hx, rfl⟩; exact hx)) ?_
+    apply localTest ⊤ (le_realize_top a.property)
+    exact fun p _ le => le_sSup (Set.mem_image_of_mem _ (show p ∈ (trace lower a.val).val from le))
+  right_inv I := by
+    apply Subtype.ext
+    refine Set.Subset.antisymm (fun p hp => mem_of_bounds lower I p fun b hb => ?_)
+      (fun p hp => le_sSup (Set.mem_image_of_mem _ hp))
+    exact localTest I hp hb
+  map_rel_iff' := by
+    intro a b
+    refine ⟨fun h => ?_, fun h _ hx => le_trans hx h⟩
+    exact localTest ⊤ (le_realize_top a.property)
+      fun _ _ ha => h ha
+
+/-- The bounded-join representation, assuming selection only on the
+complement of one member of P. -/
+noncomputable def intervalIsoOfComplement :
+    Set.Iic (sSup P) ≃o BoundedJoinIdeal P :=
+  intervalIsoOfLocal lower (le_of_complement lower closed comp mem e gen)
+
+end Order.BoundedJoinIdeal
