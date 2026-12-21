@@ -25,6 +25,7 @@ import LocaleLean.Measure.CircleZeroOne
 import LocaleLean.Measure.PointfreeZeroOne
 import LocaleLean.Measure.ErgodicExit
 import LocaleLean.Measure.BernoulliShift
+import LocaleLean.Measure.InfiniteExit
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction
@@ -611,6 +612,8 @@ import LocaleLean.Integration.UniqueZeroOne
 import LocaleLean.Integration.CoinZeroOne
 import LocaleLean.Integration.TwoErgodicLaws
 import LocaleLean.Integration.MinimalNotErgodic
+import LocaleLean.Integration.InfiniteRandom
+import LocaleLean.Integration.RandomMeet
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries
 import LocaleLean.Integration.ExactSymmetries

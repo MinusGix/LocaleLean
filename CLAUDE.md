@@ -49,6 +49,9 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Integration/UniqueZeroOne.lean`, `CoinZeroOne.lean` — unique invariant law gives zero-one; Kolmogorov, Hewitt–Savage and shift laws for regions of the pointless coin space
 - `LocaleLean/Measure/BernoulliShift.lean` — Bernoulli shifts are ergodic (Mathlib only)
 - `LocaleLean/Integration/TwoErgodicLaws.lean`, `MinimalNotErgodic.lean` — two ergodic laws on one faithful space: minimal but not ergodic
+- `LocaleLean/Measure/InfiniteExit.lean` — the exit condition for infinite measures: ergodic and recurrent
+- `LocaleLean/Integration/InfiniteRandom.lean` — the random space of an infinite measure; random Euclidean space
+- `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)

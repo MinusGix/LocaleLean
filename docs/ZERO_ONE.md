@@ -213,21 +213,84 @@ measure zero or full measure. The laws agree about which opens are null, so
 $U$ is empty or everything. Density only looks at opens, and a region like
 $R_\mu$ is not open.
 
-It follows that the two random parts overlap densely, and in particular that
-they meet (`overlap_dense`, `ran_inf_ne_bot`). The overlap is null for both
-laws (`overlap_null`). As sets, two mutually singular laws can be carried by
-disjoint invariant sets. As sublocales, their random parts cannot be
-disjoint, and each pair of nonempty stable regions shares the smallest dense
-one.
+It follows that the two random parts overlap densely, although the overlap is
+null for both laws (`overlap_dense`, `overlap_null`).
+
+## When do random parts meet?
+
+As sets, two mutually singular laws can be carried by disjoint sets. Their
+random parts may still have to meet.
+
+**Theorem** (`ran_inf_ne_bot_iff`). Let $f$ preserve two finite nonzero laws on a
+fitted σ-frame, each with the zero-one law. Their random parts meet exactly when
+the laws have the same null opens.
+
+So two ergodic laws are related in one of three ways. The random parts are
+equal, or they are disjoint, or they overlap in a dense null part of
+$R_\mu\vee R_\nu$. On a second countable space, having the same null opens means
+having the same support.
+
+Without any dynamics there is a criterion for a family of finite measures
+$(\mu_i)$ of any size, on a second countable space with fitted opens.
+
+**Theorem** (`iInf_ran_ne_bot_iff`). The meet $\bigwedge_i R_{\mu_i}$ is nonempty
+exactly when there is a nonempty closed set $F$ such that every open set that
+meets $F$ meets it in positive $\mu_i$-measure, for every $i$.
+
+The common part of all coins with bias strictly between zero and one is the case
+where $F$ is the whole space. A point mass and a law without atoms never meet.
+
+## Infinite measures
+
+The pointfree theorem `exits_iff` allows an infinite measure. What does the exit
+condition say there? For countably many maps of a space, closed under
+composition as before, it is a condition on measurable sets (`exits_iff_sets`): a set that every map sends into itself is null
+or has null complement. The maps need not preserve the measure.
+
+For one map this is more than ergodicity, which only speaks of sets with
+$f^{-1}S=S$.
+
+**Theorem** (`exits_iff_ergodic_and_conservative`). Let $f$ be continuous and
+preserve a locally finite, outer regular measure on a second countable space with
+fitted opens. Every open that is not of full measure is eventually left exactly
+when $f$ is ergodic **and** recurrent.
+
+Recurrent means that a set of positive measure always contains a point that
+returns to it. (The usual name is *conservative*.) A finite measure
+forces this, by Poincaré's theorem, so nothing was visible before. Adding one on
+the integers is ergodic for counting measure, but a positive integer stays
+positive (`int_not_exits`).
+
+For a countable group the condition is ergodicity (`exits_iff_ergodicSMul`),
+since a group can always go back. Between the two lies a set of translations of
+$\mathbb R^n$ that is countable, dense and closed under addition, but need not
+contain inverses. It leaves every open of less than full measure
+(`exits_of_dense`). So it satisfies the zero-one law for sublocales that it
+only sends into themselves (`zero_one_submonoid`).
+
+### Random Euclidean space
+
+Identify two opens of $\mathbb R^n$, $n\ge1$, if they agree almost everywhere.
+The result is a space with a faithful measure of infinite total mass and no points
+(`Euclidean.randomVolume_top`, `Euclidean.random_no_points`). Let a set of
+translations as above act on it.
+
+* A region that they send into itself is null or the whole space
+  (`Euclidean.random_zero_one`).
+* If it is nonempty, it is dense (`Euclidean.random_dense`).
+
+The same construction works for any valuation exhausted by opens of finite
+measure (`SigmaValuation.random_zero_one`, `random_dense`).
 
 ## Questions
 
-* `ran_inf_ne_bot` says that the random parts of two ergodic laws meet, if the
-  laws have the same null opens. Is the meet nonempty under a weaker
-  assumption, and how does it depend on the two laws?
-* `ergodic_iff_exits` treats a finite measure and one map. The pointfree law
-  covers infinite measures and any number of maps. Is there a matching
-  statement about ergodic actions on spaces of infinite measure?
+* Is there a natural example of one ergodic and recurrent map of infinite measure
+  whose exit condition can be checked directly on opens?
+* The classification of stable sublocales for two ergodic laws assumes finite
+  measures. Does it extend to infinite ones?
+* When random parts meet, the closed sets $F$ above have a largest member, and
+  the meet contains its smallest dense part. For coins of every bias the common
+  part is [strictly larger](COIN_FREQUENCIES.md). What determines the rest?
 
 ## Lean files
 
@@ -244,3 +307,6 @@ one.
 | [BernoulliShift.lean](../LocaleLean/Measure/BernoulliShift.lean) | Bernoulli shifts are ergodic |
 | [TwoErgodicLaws.lean](../LocaleLean/Integration/TwoErgodicLaws.lean) | Two ergodic laws on one faithful space |
 | [MinimalNotErgodic.lean](../LocaleLean/Integration/MinimalNotErgodic.lean) | The counterexample with two coins |
+| [RandomMeet.lean](../LocaleLean/Integration/RandomMeet.lean) | When random parts meet |
+| [InfiniteExit.lean](../LocaleLean/Measure/InfiniteExit.lean) | The exit condition for infinite measures |
+| [InfiniteRandom.lean](../LocaleLean/Integration/InfiniteRandom.lean) | Random spaces of infinite measure |

@@ -254,6 +254,16 @@ The technical heart of the paper.
   `Integration/MinimalNotErgodic.lean`). The general form takes any two ergodic laws with
   the same null opens (`Integration/TwoErgodicLaws.lean`). Bernoulli shifts are ergodic by
   `BernoulliShift.ergodic_reindex` (`Measure/BernoulliShift.lean`).
+- **Infinite measures** ([guide](docs/ZERO_ONE.md#infinite-measures)). For one map the exit
+  condition is ergodicity together with recurrence (`exits_iff_ergodic_and_conservative`),
+  and for a countable group it is ergodicity (`exits_iff_ergodicSMul`), both in
+  `Measure/InfiniteExit.lean`. Random Euclidean space has no points and infinite measure,
+  and a region that dense translations send into itself is null or everything
+  (`Integration/InfiniteRandom.lean`).
+- **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
+  finite measures: when some nonempty closed set is charged everywhere by all of them
+  (`Integration/RandomMeet.lean`). For two ergodic laws of one map: when their null opens
+  agree (`ran_inf_ne_bot_iff`).
 
 **DONE:**
 - **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.

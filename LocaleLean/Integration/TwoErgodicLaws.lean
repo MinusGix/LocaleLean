@@ -22,6 +22,9 @@ So the converse of `isDense_of_zero_one` is false. The two random parts are
 stable, cover the space, and overlap in a dense null sublocale. Every stable
 sublocale is null, is the whole space, or contains one of the two and has the
 same mass as it (`joint_cases`).
+
+Two such laws have random parts that meet exactly when their null opens
+agree (`ran_inf_ne_bot_iff`).
 -/
 
 open scoped ENNReal
@@ -267,6 +270,66 @@ theorem ran_inf_ne_bot (same : ∀ u, μ u = 0 ↔ ν u = 0) (pos : μ ⊤ ≠ 0
   have z := congrArg (jointLaw μ ν fit) t
   rw [SigmaValuation.map_bot] at z
   exact pos (add_eq_zero.mp (show μ ⊤ + ν ⊤ = 0 from z)).1
+
+omit [IsFiniteValuation μ] [IsFiniteValuation ν] in
+/-- Countably many null opens have a null join. -/
+theorem null_σSup {κ : SigmaValuation X} (u : ℕ → X) (h : ∀ n, κ (u n) = 0) :
+    κ (σSup u) = 0 := by
+  let v (n : ℕ) : X := (Finset.range (n + 1)).sup u
+  have fin (s : Finset ℕ) : κ (s.sup u) = 0 := by
+    classical
+    induction s using Finset.induction_on with
+    | empty => rw [Finset.sup_empty, κ.map_bot]
+    | insert i s _ ih =>
+      rw [Finset.sup_insert]
+      exact le_zero_iff.mp ((κ.map_sup _ _).trans (by rw [h, ih, add_zero]))
+  have mono : Monotone v := fun m n l =>
+    Finset.sup_mono (Finset.range_mono (Nat.succ_le_succ l))
+  have le : σSup u ≤ σSup v := σSup_le _ _ fun n =>
+    (Finset.le_sup (f := u) (Finset.self_mem_range_succ n)).trans (le_σSup v n)
+  refine le_zero_iff.mp ((κ.mono le).trans ?_)
+  rw [κ.σcontinuous mono]
+  exact _root_.iSup_le fun n => (fin _).le
+
+include fit pμ zν in
+/-- If the random parts of two laws meet, an open that is null for one is null
+for the other. Only the second law needs to be ergodic. -/
+theorem null_of_meet (meet : ran μ ⊓ ran ν ≠ ⊥) {u : X} (h : μ u = 0) : ν u = 0 := by
+  let W : X := σSup fun n => iterates f n u
+  have nW : μ W = 0 := null_σSup _ fun n => by
+    induction n with
+    | zero => exact h
+    | succ n ih => exact (pμ _).trans ih
+  have sW : closedSub W ≤ pullback f (closedSub W) := by
+    rw [pullback_closedSub]
+    refine closedSub_anti ?_
+    rw [SigmaFrameHom.map_σSup]
+    exact σSup_le _ _ fun n => le_σSup (fun n => iterates f n u) (n + 1)
+  have miss : ran μ ≤ closedSub W := fun a b (r : a ⊔ W = b ⊔ W) => by
+    have key (c : X) : (ran μ).rel c (c ⊔ W) := (ran_rel_iff μ fit _ _).mpr <| by
+      rw [inf_sup_self]
+      exact ⟨rfl, le_antisymm ((μ.map_sup _ _).trans (by rw [nW, add_zero]))
+        (μ.mono le_sup_left)⟩
+    exact (ran μ).trans (key a) (r ▸ (ran μ).symm (key b))
+  rcases zν _ sW with n | le
+  · refine (meet (bot_unique ?_)).elim
+    rw [outerSub_closedSub ν fit, tsub_eq_zero_iff_le] at n
+    have full := (ran_le_openSub_iff ν fit W).mpr (le_antisymm (ν.le_map_top _) n)
+    exact (inf_le_inf miss full).trans ((inf_comm _ _).trans_le
+      (openSub_inf_closedSub_eq_bot W).le)
+  · have r : (ran ν).rel ⊥ W := le _ _ (by
+      change ⊥ ⊔ W = W ⊔ W
+      rw [bot_sup_eq, sup_idem])
+    have z : ν W = 0 := (measure_eq_of_ran_rel ν fit r).symm.trans ν.map_bot
+    exact le_zero_iff.mp ((ν.mono (le_σSup (fun n => iterates f n u) 0)).trans z.le)
+
+include fit pμ pν zμ zν in
+/-- **When do two random parts meet?** For two ergodic laws, neither of them zero,
+they meet exactly when the laws have the same null opens. -/
+theorem ran_inf_ne_bot_iff (pos : μ ⊤ ≠ 0) :
+    ran μ ⊓ ran ν ≠ ⊥ ↔ ∀ u, μ u = 0 ↔ ν u = 0 :=
+  ⟨fun h _ => ⟨null_of_meet fit pμ zν h, null_of_meet fit pν zμ (by rwa [inf_comm])⟩,
+    fun same => ran_inf_ne_bot fit pμ pν zμ zν same pos⟩
 
 include pμ pν zμ zν in
 /-- **The joint map does not satisfy the zero-one law.** -/
