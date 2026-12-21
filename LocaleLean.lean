@@ -28,6 +28,8 @@ import LocaleLean.Congruence.SpatialAll
 import LocaleLean.Congruence.SpatialReflection
 import LocaleLean.CantorSpace
 import LocaleLean.CantorRandom
+import LocaleLean.SigmaFrame.Cozero
+import LocaleLean.SigmaFrame.RegularCounterexample
 import LocaleLean.Regularity
 import LocaleLean.Reals.Lebesgue
 import LocaleLean.Reals.Random
@@ -196,10 +198,12 @@ import LocaleLean.Integration.LimitDescent
 import LocaleLean.Integration.CoinFrequency
 import LocaleLean.Integration.FrequencyLaw
 import LocaleLean.Integration.CommonRandom
+import LocaleLean.Integration.CommonSupport
 import LocaleLean.Integration.SingularCoins
 import LocaleLean.Integration.RandomFrequency
 import LocaleLean.Integration.SurvivingBlocks
 import LocaleLean.Integration.SharedSurvivors
+import LocaleLean.Integration.BiasSeparation
 import LocaleLean.Integration.ReflectSublocales
 import LocaleLean.Integration.FiniteDecisions
 import LocaleLean.Integration.DiscreteCost
@@ -242,5 +246,6 @@ import LocaleLean.Integration.ReversingStake
 import LocaleLean.Integration.StakeDeadlines
 import LocaleLean.Integration.FiniteAnswers
 import LocaleLean.Integration.StakeInformation
+import LocaleLean.Integration.DelayedBet
 import LocaleLean.Integration.Triangle
 import LocaleLean.Integration.UnitInterval

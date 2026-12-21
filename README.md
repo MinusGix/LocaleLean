@@ -16,6 +16,9 @@ quarter arbitrarily late. Its probability is zero.
   eliminating a failure and certifying a deadline. One bounded price gives
   countably many L¹-bounded martingales continuous limits and local
   uniform convergence on the same increasing clopen cover.
+- [A single delayed bet](docs/LOCAL_CONVERGENCE.md#a-single-delayed-bet)
+  changes balance at most once and has empty divergence. A local
+  half-unit deadline would decide whether an alarm ever rings.
 - [A continuous limit with no uniform patch](docs/LOCAL_CONVERGENCE.md)
   gives a bounded fair game with empty divergence. A run of heads
   certifies any requested precision. No finite list of extra bits
@@ -24,6 +27,10 @@ quarter arbitrarily late. Its probability is zero.
   singular coin laws can share a dense random part. Even the common part
   of **all** interior biases is strictly larger than the smallest dense
   sublocale.
+- [One missing bias](docs/COIN_FREQUENCIES.md#visiting-a-frequency-and-being-random-for-its-law)
+  gives a different nonempty null region for each interior bias. Each
+  revisits every interior frequency, excludes randomness for one bias
+  and satisfies randomness for every other interior bias.
 - [The internal structure of probability zero](docs/PROBABILITY_ZERO.md)
   shows that every sublocale of the random fair-coin space is the join
   of its null parts. No nonempty null part there carries a probability
@@ -296,6 +303,7 @@ for Borel measures.
   valuation preserving total mass. It is faithful and remains a probability
   valuation when the original one is.
 
-The source contains three existing `sorry` placeholders: unconditional
-`pullback_sup`, `inf_completelyBelow_of_completelyBelow`, and complete regularity
-of the cozero σ-frame. A successful build does not discharge these proof gaps.
+The three earlier proof gaps are resolved. [Pullback preserves binary joins](LocaleLean/PullbackSublocale.lean)
+on arbitrary σ-frames. [Cozero elements](LocaleLean/SigmaFrame/Cozero.lean)
+form a completely regular σ-frame in any frame. The proposed stronger
+meet rule fails on the [three-element chain](LocaleLean/SigmaFrame/RegularCounterexample.lean).

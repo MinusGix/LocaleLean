@@ -317,6 +317,11 @@ old open can play the role of the alarm. On the random coin locale every
 preselected countable price family therefore misses a deadline for
 some such law. See [the characterization](../LocaleLean/Integration/LocalDeadlines.lean).
 
+The same obstruction occurs for [a single fair bet](LOCAL_CONVERGENCE.md#a-single-delayed-bet)
+on the toss after the first alarm. This bounded martingale changes
+at most once. Its divergence is empty, and its half-unit swing reports
+are exactly the late-payment reports.
+
 ## Revealing the limit can leave dense divergence
 
 **Proved on the random fair-coin locale.** Give an observer any countable
@@ -389,9 +394,9 @@ and [the Lean criteria](../LocaleLean/Integration/ExceptionClasses.lean).
 * Extend the frequency example to block statistics and to time averages
   in a stationary process. Separate recurrence of a finite witness,
   a local deadline and identification of the limiting value.
-* For bounded martingales on the random coin locale, does empty
-  divergence alone give a cover at each accuracy? The late-alarm
-  counterexample concerns general open tails.
+* Determine which bounded martingales have a least refinement
+  supplying local deadlines. The single delayed bet needs exactly
+  the decision of its alarm.
 * Look for effective versions of the countable budget argument given
   rates of decay, rational error bounds and explicit finite observations.
   Track what needs choice in the current proof.

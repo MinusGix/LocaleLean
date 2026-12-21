@@ -50,13 +50,13 @@ same probability law.
 | Question | Checked result | Next test |
 |---|---|---|
 | Which almost sure laws become exact on Ran? | [Every finite word](ALMOST_SURE_LAWS.md#every-word-arbitrarily-late) has a next occurrence. Empirical frequencies revisit the bias arbitrarily late. | Recurrence and time averages for stationary processes. |
-| What makes convergence local? | [One bounded price](ALMOST_SURE_LAWS.md#countably-many-martingales-on-one-cover) gives a common clopen cover, continuous limits and deadlines for a countable family of L¹-bounded martingales. | Does empty divergence of a bounded martingale give [local bounds at each accuracy](LOCAL_CONVERGENCE.md)? |
+| What makes convergence local? | [One bounded price](ALMOST_SURE_LAWS.md#countably-many-martingales-on-one-cover) gives a common clopen cover, continuous limits and deadlines for a countable family of L¹-bounded martingales. | [A single bet](LOCAL_CONVERGENCE.md#a-single-delayed-bet) refutes the converse from empty divergence. Which games admit a least sufficient refinement? |
 | Which exceptions survive observation? | [Dense null oscillations](ALMOST_SURE_LAWS.md#revealing-the-limit-can-leave-dense-divergence) can survive any preselected countable family of prices and even revelation of the limiting bit. | Characterize what survives a fixed family of finite-valued observations. |
 | Can we isolate one exception? | [A finite-cost game, one bounded observation and summably rare clopen errors](EXACT_EXCEPTIONS.md) isolate exactly the null $G_\delta$ sublocales under the stated hypotheses. | Characterize exact divergence regions of bounded martingales. Which null $G_\delta$ regions qualify? |
 | What does zero remember? | [Every region is a join of null pieces](PROBABILITY_ZERO.md#every-region-is-determined-by-its-null-parts) on random Cantor space. Nullity there is exactly inability to carry any probability σ-valuation. | Reconstruct the space from the incidence of its null parts. Find which hypotheses survive atoms. |
 | What can it mean to condition on zero? | [Limiting clopen prices](LIMITING_PRICES.md) are governed by which opens still have positive mass in every report. In the dense example any ambient law can be imitated, yet some cheap open bet must oscillate. | Restrict the rate, symmetry or information available to the observation protocol. |
 | Can a countable list of questions detect every failure of coherence? | [Convergence on every clopen](COUNTABLE_TESTS.md) forces a law. At the dense exception every preselected countable list admits imitations of arbitrary finite prices. | Restrict which bets can be settled or which sequences of reports can be chosen. |
-| How do incompatible priors meet? | [All interior coin biases](COIN_FREQUENCIES.md) share a dense random part strictly larger than the smallest dense sublocale. | Compare this part to posterior oscillation and to the intersection for just two biases. |
+| How do incompatible priors meet? | [All interior coin biases](COIN_FREQUENCIES.md) share a dense random part strictly larger than the smallest dense sublocale. | The [reverse powerset embedding](COIN_FREQUENCIES.md#one-test-for-each-missing-bias) distinguishes every family. Which stationary families admit the same separation? |
 | What is independence doing? | [The diagonal](JOINT_RANDOMNESS.md) survives on the product of random streams, carries the copied law and disappears on the joint random quotient for independence. The first disagreement then has a decidable parity. | Compare noisy matching with exact matching. Which predicates on a waiting time become decidable? |
 
 The first useful distinction is between an almost sure *open* and an
@@ -179,14 +179,22 @@ pieces with different last forbidden blocks.
 
 ### How much of the bias is forced?
 
-Fix $p<q$. Arbitrarily late visits near both are required on the
-intersection. Since a single new observation changes the empirical
-average by at most $1/(n+1)$, try to prove arbitrarily late visits
-near every $p<r<q$ there. Then ask if the entire intersection lies in
-$\operatorname{Ran}(\mu_r)$. The latter assertion would have to pass
-every full report for the intermediate coin, including block frequencies
-and dependent statistics. Look for a closed restriction supporting both
-endpoint laws but failing a full report of the intermediate law.
+**Proved.** For $p<r<q$, the common part of the two endpoint laws
+forces arbitrarily late visits near $r$. It contains a nonempty part
+disjoint from $R_r$. Indeed every family $S$ of interior biases forces
+randomness for $r$ exactly when $r\in S$. The [construction](COIN_FREQUENCIES.md#one-test-for-each-missing-bias)
+uses a closed restriction with full relative support for every other
+bias. [The comparison theorem](COIN_FREQUENCIES.md#why-closed-restrictions-suffice)
+applies to arbitrary families of finite laws on Cantor space.
+
+**Next experiment.** Remove one interior bias $r$ from the model class
+and generate observations under $r$. Every finite block distribution
+can be approximated arbitrarily closely. Compare three tasks for a
+learner. Can its prediction risk approach the optimum? Can an admissible
+model attain that optimum? Can a finite observation certify that every
+model in the class fails? Track these alongside the intersection of
+random sublocales. A conjunction of model requirements has different
+quantifiers from the existence of a single model fitting the data.
 
 ### Learning which coin was chosen
 

@@ -370,6 +370,8 @@ import LocaleLean.Integration.LimitDescent
 import LocaleLean.Integration.RadonNikodym
 import LocaleLean.Integration.RandomFrequency
 import LocaleLean.Integration.SharedSurvivors
+import LocaleLean.Integration.BiasSeparation
+import LocaleLean.Integration.DelayedBet
 
 open LocaleLean.Integration SigmaValuation
 open scoped LocaleIntegral
@@ -403,6 +405,10 @@ example (A : ℕ → ℕ → X) (ha : ∀ k, Antitone (A k))
 #check ObservationFiltration.martingales_continuous
 #check CantorSpace.Frequency.strong_law_local
 #check CantorSpace.RareBlocks.strictly_larger
+#check Random.CommonSupport.cantor
+#check CantorSpace.Frequency.simultaneous_le_iff
+#check CantorSpace.Frequency.exceptBias_visits
+#check CantorSpace.DelayedBet.full_iff_bounded
 ```
 
 | Question | Other entry points |
@@ -410,6 +416,9 @@ example (A : ℕ → ℕ → X) (ha : ∀ k, Antitone (A k))
 | [What is exact on Ran?](ALMOST_SURE_LAWS.md#positive-witnesses-already-work-on-ran) | `Random.implication_iff_null`, `CantorSpace.Words.waiting`, `CantorSpace.Frequency.fair_cover` |
 | [How does a deadline give a real limit?](ALMOST_SURE_LAWS.md#a-deadline-can-give-a-continuous-real-for-free) | `ObservationFiltration.version_of_deadlines`, `ObservationFiltration.RealOn` |
 | [Which swing bounds suffice?](LOCAL_CONVERGENCE.md#the-local-cauchy-criterion) | `ObservationFiltration.Martingale.locally_cauchy_iff`, `ObservationFiltration.Martingale.cover_cauchy_iff`, `ObservationFiltration.LocallyCauchy.version` |
+| [Which simultaneous laws imply another?](COIN_FREQUENCIES.md#why-closed-restrictions-suffice) | `SigmaSublocale.iInf_le_iff_saturated`, `Random.CommonSupport.cantor`, `CantorSpace.Frequency.simultaneous_le_iff` |
+| [What do frequency tests miss?](COIN_FREQUENCIES.md#one-test-for-each-missing-bias) | In `CantorSpace.Frequency`, see `frequency_without_randomness`, `exceptBias_disjoint`, `exceptBias_visits`, `exceptBias_null`, `exceptBias_no_law`. |
+| [What does one fair bet decide?](LOCAL_CONVERGENCE.md#a-single-delayed-bet) | In `CantorSpace.DelayedBet`, see `empty_divergence`, `no_half_deadline`, `local_iff`, `full_iff_bounded`. |
 | [Can the cover depend on precision?](LOCAL_CONVERGENCE.md) | `CantorSpace.Stake.fair`, `CantorSpace.Stake.continuous_limit`, `CantorSpace.Stake.empty_divergence`, `CantorSpace.Stake.late_change` |
 | [How many extra answers suffice?](LOCAL_CONVERGENCE.md#how-many-extra-answers-are-enough) | `Conditioning.finite_bits_patch`, `CantorSpace.Stake.finite_bits`, `CantorSpace.Stake.cheap_integer` |
 | [Finite decisions and unbounded reports](PROBABILITY_ZERO.md#how-much-does-one-observation-reveal) | `Conditioning.finite_reflects`, `Search.mean_eq_sum_tails`, `Conditioning.cheap_removal`, `TailLaw.cheap_deadlines` |

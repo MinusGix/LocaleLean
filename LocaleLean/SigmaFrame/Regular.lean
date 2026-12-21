@@ -366,33 +366,13 @@ end CompletelyBelow
 
 namespace CompletelyBelow
 
-/-- **Sublattice lemma** (Picado–Pultr III.5.5): if `a ≺≺ c` and `b ≺≺ c`,
-then `a ⊓ b ≺≺ a ⊓ c` (= `a` when `a ≤ c`).
-
-The natural candidate relation `S x y := ∃ u v, R_b u v ∧ x = a ⊓ u ∧
-y = a ⊓ v` satisfies `S ⊆ ≺σ` on the first half of the separator
-(`(a ⊓ u) ⊓ s ≤ u ⊓ s = ⊥`) and interpolates trivially. The obstacle
-is the second half: `(a ⊓ v) ⊔ s = ⊤` requires interleaving the scales
-from both `a ≺≺ c` and `b ≺≺ c` — the separator from `b`'s scale must
-be "dominated" by an element in `a`'s scale. This interleaving argument
-is the technical core of Picado–Pultr III.5.4 and requires either a
-ℚ-indexed scale construction or a more elaborate witnessing relation.
-See `docs/FramesAndLocales.pdf` III.5.4–5.5 for the full argument. -/
-theorem inf_completelyBelow_of_completelyBelow [Order.Frame α] {a b c : α}
-    (ha : CompletelyBelow a c) (hb : CompletelyBelow b c) :
-    CompletelyBelow (a ⊓ b) (a ⊓ c) := by
-  sorry
-
-/-- Corollary: if `a ≺≺ c` and `b ≺≺ c` with `a ≤ c`, then `a ⊓ b ≺≺ a`. -/
-theorem inf_completelyBelow_left [Order.Frame α] {a b c : α}
-    (ha : CompletelyBelow a c) (hb : CompletelyBelow b c) :
-    CompletelyBelow (a ⊓ b) a := by
-  have h := inf_completelyBelow_of_completelyBelow ha hb
-  exact h.le_of_le_right inf_le_left
-
-end CompletelyBelow
-
-namespace CompletelyBelow
+/-- The proposed meet lemma would force every element to be complemented. -/
+theorem meet_rule_forces_complements [Order.Frame α]
+    (rule : ∀ a b c : α, CompletelyBelow a c → CompletelyBelow b c →
+      CompletelyBelow (a ⊓ b) (a ⊓ c)) (a : α) : IsComplementedElem a := by
+  have h := rule a a ⊤ CompletelyBelow.self_top CompletelyBelow.self_top
+  rw [inf_idem, inf_top_eq] at h
+  exact h.ratherBelow
 
 variable [Order.Frame α]
 

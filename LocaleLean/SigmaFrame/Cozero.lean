@@ -190,11 +190,8 @@ In a completely regular σ-frame, every element is cozero (the definitions of
 `IsCompletelyRegularσFrame` and `IsCozero` are identical). Hence `Coz α ≃ α`
 and the completely regular instance transfers trivially.
 
-For the harder frame-level result — Coz of a completely regular *frame* (with
-arbitrary, not necessarily countable, joins in the regularity axiom) is itself
-a completely regular σ-frame — one needs a frame-level `IsCompletelyRegularFrame`
-class plus a "cozero interpolation" lemma (`x ≺≺ y → IsCozero x`). This is
-deferred. -/
+For an arbitrary frame the interpolation argument below supplies cozero
+separators directly. -/
 
 section CozRegularity
 
@@ -259,13 +256,7 @@ noncomputable instance Coz.instIsCompletelyRegularσFrame
 
 end CozRegularity
 
-/-! ### Frame-level: Coz of a completely regular frame is completely regular
-
-When `α` is a completely regular *frame* (arbitrary joins in the regularity
-axiom, not just countable), `Coz α` is generally a proper sub-σ-frame. The
-key step is: if `c` is cozero and `a ≺≺ c`, then `a` is cozero (Picado–Pultr
-VI.4.2.2). This relies on the sublattice lemma
-`CompletelyBelow.inf_completelyBelow_of_completelyBelow` (PP III.5.5). -/
+/-! ### Cozero elements of any frame form a completely regular σ-frame -/
 
 section CozFrameRegularity
 
@@ -304,25 +295,43 @@ theorem CompletelyBelow.cozero_interpolation {a b : α}
   · -- c is cozero: z n ≺≺ z (n+1) ≤ c, hence z n ≺≺ c; c = σSup z.
     exact ⟨z, fun n => (hz_cb_succ n).le_of_le_right (le_iSup z (n + 1)), rfl⟩
 
-/-- In a completely regular frame, `Coz α` is a completely regular σ-frame.
+open SigmaCompleteLattice
 
-The proof requires:
-1. `isCozero_of_cozero` (above) — elements ≺≺ a cozero are cozero.
-2. Lifting `CompletelyBelow` from `α` to `Coz α` — the intermediates in
-   the interpolating relation are cozero (by recursive application of
-   `isCozero_of_cozero`), so the relation restricts to `Coz`.
-3. The sublattice lemma `inf_completelyBelow_of_completelyBelow` (sorry in
-   `Regular.lean`).
+/-- Lift the ambient relation by finding cozero separators. -/
+theorem Coz.completelyBelow_of_val {a b : ↥(Coz α)} (h : CompletelyBelow a.val b.val) :
+    CompletelyBelow a b := by
+  refine ⟨fun x y => CompletelyBelow x.val y.val, h, ?_, ?_⟩
+  · intro x y hxy
+    obtain ⟨m, hxm, hmy⟩ := hxy.interpolates
+    obtain ⟨z, hmz, hzx, cz⟩ := hxm.compl_flip.cozero_interpolation
+    obtain ⟨w, mw, yw⟩ := hmy.ratherBelow
+    have wz : w ≤ z := le_trans
+      (disjoint_iff.mpr ((inf_comm w m).trans mw)).le_compl_right
+      hmz.ratherBelow.le_of_distrib
+    refine ⟨⟨z, cz⟩, Subtype.ext ?_, Subtype.ext ?_⟩
+    · exact bot_unique ((inf_le_inf_left x.val hzx.ratherBelow.le_of_distrib).trans
+        (inf_compl_self x.val).le)
+    · exact top_unique (yw.ge.trans (sup_le_sup_left wz y.val))
+  · intro x y hxy
+    obtain ⟨c, hxc, hcy, hc⟩ := hxy.cozero_interpolation
+    exact ⟨⟨c, hc⟩, hxc, hcy⟩
 
-The remaining obstacle: `CompletelyBelow` in `Coz α` (the sub-σ-frame)
-requires cozero *separators*, which is strictly stronger than
-`CompletelyBelow` in the ambient `α`. Proving that separators can be
-made cozero likely requires the frame of reals `𝔏(ℝ)` infrastructure
-(PP XIV.6.2.1) or an explicit scale construction. -/
-noncomputable def Coz.instIsCompletelyRegularσFrame_frame
-    (hCR : IsCompletelyRegularFrame α) :
+/-- No regularity assumption on the ambient frame is needed. -/
+theorem Coz.completelyRegular (α : Type*) [Order.Frame α] :
     IsCompletelyRegularσFrame ↥(Coz α) where
-  exists_completely_below := by
-    sorry
+  exists_completely_below a := by
+    obtain ⟨f, hf, eq⟩ := a.property
+    choose g fg ga cg using fun n => (hf n).cozero_interpolation
+    refine ⟨fun n => ⟨g n, cg n⟩, fun n => Coz.completelyBelow_of_val (ga n), Subtype.ext ?_⟩
+    change a.val = σSup g
+    apply le_antisymm
+    · exact eq.le.trans (σSup_le _ _ fun n =>
+        (fg n).ratherBelow.le_of_distrib.trans (le_σSup g n))
+    · exact σSup_le _ _ fun n => (ga n).ratherBelow.le_of_distrib
+
+/-- Specialization for completely regular ambient frames. -/
+theorem Coz.instIsCompletelyRegularσFrame_frame (_hCR : IsCompletelyRegularFrame α) :
+    IsCompletelyRegularσFrame ↥(Coz α) :=
+  Coz.completelyRegular α
 
 end CozFrameRegularity

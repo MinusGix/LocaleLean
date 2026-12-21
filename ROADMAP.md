@@ -248,52 +248,13 @@ The technical heart of the paper.
 - **Prop 3.12**: `S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}` — sublocales of sublocales.
   Relative opens, down-set closure, fittedness characterization, Corollary 1.
 
-**IN PROGRESS:**
-- **Prop 3.11**: Pullback `f⁻¹ : S(Y) → S(X)` for σ-continuous `f : X → Y`.
-  Done: definition (`PullbackRel` inductive), `pullback_openSub` (Prop 3.11.1),
-  monotonicity, ⊤/⊥ preservation, `pullback_sInf` (Prop 3.11.3, sorry-free).
-  Principal congruences: `principalCongr`, `pullback_principalCongr`, `eq_sInf_principalCongr`.
-  **1 sorry**: `pullbackRel_median` base case (hard direction of `⊔`-preservation).
-
-  **The `pullback_sup` problem (detailed analysis, 2026-04-09):**
-
-  The hard direction is: `pullback f Z₁ ⊔ pullback f Z₂ ≤ pullback f (Z₁ ⊔ Z₂)`.
-  Equivalently: if both pullback congruences identify `a` with `b`, so does the
-  pullback of their intersection.
-
-  The Jónsson median approach (mirroring `generatedRelSet_median` for the coframe law)
-  works for all inductive cases except the **base case**: given `Z₁.rel U V` and
-  `PullbackRel f Z₂ x y`, show `PullbackRel f (Z₁ ⊔ Z₂) (median x (f U) y) (median x (f V) y)`.
-  The obstruction is that `x, y ∈ α` are arbitrary (not necessarily `f`-images), so the
-  median can't be lifted to β for `PullbackRel.base`. An inner induction on `PullbackRel f Z₂ x y`
-  fails at the `trans` case because the outer median arguments shift.
-
-  **Approaches investigated:**
-  - **Principal congruence + sInf monotonicity**: sInf monotonicity goes the wrong direction.
-  - **PIP (Principal Intersection Property)**: PIP ≤ is easy via median specialization, but
-    PIP ≥ requires extracting `W.rel a b` from `W.rel (median a b c) (median a b d)`, which
-    doesn't follow without Heyting implication.
-  - **Johnstone (Stone Spaces)**: Requires Heyting implication for closed congruences.
-  - **Manuell (docs/manuell_congruence_frames.pdf)**: Proves the congruence lattice of a
-    κ-frame is itself a **frame** (Cor 2.52).
-
-  **Correction (2026-04-11)**: Manuell's "frame" is in the **inclusion** ordering. Our
-  `SigmaSublocale` uses the **reversed** ordering (finer = larger), so Manuell's result
-  translates to `Order.Coframe (SigmaSublocale α)` — which we already proved as `sup_sInf`
-  via the Jónsson median argument.
-
-  `Order.Frame (SigmaSublocale α)` is in fact **false** in general. Counterexample: the
-  ideal frame of `P(ω)` is a frame but not a coframe, so the dual ordering is not a frame.
-  Manuell's result gives us `sdiff` (co-Heyting), not `himp` (Heyting).
-
-  **Resolution: Fittedness + coframe law**
-
-  - `Order.Coframe (SigmaSublocale α)` is now registered (SigmaSublocale.lean).
-  - `pullback_sup_of_fitted` is proved (PullbackSublocale.lean): given `IsFitted β`,
-    `pullback f (Z₁ ⊔ Z₂) = pullback f Z₁ ⊔ pullback f Z₂`. Uses the sInf characterization
-    `pullback_eq_sInf_openSub_of_fitted` + the coframe law on `SigmaSublocale α`.
-  - The **unconditional** `pullback_sup` sorry remains open: requires either proving
-    fittedness holds for the relevant σ-frames, or a genuinely different approach.
+- **Prop 3.11** in [PullbackSublocale](LocaleLean/PullbackSublocale.lean).
+  Pullback preserves open sublocales, arbitrary meets and binary joins.
+  Every sublocale is a meet of principal congruences. These have the
+  form `closedSub b ⊔ openSub a` and their binary joins have the same
+  form. The coframe law therefore reduces `pullback_sup` to the
+  principal case. Fittedness is needed for the separate description
+  using only open neighbourhoods.
   - `le_openSub_nucleus` as originally stated is **false**. Counterexample:
     `C = openSub({1})`, `a = ∅` on `P({1,2})`: nucleus `j(∅) = {2}`, but
     `C ≤ openSub({2})` fails (x = {1}, y = ∅ satisfy openSub({2}) but not C).
@@ -301,9 +262,6 @@ The technical heart of the paper.
     using open/closed constraints and the coframe law.
 
 **OPEN (in priority order for extensions):**
-- **Targeted Manuell formalization** (independently useful): Lemma 2.17 principal
-  congruence = `closedSub b ⊔ openSub a`, Cor 2.18 structure theorem, dense
-  congruences (§2.6) for Booleanization support.
 - **Strongly Lindelof / countably based** (Defs 3.3-3.4, Prop 3.4).
 - **Prop 2.4**: σ-complete boolean algebra ↔ countably additive (routine, deferred).
 
@@ -624,9 +582,11 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   ✅ `IsCozero` predicate; closure under `⊥`, `⊤`, `⊓` (`inf_congr`-based),
   `⊔`, countable `σSup`; full `SigmaFrame` instance on `↥(Coz α)`;
   injective σ-frame hom `Coz.valHom : Coz α →σ α`.
-  ⏳ Remaining: `IsCompletelyRegularσFrame (Coz α)` (requires showing
-  separators land in Coz, likely frame-level); Lindelöf-style
-  characterizations in `ℌ_κ L`. Needed for §4.2.
+  ✅ `Coz.completelyRegular` for every frame. Interpolate once and
+  interpolate again between the flipped pseudocomplements to obtain
+  a cozero separator. The stronger meet rule originally proposed
+  forces all elements to be complemented and fails on `Fin 3`.
+  ⏳ Lindelöf-style characterizations in `ℌ_κ L` for §4.2.
 - ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
 - ⏳ §1.9 Biframes — only needed for §3 onward.
 

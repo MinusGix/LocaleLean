@@ -1,6 +1,6 @@
 # Feature tracker and dependency order
 
-Updated 2026-12-19.
+Updated 2026-12-21.
 
 This is the living work queue for LocaleLean, currently focused on the transition
 from simple integration to approximation and general integration. Reorder, split,
@@ -52,16 +52,15 @@ change; avoid maintaining competing next-task lists in the other roadmaps.
 | INT-07 | Nonnegative simple-density formula and composition of weightings | [Density.lean](LocaleLean/Integration/Density.lean) |
 | INT-08 | Absolutely integrable signed simples, partition formula, rational linearity, and analytic monotonicity | [Signed.lean](LocaleLean/Integration/Signed.lean) |
 
-The recent integration theorems have been axiom-audited without `sorryAx` dependencies.
-“Done” for the foundations does not mean the entire repository is gap-free: see the
-independent proof-gap lane below. General monotone convergence now holds for
+The three earlier proof gaps are [resolved](#foundational-proof-audit).
+General monotone convergence now holds for
 `layerIntegral`. Signed convergence on arbitrary locales and transport of the
 outer measure to the dual function target remain open.
 
 ## Recommended sequence
 
 For probability, start with the [worked strong law](docs/COIN_FREQUENCIES.md).
-**PROB-10–20** below record the results behind it and the
+**PROB-10–23** below record the results behind it and the
 [internal structure of zero](docs/PROBABILITY_ZERO.md). The most useful
 next comparisons are the observations needed for one specified process,
 which limiting prices survive a restricted observation protocol, and
@@ -150,8 +149,7 @@ regions and measure-preserving pullbacks and agrees with mathlib’s
    separate justification.
 2. Use **L1-01A–C** for signed limits in integral distance. **ARCH-02**
    remains a separate question about the outer measure.
-3. **EX-01** is an independent example. Revisit **GAP-04** when a selected
-   theorem meets an existing proof gap.
+3. **EX-01** is an independent example.
 
 ## Strategic targets and tradeoffs
 
@@ -290,6 +288,9 @@ The audited results use classical choice.
 | PROB-18 | Limits along reports of vanishing mass | Done under the [partition and generation hypotheses](docs/LIMITING_PRICES.md), weaker hypotheses for oscillation | PROB-13, PROB-17 | [Adherence](LocaleLean/Integration/Adherence.lean) characterizes which laws can be imitated on all fixed clopens. [A cheap open bet](LocaleLean/Integration/OpenOscillation.lean) must have large price swings on every such approach. |
 | PROB-19 | Sequential limits of clopen prices | Done on clopen-generated σ-frames, with countable imitation on the random fair coin | PROB-13, PROB-18 | [Convergence on all clopens](docs/COUNTABLE_TESTS.md) forces a unique law. [Waiting-time bets](LocaleLean/Integration/WaitingPrices.lean) exhibit arbitrary binary patterns after imitation of any countable list. |
 | PROB-20 | Local Cauchy criterion and precision | Done for L¹-bounded martingales on finite fitted bases with finite faithful fitted observers | PROB-10 | [Swing bounds](LocaleLean/Integration/CauchyCriterion.lean) characterize convergence to a continuous version at each accuracy. In the [reversing-stake game](docs/LOCAL_CONVERGENCE.md) finite binary answers cannot supply a common cover, while an integer with arbitrarily small mean can. |
+| PROB-21 | Implication between simultaneous randomness requirements | Done for finite laws on Cantor space and fitted bases with principal σ-ideals | BASE-01–02 | [CommonSupport](LocaleLean/Integration/CommonSupport.lean) tests all closed restrictions. [ClearDecomposition](LocaleLean/Congruence/ClearDecomposition.lean) gives the saturated ideal test on arbitrary σ-frames. |
+| PROB-22 | Separating frequency recurrence from randomness | Done for all interior Bernoulli biases | PROB-15, PROB-21 | [BiasSeparation](LocaleLean/Integration/BiasSeparation.lean) embeds the reverse powerset of the open unit interval. Each omitted bias has a disjoint null witness revisiting every interior bias. |
+| PROB-23 | Empty divergence and local deadlines | Done on the random fair coin | PROB-20 | [DelayedBet](LocaleLean/Integration/DelayedBet.lean) characterizes full conditioning using just martingales that change at most once. |
 | CONSTR-01 | Constructive audit and redesign | Exploratory / ? | Existing proofs and axiom audits | Identify essential uses of classical choice and the real-number infrastructure; choose one statement to reformulate constructively. This may change representations and output-number types. |
 | PRODUCT-01 | Product valuations and Tonelli | Done for nonnegative lower functions | σ-frame tensor, horizontal integration | [Product](LocaleLean/Integration/Product.lean) gives existence, uniqueness and independent densities. [Tonelli](LocaleLean/Integration/Tonelli.lean) proves both iterated integrals agree with the product integral without σ-finiteness. [Two coin streams](LocaleLean/Integration/TonelliCantor.lean) give 5/6 without points. |
 | PRODUCT-02 | Signed Fubini | Done for integrable differences and absolutely integrable pointfree real functions | PRODUCT-01, random quotient for the finite fitted comparison | [Fubini](LocaleLean/Integration/Fubini.lean) and [FubiniContinuous](LocaleLean/Integration/FubiniContinuous.lean) prove order exchange and nullity of exceptional sections. [The coin game](LocaleLean/Integration/FubiniCantor.lean) proves both inner parts diverge at all tails and the exceptional sublocale disappears on the random quotient. |
@@ -320,18 +321,14 @@ These are branching choices, not a mandatory sequence. A Cantor comparison can b
 useful before full extended reals; an `L1` completion need not wait for a pointwise
 representation of every limit; the sublocale bridge can be investigated immediately.
 
-## Independent proof-gap lane
+## Foundational proof audit
 
-The three gaps below predate the recent integration work. They are not blanket
-prerequisites: prioritize them when they obstruct a selected target, following
-actual theorem dependencies and axiom audits. GAP-04 records that triage task.
-
-| ID | Existing gap | Status | Location |
+| ID | Question | Status | Evidence |
 |---|---|---|---|
-| GAP-01 | Unconditional `pullback_sup` | Planned | [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean) |
-| GAP-02 | `inf_completelyBelow_of_completelyBelow` | Planned | [Regular.lean](LocaleLean/SigmaFrame/Regular.lean) |
-| GAP-03 | Complete regularity of the cozero σ-frame | Planned | [Cozero.lean](LocaleLean/SigmaFrame/Cozero.lean); inspect its dependence on GAP-02 |
-| GAP-04 | Audit gaps against the selected next theorem | Ready | PROB-01A is axiom-audited without `sorryAx`; none of GAP-01–03 is required for its conditional theorem. PROB-01B is also audited without `sorryAx`. PROB-01D discharges Cantor fittedness; PROB-01C supplies the uniform extension. The main results of PROB-01A–F are audited without `sorryAx`, avoiding GAP-01–03. Prioritize the narrowest justified repair when an actual dependency blocks the target. |
+| GAP-01 | Unconditional `pullback_sup` | Done | [PullbackSublocale](LocaleLean/PullbackSublocale.lean) reduces to binary joins of principal congruences. |
+| GAP-02 | `inf_completelyBelow_of_completelyBelow` | Refuted and removed with its corollary | [Three-element chain](LocaleLean/SigmaFrame/RegularCounterexample.lean). The valid binary meet rule is `CompletelyBelow.inf_congr`. |
+| GAP-03 | Complete regularity of the cozero σ-frame | Done | [Coz.completelyRegular](LocaleLean/SigmaFrame/Cozero.lean) uses interpolation and pseudocomplements in an arbitrary frame. |
+| GAP-04 | Audit foundational and new probability results | Done | The three repairs and the main results of PROB-21–23 were checked without `sorryAx` dependencies. |
 
 ## At-a-glance dependency sketches
 

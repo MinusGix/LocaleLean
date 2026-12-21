@@ -202,17 +202,53 @@ one cannot get this information just by waiting for a finite prefix.
 See [the two theorems for this game](../LocaleLean/Integration/StakeInformation.lean)
 and [the general construction](../LocaleLean/Integration/DeadlineIndex.lean).
 
+## A single delayed bet
+
+Choose any open alarm $U$ on the random fair-coin locale. Start at zero.
+At the first stage when the current prefix cell is contained in $U$, bet
+one unit on the **next** toss. Keep that balance forever. This defines
+a fair martingale with possible balances $0,1,-1$. It converges in $L^1$.
+
+Let $P_N$ be the clopen report that the bet has already paid by time $N$.
+These reports cover $U$. A prefix certifying $U$ guarantees payment after
+one further toss. Write $S_N(t)$ for the open that two balances at or
+after $N$ differ by more than $t$. Lean proves
+
+$$
+S_N(1/2)=U\wedge P_N^c.
+$$
+
+An unpaid future bet changes the balance by one, and a paid bet can never
+change it again. For every positive threshold the swing open is contained
+in the same late-payment open. Thus the divergence sublocale is empty.
+It would require that the bet pays and that it is unpaid at every stage.
+
+For **any** change of reports $b$, the following are equivalent.
+
+1. A cover gives local half-unit Cauchy deadlines.
+2. A cover for each accuracy gives local Cauchy deadlines.
+3. $b(U)$ has an open complement.
+
+Indeed, on a patch with a half-unit deadline $N$, $P_N$ already decides
+whether the alarm ever rings. Conversely, combine a certificate of silence
+with the finite payment reports. The [original alarm](MARTINGALES.md)
+has no open complement. It gives a bounded martingale with empty divergence
+and no local deadline cover even for a single precision.
+
+Consequently a family of price displays gives local Cauchy deadlines
+for **all** bounded-by-one martingales with empty divergence exactly when
+it gives full conditioning. Testing just the single-bet games suffices.
+Every countable family misses one. The alarm can depend on that family.
+
+The prefix test uses containment in the quotient, which need not be
+computably decidable. See [DelayedBet](../LocaleLean/Integration/DelayedBet.lean),
+especially `swings_half`, `local_iff`, `full_iff_bounded` and `countable_misses`.
+
 ## What this separates
 
 | Example | What succeeds | What still fails |
 |---|---|---|
 | [The displayed bit](ALMOST_SURE_LAWS.md#revealing-the-limit-can-leave-dense-divergence) | A continuous limiting payoff and convergence in mean | A dense null divergence region survives |
-| [A late alarm](ALMOST_SURE_LAWS.md#empty-failure-can-still-leave-no-local-deadline) | The persistent failure is empty | Even one requested tail bound can lack a cover |
+| [A single delayed bet](#a-single-delayed-bet) | Divergence is empty and the game converges in mean | Even one requested tail bound can lack a cover |
 | The reversing stake | A continuous limit and a cover for each precision | No nonempty patch works for all precisions |
 | The same stake with the integer | One increasing clopen cover works for all precisions | Every finite cutoff on the label leaves a positive tail |
-
-The alarm row concerns general decreasing open tails. The other rows
-concern martingales. A next question is whether **empty divergence
-alone** forces a cover for each accuracy for a bounded martingale on
-the original random fair-coin locale. The general alarm example does
-not decide that more specific question.

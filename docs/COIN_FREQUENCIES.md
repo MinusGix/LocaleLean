@@ -205,19 +205,134 @@ closed set. It supplies no point of $L_k$. See
 probability estimate and [SharedSurvivors](../LocaleLean/Integration/SharedSurvivors.lean)
 for the strict inclusion, last-block pieces and common-law results.
 
+## Visiting a frequency and being random for its law
+
+Suppose a report must be compatible with randomness for a one-third
+coin and a two-thirds coin. Does it force visits near one half?
+Does it enforce every probability-one open of the fair coin?
+
+**The first answer is yes. The second is no.** There is a nonempty part
+where those visits are compulsory and fair-coin randomness is impossible.
+
+Write $R_p$ for the random sublocale of the coin with bias $p$. For
+$0<p<r<q<1$ and every $\varepsilon>0$, Lean proves
+
+$$
+R_p\wedge R_q \le \bigwedge_N \operatorname{open}(G_{r,\varepsilon,N}).
+$$
+
+Wait until $1/(n+1)<\varepsilon$. There is locally a later reading below
+$r$, by recurrence near $p$. Starting from that reading, there is locally
+a subsequent one above $r$, by recurrence near $q$. The first crossing
+overshoots by at most the contribution of one toss. The proof distributes
+intersection with a sublocale over a countable open cover twice. It
+requires no point of the common sublocale.
+
+### One test for each missing bias
+
+Fix $r$ in the open unit interval. There is a proper open $U_r$
+of full $r$-mass whose closed complement $F_r$ has full relative support
+under **every other** interior bias. Full relative support means that
+each open meeting $F_r$ meets it in positive measure.
+
+Use disjoint blocks of coordinates $[n_i,2n_i)$. The test rings when
+any such block has mean within $\delta_i=\min(r,1/(i+1))$ of $r$, with
+strict inequality. It never rings on the all-tails stream. If $a_n$
+denotes the ordinary running mean, the block mean is
+
+$$
+b_i=2a_{2n_i}-a_{n_i}.
+$$
+
+Choose $n_i$ successively so that under $r$ the probability of **any**
+error greater than $\delta_i/4$ from $n_i$ onward is below $1/(i+1)$.
+Also require $n_i>0$ and $2n_i\le n_{i+1}$. When neither reading has
+such an error the block rings. The chance of silence forever is zero.
+
+Under $p\ne r$, put $d=|p-r|/5$. Eventually $\delta_i<d$. Then a ring
+requires an error greater than $d$ around $p$ at one of the two readings.
+By the strong law, the probability of any sufficiently late ring is less
+than one.
+
+Take any open meeting $F_r$. Fix a prefix of a surviving stream long
+enough to certify that open, ending just before a sufficiently late
+block. Every earlier block is settled. The prefix has positive probability,
+and the remaining tests are independent of it. Hence the chance of a
+surviving extension is positive. This works separately for each $p$
+with the **same** schedule chosen for $r$.
+
+See [CoinBlocks](../LocaleLean/Integration/CoinBlocks.lean) and
+[BiasSeparation](../LocaleLean/Integration/BiasSeparation.lean).
+The schedule uses existence supplied by the strong law. No computable
+rate or finite time for certifying silence is asserted.
+
+### Why closed restrictions suffice
+
+For any family of finite laws on Cantor space and any other finite law
+$\nu$, the inclusion $\bigwedge_i R_{\mu_i}\le R_\nu$ holds exactly when
+every closed set with full relative support under all $\mu_i$ also has
+full relative support under $\nu$.
+
+Start with a σ-ideal $I$ of opens. The clear congruence $\partial_I$
+identifies $A,B$ when for every open $W$,
+
+$$
+A\wedge W\in I \quad\Longleftrightarrow\quad B\wedge W\in I.
+$$
+
+It lies below a sublocale precisely when membership in $I$ respects
+the identifications of that sublocale. Every sublocale is the join
+of all such clear congruences below it. To separate two unequal opens
+in a quotient, pull back a principal ideal containing just one of them.
+This works even when there are no prime ideals separating the opens.
+
+On Cantor space every σ-ideal is principal. Its largest open is the
+union of all prefix cylinders in it. For $I=\downarrow U$, the condition
+$\partial_I\le R_\mu$ says exactly that $\mu(W)=\mu(W\wedge U)$ implies
+$W\le U$. This is full relative support on the closed complement of $U$.
+The general criterion follows by testing containment on every $\partial_I$.
+See [ClearDecomposition](../LocaleLean/Congruence/ClearDecomposition.lean)
+and [CommonSupport](../LocaleLean/Integration/CommonSupport.lean).
+
+### A continuum of different probability-zero regions
+
+Take $Z_r=\partial_{\downarrow U_r}$. It is nonempty since $U_r$ is
+proper. It lies inside $F_r$, while $R_r$ lies in the complementary open.
+Hence
+
+$$
+Z_r\wedge R_r=\bot,\qquad Z_r\le R_p\quad(0<p<1,\ p\ne r).
+$$
+
+The $Z_r$ are pairwise disjoint. Each has outer mass zero under **every**
+coin law, even the degenerate ones. Indeed, for any given law choose a
+different interior bias also different from $r$ and use singularity.
+None of the pieces carries a probability σ-valuation. Yet every piece
+requires arbitrarily late visits near every interior frequency. For
+the omitted bias use the crossing argument with two surrounding biases.
+
+For $S\subseteq(0,1)$ write $C(S)=\bigwedge_{p\in S}R_p$. The empty meet
+is top. If $r\notin S$ then $Z_r\le C(S)$ witnesses $C(S)\nleq R_r$.
+Consequently
+
+$$
+C(S)\le R_r\iff r\in S,\qquad C(S)\le C(T)\iff T\subseteq S.
+$$
+
+This embeds the reverse powerset of the open unit interval in the
+sublocale order. For example, imposing every rational interior bias
+still misses every irrational bias as a logical consequence. Density
+of the parameter set suffices to approximate all finite tables.
+These closed tests detect the missing parameters.
+
 ## Questions suggested by the example
 
-* The common part of two biases forces visits to both biases. Which
-  visits to other frequencies does that force? Consecutive averages
-  change by at most $1/(n+1)$, suggesting an interval of forced visits.
-  Compare this with membership in the random locale for an intermediate
-  coin, which tests much more than single-bit frequency.
-* Compare learning a hidden bias from the stream with observing the
-  limiting posterior itself. Which parts of the common sublocale survive
-  when a price is displayed? Can posterior oscillation and compatibility
-  of the two laws be separated?
-* A decision rule might charge expected loss, rule out a specified
-  sublocale, or require a local deadline. Which guarantee is actually
-  required for an infinite-horizon action? See
-  [conditioning at zero](CONDITIONING_AT_ZERO.md) for what happens
-  when one tries to price a null part directly.
+* If all interior biases except $r$ are available to a learner, what
+  does it mean to approximate $r$ in prediction risk, to represent its
+  law, or to certify its exclusion from observed reports? The closed
+  condition $F_r$ requires silence forever. No finite prefix witnesses
+  it under a full-support coin.
+* For stationary processes, which families admit a closed restriction
+  separating each omitted law simultaneously from all the others?
+* Compare learning a hidden bias with observing a limiting posterior.
+  Can posterior oscillation and compatibility of the two laws be separated?
