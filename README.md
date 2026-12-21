@@ -31,6 +31,11 @@ quarter arbitrarily late. Its probability is zero.
   gives a different nonempty null region for each interior bias. Each
   revisits every interior frequency, excludes randomness for one bias
   and satisfies randomness for every other interior bias.
+- [Learning with a missing model](docs/MISSPECIFIED_LEARNING.md) asks
+  when a learner can diagnose its own misspecification. A rational
+  forecast can learn the price of every question that settles almost
+  surely, yet no finite-prefix testing scheme can reliably tell
+  rational from irrational biases at every truth.
 - [The internal structure of probability zero](docs/PROBABILITY_ZERO.md)
   shows that every sublocale of the random fair-coin space is the join
   of its null parts. No nonempty null part there carries a probability

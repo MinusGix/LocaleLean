@@ -204,6 +204,10 @@ import LocaleLean.Integration.RandomFrequency
 import LocaleLean.Integration.SurvivingBlocks
 import LocaleLean.Integration.SharedSurvivors
 import LocaleLean.Integration.BiasSeparation
+import LocaleLean.Integration.FrequencyRate
+import LocaleLean.Integration.Learning
+import LocaleLean.Integration.Misspecification
+import LocaleLean.Integration.ModelTests
 import LocaleLean.Integration.ReflectSublocales
 import LocaleLean.Integration.FiniteDecisions
 import LocaleLean.Integration.DiscreteCost

@@ -187,14 +187,22 @@ uses a closed restriction with full relative support for every other
 bias. [The comparison theorem](COIN_FREQUENCIES.md#why-closed-restrictions-suffice)
 applies to arbitrary families of finite laws on Cantor space.
 
-**Next experiment.** Remove one interior bias $r$ from the model class
-and generate observations under $r$. Every finite block distribution
-can be approximated arbitrarily closely. Compare three tasks for a
-learner. Can its prediction risk approach the optimum? Can an admissible
-model attain that optimum? Can a finite observation certify that every
-model in the class fails? Track these alongside the intersection of
-random sublocales. A conjunction of model requirements has different
-quantifiers from the existence of a single model fitting the data.
+### Can a learner diagnose its own misspecification?
+
+**Proved for interior coin biases.** A dense class suffices to learn the
+prices of all binary questions that settle almost surely under the truth.
+When the truth is missing, a single open alarm can still be mispriced
+by almost one at every stage. A separate test can eventually diagnose
+membership almost surely exactly when both sides are countable unions
+of relatively closed sets. This distinguishes a single missing bias
+from rational forecasts. [Learning with a missing model](MISSPECIFIED_LEARNING.md)
+also computes the outer mass of the join of admissible models and shows
+where the wrong diagnoses still recur.
+
+**Next question.** Can a single observation chosen independently of
+the bias give local convergence deadlines while preserving the whole
+family of laws? The current construction uses a different refinement
+for each generating law.
 
 ### Learning which coin was chosen
 

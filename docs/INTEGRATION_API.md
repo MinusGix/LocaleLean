@@ -435,6 +435,30 @@ example (A : ℕ → ℕ → X) (ha : ∀ k, Antitone (A k))
 | [Arbitrary patterns on one schedule](COUNTABLE_TESTS.md#a-single-schedule-for-every-binary-pattern) | `Search.blocks`, `Search.no_escape`, `AtZero.patterns`, `CantorSpace.Joint.disagreement_patterns`, `CantorSpace.RareBlocks.countable_and_patterns` |
 | [What survives a change of law?](CHANGE_OF_LAW.md) | `Random.ran_le_iff_full`, `density_iff_ran_le`, `ObservationFiltration.uniform_ratios_iff` |
 
+## Learning under misspecification
+
+[Learning with a missing model](MISSPECIFIED_LEARNING.md) separates
+forecasting, diagnosing membership and giving a local deadline. For a
+fixed report, prices refer to a fresh iid future.
+
+```lean
+import LocaleLean.Integration.ModelTests
+
+open CantorSpace.Learning CantorSpace.Frequency
+
+example (S : Set InteriorBias) :
+    (∃ T : Test, T.Advantage S) ↔ IsGδ S ∧ IsGδ Sᶜ :=
+  (advantage_iff S).trans (identifies_iff S)
+
+#check Learner.learns
+#check uniform_settlement
+#check all_opens_iff
+#check models_mass
+#check local_learning
+#check Test.Identifies.dense_errors
+#check Test.Identifies.local_rejection
+```
+
 ## Continuous conditioning
 
 Use [the conditional law](CONTINUOUS_CONDITIONING.md) for all open events
