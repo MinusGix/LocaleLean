@@ -186,12 +186,9 @@ end Coz
 
 /-! ### Complete regularity of Coz
 
-In a completely regular σ-frame, every element is cozero (the definitions of
-`IsCompletelyRegularσFrame` and `IsCozero` are identical). Hence `Coz α ≃ α`
-and the completely regular instance transfers trivially.
-
-For an arbitrary frame the interpolation argument below supplies cozero
-separators directly. -/
+The cozero elements of an arbitrary σ-frame form a completely regular
+σ-frame. To restrict the completely-below relation we construct both
+cozero intermediates and cozero separators. -/
 
 section CozRegularity
 
@@ -219,119 +216,104 @@ theorem Coz.ratherBelow_iff [IsCompletelyRegularσFrame α]
     · exact Subtype.ext hz1
     · exact Subtype.ext hz2
 
-/-- `CompletelyBelow` in `↥(Coz α)` agrees with `CompletelyBelow` in `α`
-when the ambient σ-frame is completely regular. -/
-theorem Coz.completelyBelow_iff [IsCompletelyRegularσFrame α]
-    (a b : ↥(Coz α)) :
-    CompletelyBelow a b ↔ CompletelyBelow a.1 b.1 := by
-  constructor
-  · rintro ⟨R, hab, hsub, hint⟩
-    refine ⟨fun x y => ∃ (a' : ↥(Coz α)) (b' : ↥(Coz α)),
-        R a' b' ∧ x = a'.1 ∧ y = b'.1,
-      ⟨a, b, hab, rfl, rfl⟩, ?_, ?_⟩
-    · rintro x y ⟨a', b', hR, rfl, rfl⟩
-      exact (Coz.ratherBelow_iff a' b').mp (hsub a' b' hR)
-    · rintro x y ⟨a', b', hR, rfl, rfl⟩
-      obtain ⟨z, h1, h2⟩ := hint a' b' hR
-      exact ⟨z.1, ⟨a', z, h1, rfl, rfl⟩, ⟨z, b', h2, rfl, rfl⟩⟩
-  · rintro ⟨R, hab, hsub, hint⟩
-    refine ⟨fun a' b' => R a'.1 b'.1, hab, ?_, ?_⟩
-    · intro a' b' hR
-      exact (Coz.ratherBelow_iff a' b').mpr (hsub a'.1 b'.1 hR)
-    · intro a' b' hR
-      obtain ⟨z, h1, h2⟩ := hint a'.1 b'.1 hR
-      exact ⟨⟨z, isCozero_of_completelyRegular z⟩, h1, h2⟩
+open SigmaCompleteLattice
 
-/-- `Coz α` is completely regular when `α` is a completely regular σ-frame. -/
-noncomputable instance Coz.instIsCompletelyRegularσFrame
-    [IsCompletelyRegularσFrame α] :
-    IsCompletelyRegularσFrame ↥(Coz α) where
-  exists_completely_below a := by
-    obtain ⟨f, hf, hsup⟩ := isCozero_of_completelyRegular a.1
-    refine ⟨fun n => ⟨f n, isCozero_of_completelyRegular (f n)⟩, ?_, ?_⟩
-    · intro n
-      exact (Coz.completelyBelow_iff _ a).mpr (hf n)
-    · apply Subtype.ext
-      simp [hsup]
+/-- Homomorphisms preserve complete approximation (Picado–Pultr V.5.8). -/
+theorem CompletelyBelow.map {β : Type*} [SigmaFrame β] (h : α →σ β)
+    {a b : α} (ab : CompletelyBelow a b) : CompletelyBelow (h a) (h b) := by
+  refine ⟨fun x y => ∃ u v, CompletelyBelow u v ∧ h u = x ∧ h v = y,
+    ⟨a, b, ab, rfl, rfl⟩, ?_, ?_⟩
+  · rintro _ _ ⟨u, v, rel, rfl, rfl⟩
+    obtain ⟨w, d, e⟩ := rel.ratherBelow
+    exact ⟨h w, by rw [← h.map_inf, d, h.map_bot], by rw [← h.map_sup, e, h.map_top]⟩
+  rintro _ _ ⟨u, v, rel, rfl, rfl⟩
+  obtain ⟨z, l, r⟩ := rel.interpolates
+  exact ⟨h z, ⟨u, z, l, rfl, rfl⟩, z, v, r, rfl, rfl⟩
 
-end CozRegularity
+theorem IsCozero.map {β : Type*} [SigmaFrame β] (h : α →σ β)
+    {a : α} (ha : IsCozero a) : IsCozero (h a) := by
+  obtain ⟨f, hf, e⟩ := ha
+  exact ⟨fun n => h (f n), fun n => (hf n).map h, (congrArg h e).trans (h.map_σSup _)⟩
 
-/-! ### Cozero elements of any frame form a completely regular σ-frame -/
-
-section CozFrameRegularity
-
-variable [Order.Frame α]
-
-/-- **Cozero interpolation** (Picado–Pultr VI.6.2.4(2)): if `a ≺≺ b` in a
-frame, there exists a **cozero** `c` with `a ≺≺ c ≺≺ b`.
-
-Proof: interpolate `a ≺≺ m ≺≺ b`, then build an ascending chain
-`z₀ ≤ z₁ ≤ z₂ ≤ ⋯ ≤ m` by repeatedly interpolating the right half of
-`[zₙ, m]`. Take `c = ⨆ₙ zₙ`. Then `a ≺≺ z₀ ≤ c` gives `a ≺≺ c`;
-`c ≤ m ≺≺ b` gives `c ≺≺ b`; and each `zₙ ≺≺ zₙ₊₁ ≤ c` gives
-`zₙ ≺≺ c`, so `c = ⨆ₙ zₙ` is cozero. -/
+/-- Picado–Pultr XIV.6.2.4(2) uses only a countable join. -/
 theorem CompletelyBelow.cozero_interpolation {a b : α}
     (hab : CompletelyBelow a b) :
     ∃ c, CompletelyBelow a c ∧ CompletelyBelow c b ∧ IsCozero c := by
-  classical
   obtain ⟨m, ham, hmb⟩ := hab.interpolates
-  -- Pick interpolation witnesses.
-  choose mid hmid_left hmid_right using
-    (fun x (hxm : CompletelyBelow x m) => hxm.interpolates)
-  -- Build ascending chain via Nat.rec.
-  let chainData : ℕ → {x : α // CompletelyBelow x m} :=
-    Nat.rec ⟨a, ham⟩ (fun _ prev => ⟨mid prev.1 prev.2, hmid_right prev.1 prev.2⟩)
-  let z : ℕ → α := fun n => (chainData n).1
-  have hz_cb_succ : ∀ n, CompletelyBelow (z n) (z (n + 1)) :=
-    fun n => hmid_left (chainData n).1 (chainData n).2
-  have hz_le_m : ∀ n, z n ≤ m :=
-    fun n => (chainData n).2.ratherBelow.le_of_distrib
-  -- c = ⨆ n, z n.
-  refine ⟨⨆ n, z n, ?_, ?_, ?_⟩
-  · -- a ≺≺ c: z 0 = a ≺≺ z 1 ≤ c.
-    exact (hz_cb_succ 0).le_of_le_right (le_iSup z 1)
-  · -- c ≺≺ b: c ≤ m ≺≺ b.
-    exact hmb.le_of_le_left (iSup_le (fun n => hz_le_m n))
-  · -- c is cozero: z n ≺≺ z (n+1) ≤ c, hence z n ≺≺ c; c = σSup z.
-    exact ⟨z, fun n => (hz_cb_succ n).le_of_le_right (le_iSup z (n + 1)), rfl⟩
+  choose mid left right using fun x (hxm : CompletelyBelow x m) => hxm.interpolates
+  let z : ℕ → {x : α // CompletelyBelow x m} :=
+    Nat.rec ⟨a, ham⟩ (fun _ p => ⟨mid p.1 p.2, right p.1 p.2⟩)
+  let f (n) := (z n).1
+  have step (n) : CompletelyBelow (f n) (f (n+1)) := left (z n).1 (z n).2
+  have below (n) := (step n).le_of_le_right (le_σSup f (n+1))
+  exact ⟨σSup f, below 0, hmb.le_of_le_left (σSup_le f _ fun n => (z n).2.le), f, below, rfl⟩
 
-open SigmaCompleteLattice
+/-- Reverse two separated cuts at a time. This works without
+pseudocomplements, which may be unavailable in a σ-frame. -/
+private theorem reverse_separation {x y u v : α} (xy : CompletelyBelow x y)
+    (uy : u ⊓ y = ⊥) (vx : v ⊔ x = ⊤) : CompletelyBelow u v := by
+  refine ⟨fun a b => ∃ p q, CompletelyBelow p q ∧ a ⊓ q = ⊥ ∧ b ⊔ p = ⊤,
+    ⟨x, y, xy, uy, vx⟩, ?_, ?_⟩
+  · rintro a b ⟨p, q, rel, d, t⟩
+    exact ⟨p, bot_unique ((inf_le_inf_left a rel.le).trans d.le), t⟩
+  rintro a b ⟨p, q, rel, d, t⟩
+  obtain ⟨r, pr, rq⟩ := rel.interpolates
+  obtain ⟨s, rs, sq⟩ := rq.interpolates
+  obtain ⟨w, rw', sw⟩ := rs.ratherBelow
+  exact ⟨w, ⟨s, q, sq, d, (sup_comm _ _).trans sw⟩,
+    p, r, pr, (inf_comm _ _).trans rw', t⟩
 
-/-- Lift the ambient relation by finding cozero separators. -/
-theorem Coz.completelyBelow_of_val {a b : ↥(Coz α)} (h : CompletelyBelow a.val b.val) :
-    CompletelyBelow a b := by
-  refine ⟨fun x y => CompletelyBelow x.val y.val, h, ?_, ?_⟩
-  · intro x y hxy
-    obtain ⟨m, hxm, hmy⟩ := hxy.interpolates
-    obtain ⟨z, hmz, hzx, cz⟩ := hxm.compl_flip.cozero_interpolation
-    obtain ⟨w, mw, yw⟩ := hmy.ratherBelow
-    have wz : w ≤ z := le_trans
-      (disjoint_iff.mpr ((inf_comm w m).trans mw)).le_compl_right
-      hmz.ratherBelow.le_of_distrib
-    refine ⟨⟨z, cz⟩, Subtype.ext ?_, Subtype.ext ?_⟩
-    · exact bot_unique ((inf_le_inf_left x.val hzx.ratherBelow.le_of_distrib).trans
-        (inf_compl_self x.val).le)
-    · exact top_unique (yw.ge.trans (sup_le_sup_left wz y.val))
-  · intro x y hxy
-    obtain ⟨c, hxc, hcy, hc⟩ := hxy.cozero_interpolation
-    exact ⟨⟨c, hc⟩, hxc, hcy⟩
+/-- There are enough cozero separators even when the ambient σ-frame
+has opens which are not cozero. -/
+theorem CompletelyBelow.cozero_separator {a b : α} (hab : CompletelyBelow a b) :
+    ∃ c : α, IsCozero c ∧ a ⊓ c = ⊥ ∧ b ⊔ c = ⊤ := by
+  obtain ⟨x, ax, xb⟩ := hab.interpolates
+  obtain ⟨y, xy, yb⟩ := xb.interpolates
+  obtain ⟨u, yu, bu⟩ := yb.ratherBelow
+  obtain ⟨v, av, xv⟩ := ax.ratherBelow
+  have uv := reverse_separation xy ((inf_comm _ _).trans yu) ((sup_comm _ _).trans xv)
+  obtain ⟨c, uc, cv, cz⟩ := uv.cozero_interpolation
+  exact ⟨c, cz, bot_unique ((inf_le_inf_left a cv.le).trans av.le),
+    top_unique (bu.ge.trans (sup_le_sup le_rfl uc.le))⟩
 
-/-- No regularity assumption on the ambient frame is needed. -/
-theorem Coz.completelyRegular (α : Type*) [Order.Frame α] :
-    IsCompletelyRegularσFrame ↥(Coz α) where
+/-- Complete approximation both restricts and lifts along the cozero inclusion. -/
+theorem Coz.completelyBelow_iff (a b : ↥(Coz α)) :
+    CompletelyBelow a b ↔ CompletelyBelow a.1 b.1 := by
+  refine ⟨fun h => h.map Coz.valHom, fun h => ?_⟩
+  refine ⟨fun u v => CompletelyBelow u.1 v.1, h, ?_, ?_⟩
+  · intro u v e
+    obtain ⟨w, cz, d, t⟩ := e.cozero_separator
+    exact ⟨⟨w, cz⟩, Subtype.ext d, Subtype.ext t⟩
+  intro u v e
+  obtain ⟨w, l, r, cz⟩ := e.cozero_interpolation
+  exact ⟨⟨w, cz⟩, l, r⟩
+
+/-- The cozero elements of any σ-frame form a completely regular σ-frame. -/
+instance Coz.instIsCompletelyRegularσFrame : IsCompletelyRegularσFrame ↥(Coz α) where
   exists_completely_below a := by
     obtain ⟨f, hf, eq⟩ := a.property
-    choose g fg ga cg using fun n => (hf n).cozero_interpolation
-    refine ⟨fun n => ⟨g n, cg n⟩, fun n => Coz.completelyBelow_of_val (ga n), Subtype.ext ?_⟩
+    choose g left right good using fun n => (hf n).cozero_interpolation
+    refine ⟨fun n => ⟨g n, good n⟩, fun n => (Coz.completelyBelow_iff _ a).mpr (right n), ?_⟩
+    apply Subtype.ext
     change a.val = σSup g
     apply le_antisymm
-    · exact eq.le.trans (σSup_le _ _ fun n =>
-        (fg n).ratherBelow.le_of_distrib.trans (le_σSup g n))
-    · exact σSup_le _ _ fun n => (ga n).ratherBelow.le_of_distrib
+    · rw [eq]
+      exact σSup_le _ _ fun n => (left n).le.trans (le_σSup g n)
+    exact σSup_le _ _ fun n => (right n).le
 
-/-- Specialization for completely regular ambient frames. -/
-theorem Coz.instIsCompletelyRegularσFrame_frame (_hCR : IsCompletelyRegularFrame α) :
+theorem Coz.completelyBelow_of_val {a b : ↥(Coz α)} (h : CompletelyBelow a.val b.val) :
+    CompletelyBelow a b :=
+  (Coz.completelyBelow_iff a b).mpr h
+
+end CozRegularity
+
+/-- The original frame-level result follows without using ambient regularity. -/
+theorem Coz.instIsCompletelyRegularσFrame_frame [Order.Frame α]
+    (_hCR : IsCompletelyRegularFrame α) : IsCompletelyRegularσFrame ↥(Coz α) :=
+  inferInstance
+
+
+/-- No regularity assumption on the ambient σ-frame is needed. -/
+theorem Coz.completelyRegular (α : Type*) [SigmaFrame α] :
     IsCompletelyRegularσFrame ↥(Coz α) :=
-  Coz.completelyRegular α
-
-end CozFrameRegularity
+  inferInstance

@@ -394,9 +394,11 @@ and [the Lean criteria](../LocaleLean/Integration/ExceptionClasses.lean).
 * Extend the frequency example to block statistics and to time averages
   in a stationary process. Separate recurrence of a finite witness,
   a local deadline and identification of the limiting value.
-* Determine which bounded martingales have a least refinement
-  supplying local deadlines. The single delayed bet needs exactly
-  the decision of its alarm.
+* [A single delayed bet](LOCAL_CONVERGENCE.md#a-single-delayed-bet)
+  needs exactly the decision of its alarm.
+* [One-jump martingales](MARTINGALE_OBSERVERS.md) show that empty
+  divergence can miss a deadline even for bounded bets on random
+  coins. Which null regions are exact divergence sublocales?
 * Look for effective versions of the countable budget argument given
   rates of decay, rational error bounds and explicit finite observations.
   Track what needs choice in the current proof.

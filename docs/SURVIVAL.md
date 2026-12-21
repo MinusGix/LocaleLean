@@ -1,0 +1,193 @@
+# Which exact exceptions can survive?
+
+Let $X$ be a fitted σ-frame with a σ-valuation $\mu$. Put
+$L=\mathcal S(X)$ in inclusion order, $P=\{A:\mu^*(A)=0\}$, and
+$Q=\{A\in P:A\text{ is }G_\delta\}$. For a change of observations
+$b:X\to Y$ ask about the set
+$$
+  S_b=\{p\in Q:b^*p\ne0\}.
+$$
+Here $b$ preserves the bounds, binary meets and countable joins.
+The target may have arbitrary size.
+
+**There is an exact recognition test on $Q$ alone.** It determines
+which disappearance patterns are possible, and from each such pattern
+gives every comparison between inverse images of null pieces. If no
+positive region disappears, the pattern fixes **every comparison on
+all of $L$**. For random coins [the two completions](EXACT_RECONSTRUCTION.md)
+supply $P$ and $L$ with their embeddings from $Q$ alone.
+
+For a finite law, every allowed pattern can also be realized preserving
+the outer prices of **all** old regions. The new logic can be generated
+by clopens, with all original opens made decidable. If the original
+law is faithful the change is injective on observations. The new law
+need not be faithful. See the qualification below.
+
+## The test
+
+For $S\subseteq Q$ define the comparison
+$$
+ a\preceq_S b\quad\Longleftrightarrow\quad
+ \forall x\in S,\ x\le a\ \Longrightarrow\
+       \exists y\in S,\ y\le x,\ y\le b.
+$$
+In words, $b$ is dense below $a$ among the surviving tests. This is
+the usual separative preorder on the survivors, extended to all tests.
+Use these four conditions.
+
+1. $S$ is upward closed.
+2. $0\notin S$.
+3. If $a\vee b\in S$ then $a\in S$ or $b\in S$.
+4. For any $a\in S$ and sequence $b_i$ with $a\preceq_S b_i$ for
+   every $i$, there is a $c\in S$ with $c\le a$ and $c\le\bigwedge_i b_i$.
+
+All the indicated operations exist in $Q$. The empty set passes.
+Condition 4 concerns simultaneous refinement under dense tests. A
+sequence of arbitrary surviving questions can have empty intersection.
+
+These conditions are equivalent to $S=S_b$ for some change of
+observations. Moreover for **every** realizing change,
+$$
+             p\preceq_S q \iff b^*p\le b^*q .
+$$
+
+### Why the comparison works
+
+Write $F=b^*$. If $Fp\le Fq$ and $x\le p$ survives, then $x\wedge q$
+has the same inverse image as $x$. In the other direction, suppose
+$Fp\nleq Fq$. Express $q$ as an intersection of open regions. Some
+$O_u$ above $q$ has $Fp\nleq F(O_u)$. Its closed complement $C_u$ is
+$G_\delta$ by fittedness. The exact exception $p\wedge C_u$ survives
+and is disjoint from $q$. This disproves $p\preceq_S q$.
+The four conditions now follow from preservation of binary joins,
+arbitrary meets and bottom.
+
+Conversely suppose the test passes. Mutual comparison defines an
+equivalence $R$. It respects sequence meets by condition 4, applied
+to every surviving subtest. It respects binary joins because any
+surviving $x\le a\vee b$ is $(x\wedge a)\vee(x\wedge b)$. At least
+one term survives, so a refinement in that term suffices. The bottom
+class is exactly $Q\setminus S$. It remains to realize $R$. The
+construction below does this for **every** equivalence on $Q$
+respecting binary joins and nonempty countable meets.
+
+See [Survival](../LocaleLean/Integration/Survival.lean),
+[SurvivorOrder](../LocaleLean/Integration/SurvivorOrder.lean) and
+[SurvivalCriterion](../LocaleLean/Integration/SurvivalCriterion.lean).
+In `SigmaValuation.ExactChange` see `dense_iff`, `necessary`,
+`sufficient`, `survival_iff` and `priced_iff`.
+
+## Construction and all possible extensions
+
+Let $\Delta X$ be the opposite order of **all** $G_\delta$ regions.
+It is a σ-frame with joins given by countable intersections.
+For a σ-congruence $T$ on $\Delta X$ take the quotient and use
+$$
+ b_T:X\longrightarrow(\Delta X)/T,\qquad x\longmapsto [C_x].
+$$
+The images of $O_x$ are complements of these opens. For any $G_\delta$
+region $A$ its inverse image is exactly the closed region $C_{[A]}$.
+Check first on $O_x$ by complementarity, then use countable meets.
+Thus inverse images of $G_\delta$ regions are equal precisely on
+$T$-equivalent pairs. The quotient is clopen-generated.
+
+Every change $b$ gives a σ-congruence on $\Delta X$ by equality of
+inverse images. Given $R$ as above, all the possible congruences
+restricting to $R$ form an interval, as follows.
+
+* **Coarsest equivalence.** For every $p\in Q$ require
+  $(A\wedge p)\ R\ (B\wedge p)$. Intersecting with $p$ preserves
+  binary joins and nonempty sequence meets. This equivalence restricts
+  to $R$ since two exact tests have a common exact upper bound.
+* **Finest equivalence.** Impose the same requirement and also
+  $$A\vee p=B\vee p\qquad\text{for some }p\in Q.$$
+  This is agreement off one exact exception, expressed by a join.
+  No complement of $p$ is presumed.
+
+For the second statement, agreement off an exception is a σ-congruence.
+For a countable list of witnesses enlarge all of them to one exact
+null, then apply the coframe law. In the quotient by the congruence
+generated by $R$, the proposed pair agrees both after meeting with
+the witness $p$ and after joining with $p$. Distributivity gives
+equality there. This proves the formula for the least generated
+congruence. Every extending congruence implies the cut comparisons,
+since it respects intersections with $p$.
+
+See [DeltaLogic](../LocaleLean/Integration/DeltaLogic.lean),
+[DeltaRealization](../LocaleLean/Integration/DeltaRealization.lean),
+[TestCongruence](../LocaleLean/Integration/TestCongruence.lean),
+[ExtendCongruence](../LocaleLean/Integration/ExtendCongruence.lean),
+[OffException](../LocaleLean/Integration/OffException.lean) and
+[CongruenceInterval](../LocaleLean/Integration/CongruenceInterval.lean)
+(`interval`, `formula`, `change_iff`, `all_extensions` and `occurs`).
+
+## Prices
+
+Use the finest extension. For any finite law $\nu$ vanishing on the
+exact $\mu$-nulls, give a class in the quotient the price
+$$
+       [A]\longmapsto \nu(1)-\nu^*(A).
+$$
+This is the restriction of the dual valuation on the congruence
+frame. It descends since adjoining a $\nu$-null region preserves outer
+price by modularity. On $[C_u]$ it gives $\nu(u)$. Both logics are
+fitted so preservation on opens gives preservation on all old regions
+by the filtered infimum formula. Take $\nu=\mu$ when $\mu$ is finite.
+This works for all the indicated finite laws on the **same** quotient.
+
+The distinction about faithfulness is essential for this construction.
+If a nonempty exact null survives, its inverse image is a nonempty
+**closed** region of zero price. That is impossible for a faithful
+finite valuation. Another realization may have a faithful law. For
+example, the identity retains every nonempty test on random coins.
+
+See [ChangePrices](../LocaleLean/Integration/ChangePrices.lean)
+(`transport_outer`, `on_regions` and `embedding`).
+
+## What survives beyond the exact tests?
+
+Put
+$$
+ V_S(A)\quad\Longleftrightarrow\quad
+      \exists p\in Q\setminus S,\ A\le p .
+$$
+For arbitrary $b$ this is equivalent to $b^*A=0$ on **null** $A$.
+Indeed a disappearing region lies below a disappearing $G_\delta$ by
+a countable witness in the target congruence frame. Intersect it with
+a null $G_\delta$ envelope of $A$. This proves necessity, and the
+reverse implication is monotonicity.
+
+For any $A\in P$ and $B\in L$,
+$$
+ b^*A\le b^*B
+ \iff \forall D\le A,\ D\wedge B=0\ \Longrightarrow\ V_{S_b}(D).
+$$
+As before a failed comparison has a surviving witness $D=A\wedge C_u$.
+If no positive region disappears the same formulas work for **all**
+$A$. In particular for two such changes $b,c$, the condition
+$S_c\subseteq S_b$ is equivalent to every comparison valid for $b$
+remaining valid for $c$.
+
+In fact retaining every positive region is equivalent to inducing
+exactly the finest congruence above. The canonical change retains
+them since a $G_\delta$ agreeing with zero off one exact null is
+itself null. Then the comparison test gives uniqueness. In particular
+the poset of passing families, with ordinary inclusion, is isomorphic
+to
+$$
+   [\,\text{agreement off an exact null},\ 1\,]
+      \subseteq\mathcal S(\Delta X).
+$$
+The sublocale order reverses inclusion of congruences. Arbitrary unions
+of passing families pass, as one sees by intersecting congruences.
+The test and these formulas need no finiteness hypothesis.
+
+See [VanishingOrder](../LocaleLean/Integration/VanishingOrder.lean),
+[MinimalChange](../LocaleLean/Integration/MinimalChange.lean) and
+[SurvivalInterval](../LocaleLean/Integration/SurvivalInterval.lean)
+(`removed_iff`, `compare_all`, `comparison_order`, `minimal_iff`,
+`intervalIso` and `union`). For the number of different tests
+needed to distinguish all nulls see [disappearance tests](DISAPPEARANCE_TESTS.md).
+
+For a faithful law on a regular target and a measured map from the
+coin see [the diagram criterion](DIAGRAM_RECOGNITION.md#survival-with-a-faithful-law).

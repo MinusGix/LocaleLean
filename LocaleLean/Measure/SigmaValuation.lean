@@ -30,9 +30,9 @@ Stated for ascending (monotone) families `f : ℕ → α`, not arbitrary familie
 For non-ascending `f`, `μ(σSup f) = ⨆ᵢ μ(f i)` does NOT hold in general.
 
 ### Monotonicity
-Monotonicity does NOT follow from the other axioms. From modularity with `x ≤ y`:
-`μ(x) + μ(y) = μ(x ⊔ y) + μ(x ⊓ y) = μ(y) + μ(x)`, which is just commutativity.
-An independent axiom is needed.
+Modularity alone gives no comparison for `x ≤ y`. The σ-continuity
+equation applied to `x, y, y, …` gives `μ(x) ≤ μ(y)`. We keep the explicit
+monotonicity field to match Definition 2.1 and simplify use of the API.
 
 ### Typeclass pattern
 Following Mathlib's `Measure` pattern:
@@ -337,8 +337,10 @@ Simpson's Lemma 2.10: If there exists an ascending chain `(u_i)` such that:
 
 then `μ` is stably σ-continuous.
 
-Note: conditions (10)-(12) are implied by σ-finiteness, and condition (12)
-says each `u_i` satisfies the σ-frame distributive law.
+Conditions (10)–(12) imply σ-finiteness by taking `x = ⊤` in (11).
+On a σ-frame, any σ-finite exhaustion satisfies (11) and (12).
+On a general lattice σ-finiteness alone can fail to give stability.
+See `TailOpens.counting_properties` in `Integration/TailExtensions.lean`.
 -/
 
 theorem stablySigmaContinuous_of_exhaustion (μ : SigmaValuation α)

@@ -169,6 +169,8 @@ The distinction is between how many **requests** we make and how many
 measured hull. The [measure algebra comparison](MEASURE_ALGEBRA.md)
 identifies that hull, via the full refinement, with the usual fair-coin
 event algebra. The hierarchy becomes an order of interior operators on
-that single algebra. This still leaves open how to compose conditional laws
-along different observation maps. See [research directions](RESEARCH_DIRECTIONS.md)
-and the [Lean examples](INTEGRATION_API.md#iteration).
+that single algebra. [Conditioning in stages](CONDITIONING_STAGES.md)
+proves the general composition law for conditional laws along different
+maps and identifies arbitrary two-stage price requests with a single
+family. See [research directions](RESEARCH_DIRECTIONS.md) and the
+[Lean examples](INTEGRATION_API.md#iteration).

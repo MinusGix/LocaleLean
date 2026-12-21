@@ -248,13 +248,59 @@ The technical heart of the paper.
 - **Prop 3.12**: `S(Y) ≅ {Z ∈ S(X) | Z ≤ Y}` — sublocales of sublocales.
   Relative opens, down-set closure, fittedness characterization, Corollary 1.
 
-- **Prop 3.11** in [PullbackSublocale](LocaleLean/PullbackSublocale.lean).
-  Pullback preserves open sublocales, arbitrary meets and binary joins.
-  Every sublocale is a meet of principal congruences. These have the
-  form `closedSub b ⊔ openSub a` and their binary joins have the same
-  form. The coframe law therefore reduces `pullback_sup` to the
-  principal case. Fittedness is needed for the separate description
-  using only open neighbourhoods.
+- **Prop 3.11**. Pullback along a σ-frame hom preserves arbitrary infima
+  and binary suprema, with no fittedness assumption. In
+  [PullbackSublocale.lean](LocaleLean/PullbackSublocale.lean),
+  `closed_open_principal` and `eq_sInf_closed_open` implement the
+  principal decomposition (Manuell Lemma 2.17 and Corollary 2.18)
+  in the reversed order of σ-sublocales. Pullback preserves both
+  generators. Apply the coframe law twice to get `pullback_sup`.
+  The direct image is left adjoint to pullback. The general formula
+  `pullback_eq_sInf_constraints` gives one open and closed constraint per
+  related pair. By `pullback_unique`, the action on opens determines the
+  entire map preserving arbitrary meets and finite joins.
+  The dual hom `pullbackHom` preserves composition and identity.
+  `pullback_sup_of_fitted` is retained as a specialization.
+
+<details>
+<summary>Earlier approaches to pullback, April 2026</summary>
+
+**The `pullback_sup` problem (detailed analysis, 2026-04-09):**
+
+  The hard direction was `pullback f (Z₁ ⊔ Z₂) ≤ pullback f Z₁ ⊔ pullback f Z₂`.
+  Equivalently: if both pullback congruences identify `a` with `b`, so does the
+  pullback of their intersection.
+
+  The Jónsson median approach (mirroring `generatedRelSet_median` for the coframe law)
+  works for all inductive cases except the **base case**: given `Z₁.rel U V` and
+  `PullbackRel f Z₂ x y`, show `PullbackRel f (Z₁ ⊔ Z₂) (median x (f U) y) (median x (f V) y)`.
+  The obstruction is that `x, y ∈ α` are arbitrary (not necessarily `f`-images), so the
+  median can't be lifted to β for `PullbackRel.base`. An inner induction on `PullbackRel f Z₂ x y`
+  fails at the `trans` case because the outer median arguments shift.
+
+  **Approaches investigated:**
+  - **Principal congruence + sInf monotonicity**: sInf monotonicity goes the wrong direction.
+  - **PIP (Principal Intersection Property)**: PIP ≤ is easy via median specialization, but
+    PIP ≥ requires extracting `W.rel a b` from `W.rel (median a b c) (median a b d)`, which
+    doesn't follow without Heyting implication.
+  - **Johnstone (Stone Spaces)**: Requires Heyting implication for closed congruences.
+  - **Manuell (docs/manuell_congruence_frames.pdf)**: Proves the congruence lattice of a
+    κ-frame is itself a **frame** (Cor 2.52).
+
+  **Correction (2026-04-11)**: Manuell's "frame" is in the **inclusion** ordering. Our
+  `SigmaSublocale` uses the **reversed** ordering (finer = larger), so Manuell's result
+  translates to `Order.Coframe (SigmaSublocale α)` — which we already proved as `sup_sInf`
+  via the Jónsson median argument.
+
+  `Order.Frame (SigmaSublocale α)` is in fact **false** in general. Counterexample: the
+  ideal frame of `P(ω)` is a frame but not a coframe, so the dual ordering is not a frame.
+  Manuell's result gives us `sdiff` (co-Heyting), not `himp` (Heyting).
+
+The earlier fitted proof used the coframe law with just opens.
+Adding closed generators gives the general proof above.
+
+</details>
+
   - `le_openSub_nucleus` as originally stated is **false**. Counterexample:
     `C = openSub({1})`, `a = ∅` on `P({1,2})`: nucleus `j(∅) = {2}`, but
     `C ≤ openSub({2})` fails (x = {1}, y = ∅ satisfy openSub({2}) but not C).
@@ -507,14 +553,15 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
 
 - ✅ §1.1 Frames / κ-frames — `LocaleLean/SigmaFrame.lean`, `SigmaFrameHom.lean`.
 - 🚧 §1.2 Regular / completely regular σ-frames — `LocaleLean/SigmaFrame/Regular.lean`:
-  ✅ `RatherBelow` (≺σ), `CompletelyBelow` (≺≺σ, sequential form),
+  ✅ `RatherBelow` (≺σ), `CompletelyBelow` (≺≺σ, interpolating relation),
   `IsRegularσFrame`, `IsCompletelyRegularσFrame`, `IsZeroDimensionalσFrame`
   (+ implications between them); `SigmaFrameHom.IsDense`, `IsCodense`;
   ✅ codense hom from regular σ-frame is injective
   (`IsCodense.injective_of_regular_domain`).
-  ⏳ Remaining: interpolation `a ≺σ b → ∃ c, a ≺σ c ≺σ b` in regular frames;
-  `≺σ` preserved by binary ⊔/⊓; ℚ-indexed `≺≺σ` (current sequential form is
-  working approximation).
+  ✅ Binary joins and meets preserve approximation. Under σ-regularity
+  `IsRegularσFrame.interpolates` and `completelyBelow_iff` identify
+  the two approximation relations. See [Normal](LocaleLean/SigmaFrame/Normal.lean)
+  and [rational cozero scales](LocaleLean/LowerReals/Cozero.lean).
 - 🚧 §1.3 **Heyting algebras and right adjoints**.
   - ✅ Right adjoint `f_* : M → L` of any σ-frame hom `f : L →σ M` from a frame
     source (`SigmaFrameHom.rightAdjoint`, `galoisConnection_of_sSup_preserving`,
@@ -582,10 +629,10 @@ Status legend: ✅ done · 🚧 partial · ⏳ pending · ⛔ blocked-on-prereq.
   ✅ `IsCozero` predicate; closure under `⊥`, `⊤`, `⊓` (`inf_congr`-based),
   `⊔`, countable `σSup`; full `SigmaFrame` instance on `↥(Coz α)`;
   injective σ-frame hom `Coz.valHom : Coz α →σ α`.
-  ✅ `Coz.completelyRegular` for every frame. Interpolate once and
-  interpolate again between the flipped pseudocomplements to obtain
-  a cozero separator. The stronger meet rule originally proposed
-  forces all elements to be complemented and fails on `Fin 3`.
+  ✅ `Coz.completelyRegular` for every σ-frame via
+  `CompletelyBelow.cozero_separator`. The stronger meet rule originally
+  proposed forces all elements to be complemented and fails on
+  [the three-element chain](LocaleLean/SigmaFrame/RegularCounterexample.lean).
   ⏳ Lindelöf-style characterizations in `ℌ_κ L` for §4.2.
 - ⏳ §1.8 Coherent / κ-coherent frames. Prereq for §4.3.
 - ⏳ §1.9 Biframes — only needed for §3 onward.
@@ -738,7 +785,7 @@ genuine MRS-payoff piece (bridges classical topology back to formal locales).
 
   **Statement (TFAE for `α : Order.Frame`):**
   1. `IsLindelof (Sublocale α)ᵒᵈ` (ℂL is κ-Lindelöf as a frame).
-  2. `IsHereditarilyLindelof α` (every quotient frame is Lindelöf).
+  2. `Frame.IsHereditarilyLindelof α` (every quotient frame is Lindelöf).
   3. `Sublocale.toSigmaSublocale` is surjective (every σ-frame congruence is
      a frame congruence; ℂL = ℂ_κL).
 

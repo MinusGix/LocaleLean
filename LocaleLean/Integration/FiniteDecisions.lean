@@ -25,13 +25,13 @@ universe u v
 variable {X : Type u} [SigmaFrame X] (μ : SigmaValuation X) [IsFiniteValuation μ]
   (fit : IsFitted X) {ι : Type v}
 
-/-- One more decision about an original open preserves all previous
-sublocale distinctions, whether or not the starting law was faithful. -/
-theorem widen_reflects (E : ι → X) (T : Set ι) (i : ι) :
-    ReflectsSublocales (widen μ fit E (Set.subset_insert i T)) := by
+/-- A new report has old representatives on both sides of a single decision. -/
+theorem widen_parts (E : ι → X) (T : Set ι) (i : ι) :
+    let w := widen μ fit E (Set.subset_insert i T)
+    let u := base fit (requests μ E T) (E i)
+    (∀ A, ∃ U, w U = A ⊓ w u) ∧ (∀ A, ∃ U, w U = A ⊔ w u) := by
   let s := requests μ E T
   let t := requests μ E (insert i T)
-  let w := widen μ fit E (Set.subset_insert i T)
   obtain ⟨V, hc⟩ := complemented μ fit (E i)
   let S : Clopen (Hull μ fit) := ⟨_, V, hc⟩
   have add (j) : (∃ k, t j = s k) ∨ price fit (t j) = S.χ := by
@@ -40,9 +40,7 @@ theorem widen_reflects (E : ι → X) (T : Set ι) (i : ι) :
     · exact Or.inr (Version.unique fit (faithful μ fit) (price_spec fit _)
         (event_version _ _ _ hc))
     · exact Or.inl ⟨⟨_, h⟩, rfl⟩
-  have inj : Function.Injective w :=
-    fun A B h => incl_injective fit s (congrArg (incl fit t) h)
-  apply ReflectsSublocales.of_split inj (base fit s (E i))
+  constructor
   · intro A
     obtain ⟨B, e⟩ := report_on_side fit s t S add (.inl rfl) A
     refine ⟨B ⊓ base fit s (E i), incl_injective fit t e.symm⟩
@@ -52,6 +50,15 @@ theorem widen_reflects (E : ι → X) (T : Set ι) (i : ι) :
     change incl fit s B ⊔ S.elt = incl fit t A ⊔ S.elt
     have a := congrArg (fun H => H ⊔ S.elt) e.symm
     simpa only [sup_inf_right, S.isCompl'.symm.sup_eq_top, inf_top_eq] using a
+
+/-- One more decision about an original open preserves all previous
+sublocale distinctions, whether or not the starting law was faithful. -/
+theorem widen_reflects (E : ι → X) (T : Set ι) (i : ι) :
+    ReflectsSublocales (widen μ fit E (Set.subset_insert i T)) := by
+  have inj : Function.Injective (widen μ fit E (Set.subset_insert i T)) :=
+    fun _ _ h => incl_injective fit _ (congrArg (incl fit (requests μ E (insert i T))) h)
+  exact ReflectsSublocales.of_split inj (base fit (requests μ E T) (E i))
+    (widen_parts μ fit E T i).1 (widen_parts μ fit E T i).2
 
 /-- No finite list of decisions about old opens can eliminate even one
 nonempty sublocale on a faithful base. -/

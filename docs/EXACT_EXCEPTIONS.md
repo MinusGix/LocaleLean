@@ -43,6 +43,10 @@ For comparison, if we only ask that $Z$ be **contained** in the
 exception, the [price characterization of nullity](PROBABILITY_ZERO.md#a-price-characterization-of-zero)
 has no $G_\delta$ requirement.
 
+On any fitted base one can even [recognize the null Gδ regions from
+the order of null pieces alone](NULL_RECONSTRUCTION.md#exactly-isolable-exceptions).
+This uses no reference to a game or a choice of observations.
+
 ## Why the same condition appears three times
 
 ### A game
@@ -224,5 +228,7 @@ $D$. See [RemovalTests](../LocaleLean/Integration/RemovalTests.lean).
 
 This is a limit on the single yes-or-no question of disappearance.
 The theorem makes no claim that two such regions agree on every
-conceivable measurement. It also leaves open the least size of a
-family that recovers the full order of null sublocales.
+conceivable measurement. The [sharp bound](DISAPPEARANCE_TESTS.md)
+is continuum many tests to recover the full order, even when only
+equality is asked for. One fixed dense null takes that many answers
+to tell it from its proper subregions.

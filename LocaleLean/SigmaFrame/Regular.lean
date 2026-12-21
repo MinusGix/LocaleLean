@@ -366,13 +366,49 @@ end CompletelyBelow
 
 namespace CompletelyBelow
 
-/-- The proposed meet lemma would force every element to be complemented. -/
-theorem meet_rule_forces_complements [Order.Frame α]
+/-- Complete approximation of an element by itself is exactly
+complementedness. The constant relation gives the reverse direction. -/
+theorem self_iff [Lattice α] [BoundedOrder α] {a : α} :
+    CompletelyBelow a a ↔ IsComplementedElem a := by
+  refine ⟨fun h => h.ratherBelow, fun h => ?_⟩
+  refine ⟨fun u v => u = a ∧ v = a, ⟨rfl, rfl⟩, ?_, ?_⟩
+  · rintro _ _ ⟨rfl, rfl⟩
+    exact h.ratherBelow_self
+  rintro _ _ ⟨rfl, rfl⟩
+  exact ⟨_, ⟨rfl, rfl⟩, rfl, rfl⟩
+
+/-- Restriction to a complemented element preserves complete approximation.
+The meet rule is Picado–Pultr V.5.7(6). -/
+theorem inf_completelyBelow_of_completelyBelow [DistribLattice α] [BoundedOrder α]
+    {a b c : α} (ha : IsComplementedElem a) (hb : CompletelyBelow b c) :
+    CompletelyBelow (a ⊓ b) (a ⊓ c) :=
+  (self_iff.mpr ha).inf_congr hb
+
+theorem inf_completelyBelow_left [DistribLattice α] [BoundedOrder α]
+    {a b c : α} (ha : IsComplementedElem a) (hb : CompletelyBelow b c) :
+    CompletelyBelow (a ⊓ b) a :=
+  (inf_completelyBelow_of_completelyBelow ha hb).le_of_le_right inf_le_left
+
+/-- The extra hypothesis on the fixed factor is sharp. Merely assuming
+it completely below the common upper bound would allow b = a and c = ⊤,
+forcing even the middle element of a three-element chain to be complemented. -/
+theorem inf_preserves_iff [DistribLattice α] [BoundedOrder α] (a : α) :
+    (∀ b c, CompletelyBelow a c → CompletelyBelow b c →
+      CompletelyBelow (a ⊓ b) (a ⊓ c)) ↔ IsComplementedElem a := by
+  constructor
+  · intro h
+    exact self_iff.mp (by simpa using h a ⊤ self_top self_top)
+  exact fun ha _ _ _ hb => inf_completelyBelow_of_completelyBelow ha hb
+
+/-- The unrestricted meet rule would force every element to be complemented. -/
+theorem meet_rule_forces_complements [DistribLattice α] [BoundedOrder α]
     (rule : ∀ a b c : α, CompletelyBelow a c → CompletelyBelow b c →
-      CompletelyBelow (a ⊓ b) (a ⊓ c)) (a : α) : IsComplementedElem a := by
-  have h := rule a a ⊤ CompletelyBelow.self_top CompletelyBelow.self_top
-  rw [inf_idem, inf_top_eq] at h
-  exact h.ratherBelow
+      CompletelyBelow (a ⊓ b) (a ⊓ c)) (a : α) : IsComplementedElem a :=
+  (inf_preserves_iff a).mp (rule a)
+
+end CompletelyBelow
+
+namespace CompletelyBelow
 
 variable [Order.Frame α]
 

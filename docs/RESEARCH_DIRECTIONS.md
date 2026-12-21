@@ -26,6 +26,16 @@ divergence and a continuous limit, the precision you request can change
 which reports suffice. Finitely many extra bits cannot supply a single
 cover for all precisions. An integer of arbitrarily small mean can.
 
+The [observer research map](OBSERVERS.md) asks what every solution
+must reveal. For decreasing open violations there is an
+[exact test for a least fitted refinement](CERTIFICATION.md). If a
+countably based faithful observer already has deadlines separately,
+a least refinement for a common cover exists exactly when the original
+observer already has such a cover. For clopen alarms when promotion
+fails, the [order of solving observers](SOLUTION_ORDER.md) towards
+weaker solutions has the cofinal type of eventual domination. This
+applies to the reversing stake by inspecting one jump at a time.
+
 Then ask what can be done with the strong law's exception.
 
 * [One extra report](ALMOST_SURE_LAWS.md#one-integer-can-select-deadlines-for-all-accuracies)
@@ -50,10 +60,10 @@ same probability law.
 | Question | Checked result | Next test |
 |---|---|---|
 | Which almost sure laws become exact on Ran? | [Every finite word](ALMOST_SURE_LAWS.md#every-word-arbitrarily-late) has a next occurrence. Empirical frequencies revisit the bias arbitrarily late. | Recurrence and time averages for stationary processes. |
-| What makes convergence local? | [One bounded price](ALMOST_SURE_LAWS.md#countably-many-martingales-on-one-cover) gives a common clopen cover, continuous limits and deadlines for a countable family of L¹-bounded martingales. | [A single bet](LOCAL_CONVERGENCE.md#a-single-delayed-bet) refutes the converse from empty divergence. Which games admit a least sufficient refinement? |
+| What makes convergence local? | [One bounded price](ALMOST_SURE_LAWS.md#countably-many-martingales-on-one-cover) gives a common clopen cover, continuous limits and deadlines for a countable family of L¹-bounded martingales. | [A one-jump bet](MARTINGALE_OBSERVERS.md) has empty divergence and no deadline even at accuracy ½. Which finite observations make a specified price converge uniformly? |
 | Which exceptions survive observation? | [Dense null oscillations](ALMOST_SURE_LAWS.md#revealing-the-limit-can-leave-dense-divergence) can survive any preselected countable family of prices and even revelation of the limiting bit. | Characterize what survives a fixed family of finite-valued observations. |
 | Can we isolate one exception? | [A finite-cost game, one bounded observation and summably rare clopen errors](EXACT_EXCEPTIONS.md) isolate exactly the null $G_\delta$ sublocales under the stated hypotheses. | Characterize exact divergence regions of bounded martingales. Which null $G_\delta$ regions qualify? |
-| What does zero remember? | [Every region is a join of null pieces](PROBABILITY_ZERO.md#every-region-is-determined-by-its-null-parts) on random Cantor space. Nullity there is exactly inability to carry any probability σ-valuation. | Reconstruct the space from the incidence of its null parts. Find which hypotheses survive atoms. |
+| What does zero remember? | [The null order reconstructs the sublocale lattice](NULL_RECONSTRUCTION.md) on random coins. A mass-preserving symmetry can move an open outside the opens. | Does [shift invariance](SHIFT_RECONSTRUCTION.md) force equality of regular presentations at arbitrary weight? |
 | What can it mean to condition on zero? | [Limiting clopen prices](LIMITING_PRICES.md) are governed by which opens still have positive mass in every report. In the dense example any ambient law can be imitated, yet some cheap open bet must oscillate. | Restrict the rate, symmetry or information available to the observation protocol. |
 | Can a countable list of questions detect every failure of coherence? | [Convergence on every clopen](COUNTABLE_TESTS.md) forces a law. At the dense exception every preselected countable list admits imitations of arbitrary finite prices. | Restrict which bets can be settled or which sequences of reports can be chosen. |
 | How do incompatible priors meet? | [All interior coin biases](COIN_FREQUENCIES.md) share a dense random part strictly larger than the smallest dense sublocale. | The [reverse powerset embedding](COIN_FREQUENCIES.md#one-test-for-each-missing-bias) distinguishes every family. Which stationary families admit the same separation? |
@@ -152,14 +162,31 @@ mean, gives no such order-density statement.
 
 ### Conditioning in stages
 
-A related question concerns conditioning in stages. For a chain of
-observation maps, compare the direct conditional probabilities with
-integration against the two successive conditional laws. First put both
-calculations on a common refinement. Calibration plus uniqueness should
-then identify them if the iterated expression is continuous, bounded and
-calibrated. The [finite tower laws](../LocaleLean/Integration/ConditionalExpectation.lean)
-supply a test case. The passage to continuous laws on different bases
-is the open step.
+**Proved.** [Conditioning in stages](CONDITIONING_STAGES.md)
+gives the signed and kernel tower laws without a generating
+filtration. The first kernel must price events on the space where
+the second kernel is displayed. Determining maps are exactly the
+maps inducing isomorphisms on measured Boolean hulls. After such
+a map the order of possible future observers is the interval
+above its reports. Two successive families of signed price
+requests combine into one family over the original law.
+
+### When can answers be combined?
+
+[Observers and certification](OBSERVERS.md) surveys the checked
+results. [The task space](TASK_LOCALE.md) gives a way to compare
+requests without first choosing a solver. The open request for
+a feasible task is the infimum of the task nuclei of its solutions.
+[Old traces](OBSERVER_LATTICE.md) determine whether that infimum
+comes from a fitted observer. Combining infinitely many requests
+creates a second obstruction, already detected by the convergence
+deadlines of the reversing stake.
+
+[Recognition of observer nuclei](LOGIC_RECOGNITION.md) gives an
+intrinsic description of the image of the observer embedding.
+Further questions include closure under joins of increasing
+sequences without a basis hypothesis, and how much of this
+calculus survives for tasks with compatibility on overlaps.
 
 ## 2. Can two mutually singular laws share a random sublocale?
 
@@ -281,12 +308,38 @@ Use counterexamples to locate the hypotheses doing the work.
 [The null-parts theorem](../LocaleLean/Integration/NullPieces.lean)
 suggests a program beyond examples of a single dense null region.
 
-* **Reconstruction.** The null pieces below a sublocale determine
-  it, given the ambient incidence relation. Can one reconstruct the
-  original lattice from the abstract order of null pieces alone? Determine
-  which downward closed families are realized and which joins must be
-  specified. In particular ask whether a symmetry of those pieces has
-  to extend to all reports.
+* **Reconstruction.** [Lower families closed under existing joins](NULL_RECONSTRUCTION.md)
+  recover all sublocales of random coins. Every symmetry extends uniquely
+  to the lattice. Even preserving all outer masses allows a symmetry
+  that moves the first-bit clopen outside the opens. The
+  [family test](ALL_LOGICS.md) characterizes all observable logics
+  on the lattice. [Maps of exceptions](NULL_MAPS.md) specify exactly
+  the coframe maps, which on the coin are [piecewise changes of
+  observations](PIECEWISE_MAPS.md). Can one detect from the order
+  which individual symmetries admit a regular presentation on which
+  they act by logic automorphisms?
+* **Recovering the observed logic.** The [Boolean null sublocales](BOOLEAN_RECONSTRUCTION.md)
+  suffice using only compatibility of pairs on the coin. For arbitrary
+  fitted σ-frames, the order of all clear congruences with principal
+  entries marked recovers the logic. When is the marking redundant?
+* **Intervals.** [Zero increments](RELATIVE_NULLS.md) determine every
+  interval of the coin, even intervals with no [σ-frame presentation](INTERVALS.md).
+  The order of [dense exact exceptions](DENSE_RECONSTRUCTION.md) even
+  recovers what was collapsed. The [sharp criterion](UPPER_EXTENSIONS.md)
+  for all incoming isomorphisms is absence of whole nonempty boundaries
+  in the receiving null base. [Knowing both intervals](BOUNDARY_TWINS.md)
+  with prices can still leave the base ambiguous.
+* **Internal rarity.** The [lower interval](INTERNAL_RARITY.md) of a
+  rare countable meet of regular regions is recoverable from its
+  internally rare parts. [Products](NULL_PRODUCTS.md) inside exact
+  nulls realize all infinite test sizes up to the continuum. What is
+  the least number of whole boundaries required to cover a nonempty
+  exact exception?
+* **Upper presentations.** The possible sets of ambient decisions
+  have an [intrinsic test](UPPER_MARKINGS.md). Every finite list of
+  new decisions generates a further marking. A [countable list](MARKING_ORDER.md)
+  does so only when a finite sublist suffices. Which uncountable
+  families generate a further marking?
 * **Disjointness.** [The last-block pieces](COIN_FREQUENCIES.md#how-much-is-left-after-imposing-every-bias)
   distinguish countably many incompatible null regions sharing all
   interior coin biases. Seek an invariant of their intrinsic frames,
@@ -312,10 +365,24 @@ suggests a program beyond examples of a single dense null region.
   information and the loss criterion first. The mathematics supplies
   counterexamples to their equivalence. It supplies no obligation to
   prefer one decision criterion.
-* **Generality.** Identify what replaces the countable basis and cheap
-  cylinder covers in a general atomless random locale. Determine which
-  conclusions survive for spaces with atoms, infinite mass or no
-  countable generating filtration.
+* **Generality.** [Selection](NULL_CRITERION.md) has an intrinsic
+  test and is automatic in the presence of a faithful law on the
+  same σ-frame. Below [the sharp threshold](DETECTION_THRESHOLD.md)
+  the remaining condition is σ-finiteness and zero price of all
+  atoms. For larger logics a [diagram on coin exceptions](COIN_COPIES.md)
+  can recover every region even when the global null order is trivial.
+  [Diagram recognition](DIAGRAM_RECOGNITION.md) and [classification
+  by actions](COPY_ACTIONS.md) recover the measured logic and all its
+  maps. How much remains after forgetting the labels of the arrows?
+* **Changing observations.** The [survival criterion](SURVIVAL.md)
+  describes the possible patterns of disappearance with all prices
+  fixed. For faithful regular targets there is a [diagram criterion](DIAGRAM_RECOGNITION.md#survival-with-a-faithful-law).
+  [Some patterns](FAITHFUL_OBSTRUCTION.md) cannot occur with **any**
+  faithful target law. A family indexed by the continuum permits
+  exactly countable sets of disappearances in that class while a fixed
+  anchor survives. Does the absence of uncountable failure arrays
+  suffice together with the four survival conditions? Which patterns
+  force a large basis?
 
 ## 6. Integration and real-valued conclusions
 

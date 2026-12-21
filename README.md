@@ -4,6 +4,27 @@ Locale theory in Lean 4 and mathlib, following Alex Simpson's *Measure,
 Randomness, and Sublocales*, with further work on congruence frames, pointfree
 reals, and integration.
 
+## When is information available?
+
+[Observers, answers and information acquisition](docs/OBSERVERS.md)
+maps the results and the open problems. A single probability algebra
+can support different notions of positive evidence.
+
+- [Local answer tables](docs/ANSWER_TABLES.md) distinguish answering
+  one question at a time from making a report that works for every
+  later question.
+- [The observer lattice](docs/OBSERVER_LATTICE.md) computes the
+  reports that all solutions share. A task may have a weakest
+  observer, [several minimal ones or none](docs/MINIMAL_OBSERVERS.md).
+- [The task space](docs/TASK_LOCALE.md) characterizes implication
+  between tasks and when combining observations agrees with combining
+  their consequences for all tasks.
+- [Prices and decisions](docs/PRICE_OBSERVERS.md) characterize which
+  refinements continuous real prices can generate.
+- [Conditioning in stages](docs/CONDITIONING_STAGES.md) proves the
+  tower laws on different spaces and combines successive requests
+  into a single price family.
+
 ## What does probability zero leave behind?
 
 On the random fair-coin locale, every finite word occurs again after
@@ -23,6 +44,16 @@ quarter arbitrarily late. Its probability is zero.
   gives a bounded fair game with empty divergence. A run of heads
   certifies any requested precision. No finite list of extra bits
   supplies one cover for all precisions, yet one integer does.
+- [Martingale deadlines and finite tests](docs/MARTINGALE_OBSERVERS.md)
+  gives a bounded martingale with empty divergence and no deadline
+  at accuracy ½. Another single payoff tests local compactness.
+- [When does a task have a weakest observer?](docs/CERTIFICATION.md)
+  A test is forced if it agrees with an old report on every closed
+  region supporting all deadlines.
+- [How much weaker can a solution be?](docs/SOLUTION_ORDER.md)
+  Every countable list of solutions for the reversing stake has a
+  strictly weaker common solution. A specified feasible schedule of
+  jump bounds has a weakest observer.
 - [One stream, every bias](docs/COIN_FREQUENCIES.md) shows how mutually
   singular coin laws can share a dense random part. Even the common part
   of **all** interior biases is strictly larger than the smallest dense
@@ -40,6 +71,62 @@ quarter arbitrarily late. Its probability is zero.
   shows that every sublocale of the random fair-coin space is the join
   of its null parts. No nonempty null part there carries a probability
   σ-valuation of its own.
+- [What probability zero remembers](docs/RECONSTRUCTION_GUIDE.md)
+  gives several reconstructions of the full sublocale lattice. Two of the
+  [smaller null orders](docs/NO_EXACT_PARTS.md) share only the empty
+  sublocale. Either suffices on its own.
+- [A relation on Boolean sublocales](docs/BOOLEAN_RECONSTRUCTION.md)
+  recovers the original observable logic. On the coin all the vertices
+  are null. Keep only whether a pair has a common Boolean upper bound.
+  Alternatively, [dense exact exceptions](docs/DENSE_RECONSTRUCTION.md)
+  recover the entire region lattice with its smallest dense part.
+- [Every interval](docs/RELATIVE_NULLS.md) of the coin lattice is
+  determined by its zero increments. A [countability test](docs/INTERVALS.md)
+  decides when it is a σ-frame's region lattice. [Laws on quotients](docs/QUOTIENT_LAWS.md)
+  characterize the prices that descend.
+- [Null intersections](docs/INTERNAL_RARITY.md) admit their own
+  bounded-join reconstruction. [Products](docs/NULL_PRODUCTS.md)
+  realize every infinite test size up to the continuum inside each
+  nonempty exact null. [Matching both intervals](docs/BOUNDARY_TWINS.md)
+  around a null base can still miss its ambient position.
+- [One specified symmetry](docs/SHIFT_RECONSTRUCTION.md) of the order
+  of exact exceptions recovers both the observable opens and the
+  fair law. A second symmetry fixes all coordinates. In general
+  [coframe maps are piecewise locale maps](docs/PIECEWISE_MAPS.md)
+  under the stated regularity and countability assumptions.
+- [Fair mixtures](docs/MIXTURE_BANDS.md) recover the classical measure
+  algebra and its prices. A symmetry fixing the fair law can fail to
+  [act on regions](docs/MARKED_FACES.md). Marking which probabilities
+  agree about observable zeros recovers [the logic itself](docs/MIXTURE_RECONSTRUCTION.md).
+- [A single discrete test](docs/DISCRETE_TEST.md) characterizes
+  reconstruction from probabilities with marked certainty faces.
+  [Two regular logics](docs/CROWDED_COUNTEREXAMPLE.md) have identical
+  probabilities on all complemented regions and different lattices.
+- [Which tests could be observable?](docs/ALL_LOGICS.md)
+  characterizes the possible families inside the reconstructed lattice.
+  For [copies of the original logic](docs/OBSERVABLE_RECOGNITION.md)
+  the size of the requested family matters.
+  Any finite list of complemented regions can be made clopen together.
+  Some countable lists cannot even be made open.
+- [The logic of random coins](docs/COIN_LOGIC.md) gives a proof of
+  Simpson's regular classification and a nonregular example with the
+  same measured lattice and a different σ-frame of observations.
+  [Without a countable basis](docs/REGULAR_PRESENTATIONS.md), even
+  regular presentations can have different abstract logics.
+- [The exact selection criterion](docs/NULL_CRITERION.md) governs
+  reconstruction beyond countable bases. [Two almost-open examples](docs/NULL_COUNTEREXAMPLE.md)
+  have isomorphic null orders and different sublocale lattices, even
+  though each region in each example is generated by its null parts.
+  The [sharp basis bound for detecting regions](docs/DETECTION_THRESHOLD.md)
+  is the cofinality of the null ideal. [Measured copies of the
+  coin](docs/COIN_COPIES.md) give a reconstruction at arbitrary weight
+  for regular pointless logics carrying a faithful probability.
+  [Actions of one monoid](docs/COPY_ACTIONS.md) classify all such
+  measured logics and their maps.
+- [Which exact exceptions survive?](docs/SURVIVAL.md) gives four
+  intrinsic conditions. One answer pattern fixes all comparisons
+  between inverse images of nulls. [Continuum many queries](docs/DISAPPEARANCE_TESTS.md)
+  are necessary to tell all null pieces apart.
 - [Can we isolate an exception?](docs/EXACT_EXCEPTIONS.md) gives the
   same criterion for a game, an observation and a sequence of rare
   errors. One nonempty null region has no nonempty part that any of
@@ -310,5 +397,11 @@ for Borel measures.
 
 The three earlier proof gaps are resolved. [Pullback preserves binary joins](LocaleLean/PullbackSublocale.lean)
 on arbitrary σ-frames. [Cozero elements](LocaleLean/SigmaFrame/Cozero.lean)
-form a completely regular σ-frame in any frame. The proposed stronger
+form a completely regular σ-frame in any σ-frame. The proposed stronger
 meet rule fails on the [three-element chain](LocaleLean/SigmaFrame/RegularCounterexample.lean).
+
+After `lake build`, run `lake env lean scripts/CheckAxioms.lean` to
+check the axiom dependencies of every project declaration. The audit
+also checks coverage of the source modules. See the [proof-gap
+record](FEATURE_TRACKER.md#independent-proof-gap-lane) for the corrected
+hypotheses on restriction of the completely below relation.

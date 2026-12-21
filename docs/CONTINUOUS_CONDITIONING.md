@@ -27,6 +27,13 @@ No finite waiting rule has appeared. We changed which tests count as open.
   The coin reports here generate all the old opens. This first example
   isolates continuity, since the final observation already reveals the event.
 
+[Conditioning in stages](CONDITIONING_STAGES.md) gives a second
+construction covering arbitrary measured maps out of a finite
+fitted base. It removes the generating filtration hypothesis for
+the kernel on the hull, proves its tower law and treats successive
+requests on the modified report spaces. The finite-observation
+construction below also supplies the approximation by quotes.
+
 ## An observer who only sees part of the experiment
 
 Let $Z$ be the opens of an experiment with law $τ$. Let $X$ be the opens

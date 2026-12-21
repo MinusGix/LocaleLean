@@ -202,6 +202,21 @@ one cannot get this information just by waiting for a finite prefix.
 See [the two theorems for this game](../LocaleLean/Integration/StakeInformation.lean)
 and [the general construction](../LocaleLean/Integration/DeadlineIndex.lean).
 
+### Is there a weakest way to obtain the deadlines?
+
+[No.](CERTIFICATION.md) For every proposed extra test and every
+positive budget, one integer below that mean budget gives a common
+cover while leaving the test unobservable. Thus no solution is below
+all the others. The [Lean proof](../LocaleLean/Integration/StakeRefinements.lean)
+applies the general theorem for decreasing open violations to the
+separate deadline covers and the absence of an old uniform patch.
+
+[The stronger result](SOLUTION_ORDER.md) uses the size of the next
+jump as a decidable alarm. Every countable family of successful observers
+admits a single strictly weaker solution, again within any positive
+mean-label budget. Prescribing a feasible eventual schedule instead
+determines a canonical weakest observer for the jump questions.
+
 ## A single delayed bet
 
 Choose any open alarm $U$ on the random fair-coin locale. Start at zero.
@@ -252,3 +267,11 @@ especially `swings_half`, `local_iff`, `full_iff_bounded` and `countable_misses`
 | [A single delayed bet](#a-single-delayed-bet) | Divergence is empty and the game converges in mean | Even one requested tail bound can lack a cover |
 | The reversing stake | A continuous limit and a cover for each precision | No nonempty patch works for all precisions |
 | The same stake with the integer | One increasing clopen cover works for all precisions | Every finite cutoff on the label leaves a positive tail |
+
+[The general one-jump theorem](MARTINGALE_OBSERVERS.md) extends
+the delayed bet calculation to processes whose nonzero quotes stay
+fixed and are bounded away from zero. On a faithful
+finite fitted base with a generating filtration, promotion from
+separate to common covers for all bounded martingales is equivalent
+to local compactness. See also the [null obstruction](DEADLINE_OBSTRUCTION.md)
+for the original reversing stake.

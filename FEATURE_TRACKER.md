@@ -52,7 +52,9 @@ change; avoid maintaining competing next-task lists in the other roadmaps.
 | INT-07 | Nonnegative simple-density formula and composition of weightings | [Density.lean](LocaleLean/Integration/Density.lean) |
 | INT-08 | Absolutely integrable signed simples, partition formula, rational linearity, and analytic monotonicity | [Signed.lean](LocaleLean/Integration/Signed.lean) |
 
-The three earlier proof gaps are [resolved](#foundational-proof-audit).
+The [axiom audit](scripts/CheckAxioms.lean) checks the dependencies of
+declarations in every project module. The previous foundational gaps
+are addressed [below](#independent-proof-gap-lane).
 General monotone convergence now holds for
 `layerIntegral`. Signed convergence on arbitrary locales and transport of the
 outer measure to the dual function target remain open.
@@ -60,8 +62,10 @@ outer measure to the dual function target remain open.
 ## Recommended sequence
 
 For probability, start with the [worked strong law](docs/COIN_FREQUENCIES.md).
-**PROB-10–23** below record the results behind it and the
-[internal structure of zero](docs/PROBABILITY_ZERO.md). The most useful
+**PROB-10–20** cover the strong law and the
+[internal structure of zero](docs/PROBABILITY_ZERO.md). **PROB-33–37**
+connect simultaneous randomness, local deadlines and
+[learning under misspecification](docs/MISSPECIFIED_LEARNING.md). The most useful
 next comparisons are the observations needed for one specified process,
 which limiting prices survive a restricted observation protocol, and
 how noisy comparisons change the results for matching streams.
@@ -288,17 +292,40 @@ The audited results use classical choice.
 | PROB-18 | Limits along reports of vanishing mass | Done under the [partition and generation hypotheses](docs/LIMITING_PRICES.md), weaker hypotheses for oscillation | PROB-13, PROB-17 | [Adherence](LocaleLean/Integration/Adherence.lean) characterizes which laws can be imitated on all fixed clopens. [A cheap open bet](LocaleLean/Integration/OpenOscillation.lean) must have large price swings on every such approach. |
 | PROB-19 | Sequential limits of clopen prices | Done on clopen-generated σ-frames, with countable imitation on the random fair coin | PROB-13, PROB-18 | [Convergence on all clopens](docs/COUNTABLE_TESTS.md) forces a unique law. [Waiting-time bets](LocaleLean/Integration/WaitingPrices.lean) exhibit arbitrary binary patterns after imitation of any countable list. |
 | PROB-20 | Local Cauchy criterion and precision | Done for L¹-bounded martingales on finite fitted bases with finite faithful fitted observers | PROB-10 | [Swing bounds](LocaleLean/Integration/CauchyCriterion.lean) characterize convergence to a continuous version at each accuracy. In the [reversing-stake game](docs/LOCAL_CONVERGENCE.md) finite binary answers cannot supply a common cover, while an integer with arbitrarily small mean can. |
-| PROB-21 | Implication between simultaneous randomness requirements | Done for finite laws on Cantor space and fitted bases with principal σ-ideals | BASE-01–02 | [CommonSupport](LocaleLean/Integration/CommonSupport.lean) tests all closed restrictions. [ClearDecomposition](LocaleLean/Congruence/ClearDecomposition.lean) gives the saturated ideal test on arbitrary σ-frames. |
-| PROB-22 | Separating frequency recurrence from randomness | Done for all interior Bernoulli biases | PROB-15, PROB-21 | [BiasSeparation](LocaleLean/Integration/BiasSeparation.lean) embeds the reverse powerset of the open unit interval. Each omitted bias has a disjoint null witness revisiting every interior bias. |
-| PROB-23 | Empty divergence and local deadlines | Done on the random fair coin | PROB-20 | [DelayedBet](LocaleLean/Integration/DelayedBet.lean) characterizes full conditioning using just martingales that change at most once. |
-| PROB-24 | Proper learning under misspecification | Done for dense classes of interior Bernoulli biases | PROB-22 | [Learning](LocaleLean/Integration/Learning.lean) and [Misspecification](LocaleLean/Integration/Misspecification.lean) give uniform pricing under common settlement deadlines, a fixed separating alarm, the mass of the model join and local convergence on a refined cover. |
-| PROB-25 | Diagnosing model membership | Done for arbitrary classes of interior Bernoulli biases | PROB-24 | [ModelTests](LocaleLean/Integration/ModelTests.lean) characterizes almost sure stabilization and eventual advantage. [FrequencyRate](LocaleLean/Integration/FrequencyRate.lean) supplies one sampling schedule. Wrong answers can recur on a [dense null part](docs/MISSPECIFIED_LEARNING.md) after almost sure success. |
+| PROB-21 | Reconstruction from nulls | Done for the random coin, with a general criterion for fitted logics | PROB-11, PROB-16 | [Several reconstructions](docs/RECONSTRUCTION_GUIDE.md) recover all regions. [Selection](docs/NULL_CRITERION.md) and [detection](docs/DETECTION_THRESHOLD.md) isolate different obstructions. |
+| PROB-22 | Recognition of observable opens | Done for arbitrary presentations, with several sufficient markings | PROB-21 | [All logics](docs/ALL_LOGICS.md) and [one symmetry](docs/SHIFT_RECONSTRUCTION.md) distinguish classification from recovery of a specified presentation. |
+| PROB-23 | Maps on nulls and regions | Done for coin exceptions, with a general partition theorem | PROB-21, PROB-22 | [Extension](docs/NULL_MAPS.md), [piecewise locale maps](docs/PIECEWISE_MAPS.md) and [ordinary stream representatives](docs/STREAM_SYMMETRIES.md). |
+| PROB-24 | Regions and prices | Finite extension criteria and reconstruction theorems | PROB-02, PROB-14 | [Boolean price](docs/BOOLEAN_EXTENSION.md), [uniqueness](docs/COUNTABLE_EXTENSION.md), [mixtures](docs/MIXTURE_RECONSTRUCTION.md) and [adding laws](docs/ADDITION_RECONSTRUCTION.md). |
+| PROB-25 | Beyond countable bases | Representation for all regular pointless logics with a faithful probability | PROB-21, PROB-22 | [Measured copies of the coin](docs/COIN_COPIES.md), [diagram recognition](docs/DIAGRAM_RECOGNITION.md) and [classification of objects and maps by monoid actions](docs/COPY_ACTIONS.md). |
+| PROB-26 | Disappearance under changes of observations | Recognition of survivors for fitted logics, sharp query bound on the coin | PROB-21, PROB-23 | [Survivors](docs/SURVIVAL.md) determine the comparison on nulls. [Continuum many queries](docs/DISAPPEARANCE_TESTS.md) are necessary even adaptively. [Faithful targets](docs/FAITHFUL_OBSTRUCTION.md) impose a further sharp countability restriction. |
+| PROB-27 | Intervals and their laws | Characterizations of region lattices, copies of the coin and normalized prices | PROB-21, PROB-24 | [Presentation](docs/INTERVALS.md), [relative nulls](docs/RELATIVE_NULLS.md) and [law descent](docs/QUOTIENT_LAWS.md). |
+| PROB-28 | Reconstruction from dense nulls | Recovery and unique extension from dense exact exceptions | PROB-21, PROB-27 | [The smallest dense sublocale and the entire lattice](docs/DENSE_RECONSTRUCTION.md) from three order constructions. |
+| PROB-29 | Reconstruction from Boolean sublocales | Recovery of the observable logic and all isomorphisms | PROB-21, PROB-22 | [One symmetric relation](docs/BOOLEAN_RECONSTRUCTION.md) on the coin. The Boolean null order also recovers the logic on the join of nulls in the mixed case. |
+| PROB-30 | Internal rarity | Reconstruction for rare countable meets of regular regions without a law | PROB-21 | [Closed cuts](docs/RARE_BRANCHING.md), [internal recovery](docs/INTERNAL_RARITY.md), [strict hierarchy](docs/OVERLAP_HIERARCHY.md) and [lower presentations](docs/LOWER_PRESENTATIONS.md). |
+| PROB-31 | Upper intervals and their markings | Classification of markings, prices and liftable isomorphisms | PROB-27, PROB-28 | [Recognition](docs/UPPER_MARKINGS.md), [extension criterion](docs/UPPER_EXTENSIONS.md), [boundary twins](docs/BOUNDARY_TWINS.md) and [maximal diversity](docs/MANY_UPPER_INTERVALS.md). |
+| PROB-32 | Cardinality of a test description | Intrinsic computation and realization up to the continuum | PROB-27, PROB-30 | [Two counts](docs/TEST_SPECTRUM.md) and [products in nulls](docs/NULL_PRODUCTS.md) with prescribed test bounds. |
+| PROB-33 | Implication between simultaneous randomness requirements | Done for finite laws on Cantor space and fitted bases with principal σ-ideals | BASE-01–02 | [CommonSupport](LocaleLean/Integration/CommonSupport.lean) tests all closed restrictions. [ClearDecomposition](LocaleLean/Congruence/ClearDecomposition.lean) gives the saturated ideal test on arbitrary σ-frames. |
+| PROB-34 | Separating frequency recurrence from randomness | Done for all interior Bernoulli biases | PROB-15, PROB-33 | [BiasSeparation](LocaleLean/Integration/BiasSeparation.lean) embeds the reverse powerset of the open unit interval. Each omitted bias has a disjoint null witness revisiting every interior bias. |
+| PROB-35 | Empty divergence and local deadlines | Done on the random fair coin | PROB-20 | [DelayedBet](LocaleLean/Integration/DelayedBet.lean) characterizes full conditioning using just martingales that change at most once. |
+| PROB-36 | Proper learning under misspecification | Done for dense classes of interior Bernoulli biases | PROB-34 | [Learning](LocaleLean/Integration/Learning.lean) and [Misspecification](LocaleLean/Integration/Misspecification.lean) give uniform pricing under common settlement deadlines, a fixed separating alarm, the mass of the model join and local convergence on a refined cover. |
+| PROB-37 | Diagnosing model membership | Done for arbitrary classes of interior Bernoulli biases | PROB-36 | [ModelTests](LocaleLean/Integration/ModelTests.lean) characterizes almost sure stabilization and eventual advantage. [FrequencyRate](LocaleLean/Integration/FrequencyRate.lean) supplies one sampling schedule. Wrong answers can recur on a [dense null part](docs/MISSPECIFIED_LEARNING.md) after almost sure success. |
 | CONSTR-01 | Constructive audit and redesign | Exploratory / ? | Existing proofs and axiom audits | Identify essential uses of classical choice and the real-number infrastructure; choose one statement to reformulate constructively. This may change representations and output-number types. |
 | PRODUCT-01 | Product valuations and Tonelli | Done for nonnegative lower functions | σ-frame tensor, horizontal integration | [Product](LocaleLean/Integration/Product.lean) gives existence, uniqueness and independent densities. [Tonelli](LocaleLean/Integration/Tonelli.lean) proves both iterated integrals agree with the product integral without σ-finiteness. [Two coin streams](LocaleLean/Integration/TonelliCantor.lean) give 5/6 without points. |
 | PRODUCT-02 | Signed Fubini | Done for integrable differences and absolutely integrable pointfree real functions | PRODUCT-01, random quotient for the finite fitted comparison | [Fubini](LocaleLean/Integration/Fubini.lean) and [FubiniContinuous](LocaleLean/Integration/FubiniContinuous.lean) prove order exchange and nullity of exceptional sections. [The coin game](LocaleLean/Integration/FubiniCantor.lean) proves both inner parts diverge at all tails and the exceptional sublocale disappears on the random quotient. |
 | PRODUCT-03 | Continuous representatives on Ran | Done for finite fitted bases | PRODUCT-02 | [Criteria and uniqueness](LocaleLean/Integration/Representative.lean) via [separated cuts](LocaleLean/LowerReals/Realization.lean). [First-head game](LocaleLean/Integration/FirstHeadRepresentative.lean) gives a continuous representative. [Rare blocks](LocaleLean/Integration/UnboundedSections.lean) refute both automatic local boundedness and sufficiency of a bound alone. |
 | PRODUCT-04 | Closed prizes and sampled indicators | Done | PRODUCT-03 | [ClosedDensity](LocaleLean/Integration/ClosedDensity.lean) characterizes lower densities of closed restrictions. [NoAlarm](LocaleLean/Integration/NoAlarm.lean) and [RandomTicket](LocaleLean/Integration/RandomTicket.lean) prove that the infimum expected loss among continuous games matching a prize can be zero and unattained. |
 | PRODUCT-05 | Converse Fubini and game costs | Done on clopen-generated bases with a geometric auxiliary draw | PRODUCT-02, L1-01 | [ConverseFubini](LocaleLean/Integration/ConverseFubini.lean) proves continuous realization, the infimum formula and equality of open balls under partial integration. [L1Cantor](LocaleLean/Integration/L1Cantor.lean) proves sharpness for the no-alarm prize. |
+
+### Observer and task results
+
+| Area | Checked boundary |
+|---|---|
+| [Local certification](docs/ANSWER_TABLES.md) | Exact answer families, arbitrary binary menus and increasing covers have distinct promotion criteria. |
+| [Fitted observers](docs/OBSERVER_LATTICE.md) | Complete lattice over a fixed base, forced reports and a criterion for the least solution to any hereditary event task. |
+| [Generating reports](docs/PRICE_OBSERVERS.md) | Greatest price and decision parts, and characterization of a single positive observation. |
+| [Solution order](docs/SOLUTION_ORDER.md) | The reversing stake has no minimal solution. Other tasks have [incomparable minimal refinements](docs/MINIMAL_OBSERVERS.md). |
+| [Task space](docs/TASK_LOCALE.md) | Implication, recovery of the observer by binary menus and an exact criterion for preservation of arbitrary joins. |
+| [Observation maps](docs/CONDITIONING_STAGES.md) | Conditional towers, determining maps, interval of future observers and two-stage price requests. |
 
 ### Random-quotient milestones
 
@@ -323,14 +350,17 @@ These are branching choices, not a mandatory sequence. A Cantor comparison can b
 useful before full extended reals; an `L1` completion need not wait for a pointwise
 representation of every limit; the sublocale bridge can be investigated immediately.
 
-## Foundational proof audit
+## Independent proof-gap lane
 
-| ID | Question | Status | Evidence |
-|---|---|---|---|
-| GAP-01 | Unconditional `pullback_sup` | Done | [PullbackSublocale](LocaleLean/PullbackSublocale.lean) reduces to binary joins of principal congruences. |
-| GAP-02 | `inf_completelyBelow_of_completelyBelow` | Refuted and removed with its corollary | [Three-element chain](LocaleLean/SigmaFrame/RegularCounterexample.lean). The valid binary meet rule is `CompletelyBelow.inf_congr`. |
-| GAP-03 | Complete regularity of the cozero σ-frame | Done | [Coz.completelyRegular](LocaleLean/SigmaFrame/Cozero.lean) uses interpolation and pseudocomplements in an arbitrary frame. |
-| GAP-04 | Audit foundational and new probability results | Done | The three repairs and the main results of PROB-21–23 were checked without `sorryAx` dependencies. |
+The three placeholders present at `64b18c4` have been removed.
+One purported result required a change of statement.
+
+| ID | Original gap | Resolution |
+|---|---|---|
+| GAP-01 | Unconditional `pullback_sup` | Proved by decomposing into closed and open generators. See [PullbackSublocale](LocaleLean/PullbackSublocale.lean), including composition, identity and uniqueness from the action on opens. |
+| GAP-02 | `inf_completelyBelow_of_completelyBelow` | False with the old premises, as is `inf_completelyBelow_left`. Take both lower arguments equal to the middle of a [three-element chain](LocaleLean/SigmaFrame/RegularCounterexample.lean) and the upper argument equal to the top. [Regular](LocaleLean/SigmaFrame/Regular.lean) now requires a complemented restricting element and proves the converse in `CompletelyBelow.inf_preserves_iff`. |
+| GAP-03 | Complete regularity of the cozero σ-frame | Proved for any σ-frame in [Cozero](LocaleLean/SigmaFrame/Cozero.lean). See also [cozero price scales](LocaleLean/LowerReals/Cozero.lean). |
+| GAP-04 | Axiom coverage | After `lake build` run `lake env lean scripts/CheckAxioms.lean`. Allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`. |
 
 ## At-a-glance dependency sketches
 

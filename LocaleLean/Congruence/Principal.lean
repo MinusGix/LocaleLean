@@ -118,7 +118,7 @@ theorem principalCongr_eq_closedSub_sup_openSub {a b : α} (hab : a ≤ b) :
     (principalCongr_le_closedSub_sup_openSub a b)
     (closedSub_sup_openSub_le_principalCongr hab)
 
-/-! ### Corollary 2.18 (already in `SigmaSublocale.eq_sInf_principalCongr`) -/
+/-! ### Corollary 2.18 (`SigmaSublocale.eq_sInf_principalCongr`) -/
 
 /-- **Manuell Corollary 2.18.** Re-export: every σ-sublocale is the generated
 join (meet in Manuell's order) of its principal congruences. -/
@@ -180,4 +180,3 @@ theorem closedSub_σSup_iInf (f : ℕ → α) :
   · refine le_closedSub_σSup f _ ?_
     intro i
     exact SigmaSublocale.iInf_le (closedSub ∘ f) i
-

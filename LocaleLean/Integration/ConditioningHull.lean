@@ -161,16 +161,10 @@ theorem outer_pullback (Z : SigmaSublocale X) :
   rw [ν.outerSub_openSub, hm]
   exact μ.outerSub_le_of_le hu
 
-def dualMap : (SigmaSublocale X)ᵒᵈ →σ (SigmaSublocale Y)ᵒᵈ where
-  toFun A := OrderDual.toDual (SigmaSublocale.pullback h (OrderDual.ofDual A))
-  map_inf' _ _ := SigmaSublocale.pullback_sup_of_fitted fit h _ _
-  map_top' := SigmaSublocale.pullback_bot h
-  map_bot' := SigmaSublocale.pullback_top h
-  map_σSup' f := by
-    change SigmaSublocale.pullback h (InfSet.sInf (Set.range (fun i => OrderDual.ofDual (f i)))) =
-      InfSet.sInf (Set.range (fun i => SigmaSublocale.pullback h (OrderDual.ofDual (f i))))
-    rw [SigmaSublocale.pullback_sInf, ← Set.range_comp]
-    rfl
+/-- The pullback exists before imposing fittedness. We retain the base
+argument here for compatibility with the measured construction. -/
+def dualMap (_fit : IsFitted X) (h : X →σ Y) :
+    (SigmaSublocale X)ᵒᵈ →σ (SigmaSublocale Y)ᵒᵈ := SigmaSublocale.pullbackHom h
 
 include hm in
 theorem dualMap_mass (A) : dualMass ν fy (dualMap fit h A) = dualMass μ fit A := by
@@ -194,23 +188,8 @@ theorem extend_mass (A) : mass ν fy (extend fit fy h hm A) = mass μ fit A := b
   exact dualMap_mass fit fy h hm _
 
 theorem pullback_closed {A B : Type*} [SigmaFrame A] [SigmaFrame B] (h : A →σ B) (U : A) :
-    SigmaSublocale.pullback h (closedSub U) = closedSub (h U) := by
-  apply le_antisymm
-  · intro a b hab
-    have e := SigmaSublocale.pullback_of_rel h
-      (show (closedSub U).rel U ⊥ by change U ⊔ U = ⊥ ⊔ U; simp)
-    rw [h.map_bot] at e
-    have eq (x : B) := (SigmaSublocale.pullback h (closedSub U)).sup_congr
-      ((SigmaSublocale.pullback h (closedSub U)).refl x) e
-    simp only [sup_bot_eq] at eq
-    change a ⊔ h U = b ⊔ h U at hab
-    exact (SigmaSublocale.pullback h (closedSub U)).trans
-      ((SigmaSublocale.pullback h (closedSub U)).symm (eq a)) (hab.symm ▸ eq b)
-  apply SigmaSublocale.le_pullback_of_forall
-  intro a b hab
-  change h a ⊔ h U = h b ⊔ h U
-  rw [← h.map_sup, ← h.map_sup]
-  exact congrArg h hab
+    SigmaSublocale.pullback h (closedSub U) = closedSub (h U) :=
+  SigmaSublocale.pullback_closedSub h U
 
 theorem extend_embed (U : X) : extend fit fy h hm (embed μ fit U) = embed ν fy (h U) :=
   congrArg (fun Z => SigmaSublocale.Quotient.mk (Reduction.rel (dualMass ν fy))

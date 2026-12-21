@@ -48,6 +48,12 @@ valuation, one for which a strict inclusion of opens costs positive
 mass, can have nonempty null sublocales. Faithfulness rules out nonempty
 null *opens*.
 
+There is a [test on the order of exact exceptions](SURVIVAL.md)
+for which of them can survive a single change of observations.
+The pattern determines every comparison between the new images of
+old null parts. On the coin, [continuum many changes](DISAPPEARANCE_TESTS.md)
+are necessary and sufficient to distinguish all null parts.
+
 The ordinary Boolean measure algebra answers questions modulo null
 differences. It assigns zero to every null event. Here we can study the
 order, intersections, density and inverse images of the exceptions *before*
@@ -216,6 +222,28 @@ may have different null parts, and those parts suffice to detect every
 failure of inclusion. The theorem uses the *incidence* of the null pieces.
 A list of their probabilities alone says nothing of the kind. See
 [the proof](../LocaleLean/Integration/NullPieces.lean).
+
+**The abstract order suffices.** [Reconstruction](NULL_RECONSTRUCTION.md)
+identifies the lattice with the lower families of null pieces closed
+under every join that exists in the null order, including the empty
+join. All symmetries of the pieces extend uniquely. Even a symmetry
+preserving every outer mass can change which sublocales are open.
+
+In fact the [exactly isolable exceptions](EXACT_RECONSTRUCTION.md)
+alone suffice, as do the [pieces with no nonempty exact subpart](NO_EXACT_PARTS.md).
+The [action of one specified shift](SHIFT_RECONSTRUCTION.md) on
+the first order recovers the observable opens and the fair law.
+There are also two reconstructions using a restricted class of nulls.
+The [dense exact exceptions](DENSE_RECONSTRUCTION.md) recover every
+region and identify the smallest dense one. The
+[Boolean sublocales](BOOLEAN_RECONSTRUCTION.md) recover the original
+observable logic from the single relation that a pair has a Boolean
+join. Every vertex has zero price and contains no nonempty exact
+exception. The [interval version](RELATIVE_NULLS.md) replaces zero
+price by no increase over a fixed starting region.
+
+See [the reconstruction guide](RECONSTRUCTION_GUIDE.md) for what
+happens with atoms, other prices and larger bases.
 
 The [signed ticket theorem](CHANGE_OF_LAW.md) makes the loss of
 information precise. Every sublocale has a ticket giving its restricted

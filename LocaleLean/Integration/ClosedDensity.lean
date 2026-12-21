@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
 import LocaleLean.Integration.SignedLayerAdd
+import LocaleLean.Integration.FiniteIncrement
 
 /-! # A positive valuation which needs a signed density
 
@@ -21,28 +22,12 @@ namespace SigmaValuation
 variable (μ : SigmaValuation X) [IsFiniteValuation μ] (U : X)
 
 /-- The part of μ on the closed complement of U, evaluated on ambient opens. -/
-def restrictClosed : SigmaValuation X where
-  toFun V := μ (U ⊔ V) - μ U
-  map_bot' := by simp
-  monotone' _ _ h := tsub_le_tsub_right (μ.mono (sup_le_sup_left h U)) _
-  modular' V W := by
-    have cancel (A B : X) :
-        (μ (U ⊔ A) - μ U + (μ (U ⊔ B) - μ U)) + (μ U + μ U) =
-          μ (U ⊔ A) + μ (U ⊔ B) := by
-      rw [add_add_add_comm, tsub_add_cancel_of_le (μ.mono le_sup_left),
-        tsub_add_cancel_of_le (μ.mono le_sup_left)]
-    apply (ENNReal.add_left_inj (ENNReal.add_ne_top.mpr
-      ⟨μ.measure_ne_top U, μ.measure_ne_top U⟩)).mp
-    rw [cancel, cancel, μ.modular, ← sup_inf_left, sup_sup_sup_comm, sup_idem]
-  σcontinuous' f hf := by
-    have h : Monotone (fun n => U ⊔ f n) := fun _ _ e => sup_le_sup_left (hf e) U
-    rw [sup_σSup_eq, μ.σcontinuous h, ENNReal.iSup_sub]
+def restrictClosed : SigmaValuation X :=
+  μ.increment U (μ.measure_ne_top U) (sup_inf_left U)
 
 theorem restrictClosed_add (V : X) :
-    μ.restrictClosed U V + μ (U ⊓ V) = μ V := by
-  change μ (U ⊔ V) - μ U + μ (U ⊓ V) = μ V
-  apply (ENNReal.add_right_inj (μ.measure_ne_top U)).mp
-  rw [← add_assoc, add_tsub_cancel_of_le (μ.mono le_sup_left), ← μ.modular]
+    μ.restrictClosed U V + μ (U ⊓ V) = μ V :=
+  μ.increment_add U (μ.measure_ne_top U) (sup_inf_left U) V
 
 theorem restrictClosed_apply (V : X) :
     μ.restrictClosed U V = μ V - μ (U ⊓ V) :=

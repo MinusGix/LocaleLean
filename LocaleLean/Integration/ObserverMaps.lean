@@ -1,0 +1,156 @@
+/-
+Copyright (c) 2026 LocaleLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LocaleLean contributors
+-/
+import LocaleLean.Integration.HullFactor
+import LocaleLean.Integration.ObserverLattice
+
+/-! # The order of determining observation maps
+
+Place each determining target in the original hull. Inclusion of its
+reports is equivalent to factorization by a unique measured map over the
+base, for faithful targets. Every observer in the complete lattice has
+such a realization.
+-/
+
+open scoped LocaleIntegral
+namespace LocaleLean.Integration.Conditioning
+open SigmaValuation SigmaCompleteLattice TailLaw
+open SigmaSublocale (IsFitted)
+noncomputable section
+universe u v
+variable {X Y Z : Type u} [SigmaFrame X] [SigmaFrame Y] [SigmaFrame Z]
+
+theorem factors_through_range {A : Type v} [SigmaFrame A] {h : A →σ Z} {i : Y →σ Z}
+    (inj : Function.Injective i)
+    (le : Set.range h ⊆ Set.range i) : ∃ k : A →σ Y, ∀ V, i (k V) = h V := by
+  choose f hf using fun V => le (Set.mem_range_self (f := h) V)
+  let k : A →σ Y := {
+    toFun := f
+    map_inf' := fun V W => inj (by rw [hf, map_inf, map_inf, hf, hf])
+    map_top' := inj (by rw [hf, h.map_top, i.map_top])
+    map_bot' := inj (by rw [hf, h.map_bot, i.map_bot])
+    map_σSup' := fun a => inj (by rw [hf, h.map_σSup, i.map_σSup, funext (fun n => hf (a n))]) }
+  exact ⟨k, hf⟩
+
+/-- A realization of a measured observer inside the original event algebra. -/
+structure HullPlacement (μ : SigmaValuation X) [IsFiniteValuation μ] (fit : IsFitted X)
+    (ν : SigmaValuation Y) (b : X →σ Y) where
+  map : Y →σ Hull μ fit
+  over : ∀ U, map (b U) = embed μ fit U
+  mass_eq : ∀ V, mass μ fit (map V) = ν V
+
+variable {μ : SigmaValuation X} [IsFiniteValuation μ] {fit : IsFitted X}
+  {ν : SigmaValuation Y} {ρ : SigmaValuation Z}
+  {b : X →σ Y} {c : X →σ Z}
+
+namespace HullPlacement
+variable (P : HullPlacement μ fit ν b) (Q : HullPlacement μ fit ρ c)
+
+def reports := Set.range P.map
+
+include P in
+theorem marginal (U) : ν (b U) = μ U := by
+  rw [← P.mass_eq, P.over, mass_embed]
+
+theorem injective (faith : Random.IsFaithful ν) : Function.Injective P.map :=
+  measured_injective faith P.map P.mass_eq
+
+include P in
+theorem finite : IsFiniteValuation ν := finite_of_marginal b P.marginal
+
+include P in
+theorem determines (fy : IsFitted Y) : Determining b ν := by
+  let := P.finite
+  exact determining_of_factor fit fy b P.map P.over P.mass_eq
+
+theorem refinement (fy : IsFitted Y) : Refinement μ fit P.reports := by
+  let := P.finite
+  let p : Presentation ν (mass μ fit) := {
+    map := P.map
+    mass := P.mass_eq
+    faithful := faithful μ fit
+    boolean := hull_boolean fit
+    generates := by
+      intro R old comp join F
+      obtain ⟨U, V, e, rfl⟩ := (hull_covers fit).normal_form
+        (faithful μ fit) (complemented μ fit) F
+      exact join V fun i => comp _ _ (e i) (P.over (U i) ▸ old (b (U i))) }
+  refine ⟨?_, p.observation, ⟨_, _, _, inferInstance, fy, p, rfl⟩, fun _ => p.interior_eq_iff⟩
+  rintro _ ⟨U, rfl⟩
+  exact ⟨b U, P.over U⟩
+
+/-- The only possible action on reports of a measured map over X. -/
+theorem commutes (fy : IsFitted Y) (k : Y →σ Z) (over : ∀ U, k (b U) = c U)
+    (km : ∀ V, ρ (k V) = ν V) (V) : Q.map (k V) = P.map V := by
+  have eq : Q.map.comp k = P.map :=
+    (P.determines fy).hom_ext (faithful μ fit)
+      (fun W => (Q.mass_eq _).trans (km W)) P.mass_eq fun U => by
+        change Q.map (k (b U)) = _
+        rw [over, Q.over, P.over]
+  exact DFunLike.congr_fun eq V
+
+theorem factors_iff (fy : IsFitted Y) (faith : Random.IsFaithful ρ) :
+    P.reports ⊆ Q.reports ↔ ∃! k : Y →σ Z,
+      (∀ U, k (b U) = c U) ∧ ∀ V, ρ (k V) = ν V := by
+  constructor
+  · intro le
+    obtain ⟨k, hk⟩ := factors_through_range (h := P.map) (Q.injective faith) le
+    have over (U) : k (b U) = c U :=
+      Q.injective faith ((hk _).trans ((P.over U).trans (Q.over U).symm))
+    have km (V) : ρ (k V) = ν V := by rw [← Q.mass_eq, hk, P.mass_eq]
+    exact ⟨k, ⟨over, km⟩, fun l p => (P.determines fy).hom_ext faith p.2 km
+      fun U => (p.1 U).trans (over U).symm⟩
+  rintro ⟨k, ⟨over, km⟩, _⟩ _ ⟨V, rfl⟩
+  exact ⟨_, P.commutes Q fy k over km V⟩
+
+theorem iso_of_eq (fy : IsFitted Y) (fz : IsFitted Z)
+    (hν : Random.IsFaithful ν) (hρ : Random.IsFaithful ρ) (e : P.reports = Q.reports) :
+    ∃ (k : Y →σ Z) (l : Z →σ Y),
+      (∀ U, k (b U) = c U) ∧ (∀ V, ρ (k V) = ν V) ∧
+      l.comp k = SigmaFrameHom.id ∧ k.comp l = SigmaFrameHom.id := by
+  obtain ⟨k, ⟨kb, km⟩, _⟩ := (P.factors_iff Q fy hρ).mp e.le
+  obtain ⟨l, ⟨lc, lm⟩, _⟩ := (Q.factors_iff P fz hν).mp e.ge
+  refine ⟨k, l, kb, km, ?_, ?_⟩
+  · exact (P.determines fy).hom_ext hν (fun V => (lm _).trans (km V)) (fun _ => rfl)
+      fun U => (congrArg l (kb U)).trans (lc U)
+  exact (Q.determines fz).hom_ext hρ (fun V => (km _).trans (lm V)) (fun _ => rfl)
+    fun U => (congrArg k (lc U)).trans (kb U)
+
+/-- The usual space generated by prices is an intermediate observer. -/
+def prices (fit : IsFitted X) {ι : Type v} (s : ι → L¹ₗ μ) :
+    HullPlacement μ fit (law fit s) (base fit s) :=
+  ⟨incl fit s, fun _ => rfl, fun _ => rfl⟩
+
+theorem price_reports (fit : IsFitted X) {ι : Type v} (s : ι → L¹ₗ μ) :
+    (prices fit s).reports = {F | Test fit s F} := by
+  ext F
+  exact ⟨by rintro ⟨V, rfl⟩; exact V.property, fun h => ⟨⟨F, h⟩, rfl⟩⟩
+
+theorem exists_iff [IsFiniteValuation ν] (fy : IsFitted Y) (hm : ∀ U, ν (b U) = μ U) :
+    Nonempty (HullPlacement μ fit ν b) ↔ Determining b ν := by
+  refine ⟨fun ⟨P⟩ => P.determines fy, fun d => ?_⟩
+  obtain ⟨i, ⟨ib, im⟩, _⟩ := (determining_iff_factor fit fy b hm).mp d
+  exact ⟨⟨i, ib, im⟩⟩
+
+theorem realizes {S : Set (Hull μ fit)} (s : Refinement μ fit S) :
+    ∃ (A : Type u) (_ : SigmaFrame A) (α : SigmaValuation A) (a : X →σ A)
+      (R : HullPlacement μ fit α a), IsFitted A ∧ Random.IsFaithful α ∧ R.reports = S := by
+  obtain ⟨old, I, r, fixed⟩ := s
+  let a : X →σ I.Reports := {
+    toFun := fun U => ⟨_, (fixed _).mpr (old (Set.mem_range_self U))⟩
+    map_inf' := fun U V => Subtype.ext ((embed μ fit).map_inf U V)
+    map_top' := Subtype.ext (embed μ fit).map_top
+    map_bot' := Subtype.ext (embed μ fit).map_bot
+    map_σSup' := fun f => Subtype.ext ((embed μ fit).map_σSup f) }
+  let R : HullPlacement μ fit (I.law (mass μ fit)) a := ⟨I.incl, fun _ => rfl, fun _ => rfl⟩
+  have sep := ((I.arises_iff (faithful μ fit) (hull_boolean fit)).mp r).2
+  refine ⟨_, _, _, a, R, I.fitted (faithful μ fit) sep, I.faithful (faithful μ fit), ?_⟩
+  ext F
+  exact ⟨by rintro ⟨V, rfl⟩; exact (fixed _).mp V.property,
+    fun h => ⟨⟨F, (fixed _).mpr h⟩, rfl⟩⟩
+
+end HullPlacement
+end
+end LocaleLean.Integration.Conditioning
