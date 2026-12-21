@@ -47,6 +47,8 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/PointfreeZeroOne.lean` — the zero-one law on any fitted σ-frame, as an exit condition on opens
 - `LocaleLean/Measure/ErgodicExit.lean` — ergodicity of a map as the exit condition
 - `LocaleLean/Integration/UniqueZeroOne.lean`, `CoinZeroOne.lean` — unique invariant law gives zero-one; Kolmogorov, Hewitt–Savage and shift laws for regions of the pointless coin space
+- `LocaleLean/Measure/BernoulliShift.lean` — Bernoulli shifts are ergodic (Mathlib only)
+- `LocaleLean/Integration/TwoErgodicLaws.lean`, `MinimalNotErgodic.lean` — two ergodic laws on one faithful space: minimal but not ergodic
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)

@@ -248,6 +248,12 @@ The technical heart of the paper.
   invariant law suffices (`zero_one_of_unique`, `Integration/UniqueZeroOne.lean`).
   Kolmogorov, Hewitt–Savage and shift laws for regions of the pointless coin space are in
   `Integration/CoinZeroOne.lean`.
+- **Minimal but not ergodic** ([guide](docs/ZERO_ONE.md#minimal-but-not-ergodic)). On a
+  faithful space the zero-one law makes every nonempty stable sublocale dense. The converse
+  fails for the shift on sequences random for either of two coins (`minimal_not_ergodic`,
+  `Integration/MinimalNotErgodic.lean`). The general form takes any two ergodic laws with
+  the same null opens (`Integration/TwoErgodicLaws.lean`). Bernoulli shifts are ergodic by
+  `BernoulliShift.ergodic_reindex` (`Measure/BernoulliShift.lean`).
 
 **DONE:**
 - **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.

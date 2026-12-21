@@ -179,20 +179,52 @@ There is also a topological consequence. On the space of all coin sequences a
 shift has fixed points, for example the constant sequences. On the random
 space every nonempty region that a shift sends into itself is dense
 (`shift_dense`). This holds for any faithful measure with the zero-one law
-and countably many maps (`isDense_of_zero_one`). The least such region is the
+and countably many maps (`isDense_of_zero_one`). The converse is
+[false](#minimal-but-not-ergodic). The least such region is the
 smallest dense sublocale $D$, which is null (`shift_isLeast`,
 `densest_null`). So the three kinds from the start of this page reappear, with
 the third reduced to a single region.
 
+## Minimal but not ergodic
+
+On a faithful space the zero-one law makes every nonempty stable sublocale
+dense. The converse is false.
+
+Take two coins with different bias $p\ne q$, both strictly between zero and
+one. Let $R_p$ and $R_q$ be the random parts of the two laws on the space of
+sequences, and let $X_{p,q}=R_p\vee R_q$ carry the law
+$\mu=\mu_p+\mu_q$. This law is faithful on $X_{p,q}$, and a shift
+preserves it.
+
+**Theorem** (`minimal_not_ergodic`). Every nonempty region of $X_{p,q}$ that
+the shift sends into itself is dense. The region $R_p$ is one of them, and it
+has exactly half of the measure.
+
+The shift is ergodic for each coin separately (`ergodic_shift`), which leaves
+few possible masses. A stable region is null, has the mass of one coin, or is
+the whole space (`either_cases`).
+
+Nothing here is special to coins. Let $f$ preserve two finite laws $\mu$ and
+$\nu$ on a fitted σ-frame, each with the zero-one law. Suppose they have the
+same null opens and different random parts. Then the same description holds on
+$R_\mu\vee R_\nu$ (`joint_dense`, `joint_not_zero_one`, `joint_cases`). The
+reason is short. If an open $U$ is sent into itself, then each law gives it
+measure zero or full measure. The laws agree about which opens are null, so
+$U$ is empty or everything. Density only looks at opens, and a region like
+$R_\mu$ is not open.
+
+It follows that the two random parts overlap densely, and in particular that
+they meet (`overlap_dense`, `ran_inf_ne_bot`). The overlap is null for both
+laws (`overlap_null`). As sets, two mutually singular laws can be carried by
+disjoint invariant sets. As sublocales, their random parts cannot be
+disjoint, and each pair of nonempty stable regions shares the smallest dense
+one.
+
 ## Questions
 
-* Two ergodic measures for the same group give two random parts. Each
-  part is null for the other measure or contains the other part. What is
-  the meet of the two when they are mutually singular? For coins of
-  different bias it is [already nonempty](COIN_FREQUENCIES.md).
-* On a faithful space the zero-one law implies that every nonempty stable
-  sublocale is dense. When does the converse hold? It should fail for a
-  minimal system with two ergodic measures, but that is not formalized.
+* `ran_inf_ne_bot` says that the random parts of two ergodic laws meet, if the
+  laws have the same null opens. Is the meet nonempty under a weaker
+  assumption, and how does it depend on the two laws?
 * `ergodic_iff_exits` treats a finite measure and one map. The pointfree law
   covers infinite measures and any number of maps. Is there a matching
   statement about ergodic actions on spaces of infinite measure?
@@ -209,3 +241,6 @@ the third reduced to a single region.
 | [ErgodicExit.lean](../LocaleLean/Measure/ErgodicExit.lean) | Ergodicity as a condition on open sets |
 | [UniqueZeroOne.lean](../LocaleLean/Integration/UniqueZeroOne.lean) | The law from uniqueness of the invariant valuation |
 | [CoinZeroOne.lean](../LocaleLean/Integration/CoinZeroOne.lean) | Regions of the random coin space |
+| [BernoulliShift.lean](../LocaleLean/Measure/BernoulliShift.lean) | Bernoulli shifts are ergodic |
+| [TwoErgodicLaws.lean](../LocaleLean/Integration/TwoErgodicLaws.lean) | Two ergodic laws on one faithful space |
+| [MinimalNotErgodic.lean](../LocaleLean/Integration/MinimalNotErgodic.lean) | The counterexample with two coins |
