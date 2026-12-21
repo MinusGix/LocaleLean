@@ -59,6 +59,22 @@ theorem measure_inf_eq_of_rel (fit : IsFitted X) {u v : X} (h : (randomPart μ).
   have := restrict_isFiniteValuation μ V fin
   exact Random.measure_eq_of_ran_rel (μ.restrict V) fit (h _ ⟨V, fin, rfl⟩)
 
+/-- An open is full exactly when its closed complement is locally null. -/
+theorem isFull_iff_locallyNull (fit : IsFitted X) {W : X} :
+    IsFull μ W ↔ LocallyNull μ (closedSub W) := by
+  have split (V : X) : μ (V ⊓ W) + μ.outerSub (closedSub W ⊓ openSub V) = μ V := by
+    have e := outerSub_modular μ fit (openSub V ⊓ openSub W) (closedSub W ⊓ openSub V)
+    have c : openSub V ⊓ openSub W ⊔ closedSub W ⊓ openSub V = openSub V := by
+      rw [inf_comm (closedSub W), ← inf_sup_left, openSub_sup_closedSub, inf_top_eq]
+    have d : openSub V ⊓ openSub W ⊓ (closedSub W ⊓ openSub V) = ⊥ := bot_unique
+      ((inf_le_inf inf_le_right inf_le_left).trans (openSub_inf_closedSub_eq_bot W).le)
+    rwa [c, d, outerSub_bot, add_zero, ← openSub_inf, outerSub_openSub, outerSub_openSub] at e
+  refine forall₂_congr fun V fin => ⟨fun h => ?_, fun h => ?_⟩
+  · have k := split V
+    rw [h] at k
+    exact (ENNReal.add_right_inj fin).mp (k.trans (add_zero _).symm)
+  · rw [← split V, h, add_zero]
+
 /-- **On a faithful space, leaving every open makes every nonempty stable
 sublocale dense.** The valuation may be infinite. -/
 theorem isDense_of_exits [Countable ι] (fit : IsFitted X) (act : IsActing a)
@@ -66,15 +82,7 @@ theorem isDense_of_exits [Countable ι] (fit : IsFitted X) (act : IsActing a)
     (ne : Z ≠ ⊥) : IsDense Z := by
   refine (covers_iff act).mp (fun U => covers_of_trivial act fun W sW nW => ?_) Z st ne
   rcases (exits_iff fit act).mp ex _ (stable_closedSub.mpr sW) with h | h
-  · have full : IsFull μ W := fun V fin => by
-      have e := outerSub_modular μ fit (openSub V ⊓ openSub W) (closedSub W ⊓ openSub V)
-      have c : openSub V ⊓ openSub W ⊔ closedSub W ⊓ openSub V = openSub V := by
-        rw [inf_comm (closedSub W), ← inf_sup_left, openSub_sup_closedSub, inf_top_eq]
-      have d : openSub V ⊓ openSub W ⊓ (closedSub W ⊓ openSub V) = ⊥ := bot_unique
-        ((inf_le_inf inf_le_right inf_le_left).trans (openSub_inf_closedSub_eq_bot W).le)
-      rw [c, d, h V fin, outerSub_bot, add_zero, add_zero, ← openSub_inf, outerSub_openSub,
-        outerSub_openSub] at e
-      exact e
+  · have full : IsFull μ W := (isFull_iff_locallyNull fit).mpr h
     have k := (randomPart_le_openSub μ fit).mpr full
     rw [faith] at k
     exact ((le_open_iff_top_rel _ _).mp k).symm

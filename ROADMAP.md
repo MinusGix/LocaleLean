@@ -262,8 +262,10 @@ The technical heart of the paper.
   (`Integration/InfiniteRandom.lean`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
-  (`Integration/RandomMeet.lean`). For two ergodic laws of one map: when their null opens
-  agree (`ran_inf_ne_bot_iff`).
+  (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of
+  those closed sets (`iInf_ran_eq_sSup`). For two ergodic laws of one map: when their null opens
+  agree (`ran_inf_ne_bot_iff`). The same holds for infinite laws and for countable families
+  of maps (`randomPart_inf_ne_bot_iff`, `Integration/TwoInfiniteLaws.lean`).
 
 **DONE:**
 - **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.

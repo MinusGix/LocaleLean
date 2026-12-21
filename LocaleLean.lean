@@ -613,6 +613,7 @@ import LocaleLean.Integration.CoinZeroOne
 import LocaleLean.Integration.TwoErgodicLaws
 import LocaleLean.Integration.MinimalNotErgodic
 import LocaleLean.Integration.InfiniteRandom
+import LocaleLean.Integration.TwoInfiniteLaws
 import LocaleLean.Integration.RandomMeet
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries

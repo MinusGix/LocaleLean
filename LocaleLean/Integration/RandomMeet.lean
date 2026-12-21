@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
 import LocaleLean.Integration.CommonSupport
+import LocaleLean.Integration.NullStructure
 import LocaleLean.Congruence.CountableCover
 import LocaleLean.Measure.AlmostEverywhere
 
@@ -16,6 +17,10 @@ random parts have a common nonempty part exactly when some nonempty closed set
 
 The measures may be mutually singular. What matters is the topology of their
 supports, and the measures of the family need not be ergodic.
+
+The common part is the join of the smallest dense parts of all such `F`
+(`iInf_ran_eq_sSup`). If it is null for one of the measures, no nonzero finite
+measure lives on it (`eq_zero_of_ran_le_iInf`).
 -/
 
 open scoped ENNReal
@@ -44,6 +49,34 @@ theorem iInf_ran_eq_bot_iff (fit : IsFitted X)
     intro a b _
     rw [t]
     exact fun x => iff_of_true le_top le_top
+
+/-- **What the common part consists of.** It is the join of the smallest dense
+parts of the closed sublocales charged everywhere by every one of the valuations. -/
+theorem iInf_ran_eq_sSup (fit : IsFitted X) (principal : SigmaFrame.HasPrincipalIdeals X)
+    {ι : Type*} (μ : ι → SigmaValuation X) [∀ i, IsFiniteValuation (μ i)] :
+    ⨅ i, ran (μ i) = SupSet.sSup {Y : SigmaSublocale X |
+      ∃ U, (∀ i, FullOn (μ i) U) ∧ clearCongr (SigmaIdeal.principal U) = Y} := by
+  apply le_antisymm
+  · refine (le_iff_clearCongr _ _).mpr fun I le => ?_
+    obtain ⟨U, hU, greatest⟩ := principal I
+    obtain rfl : I = SigmaIdeal.principal U :=
+      le_antisymm greatest fun _ le => I.down_closed le hU
+    exact SigmaSublocale.le_sSup ⟨U, fun i =>
+      (support_iff fit (μ i) U).mp (le.trans (_root_.iInf_le _ i)), rfl⟩
+  · refine _root_.sSup_le ?_
+    rintro _ ⟨U, h, rfl⟩
+    exact _root_.le_iInf fun i => (support_iff fit (μ i) U).mpr (h i)
+
+/-- **A null common part carries no law.** If the common part is null for one of
+the valuations, every finite valuation whose random part lies in it is zero. -/
+theorem eq_zero_of_ran_le_iInf (fit : IsFitted X) {ι : Type*} (μ : ι → SigmaValuation X)
+    [∀ i, IsFiniteValuation (μ i)] (κ : SigmaValuation X) [IsFiniteValuation κ]
+    (le : ran κ ≤ ⨅ i, ran (μ i)) (i : ι) (null : (μ i).outerSub (⨅ i, ran (μ i)) = 0) :
+    κ ⊤ = 0 := by
+  have z := (ran_le_iff_null _ fit _).mp (le.trans (_root_.iInf_le _ i)) _ null
+  have k := (outerSub_mono κ le).trans z.le
+  rw [ran_measure _ fit] at k
+  exact le_zero_iff.mp k
 
 end Pointfree
 

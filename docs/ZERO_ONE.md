@@ -240,6 +240,20 @@ meets $F$ meets it in positive $\mu_i$-measure, for every $i$.
 The common part of all coins with bias strictly between zero and one is the case
 where $F$ is the whole space. A point mass and a law without atoms never meet.
 
+The same closed sets determine the whole meet, and not just whether it is empty.
+
+**Theorem** (`iInf_ran_eq_sSup`). The meet $\bigwedge_i R_{\mu_i}$ is the join of
+the smallest dense parts of all such $F$.
+
+So two families have the same common part when they charge the same closed sets
+everywhere. There is a largest $F$, but in general it does not account for the
+whole meet. For coins of every bias it is the full space, and the common part is
+[strictly larger](COIN_FREQUENCIES.md) than its smallest dense part.
+
+When the common part is null for one of the measures, there is nothing random in
+it. Every finite measure whose random part lies there is zero
+(`eq_zero_of_ran_le_iInf`).
+
 ## Infinite measures
 
 The pointfree theorem `exits_iff` allows an infinite measure. What does the exit
@@ -282,15 +296,32 @@ translations as above act on it.
 The same construction works for any valuation exhausted by opens of finite
 measure (`SigmaValuation.random_zero_one`, `random_dense`).
 
+### Two infinite laws
+
+The description of two laws on one space carries over. Let $\mu$ and $\nu$ be
+valuations on a fitted σ-frame, each exhausted by opens of finite measure. Take a
+family of maps, closed under composition as before, that sends each random part
+into itself. The maps need not preserve the valuations. Suppose that both
+valuations satisfy the exit condition. Then, on $R_\mu\vee R_\nu$ with the law
+$\mu+\nu$:
+
+* A stable region is null, is everything, or contains one of the two random parts
+  and is null for the other valuation (`pair_cases`).
+* Different random parts are null for each other's valuation
+  (`randomPart_null_of_ne`).
+
+For countably many maps there is also a statement about density and one about meets.
+
+* If the null opens agree, every nonempty stable region is dense (`pair_dense`).
+* If $\mu\ne0$, the random parts meet exactly when the null opens agree
+  (`randomPart_inf_ne_bot_iff`).
+
 ## Questions
 
 * Is there a natural example of one ergodic and recurrent map of infinite measure
   whose exit condition can be checked directly on opens?
-* The classification of stable sublocales for two ergodic laws assumes finite
-  measures. Does it extend to infinite ones?
-* When random parts meet, the closed sets $F$ above have a largest member, and
-  the meet contains its smallest dense part. For coins of every bias the common
-  part is [strictly larger](COIN_FREQUENCIES.md). What determines the rest?
+* When random parts meet in a null part, is there a useful measure of
+  its size?
 
 ## Lean files
 
@@ -310,3 +341,4 @@ measure (`SigmaValuation.random_zero_one`, `random_dense`).
 | [RandomMeet.lean](../LocaleLean/Integration/RandomMeet.lean) | When random parts meet |
 | [InfiniteExit.lean](../LocaleLean/Measure/InfiniteExit.lean) | The exit condition for infinite measures |
 | [InfiniteRandom.lean](../LocaleLean/Integration/InfiniteRandom.lean) | Random spaces of infinite measure |
+| [TwoInfiniteLaws.lean](../LocaleLean/Integration/TwoInfiniteLaws.lean) | Two laws, finite or infinite, under a family of maps |
