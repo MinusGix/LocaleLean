@@ -316,10 +316,58 @@ For countably many maps there is also a statement about density and one about me
 * If $\mu\ne0$, the random parts meet exactly when the null opens agree
   (`randomPart_inf_ne_bot_iff`).
 
+## Random walks
+
+Toss a coin repeatedly, and move one step up or down the integers each time. Carry
+the unread tosses along with the position. The walk becomes one continuous map
+$T(\omega,n)=(\text{tail of }\omega,\ n\pm1)$ on $2^{\mathbb N}\times\mathbb Z$.
+Count all positions equally, so that the measure is infinite. When does $T$
+satisfy the exit condition?
+
+The question makes sense for any Markov chain on a countable set $S$, driven by
+independent samples $a$ from a law $m$: from $s$, move to $\varphi_a(s)$. The samples
+may come from any second countable metrizable space, if each $a\mapsto\varphi_a(s)$
+is continuous. The map need not preserve the measure.
+
+**Theorem** (`exits_iff_visits`, `exits_iff_liouville`, `zero_one_iff_visits`,
+`minimal_iff_visits`). The following are equivalent.
+
+1. The chain eventually leaves every open of less than full measure.
+2. From every state, almost surely every state is visited.
+3. Every function $h:S\to[0,1]$ with $h(s)\le\int h(\varphi_a(s))\,dm(a)$ for all
+   $s$ is constant.
+4. On the random space of samples and states, every region that the chain sends into
+   itself is null or everything.
+5. On the same space, every nonempty region of this kind is dense.
+
+For two coins, (5) was weaker than (4). For chains they agree.
+
+The functions in (3) are called *subharmonic*. They are what a region leaves behind
+when we forget the samples. If the chain cannot leave $Z$, then the measure of $Z$
+over each state is such a function. If it is constant, $Z$ is independent of the
+first $n$ samples for every $n$, and so $Z$ is null or everything. Conversely, start
+at a state with $h(s)>\theta$. The chance that $h$ stays above $\theta$ forever is
+at least $h(s)-\theta$ (`le_stay`), and staying there is a region that the chain
+cannot leave.
+
+**Theorem** (`walk_exits_iff`). The coin walk on the integers satisfies these
+conditions exactly when the coin is fair.
+
+For a fair coin, a function as in (3) is a bounded convex function on the integers,
+which must be constant (`convex_const`). This also gives the classical fact that
+the fair walk returns to its starting point infinitely often (`fair_returns`). If
+heads is more likely than tails, let $r<1$ be the ratio of the two chances. The
+function $1-r^{\max(n,0)}$ satisfies (3) and is not constant.
+
+The random space of the fair walk has no points (`fair_no_points`) and
+infinite measure. Any region of it that the walk sends into itself is null or
+everything (`fair_zero_one`).
+
 ## Questions
 
-* Is there a natural example of one ergodic and recurrent map of infinite measure
-  whose exit condition can be checked directly on opens?
+* The same method should decide which walks in the plane and in space satisfy the
+  condition. By Pólya's theorem the plane should be the last case.
+
 * When random parts meet in a null part, is there a useful measure of
   its size?
 
@@ -341,4 +389,6 @@ For countably many maps there is also a statement about density and one about me
 | [RandomMeet.lean](../LocaleLean/Integration/RandomMeet.lean) | When random parts meet |
 | [InfiniteExit.lean](../LocaleLean/Measure/InfiniteExit.lean) | The exit condition for infinite measures |
 | [InfiniteRandom.lean](../LocaleLean/Integration/InfiniteRandom.lean) | Random spaces of infinite measure |
+| [RecurrentChain.lean](../LocaleLean/Measure/RecurrentChain.lean) | Markov chains, subharmonic functions and recurrence |
+| [RandomWalk.lean](../LocaleLean/Integration/RandomWalk.lean) | The random space of a chain, coin walks on the integers |
 | [TwoInfiniteLaws.lean](../LocaleLean/Integration/TwoInfiniteLaws.lean) | Two laws, finite or infinite, under a family of maps |

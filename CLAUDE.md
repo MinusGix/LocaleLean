@@ -52,6 +52,8 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/InfiniteExit.lean` — the exit condition for infinite measures: ergodic and recurrent
 - `LocaleLean/Integration/InfiniteRandom.lean` — the random space of an infinite measure; random Euclidean space
 - `LocaleLean/Integration/TwoInfiniteLaws.lean` — two laws satisfying the exit condition, finite or infinite, any acting family
+- `LocaleLean/Measure/RecurrentChain.lean` — countable Markov chains: trivial invariant sets iff subharmonic functions are constant iff recurrent
+- `LocaleLean/Integration/RandomWalk.lean` — the pointless random walk; zero-one law iff minimal iff recurrent; coin walks on ℤ
 - `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
