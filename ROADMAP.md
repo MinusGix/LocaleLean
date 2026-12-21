@@ -227,6 +227,8 @@ The technical heart of the paper.
     in its sublocales, taking unions to joins. `volumeSub_ofSet` gives Lebesgue
     outer measure on every subset.
   - `exists_positive_overlap`, `rational_overlap`: why there is no contradiction.
+  - `exists_vitali` (`Measure/Vitali.lean`): a Vitali set `V` and a disjoint translate
+    whose overlap, as sublocales, has positive measure and no points.
     Banach–Tarski itself is not formalized.
 
 **DONE:**

@@ -39,6 +39,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/OpenFilter.lean` — `OpenFilter` (filters on σ-frames), neighbourhood filter `neighFilter`
 - `LocaleLean/Measure/` — `SigmaValuation`, outer measure, cocontinuity (Sections 2, 5)
 - `LocaleLean/Measure/Euclidean.lean` — isometry-invariant Lebesgue measure on all sublocales of ℝⁿ (Example 4.7)
+- `LocaleLean/Measure/Vitali.lean` — a Vitali set overlapping a disjoint translate in positive measure
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)
 - `LocaleLean/CantorSpace.lean` — `ofMeasure` bridge, Cantor space measure, singleton zero (Example 6.5)

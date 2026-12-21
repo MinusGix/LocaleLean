@@ -15,6 +15,7 @@ import LocaleLean.Measure.BooleanTests
 import LocaleLean.Measure.LawTransport
 import LocaleLean.Measure.Invariance
 import LocaleLean.Measure.Euclidean
+import LocaleLean.Measure.Vitali
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction

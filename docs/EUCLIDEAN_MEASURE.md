@@ -64,6 +64,32 @@ positive measure.
 If all the overlaps were null, the sublocale measure would be additive on
 the pieces. Moving them preserves each measure, so they could not cover
 more than they started with. The theorem therefore applies to any
-Banach–Tarski decomposition, and to the countable rearrangements built
-from a Vitali set. The Lean development does not construct either
-decomposition.
+Banach–Tarski decomposition. The Lean development does not construct one,
+but it does construct Vitali's.
+
+## A Vitali set
+
+Take a countable dense subgroup $Q$ of $E$, where $E$ has dimension at
+least one, and use choice to pick one point of the unit ball from each
+coset of $Q$. Call the resulting set $V$. Its translates by elements of
+$Q$ are disjoint and cover $E$.
+
+Infinitely many elements $s_0,s_1,\dots$ of $Q$ lie in the unit ball. The
+translates $s_i+V$ all fit in a ball of radius 2, yet moving them one by
+one to the other cosets covers $E$. The theorem above gives two of them
+that overlap in positive measure. Translating back by $s_i$ puts one of
+the two at $V$ itself.
+
+**Theorem** (`exists_vitali`, in
+[Vitali.lean](../LocaleLean/Measure/Vitali.lean)). There are a set $V$ in
+the unit ball and a vector $r$ such that
+
+* $V$ and $r+V$ are disjoint sets,
+* $\lambda^*(V\wedge(r+V))>0$, although $V\wedge(r+V)$ has no points,
+* $\lambda(V\cup(r+V))<\lambda(V)+\lambda(r+V)$ for outer measure,
+* $V$ is not Lebesgue measurable.
+
+The last item follows from the second: a measurable set of finite measure
+has null overlap with every disjoint set of finite outer measure
+(`overlap_null`). So the overlap is a direct witness that $V$ is not
+measurable.

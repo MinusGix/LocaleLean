@@ -29,6 +29,7 @@ Lebesgue measure on the opens of a Euclidean space `E` extends to a
   complement overlap in a nonempty sublocale, with no points and
   measure zero.
 
+`LocaleLean.Measure.Vitali` carries out Vitali's construction.
 Banach–Tarski itself is not proved here.
 -/
 
