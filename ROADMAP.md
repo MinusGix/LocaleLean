@@ -229,6 +229,10 @@ The technical heart of the paper.
   - `exists_positive_overlap`, `rational_overlap`: why there is no contradiction.
   - `exists_vitali` (`Measure/Vitali.lean`): a Vitali set `V` and a disjoint translate
     whose overlap, as sublocales, has positive measure and no points.
+  - `exists_full_partition` (`Measure/VitaliPartition.lean`): space is a disjoint union
+    of infinitely many translates of one set, whose sublocales have an intersection of
+    full measure in every open set. The intersection contains `aeSub volume`
+    (`Measure/AlmostEverywhere.lean`), which extends `Ran` to infinite measures.
     Banach–Tarski itself is not formalized.
 
 **DONE:**

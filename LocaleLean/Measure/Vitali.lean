@@ -24,6 +24,15 @@ noncomputable section
 
 namespace Euclidean
 
+/-- A separable group has a countable dense subgroup. -/
+theorem exists_countable_dense_addSubgroup (E : Type*) [NormedAddCommGroup E]
+    [SeparableSpace E] : ∃ Q : AddSubgroup E, Countable Q ∧ Dense (Q : Set E) := by
+  obtain ⟨D, count, dense⟩ := exists_countable_dense E
+  have := count.to_subtype
+  let f := FreeAbelianGroup.lift ((↑) : D → E)
+  exact ⟨f.range, (Set.countable_range f).to_subtype, dense.mono fun d hd =>
+    ⟨FreeAbelianGroup.of ⟨d, hd⟩, FreeAbelianGroup.lift_apply_of _ _⟩⟩
+
 /-- One representative in the unit ball for each coset of a dense subgroup. -/
 theorem exists_transversal {E : Type*} [NormedAddCommGroup E] (Q : AddSubgroup E)
     (dense : Dense (Q : Set E)) :
@@ -82,14 +91,7 @@ theorem exists_vitali [Nontrivial E] :
       (∀ x, ¬ CantorSpace.PointLivesIn x (ofSet V ⊓ ofSet (r +ᵥ V))) ∧
       volume (V ∪ (r +ᵥ V)) < volume V + volume (r +ᵥ V) ∧
       ¬ NullMeasurableSet V volume := by
-  -- A countable dense subgroup.
-  obtain ⟨D, count, dense⟩ := exists_countable_dense E
-  have := count.to_subtype
-  let Q := (FreeAbelianGroup.lift ((↑) : D → E)).range
-  have dQ : Dense (Q : Set E) := dense.mono fun d hd =>
-    ⟨FreeAbelianGroup.of ⟨d, hd⟩, FreeAbelianGroup.lift_apply_of _ _⟩
-  have cQ : Countable Q :=
-    (Set.countable_range (FreeAbelianGroup.lift ((↑) : D → E))).to_subtype
+  obtain ⟨Q, cQ, dQ⟩ := exists_countable_dense_addSubgroup E
   obtain ⟨V, ball, cover, disj⟩ := exists_transversal Q dQ
   -- Infinitely many of its elements are in the unit ball.
   have inf : (Metric.ball (0 : E) 1 ∩ Q).Infinite := by

@@ -93,3 +93,48 @@ The last item follows from the second: a measurable set of finite measure
 has null overlap with every disjoint set of finite outer measure
 (`overlap_null`). So the overlap is a direct witness that $V$ is not
 measurable.
+
+## Infinitely many disjoint sets, each of full measure
+
+A more careful choice makes the overlap as large as it can be.
+
+**Theorem** (`exists_full_partition`, in
+[VitaliPartition.lean](../LocaleLean/Measure/VitaliPartition.lean)). For
+$n\ge1$, space is the disjoint union of sets $W_0,W_1,W_2,\dots$, all
+translates of $W_0$, such that
+
+* $\lambda(S\cap W_n)=\lambda(S)$ for every measurable $S$ and every $n$,
+* $\lambda^*\bigl(U\wedge\bigwedge_nW_n\bigr)=\lambda(U)$ for every open $U$,
+* $\bigwedge_nW_n$ has no points.
+
+As sets, no two of the pieces meet. As sublocales, all of them together
+share a part that keeps the whole measure of every open set.
+
+**The pieces.** Fix a countable dense subgroup $Q$. The group $E/Q$ is
+infinite, so it has a countably infinite subgroup $R$. Choose a point in
+each coset of $R$, and send $x$ to the element of $R$ that separates its
+class from the chosen point. The fibres of this map $E\to R$ partition $E$.
+They are translates of each other, and each is invariant under $Q$
+(`exists_invariant_partition`).
+
+**Full outer measure.** No $W_n$ is null, since countably many translates
+of it cover $E$. A set that is not null and is invariant under a dense
+group of translations meets every measurable set of positive measure
+(`null_of_disjoint_invariant`). If it missed $C$, the translates of $C$
+by $Q$ would miss it too. But Steinhaus's theorem says a dense set of
+translations moves some point of $C$ into any set of positive measure
+(`exists_dense_translate`).
+
+**The common part.** Identify two opens when they agree almost
+everywhere. This is a σ-congruence, so it defines a sublocale, `aeSub` in
+[AlmostEverywhere.lean](../LocaleLean/Measure/AlmostEverywhere.lean). For
+a finite measure on a fitted space it is Simpson's random sublocale
+$\mathrm{Ran}(\mu)$ (`aeSub_eq_ran`), and the definition also works for
+infinite measures.
+
+* It keeps the measure of every open set (`outerSub_aeSub_inf`).
+* It lies inside `ofSet S` whenever $S$ meets every closed set of positive
+  measure (`aeSub_le_ofSet`).
+
+So it lies inside every $W_n$ at once. A random point belongs to all the
+pieces of the partition, though no actual point belongs to two.

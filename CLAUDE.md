@@ -40,6 +40,8 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/` — `SigmaValuation`, outer measure, cocontinuity (Sections 2, 5)
 - `LocaleLean/Measure/Euclidean.lean` — isometry-invariant Lebesgue measure on all sublocales of ℝⁿ (Example 4.7)
 - `LocaleLean/Measure/Vitali.lean` — a Vitali set overlapping a disjoint translate in positive measure
+- `LocaleLean/Measure/AlmostEverywhere.lean` — `aeSub μ`, opens up to a.e. equality; equals `Ran(μ)` when `μ` is finite
+- `LocaleLean/Measure/VitaliPartition.lean` — disjoint translates whose sublocales share a part of full measure
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)
 - `LocaleLean/CantorSpace.lean` — `ofMeasure` bridge, Cantor space measure, singleton zero (Example 6.5)

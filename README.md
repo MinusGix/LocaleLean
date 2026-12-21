@@ -12,7 +12,10 @@ all σ-sublocales, invariant under every isometry. It gives each subset
 its outer measure. Disjoint sets can still overlap as sublocales, and
 the overlap carries exactly the mass that additivity would lose. A
 [Vitali set](LocaleLean/Measure/Vitali.lean) has a disjoint translate that
-it overlaps in positive measure. This is Example 4.7 of Simpson's paper.
+it overlaps in positive measure. Space even splits into infinitely many
+[disjoint translates of one set](LocaleLean/Measure/VitaliPartition.lean)
+whose sublocales share a part of full measure. The measure is Example 4.7
+of Simpson's paper.
 
 ## When is information available?
 

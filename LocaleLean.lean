@@ -16,6 +16,8 @@ import LocaleLean.Measure.LawTransport
 import LocaleLean.Measure.Invariance
 import LocaleLean.Measure.Euclidean
 import LocaleLean.Measure.Vitali
+import LocaleLean.Measure.AlmostEverywhere
+import LocaleLean.Measure.VitaliPartition
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction
