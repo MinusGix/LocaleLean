@@ -27,6 +27,8 @@ import LocaleLean.Measure.ErgodicExit
 import LocaleLean.Measure.BernoulliShift
 import LocaleLean.Measure.InfiniteExit
 import LocaleLean.Measure.RecurrentChain
+import LocaleLean.Measure.ReturnSum
+import LocaleLean.Measure.Polya
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction
@@ -616,6 +618,7 @@ import LocaleLean.Integration.MinimalNotErgodic
 import LocaleLean.Integration.InfiniteRandom
 import LocaleLean.Integration.TwoInfiniteLaws
 import LocaleLean.Integration.RandomWalk
+import LocaleLean.Integration.PolyaExit
 import LocaleLean.Integration.RandomMeet
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries

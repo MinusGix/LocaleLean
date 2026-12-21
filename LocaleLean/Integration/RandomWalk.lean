@@ -360,7 +360,7 @@ theorem fair_returns (fair : m {true} = m {false}) : ∀ᵐ ω ∂samples m,
   rwa [position, zero_add] at hn
 
 /-- Single sequences of tosses are null unless the coin always lands the same way. -/
-theorem samples_no_atoms (ht : m {true} ≠ 0) (hf : m {false} ≠ 0) :
+theorem coin_no_atoms (ht : m {true} ≠ 0) (hf : m {false} ≠ 0) :
     NullSingletonClass (samples m) := by
   have less (b : Bool) : m {b} < 1 := by
     refine lt_of_le_of_ne prob_le_one fun e => ?_
@@ -368,31 +368,10 @@ theorem samples_no_atoms (ht : m {true} ≠ 0) (hf : m {false} ≠ 0) :
     cases b
     · exact ht (measure_mono_null (by simp) k)
     · exact hf (measure_mono_null (by simp) k)
-  let r := max (m {true}) (m {false})
-  have r1 : r < 1 := max_lt (less _) (less _)
-  have bound (n : ℕ) : ∀ ω : ℕ → Bool, samples m {ω} ≤ r ^ n := by
-    induction n with
-    | zero => exact fun ω => prob_le_one.trans_eq (pow_zero r).symm
-    | succ n ih =>
-      intro ω
-      have e (a : Bool) : samples m {η | cons a η ∈ ({ω} : Set (ℕ → Bool))} ≤
-          ({ω 0} : Set Bool).indicator (fun _ => r ^ n) a := by
-        by_cases h : a = ω 0
-        · rw [Set.indicator_of_mem h]
-          refine (measure_mono fun η hη => ?_).trans (ih (tail ω))
-          exact congrArg tail (show cons a η = ω from hη)
-        · rw [Set.indicator_of_notMem h, le_zero_iff]
-          refine measure_mono_null (t := ∅) (fun η hη => h ?_) measure_empty
-          exact congrFun (show cons a η = ω from hη) 0
-      rw [samples_apply m (measurableSet_singleton ω)]
-      refine (lintegral_mono e).trans ?_
-      rw [lintegral_indicator (measurableSet_singleton _), setLIntegral_const, pow_succ]
-      gcongr
-      cases ω 0
-      · exact le_max_right _ _
-      · exact le_max_left _ _
-  exact ⟨fun ω => le_zero_iff.mp (ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one r1)
-    fun n => bound n ω)⟩
+  refine samples_no_atoms m (max_lt (less true) (less false)) fun b => ?_
+  cases b
+  · exact le_max_right _ _
+  · exact le_max_left _ _
 
 /-- The random space of the fair walk has no points. -/
 theorem fair_no_points (fair : m {true} = m {false}) : IsEmpty (Point (RandomChain ℤ m)) := by
@@ -401,7 +380,7 @@ theorem fair_no_points (fair : m {true} = m {false}) : IsEmpty (Point (RandomCha
     constructor <;> intro z
     · simp [Measure.real, ← fair, z] at one
     · simp [Measure.real, fair, z] at one
-  have := samples_no_atoms m pos.1 pos.2
+  have := coin_no_atoms m pos.1 pos.2
   exact randomChain_no_points m
 
 /-- **A region that the fair walk sends into itself is null or everything.** -/

@@ -107,6 +107,31 @@ theorem samples_apply {A : Set (ℕ → α)} (mA : MeasurableSet A) :
     Measure.prod_apply (measurable_cons mA)]
   rfl
 
+/-- If no outcome has a chance above `r < 1`, single sequences of samples are null. -/
+theorem samples_no_atoms [MeasurableSingletonClass α] {r : ℝ≥0∞} (r1 : r < 1)
+    (atom : ∀ a, m {a} ≤ r) : NullSingletonClass (samples m) := by
+  have bound (n : ℕ) : ∀ ω : ℕ → α, samples m {ω} ≤ r ^ n := by
+    induction n with
+    | zero => exact fun ω => prob_le_one.trans_eq (pow_zero r).symm
+    | succ n ih =>
+      intro ω
+      have e (a : α) : samples m {η | cons a η ∈ ({ω} : Set (ℕ → α))} ≤
+          ({ω 0} : Set α).indicator (fun _ => r ^ n) a := by
+        by_cases h : a = ω 0
+        · rw [Set.indicator_of_mem h]
+          refine (measure_mono fun η hη => ?_).trans (ih (tail ω))
+          exact congrArg tail (show cons a η = ω from hη)
+        · rw [Set.indicator_of_notMem h, le_zero_iff]
+          refine measure_mono_null (t := ∅) (fun η hη => h ?_) measure_empty
+          exact congrFun (show cons a η = ω from hη) 0
+      rw [samples_apply m (measurableSet_singleton ω)]
+      refine (lintegral_mono e).trans ?_
+      rw [lintegral_indicator (measurableSet_singleton _), setLIntegral_const, pow_succ]
+      gcongr
+      exact atom _
+  exact ⟨fun ω => le_zero_iff.mp (ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one r1)
+    fun n => bound n ω)⟩
+
 variable [Countable S] [MeasurableSpace S] [MeasurableSingletonClass S] {φ : α → S → S}
   (mφ : ∀ s, Measurable fun a => φ a s)
 

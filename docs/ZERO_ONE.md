@@ -363,10 +363,41 @@ The random space of the fair walk has no points (`fair_no_points`) and
 infinite measure. Any region of it that the walk sends into itself is null or
 everything (`fair_zero_one`).
 
+### Pólya's theorem
+
+Now toss $d$ fair coins at each step, and move each of $d$ integer coordinates up or
+down by one. The coordinates of a position are all even or all odd, and we take
+these points as the states. For $d=2$ they form the usual plane grid, turned by 45
+degrees, and the walk goes to one of the four neighbours (`plane_visits`). For
+$d=3$ a step goes to one of the eight nearest points of the body-centred cubic
+lattice.
+
+**Theorem** (`Polya.zero_one_iff`, `Polya.minimal_iff`, `Polya.exits_iff`). On the
+random space of tosses and positions, every region that the walk sends into itself
+is null or everything exactly when $d\le2$. Every nonempty region of this
+kind is dense exactly when $d\le2$.
+
+So in dimension three some region of positive measure is sent into itself and is not
+everything. An example is the set of all tosses and positions from which the origin is
+never visited. The random space has no points in any dimension $d\ge1$
+(`Polya.no_points`).
+
+The proof first shows that a chain is recurrent exactly when some state $o$ leads to
+every other state and the expected number of returns to $o$ is infinite
+(`visits_iff_sum`). If there were a positive chance never to return, there would be a
+last visit, and the chances of a last visit at time $n$ add up to at most one. For
+the walk above, the chance to be back after $2n$ steps is $b_n^d$ with
+$b_n=\binom{2n}{n}/4^n$, and
+
+$$\frac1{4n}\le b_n^2\le\frac1{2n+1}\qquad(n\ge1).$$
+
+The sum over $n$ is therefore finite exactly from $d=3$ on (`summable_back`).
+
 ## Questions
 
-* The same method should decide which walks in the plane and in space satisfy the
-  condition. By Pólya's theorem the plane should be the last case.
+* The walk to one of the six neighbours in $\mathbb Z^3$ is also not recurrent. Its
+  coordinates are not independent, so the computation above does not apply. Is there a
+  short proof with a subharmonic function?
 
 * When random parts meet in a null part, is there a useful measure of
   its size?
@@ -391,4 +422,7 @@ everything (`fair_zero_one`).
 | [InfiniteRandom.lean](../LocaleLean/Integration/InfiniteRandom.lean) | Random spaces of infinite measure |
 | [RecurrentChain.lean](../LocaleLean/Measure/RecurrentChain.lean) | Markov chains, subharmonic functions and recurrence |
 | [RandomWalk.lean](../LocaleLean/Integration/RandomWalk.lean) | The random space of a chain, coin walks on the integers |
+| [ReturnSum.lean](../LocaleLean/Measure/ReturnSum.lean) | Recurrence from the expected number of returns |
+| [Polya.lean](../LocaleLean/Measure/Polya.lean) | Pólya's theorem for walks with independent coordinates |
+| [PolyaExit.lean](../LocaleLean/Integration/PolyaExit.lean) | The zero-one law up to dimension two |
 | [TwoInfiniteLaws.lean](../LocaleLean/Integration/TwoInfiniteLaws.lean) | Two laws, finite or infinite, under a family of maps |
