@@ -17,6 +17,11 @@ it overlaps in positive measure. Space even splits into infinitely many
 whose sublocales share a part of full measure. The measure is Example 4.7
 of Simpson's paper.
 
+That shared part is the random part of space. [A zero-one law](docs/ZERO_ONE.md)
+finds it inside every sublocale that is invariant under a dense group of
+translations and is not null. More generally, this property of invariant
+sublocales is equivalent to ergodicity.
+
 ## When is information available?
 
 [Observers, answers and information acquisition](docs/OBSERVERS.md)

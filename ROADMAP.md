@@ -233,6 +233,12 @@ The technical heart of the paper.
     of infinitely many translates of one set, whose sublocales have an intersection of
     full measure in every open set. The intersection contains `aeSub volume`
     (`Measure/AlmostEverywhere.lean`), which extends `Ran` to infinite measures.
+- **Zero-one law for sublocales** ([guide](docs/ZERO_ONE.md)). A countable
+  measure-preserving action is ergodic iff every invariant sublocale is null or
+  contains the random part (`ergodicSMul_iff`, `Measure/ZeroOne.lean`). It is minimal iff
+  every nonempty invariant sublocale is dense (`isMinimal_iff`,
+  `SigmaSublocale/Invariant.lean`). For translations of Euclidean space see
+  `Measure/EuclideanZeroOne.lean`.
     Banach–Tarski itself is not formalized.
 
 **DONE:**

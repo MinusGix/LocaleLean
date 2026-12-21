@@ -42,6 +42,9 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/Vitali.lean` — a Vitali set overlapping a disjoint translate in positive measure
 - `LocaleLean/Measure/AlmostEverywhere.lean` — `aeSub μ`, opens up to a.e. equality; equals `Ran(μ)` when `μ` is finite
 - `LocaleLean/Measure/VitaliPartition.lean` — disjoint translates whose sublocales share a part of full measure
+- `LocaleLean/Measure/ZeroOne.lean` — ergodic iff every invariant sublocale is null or contains `aeSub μ`
+- `LocaleLean/Measure/EuclideanZeroOne.lean`, `CircleZeroOne.lean` — the zero-one law for translations of ℝⁿ and `x ↦ nx` on the circle
+- `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)
 - `LocaleLean/CantorSpace.lean` — `ofMeasure` bridge, Cantor space measure, singleton zero (Example 6.5)

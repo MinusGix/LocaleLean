@@ -138,3 +138,7 @@ infinite measures.
 
 So it lies inside every $W_n$ at once. A random point belongs to all the
 pieces of the partition, though no actual point belongs to two.
+
+This is a special case of a [zero-one law](ZERO_ONE.md). The random part lies
+inside every sublocale, not only these, that is invariant under a dense
+group of translations and is not null.

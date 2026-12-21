@@ -80,6 +80,16 @@ theorem overlap_null {S T : Set E} (meas : NullMeasurableSet S volume)
   exact (ENNReal.add_right_inj (ENNReal.add_ne_top.mpr ⟨fin, fin'⟩)).mp
     (add.symm.trans (add_zero _).symm)
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A dense set has infinitely many points in the unit ball. -/
+theorem infinite_inter_ball [Nontrivial E] {Q : Set E} (dense : Dense Q) :
+    (Metric.ball (0 : E) 1 ∩ Q).Infinite := by
+  intro fin
+  have sub := dense.open_subset_closure_inter (Metric.isOpen_ball (x := (0 : E)) (ε := 1))
+  rw [fin.isClosed.closure_eq] at sub
+  have : (nhdsWithin (0 : E) {0}ᶜ).NeBot := Module.punctured_nhds_neBot ℝ E 0
+  exact infinite_of_mem_nhds (0 : E) (Metric.ball_mem_nhds 0 one_pos) (fin.subset sub)
+
 variable (E) in
 /-- **Vitali's construction, as sublocales.** Some bounded set `V` has a
 disjoint translate `r + V` such that the two overlap, as sublocales, in
@@ -94,12 +104,7 @@ theorem exists_vitali [Nontrivial E] :
   obtain ⟨Q, cQ, dQ⟩ := exists_countable_dense_addSubgroup E
   obtain ⟨V, ball, cover, disj⟩ := exists_transversal Q dQ
   -- Infinitely many of its elements are in the unit ball.
-  have inf : (Metric.ball (0 : E) 1 ∩ Q).Infinite := by
-    intro fin
-    have sub := dQ.open_subset_closure_inter (Metric.isOpen_ball (x := (0 : E)) (ε := 1))
-    rw [fin.isClosed.closure_eq] at sub
-    have : (nhdsWithin (0 : E) {0}ᶜ).NeBot := Module.punctured_nhds_neBot ℝ E 0
-    exact infinite_of_mem_nhds (0 : E) (Metric.ball_mem_nhds 0 one_pos) (fin.subset sub)
+  have inf : (Metric.ball (0 : E) 1 ∩ Q).Infinite := infinite_inter_ball dQ
   let s := inf.natEmbedding
   obtain ⟨t, onto⟩ := exists_surjective_nat Q
   have sQ (i) : (s i : E) ∈ Q := (s i).property.2

@@ -18,6 +18,10 @@ import LocaleLean.Measure.Euclidean
 import LocaleLean.Measure.Vitali
 import LocaleLean.Measure.AlmostEverywhere
 import LocaleLean.Measure.VitaliPartition
+import LocaleLean.SigmaSublocale.Invariant
+import LocaleLean.Measure.ZeroOne
+import LocaleLean.Measure.EuclideanZeroOne
+import LocaleLean.Measure.CircleZeroOne
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction
