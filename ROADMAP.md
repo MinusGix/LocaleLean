@@ -219,6 +219,17 @@ The technical heart of the paper.
   Key lemma: `outerSub_openSub_inf_closedSub` decomposes μ(U⊔V) = μ(U⊓V) + μ*(symm diff).
 
 **DONE:**
+- **Example 4.7** (`Measure/Euclidean.lean`): Lebesgue measure on every σ-sublocale
+  of a Euclidean space. See [the guide](docs/EUCLIDEAN_MEASURE.md).
+  - `volumeSub_isometry`: invariance under every isometry. The general fact
+    `outerSub_pullback_eq` (`Measure/Invariance.lean`) does not need fittedness.
+  - `ofSetEmbedding` (`SigmaSublocale/OfSet.lean`): the powerset of a T₁ space embeds
+    in its sublocales, taking unions to joins. `volumeSub_ofSet` gives Lebesgue
+    outer measure on every subset.
+  - `exists_positive_overlap`, `rational_overlap`: why there is no contradiction.
+    Banach–Tarski itself is not formalized.
+
+**DONE:**
 - **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.
 
   1. `CantorSpace.lean` — σ-frame and measure (sorry-free):

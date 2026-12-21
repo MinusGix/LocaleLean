@@ -13,6 +13,8 @@ import LocaleLean.Measure.SublocaleLaws
 import LocaleLean.Measure.ApproximateComplements
 import LocaleLean.Measure.BooleanTests
 import LocaleLean.Measure.LawTransport
+import LocaleLean.Measure.Invariance
+import LocaleLean.Measure.Euclidean
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction
@@ -35,6 +37,7 @@ import LocaleLean.SigmaSublocale.LayerRule
 import LocaleLean.SigmaSublocale.LayerRelations
 import LocaleLean.SigmaSublocale.PointAtoms
 import LocaleLean.SigmaSublocale.Observable
+import LocaleLean.SigmaSublocale.OfSet
 import LocaleLean.SigmaSublocale.IdealLattice
 import LocaleLean.SigmaSublocale.IdealProduct
 import LocaleLean.SigmaSublocale.DisjointSum

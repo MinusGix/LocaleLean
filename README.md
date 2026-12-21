@@ -4,6 +4,15 @@ Locale theory in Lean 4 and mathlib, following Alex Simpson's *Measure,
 Randomness, and Sublocales*, with further work on congruence frames, pointfree
 reals, and integration.
 
+## Can every part of space have a volume?
+
+Yes, if parts are sublocales. [Lebesgue measure on every part of
+ℝⁿ](docs/EUCLIDEAN_MEASURE.md) extends to a σ-continuous valuation on
+all σ-sublocales, invariant under every isometry. It gives each subset
+its outer measure. Disjoint sets can still overlap as sublocales, and
+the overlap carries exactly the mass that additivity would lose. This is
+Example 4.7 of Simpson's paper.
+
 ## When is information available?
 
 [Observers, answers and information acquisition](docs/OBSERVERS.md)
