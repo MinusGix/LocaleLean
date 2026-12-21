@@ -109,14 +109,93 @@ that dense actions are ergodic assumes a finite measure, so this uses the
 [Steinhaus argument](EUCLIDEAN_MEASURE.md#infinitely-many-disjoint-sets-each-of-full-measure)
 instead.
 
+## Without points
+
+The proof above uses points once, to say that $G$ is null. All that matters
+about $G$ is that the finite intersections shrink to measure zero, and this
+can be said about opens directly. Neither points nor a measure algebra is
+needed.
+
+Let $X$ be any fitted σ-frame with a σ-valuation $\mu$, possibly infinite.
+Let $(f_i)$ be a family of maps from $X$ to itself, of any size, closed under
+composition and containing the identity. The maps need not be invertible or
+preserve $\mu$. A sublocale $Z$ is *stable* if every $f_i$ sends it into
+itself.
+
+**Theorem** (`exits_iff`). The following are equivalent.
+
+1. Every stable sublocale is locally null or contains the random part.
+2. For every open $U$ that is not of full measure, and every open $V$ of finite
+   measure,
+
+$$
+\inf_{F\ \text{finite}}\ \mu\Bigl(V\wedge\bigwedge_{i\in F} f_i^*U\Bigr)=0 .
+$$
+
+The second condition says that $U$ is eventually left. The infimum is the
+measure of the part of $V$ that never leaves $U$ (`outerSub_core`), and that
+part is a sublocale even when it has no points. *Locally null* means null
+inside each open of finite measure. The random part is the join of the random
+parts of the finite restrictions of $\mu$. It is the usual $\mathrm{Ran}(\mu)$
+when $\mu$ is finite (`randomPart_eq_ran`), and it is $R_\mu$ for a locally
+finite Borel measure on a second countable space (`randomPart_ofMeasure`).
+
+For one map and a finite $\mu$ this reads: the chance of staying in $U$ for $n$
+steps tends to zero (`one_map_iff`). On a space that gives a description of
+ergodicity by open sets alone.
+
+**Theorem** (`ergodic_iff_exits`). With the hypotheses of `ergodic_iff`, the
+map $f$ is ergodic exactly when, for each open $U$ with $\mu(U)<\mu(X)$,
+
+$$
+\mu\bigl(U\cap f^{-1}U\cap\dots\cap f^{-(n-1)}U\bigr)\longrightarrow0 .
+$$
+
+### Random coins
+
+The [space of random fair coin sequences](COIN_FREQUENCIES.md) has no points at
+all, so there are no orbits to follow. Its measure is faithful, so its random
+part is everything. Three classical laws hold for arbitrary regions $Z$ of it,
+with no measurability assumption. In each case $Z$ is null or is the **whole**
+space.
+
+| Law | Assumption on $Z$ | Lean |
+|---|---|---|
+| Kolmogorov | stable under flipping any finite set of coins | `tail_zero_one` |
+| Hewitt–Savage | stable under swapping any two coins | `exchangeable_zero_one` |
+| Shift | sent into itself by **one** nonzero shift of $\mathbb Z$ | `shift_zero_one` |
+
+For sets one can only conclude that the measure is zero or one, since a point
+can always be removed.
+
+These follow from a criterion of independent use (`zero_one_of_unique`). If
+$\mu$ is the only invariant law of its mass whose random part lies in that of
+$\mu$, then every stable sublocale is null or contains the random part. To see
+this, condition $\mu$ on a stable $Z$ that is not null. The result is again
+invariant, so it is $\mu$, and every open neighbourhood of $Z$ has full
+measure. For coins the uniqueness was already known.
+
+There is also a topological consequence. On the space of all coin sequences a
+shift has fixed points, for example the constant sequences. On the random
+space every nonempty region that a shift sends into itself is dense
+(`shift_dense`). This holds for any faithful measure with the zero-one law
+and countably many maps (`isDense_of_zero_one`). The least such region is the
+smallest dense sublocale $D$, which is null (`shift_isLeast`,
+`densest_null`). So the three kinds from the start of this page reappear, with
+the third reduced to a single region.
+
 ## Questions
 
 * Two ergodic measures for the same group give two random parts. Each
   part is null for the other measure or contains the other part. What is
   the meet of the two when they are mutually singular? For coins of
   different bias it is [already nonempty](COIN_FREQUENCIES.md).
-* Does the zero-one law hold for a σ-frame without points, with the measure
-  algebra in place of the $G_\delta$ set $G$?
+* On a faithful space the zero-one law implies that every nonempty stable
+  sublocale is dense. When does the converse hold? It should fail for a
+  minimal system with two ergodic measures, but that is not formalized.
+* `ergodic_iff_exits` treats a finite measure and one map. The pointfree law
+  covers infinite measures and any number of maps. Is there a matching
+  statement about ergodic actions on spaces of infinite measure?
 
 ## Lean files
 
@@ -126,3 +205,7 @@ instead.
 | [ZeroOne.lean](../LocaleLean/Measure/ZeroOne.lean) | The null $G_\delta$ criterion and both ergodic theorems |
 | [EuclideanZeroOne.lean](../LocaleLean/Measure/EuclideanZeroOne.lean) | Translations of Euclidean space |
 | [CircleZeroOne.lean](../LocaleLean/Measure/CircleZeroOne.lean) | Multiplication on the circle |
+| [PointfreeZeroOne.lean](../LocaleLean/Measure/PointfreeZeroOne.lean) | The law on a σ-frame, and its topological version |
+| [ErgodicExit.lean](../LocaleLean/Measure/ErgodicExit.lean) | Ergodicity as a condition on open sets |
+| [UniqueZeroOne.lean](../LocaleLean/Integration/UniqueZeroOne.lean) | The law from uniqueness of the invariant valuation |
+| [CoinZeroOne.lean](../LocaleLean/Integration/CoinZeroOne.lean) | Regions of the random coin space |

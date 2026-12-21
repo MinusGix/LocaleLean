@@ -44,6 +44,9 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/VitaliPartition.lean` — disjoint translates whose sublocales share a part of full measure
 - `LocaleLean/Measure/ZeroOne.lean` — ergodic iff every invariant sublocale is null or contains `aeSub μ`
 - `LocaleLean/Measure/EuclideanZeroOne.lean`, `CircleZeroOne.lean` — the zero-one law for translations of ℝⁿ and `x ↦ nx` on the circle
+- `LocaleLean/Measure/PointfreeZeroOne.lean` — the zero-one law on any fitted σ-frame, as an exit condition on opens
+- `LocaleLean/Measure/ErgodicExit.lean` — ergodicity of a map as the exit condition
+- `LocaleLean/Integration/UniqueZeroOne.lean`, `CoinZeroOne.lean` — unique invariant law gives zero-one; Kolmogorov, Hewitt–Savage and shift laws for regions of the pointless coin space
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
 - `LocaleLean/Random.lean` — `Ran(μ)`, faithfulness, randomness (Section 6)

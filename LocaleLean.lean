@@ -22,6 +22,8 @@ import LocaleLean.SigmaSublocale.Invariant
 import LocaleLean.Measure.ZeroOne
 import LocaleLean.Measure.EuclideanZeroOne
 import LocaleLean.Measure.CircleZeroOne
+import LocaleLean.Measure.PointfreeZeroOne
+import LocaleLean.Measure.ErgodicExit
 import LocaleLean.Random
 import LocaleLean.SublocaleOfSublocale
 import LocaleLean.SigmaSublocale.Reconstruction
@@ -604,6 +606,8 @@ import LocaleLean.Integration.FiniteResolution
 import LocaleLean.Integration.MovingCoordinates
 import LocaleLean.Integration.InvariantOrbit
 import LocaleLean.Integration.BilateralShift
+import LocaleLean.Integration.UniqueZeroOne
+import LocaleLean.Integration.CoinZeroOne
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries
 import LocaleLean.Integration.ExactSymmetries

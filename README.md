@@ -20,7 +20,9 @@ of Simpson's paper.
 That shared part is the random part of space. [A zero-one law](docs/ZERO_ONE.md)
 finds it inside every sublocale that is invariant under a dense group of
 translations and is not null. More generally, this property of invariant
-sublocales is equivalent to ergodicity.
+sublocales is equivalent to ergodicity. The law [needs no points](docs/ZERO_ONE.md#without-points).
+On the random coin space, which has none, a region that a shift sends into
+itself is null or is the whole space.
 
 ## When is information available?
 

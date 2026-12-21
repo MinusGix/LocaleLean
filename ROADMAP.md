@@ -227,6 +227,7 @@ The technical heart of the paper.
     in its sublocales, taking unions to joins. `volumeSub_ofSet` gives Lebesgue
     outer measure on every subset.
   - `exists_positive_overlap`, `rational_overlap`: why there is no contradiction.
+    Banach–Tarski itself is not formalized.
   - `exists_vitali` (`Measure/Vitali.lean`): a Vitali set `V` and a disjoint translate
     whose overlap, as sublocales, has positive measure and no points.
   - `exists_full_partition` (`Measure/VitaliPartition.lean`): space is a disjoint union
@@ -239,7 +240,14 @@ The technical heart of the paper.
   every nonempty invariant sublocale is dense (`isMinimal_iff`,
   `SigmaSublocale/Invariant.lean`). For translations of Euclidean space see
   `Measure/EuclideanZeroOne.lean`.
-    Banach–Tarski itself is not formalized.
+- **The same law without points** ([guide](docs/ZERO_ONE.md#without-points)). On any
+  fitted σ-frame every stable sublocale is locally null or contains the random part iff
+  each open that is not of full measure is eventually left (`exits_iff`,
+  `Measure/PointfreeZeroOne.lean`). For a finite measure on a space the second condition
+  is ergodicity (`ergodic_iff_exits`, `Measure/ErgodicExit.lean`). Uniqueness of the
+  invariant law suffices (`zero_one_of_unique`, `Integration/UniqueZeroOne.lean`).
+  Kolmogorov, Hewitt–Savage and shift laws for regions of the pointless coin space are in
+  `Integration/CoinZeroOne.lean`.
 
 **DONE:**
 - **Example 6.5**: The locale of random sequences on Cantor space `2^ω = (ℕ → Bool)`.
