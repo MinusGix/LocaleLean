@@ -56,6 +56,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Integration/RandomWalk.lean` — the pointless random walk; zero-one law iff minimal iff recurrent; coin walks on ℤ
 - `LocaleLean/Measure/ReturnSum.lean`, `Polya.lean` — recurrence iff infinite expected returns; Pólya's theorem for `d` fair coins
 - `LocaleLean/Integration/PolyaExit.lean` — the pointless walk satisfies the zero-one law iff `d ≤ 2`
+- `LocaleLean/Integration/SimpleWalk.lean` — the same for the nearest-neighbour walk on ℤᵈ, by an explicit subharmonic function
 - `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points

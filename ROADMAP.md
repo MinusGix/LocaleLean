@@ -267,7 +267,8 @@ The technical heart of the paper.
   `Integration/RandomWalk.lean`). The coin walk on the integers satisfies them exactly
   when the coin is fair (`walk_exits_iff`). The walk that moves `d` coordinates by `d` fair
   coins satisfies them exactly when `d ≤ 2`, which is Pólya's theorem
-  (`Measure/Polya.lean`, `Integration/PolyaExit.lean`).
+  (`Measure/Polya.lean`, `Integration/PolyaExit.lean`). The same holds for the simple walk
+  on `ℤ ^ d` (`simple_polya`, `Integration/SimpleWalk.lean`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of

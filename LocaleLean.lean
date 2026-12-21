@@ -619,6 +619,7 @@ import LocaleLean.Integration.InfiniteRandom
 import LocaleLean.Integration.TwoInfiniteLaws
 import LocaleLean.Integration.RandomWalk
 import LocaleLean.Integration.PolyaExit
+import LocaleLean.Integration.SimpleWalk
 import LocaleLean.Integration.RandomMeet
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries

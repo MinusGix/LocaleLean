@@ -393,12 +393,31 @@ $$\frac1{4n}\le b_n^2\le\frac1{2n+1}\qquad(n\ge1).$$
 
 The sum over $n$ is therefore finite exactly from $d=3$ on (`summable_back`).
 
+### Nearest neighbours
+
+The simple random walk on $\mathbb Z^d$ goes to one of its $2d$ nearest neighbours,
+all equally likely. Its coordinates are not independent. The criterion with
+subharmonic functions decides it without return probabilities.
+
+**Theorem** (`simple_polya`, `simple_zero_one_iff`, `simple_minimal_iff`). For
+$d\ge1$, the simple walk is recurrent exactly when $d\le2$. The zero-one law and
+minimality on its random space hold in the same dimensions.
+
+For $d\ge3$ consider
+
+$$h(x)=1-(|x|^2+24)^{-1/4}.$$
+
+It lies between zero and one, it is not constant, and it is at most the average of
+its values at the $2d$ neighbours (`escape_grows`). So the walk is not recurrent.
+The proof also bounds the chance of escape. Starting at $x$, the chance that the
+walk never comes back to the origin is at least $h(x)-h(0)$.
+
+For $d=1$ and $d=2$ the simple walk has the same averages as the coin walks above.
+
 ## Questions
 
-* The walk to one of the six neighbours in $\mathbb Z^3$ is also not recurrent. Its
-  coordinates are not independent, so the computation above does not apply. Is there a
-  short proof with a subharmonic function?
-
+* The condition on subharmonic functions makes sense for uncountable state spaces
+  too. Which measure should replace counting there, and does the equivalence survive?
 * When random parts meet in a null part, is there a useful measure of
   its size?
 
@@ -425,4 +444,5 @@ The sum over $n$ is therefore finite exactly from $d=3$ on (`summable_back`).
 | [ReturnSum.lean](../LocaleLean/Measure/ReturnSum.lean) | Recurrence from the expected number of returns |
 | [Polya.lean](../LocaleLean/Measure/Polya.lean) | Pólya's theorem for walks with independent coordinates |
 | [PolyaExit.lean](../LocaleLean/Integration/PolyaExit.lean) | The zero-one law up to dimension two |
+| [SimpleWalk.lean](../LocaleLean/Integration/SimpleWalk.lean) | The nearest-neighbour walk in every dimension |
 | [TwoInfiniteLaws.lean](../LocaleLean/Integration/TwoInfiniteLaws.lean) | Two laws, finite or infinite, under a family of maps |
