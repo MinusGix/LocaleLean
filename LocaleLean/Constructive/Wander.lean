@@ -187,28 +187,38 @@ theorem atMost_iterateFar {U : CoinOpen} {m : ℕ} {q : ℤ} (hq : q ≤ 2 ^ m)
     exact .of_step hq (hU.improveFar inj wander ih (r := r) (j := m * (k + 1)) (by ring))
 
 omit inj wander in
-theorem rel_iterateFar {Z : SigmaSublocale CoinOpen}
-    (st : ∀ N U, Z ≤ openSub U → Z ≤ openSub (reindex (far N) U)) {U : CoinOpen}
-    (hU : Z.rel ⊤ U) (r k : ℕ) : Z.rel ⊤ (iterateFar far r U k) := by
+theorem Meets.iterateFar {F : CoinOpen → Prop} (hF : Meets F)
+    (st : ∀ N U, F U → F (reindex (far N) U)) {U : CoinOpen}
+    (pieces : ∀ B : ℕ → CoinOpen, (∀ n, F (B n)) →
+      F (σSup fun n => piece (U.mem (word n)) (word n) (B n))) (r k : ℕ) :
+    F (iterateFar far r U k) := by
   induction k with
-  | zero => exact Z.refl _
-  | succ k ih =>
-    exact rel_pieces hU fun _ => le_openSub_iff.mp (le_below (fun n =>
-      le_rounds (fun _ => st _) (le_openSub_iff.mpr ih) _ _) _)
+  | zero => exact hF.top
+  | succ k ih => exact pieces _ fun _ => hF.below (fun _ => hF.rounds (fun _ => st _) ih _ _) _
 
 namespace LowerValuation
+
+/-- The law, for a family `F` of opens that is closed under the steps of the proof. The family of
+all open neighbourhoods of a sublocale is one example. -/
+theorem wandering_of_family {F : CoinOpen → Prop} (hF : Meets F)
+    (st : ∀ N U, F U → F (reindex (far N) U)) {U : CoinOpen}
+    (pieces : ∀ B : ℕ → CoinOpen, (∀ n, F (B n)) →
+      F (σSup fun n => piece (U.mem (word n)) (word n) (B n)))
+    (less : LessThanFull fair U) (n : ℕ) : ∃ V, F V ∧ Small fair n V := by
+  obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
+  obtain ⟨r, k, hk⟩ := exists_small_of_error hU.nonneg hq
+    (atMost_iterateFar inj wander (Int.le_of_lt hq) hU) n
+  exact ⟨_, hF.iterateFar st pieces r k, hk⟩
 
 /-- The law, for a sublocale whose open neighbourhoods are sent to open neighbourhoods. -/
 theorem wandering_of_opens {Z : SigmaSublocale CoinOpen}
     (st : ∀ N U, Z ≤ openSub U → Z ≤ openSub (reindex (far N) U))
     (less : Deficient fair Z) : Null fair Z := by
   obtain ⟨U, le, less⟩ := less
-  intro n
-  obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
-  obtain ⟨r, k, hk⟩ := exists_small_of_error hU.nonneg hq
-    (atMost_iterateFar inj wander (Int.le_of_lt hq) hU) n
-  exact ⟨iterateFar far r U k, le_openSub_iff.mpr
-    (rel_iterateFar st (le_openSub_iff.mp le) r k), hk⟩
+  refine wandering_of_family (F := fun V => Z ≤ openSub V) inj wander
+    ⟨by rw [openSub_top]; exact le_top, fun h k => by rw [openSub_inf]; exact le_inf h k⟩ st
+    (fun B hB => le_openSub_iff.mpr (rel_pieces (le_openSub_iff.mp le) fun n =>
+      le_openSub_iff.mp (hB n))) less
 
 /-- **The zero-one law for rules that move coins far away, without choice.** Let `far N` be
 one-to-one rules that send the places before `N` to places from `N` on. A sublocale of the space of
@@ -257,11 +267,18 @@ theorem power_injective {σ : ℕ → ℕ} (inj : ∀ i j, σ i = σ j → i = j
   | zero => exact fun _ _ h => h
   | succ k ih => exact fun i j h => inj i j (ih _ _ h)
 
-theorem le_pullback_power {σ : ℕ → ℕ} {Z : SigmaSublocale CoinOpen}
-    (st : Z ≤ pullback (reindex σ) Z) (k : ℕ) : Z ≤ pullback (reindex (power σ k)) Z := by
+/-- A set of rules that is closed under composition contains the powers of its members. -/
+theorem power_mem {S : (ℕ → ℕ) → Prop} (one : S fun i => i)
+    (comp : ∀ σ ρ, S σ → S ρ → S fun i => σ (ρ i)) {σ : ℕ → ℕ} (h : S σ) (k : ℕ) :
+    S (power σ k) := by
   induction k with
-  | zero => exact le_pullback_id Z
-  | succ k ih => exact le_pullback_comp (σ := power σ k) (ρ := σ) ih st
+  | zero => exact one
+  | succ k ih => exact comp (power σ k) σ ih h
+
+theorem le_pullback_power {σ : ℕ → ℕ} {Z : SigmaSublocale CoinOpen}
+    (st : Z ≤ pullback (reindex σ) Z) (k : ℕ) : Z ≤ pullback (reindex (power σ k)) Z :=
+  power_mem (S := fun σ => Z ≤ pullback (reindex σ) Z) (le_pullback_id Z)
+    (fun _ _ => le_pullback_comp) st k
 
 namespace LowerValuation
 
@@ -427,14 +444,12 @@ theorem power_cycle {M : ℕ} (n : ℕ) : ∀ i, i + n ≤ M → power (cycle M)
     rw [power, cycle_eq, ite_eq_left (by omega), ih _ (by omega)]
     omega
 
-theorem le_pullback_cycle {Z : SigmaSublocale CoinOpen} (st : Stable swaps Z) (M : ℕ) :
-    Z ≤ pullback (reindex (cycle M)) Z := by
+theorem cycle_mem {S : (ℕ → ℕ) → Prop} (one : S fun i => i)
+    (comp : ∀ σ ρ, S σ → S ρ → S fun i => σ (ρ i)) (h : ∀ k, S (exch k)) (M : ℕ) :
+    S (cycle M) := by
   induction M with
-  | zero => exact le_pullback_id Z
-  | succ M ih =>
-    have h := st M
-    rw [swaps_eq_reindex] at h
-    exact le_pullback_comp (σ := cycle M) (ρ := exch M) ih h
+  | zero => exact one
+  | succ M ih => exact comp (cycle M) (exch M) ih (h M)
 
 /-- The rules that move the first `N` places up by `N`, using exchanges of neighbours. -/
 def farCycle (N : ℕ) : ℕ → ℕ := power (cycle (2 * N)) N
@@ -446,10 +461,17 @@ theorem farCycle_wanders (N i : ℕ) (h : i < N) : N ≤ farCycle N i := by
   rw [farCycle, power_cycle N i (by omega)]
   exact Nat.le_add_left _ _
 
+/-- A set of rules that is closed under composition and contains the exchanges of neighbours
+contains rules that move coins far away. -/
+theorem farCycle_mem {S : (ℕ → ℕ) → Prop} (one : S fun i => i)
+    (comp : ∀ σ ρ, S σ → S ρ → S fun i => σ (ρ i)) (h : ∀ k, S (exch k)) (N : ℕ) :
+    S (farCycle N) := power_mem one comp (cycle_mem one comp h _) N
+
 /-- A sublocale that is stable under exchanging neighbours is sent into itself by rules that move
 coins far away. -/
 theorem le_pullback_farCycle {Z : SigmaSublocale CoinOpen} (st : Stable swaps Z) (N : ℕ) :
     Z ≤ pullback (reindex (farCycle N)) Z :=
-  le_pullback_power (le_pullback_cycle st _) N
+  farCycle_mem (S := fun σ => Z ≤ pullback (reindex σ) Z) (le_pullback_id Z)
+    (fun _ _ => le_pullback_comp) (fun k => swaps_eq_reindex k ▸ st k) N
 
 end Constructive

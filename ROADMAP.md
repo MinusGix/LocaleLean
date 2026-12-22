@@ -1023,7 +1023,8 @@ Zero-one laws pass along proper maps (`Code.lean`), which gives them for coins w
 (`Biased.lean`). Maps that are defined almost everywhere and are proper outside small opens also carry
 them (`Almost.lean`), which gives coins with any bias given by its binary digits, such as one third
 (`AnyBias.lean`). Every change of finitely many coins is locally a flip, so Kolmogorov's law for these
-coins follows from the law of Hewitt and Savage (`FiniteChange.lean`).
+coins follows from the law of Hewitt and Savage (`FiniteChange.lean`). All of these laws hold with listed
+opens, and there the second half is Markov's principle for each action (`ListedLaws.lean`).
 
 `Cantor.lean` shows classically that these coins are Cantor space: the opens, the fair law, the random
 part and the flips agree. `Fan.lean` shows without choice that opens are determined by their

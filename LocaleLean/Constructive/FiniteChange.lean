@@ -21,35 +21,40 @@ open SigmaCompleteLattice SigmaSublocale
 namespace Constructive
 open CoinOpen LowerValuation
 
+/-- Two opens are identified if their parts in all cylinders of words of length `N` are. This holds
+for each family `c` of opens that splits like the cylinders. -/
+theorem rel_of_cylinders {X : Type*} [SigmaFrame X] {Z : SigmaSublocale X} {c : List Bool → X}
+    (nil : ⊤ ≤ c []) (split : ∀ w, c w = c (w ++ [false]) ⊔ c (w ++ [true])) {A B : X} {N : ℕ}
+    (h : ∀ w : List Bool, w.length = N → Z.rel (A ⊓ c w) (B ⊓ c w)) : Z.rel A B := by
+  have all (j : ℕ) : ∀ n, n + j = N → ∀ w : List Bool, w.length = n →
+      Z.rel (A ⊓ c w) (B ⊓ c w) := by
+    induction j with
+    | zero => exact fun n e w hw => h w (hw.trans e)
+    | succ j ih =>
+      intro n e w hw
+      have k (b : Bool) := ih (n + 1) (by omega) (w ++ [b]) (by rw [List.length_append, hw]; rfl)
+      rw [split, inf_sup_left, inf_sup_left]
+      exact Z.sup_congr (k false) (k true)
+  have k := all N 0 (Nat.zero_add N) [] rfl
+  rwa [top_le_iff.mp nil, inf_top_eq, inf_top_eq] at k
+
+theorem cylinder_split (w : List Bool) :
+    cylinder w = cylinder (w ++ [false]) ⊔ cylinder (w ++ [true]) := by
+  refine le_antisymm (cylinder_le w) (sup_le ?_ ?_)
+  all_goals
+    rintro v ⟨_, ⟨u, rfl⟩, _⟩
+    exact ⟨trivial, ⟨_, (List.append_assoc _ _ _).symm⟩, trivial⟩
+
 /-- **Stability is local.** If a map agrees with some flip on each cylinder of words of length `N`,
 then it sends a region that is stable under flips into itself. -/
 theorem le_pullback_of_local {Z : SigmaSublocale CoinOpen} (st : Stable flips Z)
     (φ : CoinOpen →σ CoinOpen) (N : ℕ) (loc : ∀ w : List Bool, w.length = N →
       ∃ s, ∀ U, φ U ⊓ cylinder w = flips s U ⊓ cylinder w) : Z ≤ pullback φ Z := by
-  refine le_pullback_of_forall _ _ _ fun U V h => ?_
-  have all (j : ℕ) : ∀ n, n + j = N → ∀ w : List Bool, w.length = n →
-      Z.rel (φ U ⊓ cylinder w) (φ V ⊓ cylinder w) := by
-    induction j with
-    | zero =>
-      intro n e w hw
-      obtain ⟨s, hs⟩ := loc w (hw.trans e)
-      rw [hs, hs]
-      exact Z.inf_congr (st s _ _ (pullback_of_rel (flips s) h)) (Z.refl _)
-    | succ j ih =>
-      intro n e w hw
-      have split (A : CoinOpen) : A ⊓ cylinder w =
-          A ⊓ cylinder (w ++ [false]) ⊔ A ⊓ cylinder (w ++ [true]) := by
-        rw [← inf_sup_left]
-        refine le_antisymm (inf_le_inf_left _ (cylinder_le w)) (inf_le_inf_left _ (sup_le ?_ ?_))
-        all_goals
-          rintro v ⟨_, ⟨u, rfl⟩, _⟩
-          exact ⟨trivial, ⟨_, (List.append_assoc _ _ _).symm⟩, trivial⟩
-      have k (b : Bool) := ih (n + 1) (by omega) (w ++ [b]) (by rw [List.length_append, hw]; rfl)
-      rw [split, split (φ V)]
-      exact Z.sup_congr (k false) (k true)
-  have k := all N 0 (Nat.zero_add N) [] rfl
-  have top : cylinder [] = ⊤ := top_le_iff.mp fun v _ => ⟨trivial, ⟨v, rfl⟩, trivial⟩
-  rwa [top, inf_top_eq, inf_top_eq] at k
+  refine le_pullback_of_forall _ _ _ fun U V h => rel_of_cylinders (c := cylinder) (N := N)
+    (fun v _ => ⟨trivial, ⟨v, rfl⟩, trivial⟩) cylinder_split fun w hw => ?_
+  obtain ⟨s, hs⟩ := loc w hw
+  rw [hs, hs]
+  exact Z.inf_congr (st s _ _ (pullback_of_rel (flips s) h)) (Z.refl _)
 
 theorem exists_flip_eq : ∀ x y : List Bool, x.length = y.length →
     ∃ s : List Bool, s.length = x.length ∧ flip s x = y
@@ -127,16 +132,19 @@ theorem le_pullback_of_change (keep : ∀ i v, n ≤ i → i < v.length → c.le
 
 end Code
 
-/-- A region that is stable under flips is stable under exchanges of neighbours. -/
-theorem stable_swaps_of_flips {Z : SigmaSublocale CoinOpen} (st : Stable flips Z) :
-    Stable swaps Z := fun k => by
-  rw [swaps_eq_reindex]
-  refine Code.le_pullback_of_change (n := k + 2) (fun i v hi _ => ?_) st
+theorem exch_keeps (k i : ℕ) (v : List Bool) (hi : k + 2 ≤ i) (_ : i < v.length) :
+    (Code.rule (exch k)).letter i v = v.getD i false := by
   have e : exch k i = i := by
     unfold exch
     split <;> (try split) <;> omega
   change v.getD (exch k i) false = _
   rw [e]
+
+/-- A region that is stable under flips is stable under exchanges of neighbours. -/
+theorem stable_swaps_of_flips {Z : SigmaSublocale CoinOpen} (st : Stable flips Z) :
+    Stable swaps Z := fun k => by
+  rw [swaps_eq_reindex]
+  exact Code.le_pullback_of_change (exch_keeps k) st
 
 section Laws
 variable {Z : SigmaSublocale CoinOpen}

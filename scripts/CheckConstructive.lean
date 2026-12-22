@@ -5,7 +5,7 @@ import LocaleLean.Constructive.ListedZeroOne
 import LocaleLean.Constructive.LineModel
 import LocaleLean.Constructive.Fan
 import LocaleLean.Constructive.Cantor
-import LocaleLean.Constructive.FiniteChange
+import LocaleLean.Constructive.ListedLaws
 import Lean.Util.CollectAxioms
 
 /-! Run `lake build` then `lake env lean scripts/CheckConstructive.lean`.

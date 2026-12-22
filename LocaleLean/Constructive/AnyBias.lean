@@ -504,25 +504,15 @@ variable (q) in
 /-- The first `n` coins are known. -/
 def biasAll (n : ℕ) : CoinOpen := generate _ (all_extends (q := q) n)
 
-theorem domain_biasAll (n : ℕ) : (biasMap q).domain.rel ⊤ (biasAll q n) := by
-  have le_iff {A : CoinOpen} : (biasMap q).domain.rel ⊤ A ↔ (biasMap q).domain ≤ openSub A :=
-    le_openSub_iff.symm
-  induction n with
-  | zero =>
-    rw [show biasAll q 0 = ⊤ from top_le_iff.mp fun _ _ =>
-      .base fun i hi => absurd hi (Nat.not_lt_zero i)]
-    exact SigmaSublocale.refl _ _
-  | succ n ih =>
-    have k : (biasMap q).domain.rel (⊤ ⊓ ⊤) (biasDom q n ⊓ biasAll q n) :=
-      SigmaSublocale.inf_congr _ (.dom n) ih
-    rw [inf_top_eq] at k
-    refine le_iff.mpr ((le_iff.mp k).trans (openSub_mono fun v h => ?_))
-    refine (cover_and (known_extends n) (all_extends _)
-      h.1 h.2).le (U := biasAll q (n + 1)) fun x hx => .base fun i hi => ?_
-    rcases Nat.lt_or_ge i n with lt | ge
-    · exact hx.2 i lt
-    · obtain rfl := Nat.le_antisymm (Nat.le_of_lt_succ hi) ge
-      exact hx.1
+theorem biasAll_zero : ⊤ ≤ biasAll q 0 := fun _ _ => .base fun i hi => absurd hi (Nat.not_lt_zero i)
+
+theorem biasAll_succ (n : ℕ) : biasDom q n ⊓ biasAll q n ≤ biasAll q (n + 1) := fun v h => by
+  refine (cover_and (known_extends n) (all_extends _) h.1 h.2).le (U := biasAll q (n + 1))
+    fun x hx => .base fun i hi => ?_
+  rcases Nat.lt_or_ge i n with lt | ge
+  · exact hx.2 i lt
+  · obtain rfl := Nat.le_antisymm (Nat.le_of_lt_succ hi) ge
+    exact hx.1
 
 /-- If the first coins are known then they form a word. -/
 theorem exists_word {v : List Bool} : ∀ n, (∀ i, i < n → ∃ c, Known q v i c) →
@@ -537,26 +527,6 @@ theorem exists_word {v : List Bool} : ∀ n, (∀ i, i < n → ∃ c, Known q v 
       exact hz i lt
     · obtain rfl := Nat.le_antisymm (Nat.le_of_lt_succ hi) ge
       rwa [show (z ++ [c]).getD z.length false = c from getD_append_right z [c] 0]
-
-/-- To compare opens on the domain it is enough to compare countably many parts, each where finitely
-many coins are known. -/
-theorem domain_sup {A B : CoinOpen} (P : ℕ → CoinOpen) (cover : A ≤ σSup P)
-    (h : ∀ n, ∃ N, P n ⊓ biasAll q N ≤ B) : (biasMap q).domain.rel (A ⊔ B) B := by
-  let D := (biasMap q).domain
-  have part (n : ℕ) : D.rel (P n ⊔ B) B := by
-    obtain ⟨N, h⟩ := h n
-    have k : D.rel (P n ⊓ ⊤ ⊔ B) (P n ⊓ biasAll q N ⊔ B) :=
-      D.sup_congr (D.inf_congr (D.refl _) (domain_biasAll N)) (D.refl _)
-    rwa [inf_top_eq, sup_eq_right.mpr h] at k
-  have k := D.σSup_congr part
-  have e : (σSup fun _ : ℕ => B) = B := le_antisymm (σSup_le _ _ fun _ => le_rfl)
-    (le_σSup (fun _ : ℕ => B) 0)
-  rw [e] at k
-  have l := D.inf_congr (D.refl (A ⊔ B)) k
-  have le : A ⊔ B ≤ σSup fun n => P n ⊔ B := sup_le
-    (cover.trans (σSup_le _ _ fun n => le_sup_left.trans (le_σSup (fun n => P n ⊔ B) n)))
-    (le_sup_right.trans (le_σSup (fun n => P n ⊔ B) 0))
-  rwa [inf_eq_left.mpr le, inf_eq_right.mpr le_sup_right] at l
 
 variable (q) in
 /-- The coins at the places `σ 0, σ 1, …` are known to form a word in `U`. -/
@@ -586,75 +556,105 @@ theorem reindex_biasInv (σ : ℕ → ℕ) (U : CoinOpen) :
       w.length fun i hi => exists_known_pick (h i hi)
     exact mem_reindex.mpr ⟨M, fun u _ => .base ⟨w, hw, fun i hi => hM M (Nat.le_refl M) i hi u⟩⟩
 
+variable (q) in
+/-- The coins at the places `σ 0, σ 1, …` are known to form a word in `U` of length at most `n`. -/
+def ShortRead (σ : ℕ → ℕ) (U : CoinOpen) (n : ℕ) (v : List Bool) : Prop :=
+  ∃ w : List Bool, w.length ≤ n ∧ U.mem w ∧ ∀ i, i < w.length → Known q v (σ i) (w.getD i false)
+
+theorem shortRead_extends (σ : ℕ → ℕ) (U : CoinOpen) (n : ℕ) : Extends (ShortRead q σ U n) :=
+  fun _ u ⟨w, l, hw, h⟩ => ⟨w, l, hw, fun i hi => (h i hi).append u⟩
+
+variable (q) in
+/-- The first coins are known to form a word that has `m` coins by the rule `σ` in `U`, however it
+goes on. -/
+def FewRead (σ : ℕ → ℕ) (U : CoinOpen) (m : ℕ) (v : List Bool) : Prop :=
+  ∃ w : List Bool, (∀ u, Fits σ m (w ++ u).length → U.mem (pick σ m (w ++ u))) ∧
+    ∀ i, i < w.length → Known q v i (w.getD i false)
+
+theorem fewRead_extends (σ : ℕ → ℕ) (U : CoinOpen) (m : ℕ) : Extends (FewRead q σ U m) :=
+  fun _ u ⟨w, hw, h⟩ => ⟨w, hw, fun i hi => (h i hi).append u⟩
+
+variable (q) in
+/-- The part of `biasAt q σ U` where the word is short. -/
+def shortPart (σ : ℕ → ℕ) (U : CoinOpen) (n : ℕ) : CoinOpen :=
+  generate _ (shortRead_extends (q := q) σ U n)
+
+variable (q) in
+/-- The part of `biasInv q (reindex σ U)` where few coins are needed. -/
+def fewPart (σ : ℕ → ℕ) (U : CoinOpen) (m : ℕ) : CoinOpen :=
+  generate _ (fewRead_extends (q := q) σ U m)
+
+theorem biasAt_le (σ : ℕ → ℕ) (U : CoinOpen) : biasAt q σ U ≤ σSup (shortPart q σ U) := fun _ h =>
+  Cover.le (U := σSup (shortPart q σ U))
+    (fun _ ⟨w, hw, h⟩ => .base ⟨w.length, .base ⟨w, Nat.le_refl _, hw, h⟩⟩) h
+
+theorem biasInv_reindex_le (σ : ℕ → ℕ) (U : CoinOpen) :
+    biasInv q (reindex σ U) ≤ σSup (fewPart q σ U) := fun _ h =>
+  Cover.le (U := σSup (fewPart q σ U)) (fun _ ⟨w, hw, h⟩ =>
+    (mem_reindex.mp hw).elim fun m hw => .base ⟨m, .base ⟨w, hw, h⟩⟩) h
+
+theorem shortPart_le (σ : ℕ → ℕ) (U : CoinOpen) (n : ℕ) :
+    ∃ N, shortPart q σ U n ⊓ biasAll q N ≤ biasInv q (reindex σ U) := by
+  obtain ⟨N, hN⟩ := exists_fits σ n
+  refine ⟨N, fun v h => ?_⟩
+  refine (cover_and (shortRead_extends _ _ _) (all_extends _) h.1 h.2).le
+    (U := biasInv q (reindex σ U)) fun x ⟨⟨w, l, hw, h⟩, all⟩ => ?_
+  obtain ⟨z, hz, k⟩ := exists_word N all
+  have fit : Fits σ w.length z.length := hN.mono l (Nat.le_of_eq hz.symm)
+  refine .base ⟨z, mem_reindex_of_pick fit ?_, fun i hi => k i (Nat.lt_of_lt_of_eq hi hz)⟩
+  have e := eq_of_letters (w := w) (w' := pick σ w.length z)
+    (Nat.le_of_eq (length_pick _ _ _).symm) fun i hi => by
+      rw [getD_pick hi]
+      exact (h i hi).unique (k _ (Nat.lt_of_lt_of_eq (fit i hi) hz))
+  rw [List.take_of_length_le (Nat.le_of_eq (length_pick _ _ _))] at e
+  rwa [← e]
+
+theorem fewPart_le (σ : ℕ → ℕ) (U : CoinOpen) (m : ℕ) :
+    ∃ N, fewPart q σ U m ⊓ biasAll q N ≤ biasAt q σ U := by
+  obtain ⟨N, hN⟩ := exists_fits σ m
+  refine ⟨N, fun v h => ?_⟩
+  refine (cover_and (fewRead_extends _ _ _) (all_extends _) h.1 h.2).le
+    (U := biasAt q σ U) fun x ⟨⟨w, hw, h⟩, all⟩ => ?_
+  obtain ⟨z, hz, k⟩ := exists_word N all
+  -- the word `w`, continued by the known coins
+  let y := w ++ z.drop w.length
+  have len : N ≤ y.length := by
+    rw [List.length_append, List.length_drop, hz]; omega
+  have known (i : ℕ) (hi : i < N) : Known q x i (y.getD i false) := by
+    rcases Nat.lt_or_ge i w.length with lt | ge
+    · rw [getD_append_left lt]
+      exact h i lt
+    · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le ge
+      rw [getD_append_right]
+      have l := k _ hi
+      rw [← List.take_append_drop w.length z] at l
+      have t : (z.take w.length).length = w.length := List.length_take_of_le (by omega)
+      have g := getD_append_right (z.take w.length) (z.drop w.length) j
+      rw [t] at g
+      rwa [g] at l
+  have fit : Fits σ m y.length := hN.mono (Nat.le_refl _) len
+  refine .base ⟨_, hw _ fit, fun i hi => ?_⟩
+  rw [length_pick] at hi
+  rw [getD_pick hi]
+  exact known _ (hN i hi)
+
 theorem moves_agree (σ : ℕ → ℕ) (U : CoinOpen) : (biasMap q).domain.rel
     (reindex (rows σ) (biasInv q U)) (biasInv q (reindex σ U)) := by
-  let D := (biasMap q).domain
   rw [reindex_biasInv]
-  -- the parts where the word is short, and where few coins are needed
-  let P (n : ℕ) : CoinOpen := generate (fun v => ∃ w, w.length ≤ n ∧ U.mem w ∧
-    ∀ i, i < w.length → Known q v (σ i) (w.getD i false)) fun _ u ⟨w, l, hw, h⟩ =>
-      ⟨w, l, hw, fun i hi => (h i hi).append u⟩
-  let Q (m : ℕ) : CoinOpen := generate (fun v => ∃ w : List Bool,
-    (∀ u, Fits σ m (w ++ u).length → U.mem (pick σ m (w ++ u))) ∧
-    ∀ i, i < w.length → Known q v i (w.getD i false)) fun _ u ⟨w, hw, h⟩ =>
-      ⟨w, hw, fun i hi => (h i hi).append u⟩
-  have one : D.rel (biasAt q σ U ⊔ biasInv q (reindex σ U)) (biasInv q (reindex σ U)) := by
-    refine domain_sup P (fun v h => Cover.le (U := σSup P)
-      (fun x ⟨w, hw, h⟩ => .base ⟨w.length, .base ⟨w, Nat.le_refl _, hw, h⟩⟩) h) fun n => ?_
-    obtain ⟨N, hN⟩ := exists_fits σ n
-    refine ⟨N, fun v h => ?_⟩
-    refine (cover_and (fun _ u ⟨w, l, hw, h⟩ => ⟨w, l, hw, fun i hi => (h i hi).append u⟩)
-      (all_extends _) h.1 h.2).le
-      (U := biasInv q (reindex σ U)) fun x ⟨⟨w, l, hw, h⟩, all⟩ => ?_
-    obtain ⟨z, hz, k⟩ := exists_word N all
-    have fit : Fits σ w.length z.length := hN.mono l (Nat.le_of_eq hz.symm)
-    refine .base ⟨z, mem_reindex_of_pick fit ?_, fun i hi => k i (Nat.lt_of_lt_of_eq hi hz)⟩
-    have e := eq_of_letters (w := w) (w' := pick σ w.length z)
-      (Nat.le_of_eq (length_pick _ _ _).symm) fun i hi => by
-        rw [getD_pick hi]
-        exact (h i hi).unique (k _ (Nat.lt_of_lt_of_eq (fit i hi) hz))
-    rw [List.take_of_length_le (Nat.le_of_eq (length_pick _ _ _))] at e
-    rwa [← e]
-  have two : D.rel (biasInv q (reindex σ U) ⊔ biasAt q σ U) (biasAt q σ U) := by
-    refine domain_sup Q (fun v h => Cover.le (U := σSup Q) (fun x ⟨w, hw, h⟩ =>
-      (mem_reindex.mp hw).elim fun m hw => .base ⟨m, .base ⟨w, hw, h⟩⟩) h) fun m => ?_
-    · obtain ⟨N, hN⟩ := exists_fits σ m
-      refine ⟨N, fun v h => ?_⟩
-      refine (cover_and (fun _ u ⟨w, hw, h⟩ => ⟨w, hw, fun i hi => (h i hi).append u⟩)
-        (all_extends _) h.1 h.2).le
-        (U := biasAt q σ U) fun x ⟨⟨w, hw, h⟩, all⟩ => ?_
-      obtain ⟨z, hz, k⟩ := exists_word N all
-      -- the word `w`, continued by the known coins
-      let y := w ++ z.drop w.length
-      have len : N ≤ y.length := by
-        rw [List.length_append, List.length_drop, hz]; omega
-      have known (i : ℕ) (hi : i < N) : Known q x i (y.getD i false) := by
-        rcases Nat.lt_or_ge i w.length with lt | ge
-        · rw [getD_append_left lt]
-          exact h i lt
-        · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le ge
-          rw [getD_append_right]
-          have l := k _ hi
-          rw [← List.take_append_drop w.length z] at l
-          have t : (z.take w.length).length = w.length := List.length_take_of_le (by omega)
-          have g := getD_append_right (z.take w.length) (z.drop w.length) j
-          rw [t] at g
-          rwa [g] at l
-      have fit : Fits σ m y.length := hN.mono (Nat.le_refl _) len
-      refine .base ⟨_, hw _ fit, fun i hi => ?_⟩
-      rw [length_pick] at hi
-      rw [getD_pick hi]
-      exact known _ (hN i hi)
-  rw [sup_comm] at two
-  exact D.trans (D.symm two) one
+  exact rel_of_parts_both (rel_all (dom := biasDom q) (AlmostMap.rel_dom (f := biasMap q))
+    biasAll_zero biasAll_succ) (biasAt_le σ U) (biasInv_reindex_le σ U)
+    (shortPart_le σ U) (fewPart_le σ U)
 
-theorem moves_dom (σ : ℕ → ℕ) (j : ℕ) :
-    (biasMap q).domain.rel ⊤ (reindex (rows σ) (biasDom q j)) := by
-  have k : (biasMap q).domain ≤ openSub (biasDom q (σ j)) := le_openSub_iff.mpr (.dom (σ j))
-  refine le_openSub_iff.mp (k.trans (openSub_mono fun v h => ?_))
+theorem biasDom_le (σ : ℕ → ℕ) (j : ℕ) :
+    biasDom q (σ j) ≤ reindex (rows σ) (biasDom q j) := fun v h => by
   refine Cover.le (U := reindex (rows σ) (biasDom q j)) (fun x ⟨c, h⟩ => ?_) h
   obtain ⟨M, hM⟩ := exists_known_pick h
   exact mem_reindex.mpr ⟨M, fun u _ => .base ⟨c, hM M (Nat.le_refl M) u⟩⟩
+
+theorem moves_dom (σ : ℕ → ℕ) (j : ℕ) :
+    (biasMap q).domain.rel ⊤ (reindex (rows σ) (biasDom q j)) :=
+  le_openSub_iff.mp ((le_openSub_iff.mpr (AlmostMap.rel_dom (f := biasMap q) (σ j))).trans
+    (openSub_mono (biasDom_le σ j)))
 
 /-! ### The laws -/
 

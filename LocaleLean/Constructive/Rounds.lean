@@ -84,23 +84,28 @@ theorem mem_below {f : ℕ → CoinOpen} {n : ℕ} {v : List Bool} (h : (below f
     · obtain rfl := Nat.le_antisymm (Nat.le_of_lt_succ hi) ge
       exact h.2
 
-theorem le_below {Z : SigmaSublocale CoinOpen} {f : ℕ → CoinOpen} (h : ∀ i, Z ≤ openSub (f i))
-    (n : ℕ) : Z ≤ openSub (below f n) := by
+/-- A property of opens that is closed under finite intersections. -/
+structure Meets (F : CoinOpen → Prop) : Prop where
+  top : F ⊤
+  inf {U V : CoinOpen} : F U → F V → F (U ⊓ V)
+
+theorem Meets.below {F : CoinOpen → Prop} (hF : Meets F) {f : ℕ → CoinOpen} (h : ∀ i, F (f i))
+    (n : ℕ) : F (below f n) := by
   induction n with
-  | zero => rw [below, openSub_top]; exact le_top
-  | succ n ih => rw [below, openSub_inf]; exact le_inf ih (h n)
+  | zero => exact hF.top
+  | succ n ih => exact hF.inf ih (h n)
 
 /-- The part that stays in `A` under `i` rounds of the first `K` rules. -/
 def rounds (h : ℕ → ℕ → ℕ) (K : ℕ) (A : CoinOpen) : ℕ → CoinOpen
   | 0 => A
   | i + 1 => rounds h K A i ⊓ below (fun j => reindex (h j) (rounds h K A i)) K
 
-theorem le_rounds {Z : SigmaSublocale CoinOpen} {h : ℕ → ℕ → ℕ}
-    (st : ∀ j U, Z ≤ openSub U → Z ≤ openSub (reindex (h j) U)) {A : CoinOpen}
-    (hA : Z ≤ openSub A) (K i : ℕ) : Z ≤ openSub (rounds h K A i) := by
+theorem Meets.rounds {F : CoinOpen → Prop} (hF : Meets F) {h : ℕ → ℕ → ℕ}
+    (st : ∀ j U, F U → F (reindex (h j) U)) {A : CoinOpen} (hA : F A) (K i : ℕ) :
+    F (rounds h K A i) := by
   induction i with
   | zero => exact hA
-  | succ i ih => rw [rounds, openSub_inf]; exact le_inf ih (le_below (fun j => st j _ ih) K)
+  | succ i ih => exact hF.inf ih (hF.below (fun j => st j _ ih) K)
 
 /-! ### Deciding membership from finitely many coins -/
 

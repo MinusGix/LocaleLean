@@ -1137,6 +1137,7 @@ import LocaleLean.Constructive.Biased
 import LocaleLean.Constructive.Almost
 import LocaleLean.Constructive.AnyBias
 import LocaleLean.Constructive.FiniteChange
+import LocaleLean.Constructive.ListedLaws
 import LocaleLean.Constructive.Cantor
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient

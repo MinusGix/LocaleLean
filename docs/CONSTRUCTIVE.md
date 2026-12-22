@@ -34,7 +34,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
 | The same with listed opens; its random part is fitted and has no points | yes |
-| Kolmogorov's law with listed opens | yes |
+| All of these laws with listed opens | yes |
 | A stable region that is not null contains the random part | with listed opens, equivalent to Markov's principle (for listed propositions); with all opens, to excluded middle |
 | An open of the space of coins is determined by its sequences | equivalent to the fan theorem |
 | Every quotient of a σ-frame has countable joins | equivalent to countable multiple choice, given excluded middle and unique choice |
@@ -652,6 +652,30 @@ With countable choice this is the usual Markov's principle (`listedMarkov_iff`).
 opens the same statement is excluded middle (`second_half_em`). The regions in the theorem are
 arbitrary. Only the opens are restricted.
 
+#### The other actions
+
+**Theorem** (`gen_iff`). An open $U$ is listed exactly when "$w$ is in $U$" is a listed proposition for
+each word $w$.
+
+So whether a construction leaves the listed opens can be checked at one word at a time, and all
+constructions used for coins stay inside: reading by a rule, the map to biased coins, the open
+where some row is undecided, and the largest open $f_*V$ with inverse image inside $V$.
+
+**Theorem** (`fairListed_wandering`, `biasListed_wandering`). With listed opens the zero-one law for
+rules that move coins far away holds for fair coins and for coins with any bias given by its digits.
+
+From this property of a law alone follow the laws for both shifts, for exchanges of neighbours and
+for flips (`WanderingLaw.shift`, `WanderingLaw.two_sided`, `WanderingLaw.exchangeable`,
+`WanderingLaw.tail`).
+
+**Theorem** (`second_half_iff`). For each of these actions, "every stable sublocale that is not null
+contains the random part" is equivalent to Markov's principle for listed propositions.
+
+The price does not depend on the action, for two reasons. The proof of the second half from the first
+only asks whether the measure of an open exceeds a fraction, which is a listed proposition. In the
+other direction, take the open that is the whole space if $p$ holds. Every map of the space keeps it
+(`map_constListed`), so it is stable whatever acts.
+
 ### Related work
 
 The schema and its history are described at [nLab](https://ncatlab.org/nlab/show/Kripke%27s+schema).
@@ -668,7 +692,6 @@ equivalence with fittedness did not turn up in a short search.
 * `quotientsComplete_iff` assumes excluded middle. Whether joins in quotients give multiple choice
   without it is open here.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
-* The laws for rearrangements and shifts have not been stated for listed opens.
 * The bias of a coin is given by its binary digits. Without choice a real number need not have a
   sequence of digits, and a bias given in another way is not treated.
 * The law `exits_iff` for infinite measures has not been carried over.
@@ -702,6 +725,7 @@ search has been made for this page, so nothing here is claimed to be new.
 | [Almost.lean](../LocaleLean/Constructive/Almost.lean) | Maps defined almost everywhere; inverse images; zero-one laws pass along them |
 | [AnyBias.lean](../LocaleLean/Constructive/AnyBias.lean) | Coins with any bias given by its binary digits; bias one third |
 | [FiniteChange.lean](../LocaleLean/Constructive/FiniteChange.lean) | Changes of finitely many coins are locally flips; Kolmogorov's law for biased coins |
+| [ListedLaws.lean](../LocaleLean/Constructive/ListedLaws.lean) | All laws of coins with listed opens; the second half is Markov's principle for each action |
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |

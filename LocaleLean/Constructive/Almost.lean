@@ -22,6 +22,48 @@ open SigmaCompleteLattice SigmaSublocale
 namespace Constructive
 open LowerValuation
 
+/-! ### Comparing opens part by part -/
+
+section Parts
+variable {X : Type*} [SigmaFrame X] {D : SigmaSublocale X} {all : ℕ → X}
+
+theorem rel_all {dom : ℕ → X} (h : ∀ n, D.rel ⊤ (dom n)) (zero : ⊤ ≤ all 0)
+    (succ : ∀ n, dom n ⊓ all n ≤ all (n + 1)) (n : ℕ) : D.rel ⊤ (all n) := by
+  induction n with
+  | zero => rw [top_le_iff.mp zero]; exact D.refl _
+  | succ n ih =>
+    have k := D.inf_congr (h n) ih
+    rw [inf_top_eq] at k
+    exact le_openSub_iff.mp ((le_openSub_iff.mpr k).trans (openSub_mono (succ n)))
+
+/-- To show that `A` is inside `B` on a sublocale it is enough to look at countably many parts of
+`A`, and at each of them inside some neighbourhood of the sublocale. -/
+theorem rel_of_parts (h : ∀ n, D.rel ⊤ (all n)) {A B : X} (P : ℕ → X) (cover : A ≤ σSup P)
+    (part : ∀ n, ∃ N, P n ⊓ all N ≤ B) : D.rel (A ⊔ B) B := by
+  have part (n : ℕ) : D.rel (P n ⊔ B) B := by
+    obtain ⟨N, le⟩ := part n
+    have k : D.rel (P n ⊓ ⊤ ⊔ B) (P n ⊓ all N ⊔ B) :=
+      D.sup_congr (D.inf_congr (D.refl _) (h N)) (D.refl _)
+    rwa [inf_top_eq, sup_eq_right.mpr le] at k
+  have k := D.σSup_congr part
+  have e : (σSup fun _ : ℕ => B) = B := le_antisymm (σSup_le _ _ fun _ => le_rfl)
+    (le_σSup (fun _ : ℕ => B) 0)
+  rw [e] at k
+  have l := D.inf_congr (D.refl (A ⊔ B)) k
+  have le : A ⊔ B ≤ σSup fun n => P n ⊔ B := sup_le
+    (cover.trans (σSup_le _ _ fun n => le_sup_left.trans (le_σSup (fun n => P n ⊔ B) n)))
+    (le_sup_right.trans (le_σSup (fun n => P n ⊔ B) 0))
+  rwa [inf_eq_left.mpr le, inf_eq_right.mpr le_sup_right] at l
+
+theorem rel_of_parts_both (h : ∀ n, D.rel ⊤ (all n)) {A B : X} {P Q : ℕ → X} (hP : A ≤ σSup P)
+    (hQ : B ≤ σSup Q) (hPB : ∀ n, ∃ N, P n ⊓ all N ≤ B) (hQA : ∀ n, ∃ N, Q n ⊓ all N ≤ A) :
+    D.rel A B := by
+  have k := rel_of_parts h Q hQ hQA
+  rw [sup_comm] at k
+  exact D.trans (D.symm k) (rel_of_parts h P hP hPB)
+
+end Parts
+
 namespace LowerValuation
 variable {X : Type*} [SigmaFrame X] {μ : LowerValuation X}
 
@@ -125,6 +167,8 @@ def preimage (Z : SigmaSublocale Y) : SigmaSublocale X where
 def domain : SigmaSublocale X := f.preimage ⊤
 
 variable {f}
+
+theorem rel_dom (i : ℕ) : f.domain.rel ⊤ (f.dom i) := PreRel.dom i
 
 theorem le_preimage {C : SigmaSublocale X} {Z : SigmaSublocale Y} (dom : ∀ i, C.rel ⊤ (f.dom i))
     (base : ∀ U V, Z.rel U V → C.rel (f.inv U) (f.inv V)) : C ≤ f.preimage Z := by
