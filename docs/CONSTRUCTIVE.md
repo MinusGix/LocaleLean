@@ -31,6 +31,8 @@ space and the model on the real line, and the shared results listed in the scrip
 | The zero-one law for the two-sided shift, and for any rules that move coins far away | yes |
 | All of these laws for biased coins, with any bias given by its binary digits | yes |
 | The zero-one law for infinite measures, by strategies that start in a part of bounded measure | yes |
+| A region with neighbourhoods of measure zero on each part of bounded measure has one as a whole | equivalent to countable multiple choice, given excluded middle and unique choice |
+| A region that is null on each part of bounded measure is null | follows from finite multiple choice; implies countable multiple choice |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -169,6 +171,32 @@ For coins with a place in $\mathbb Z$ this gives three statements, all for arbit
   to the right of zero is sent into itself, and nothing leaves it.
 * With the same maps, it holds for regions *equal* to their inverse images
   (`placed_forward_invariant`). So the maps are ergodic. They are not recurrent.
+
+#### From the parts to the whole
+
+Is a locally null region null? The usual proof takes a small open around each part and joins them.
+The measure of the join is no problem: opens of measure at most $2^{-s-1}, 2^{-s-2},\ldots$ have a
+join of measure at most $2^{-s}$ (`small_σSup`). But picking the opens is a choice. The price is
+again a multiple choice principle, as for [joins in quotients](#the-exact-price). Assume
+excluded middle and unique choice, but no other choice.
+
+* If each part of the region has a neighbourhood of measure *zero*, then having one for the whole
+  region costs exactly countable multiple choice (`zeroGlues_iff`). Candidates of measure zero can
+  be joined, so hereditarily countably many of them are as good as one.
+* If each part has arbitrarily small neighbourhoods, then small neighbourhoods of the whole region
+  follow from *finite* multiple choice, which gives a finite inhabited subset of each set in a sequence
+  (`nullGlues_of_finite`). Finitely many candidates can be met. Countably many small ones cannot be
+  joined or met. In the other direction, the step implies countable multiple choice
+  (`multipleChoice_of_nullGlues`). Whether it implies finite multiple choice is open here.
+
+(In the literature, multiple choice usually means the version with finite subsets.)
+
+*Why it is needed.* For sets $A_0, A_1, \ldots$ take one copy of the space of subsets of
+$\bigcup_n A_n$ for each $n$, with all the measure of a copy on the empty set. Let the region in copy
+$n$ consist of the sets that contain all of $A_n$. For the first $N$ copies there is a neighbourhood
+that misses the empty sets, given by one element of each of $A_0,\ldots,A_{N-1}$. A neighbourhood of
+the whole region that is not too large misses the empty set in every copy. The elements that are
+pivotal for it form a hereditarily countable set that meets every $A_n$.
 
 ## What one finite set costs
 
@@ -730,10 +758,9 @@ equivalence with fittedness did not turn up in a short search.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
 * The bias of a coin is given by its binary digits. Without choice a real number need not have a
   sequence of digits, and a bias given in another way is not treated.
-* For infinite measures there is only the general law and copies of a space with a finite law. Null on
-  each part of bounded measure is not shown to mean null as a whole; the usual proof picks a small
-  open for each part. The equivalence with "ergodic and recurrent" for one map
-  (`exits_iff_ergodic_and_conservative`) is classical.
+* For infinite measures there is only the general law and copies of a space with a finite law. The
+  equivalence with "ergodic and recurrent" for one map (`exits_iff_ergodic_and_conservative`) is
+  classical. The exact price of "null on each part means null" is not known here.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
 search has been made for this page, so nothing here is claimed to be new.
@@ -750,6 +777,7 @@ search has been made for this page, so nothing here is claimed to be new.
 | [ExitStrategy.lean](../LocaleLean/Constructive/ExitStrategy.lean) | Strategies and the zero-one law |
 | [InfiniteExit.lean](../LocaleLean/Constructive/InfiniteExit.lean) | The zero-one law and the random part for infinite measures |
 | [Copies.lean](../LocaleLean/Constructive/Copies.lean) | Copies of a space: the law holds iff all copies are reached; coins with a place |
+| [LocalNull.lean](../LocaleLean/Constructive/LocalNull.lean) | From null on each part to null: finite and countable multiple choice |
 | [Located.lean](../LocaleLean/Constructive/Located.lean) | When finite sets of maps suffice |
 | [Principles.lean](../LocaleLean/Constructive/Principles.lean) | LPO, Markov's principle, partial numbers |
 | [FiniteExit.lean](../LocaleLean/Constructive/FiniteExit.lean) | From strategies to finite sets of maps |

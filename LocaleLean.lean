@@ -1140,6 +1140,7 @@ import LocaleLean.Constructive.FiniteChange
 import LocaleLean.Constructive.ListedLaws
 import LocaleLean.Constructive.InfiniteExit
 import LocaleLean.Constructive.Copies
+import LocaleLean.Constructive.LocalNull
 import LocaleLean.Constructive.Cantor
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient
