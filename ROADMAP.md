@@ -269,6 +269,12 @@ The technical heart of the paper.
   coins satisfies them exactly when `d ≤ 2`, which is Pólya's theorem
   (`Measure/Polya.lean`, `Integration/PolyaExit.lean`). The same holds for the simple walk
   on `ℤ ^ d` (`simple_polya`, `Integration/SimpleWalk.lean`).
+- **Uncountable state spaces** ([guide](docs/ZERO_ONE.md#uncountably-many-states)). With a
+  reference measure in place of counting, the zero-one law says that measurable sets of
+  positive measure are visited, and minimality says that open ones are
+  (`Measure/GeneralChain.lean`, `Integration/GeneralWalk.lean`). A recurrent walk along an
+  action satisfies the law exactly when the action is ergodic (`along_iff_ergodic`,
+  `Integration/WalkAlong.lean`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of

@@ -414,10 +414,80 @@ walk never comes back to the origin is at least $h(x)-h(0)$.
 
 For $d=1$ and $d=2$ the simple walk has the same averages as the coin walks above.
 
+## Uncountably many states
+
+Let the chain now move on a second countable metrizable space $S$. The steps
+$\varphi_a(s)$ are continuous in $a$ and $s$ together. Fix a locally finite measure
+$\pi$ on $S$ to take the place of counting. It need not be preserved. We only ask
+that no null set is entered with positive probability from a set of states of positive
+measure (`Nonsingular`).
+
+The equivalence survives, with "almost every state" in place of "every state".
+
+**Theorem** (`zero_one_iff_visitsAE`, `exits_iff_liouvilleAE`). The following are
+equivalent.
+
+1. On the random space of samples and states, every region that the chain sends into
+   itself is null or everything.
+2. From almost every state, every given **measurable** set of positive measure is almost
+   surely visited.
+3. Every measurable $h:S\to[0,1]$ with $h(s)\le\int h(\varphi_a(s))\,dm(a)$ for almost
+   every $s$ is constant almost everywhere.
+
+What changes is minimality.
+
+**Theorem** (`minimal_iff_visits_open`). Every nonempty region that the chain sends into
+itself is dense exactly when, from almost every state, every given **open** set of positive
+measure is almost surely visited.
+
+For countably many states, all counted, every set is open and the two conditions agree.
+One point in the proof is not obvious. An open set of samples and states may also
+prescribe the next few samples. Visits to an open set $U$ of states must therefore be
+followed by prescribed samples at some time. Let $g(s)$ be the chance that this never
+happens. This $g$ is subharmonic. After each visit there is a fixed chance $p$ of success,
+so $g\le(1-p)\sup g$ on $U$. Since $U$ is visited, the same bound holds almost
+everywhere, and so $g=0$ (`visits_box`).
+
+### Walks along an action
+
+Let a countable group act on $S$ by maps that respect null sets, and let a recurrent
+random walk on the group move the points of $S$.
+
+**Theorem** (`along_iff_ergodic`). The walk satisfies the three conditions exactly when the
+action is ergodic.
+
+The proof restricts $h$ to one orbit at a time. There it is a bounded subharmonic function
+on the group, and so it is constant.
+
+The simplest case is one homeomorphism $f$ with ergodic powers. Flip a fair coin and apply
+$f$ or $f^{-1}$. This always satisfies the zero-one law (`flip_zero_one_iff`), even if $f$ itself
+does not because it is not recurrent. Adding one on the integers is the example from
+above, and going back and forth turns it into the fair walk.
+
+### Two steps on the line
+
+Let $a/b$ be irrational. Move a real number by $a$, $-a$, $b$ or $-b$, all equally
+likely. Each orbit is a dense copy of $\mathbb Z^2$, on which this is the simple walk in the
+plane. By Pólya's theorem that walk is recurrent, so from *every* real number every
+nonempty open set is almost surely visited (`line_visits_open`).
+
+* For every locally finite measure that the two translations respect, the walk on the random
+  space is minimal (`line_minimal`).
+* The zero-one law holds exactly when the two translations are ergodic for the measure
+  (`line_zero_one_iff`). Lebesgue measure is an example (`line_zero_one`).
+* Add to Lebesgue measure a finite measure that charges exactly the points $ma+nb$. Then
+  the zero-one law fails (`line_not_zero_one`). A walk that starts elsewhere comes
+  arbitrarily close to these points, but it never hits one.
+
+So one walk is minimal for all these measures, and the measure decides whether the
+zero-one law holds.
+
 ## Questions
 
-* The condition on subharmonic functions makes sense for uncountable state spaces
-  too. Which measure should replace counting there, and does the equivalence survive?
+* Take the walk on the line with steps $\pm a,\pm b,\pm c$ for three numbers without
+  rational relations. On each orbit it is the simple walk on $\mathbb Z^3$, which is not
+  recurrent. Its steps have mean zero, which suggests that the zero-one law for Lebesgue
+  measure still holds. Is there a proof with subharmonic functions?
 * When random parts meet in a null part, is there a useful measure of
   its size?
 
@@ -445,4 +515,7 @@ For $d=1$ and $d=2$ the simple walk has the same averages as the coin walks abov
 | [Polya.lean](../LocaleLean/Measure/Polya.lean) | Pólya's theorem for walks with independent coordinates |
 | [PolyaExit.lean](../LocaleLean/Integration/PolyaExit.lean) | The zero-one law up to dimension two |
 | [SimpleWalk.lean](../LocaleLean/Integration/SimpleWalk.lean) | The nearest-neighbour walk in every dimension |
+| [GeneralChain.lean](../LocaleLean/Measure/GeneralChain.lean) | Chains on uncountable spaces of states |
+| [GeneralWalk.lean](../LocaleLean/Integration/GeneralWalk.lean) | Their random spaces, zero-one law and minimality |
+| [WalkAlong.lean](../LocaleLean/Integration/WalkAlong.lean) | Walks along an action, back and forth, two steps on the line |
 | [TwoInfiniteLaws.lean](../LocaleLean/Integration/TwoInfiniteLaws.lean) | Two laws, finite or infinite, under a family of maps |
