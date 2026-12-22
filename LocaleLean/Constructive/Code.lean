@@ -68,47 +68,46 @@ theorem sup_σSup (h : IsProper e r) (V : X) (s : ℕ → X) :
     rw [← σSup_partialSup s]
     exact le_σSup _ n
 
-theorem rel (h : IsProper e r) {Z : SigmaSublocale Y} {a b : X} (k : (pullback e Z).rel a b) :
-    ∀ V, Z.rel (r (V ⊔ a)) (r (V ⊔ b)) := by
-  have frob (V : X) (U : Y) : r (V ⊔ e U) = r V ⊔ U :=
-    le_antisymm (h.closed V U)
-      (sup_le (h.mono le_sup_left) ((h.unit U).trans (h.mono le_sup_right)))
-  induction k with
-  | base k =>
-    intro V
-    rw [frob, frob]
-    exact Z.sup_congr (Z.refl _) k
-  | refl => exact fun V => Z.refl _
-  | symm _ ih => exact fun V => Z.symm (ih V)
-  | trans _ _ ih ih' => exact fun V => Z.trans (ih V) (ih' V)
-  | inf_congr _ _ ih ih' =>
+theorem r_top (h : IsProper e r) : r ⊤ = ⊤ :=
+  top_le_iff.mp ((h.unit ⊤).trans (h.mono le_top))
+
+theorem r_sup (h : IsProper e r) (V : X) (U : Y) : r (V ⊔ e U) = r V ⊔ U :=
+  le_antisymm (h.closed V U)
+    (sup_le (h.mono le_sup_left) ((h.unit U).trans (h.mono le_sup_right)))
+
+/-- The opens `a` and `b` are identified if `r` sends them to opens that `Z` identifies, also
+after an open that contains `G` is joined to both. With `G = ⊥` this is the inverse image of `Z`.
+In general it is the part of the inverse image outside `G`. -/
+def outside (h : IsProper e r) (Z : SigmaSublocale Y) (G : X) : SigmaSublocale X where
+  rel a b := ∀ V, G ≤ V → Z.rel (r (V ⊔ a)) (r (V ⊔ b))
+  equiv := ⟨fun _ _ _ => Z.refl _, fun k V hV => Z.symm (k V hV),
+    fun k l V hV => Z.trans (k V hV) (l V hV)⟩
+  inf_congr k l V hV := by
     have e (V a b : X) : r (V ⊔ a ⊓ b) = r (V ⊔ a) ⊓ r (V ⊔ b) := by
       rw [sup_inf_left]
       exact le_antisymm (le_inf (h.mono inf_le_left) (h.mono inf_le_right)) (h.inf _ _)
-    intro V
     rw [e, e]
-    exact Z.inf_congr (ih V) (ih' V)
-  | @σSup_congr s t _ ih =>
-    intro V
+    exact Z.inf_congr (k V hV) (l V hV)
+  σSup_congr {s t} k V hV := by
     rw [h.sup_σSup, h.sup_σSup]
     refine Z.σSup_congr fun n => ?_
     induction n generalizing V with
     | zero => exact Z.refl _
     | succ n ihn =>
-      have k := ihn (V ⊔ s n)
-      have l := ih n (V ⊔ partialSup t n)
-      rw [sup_right_comm, sup_assoc, sup_right_comm, sup_assoc] at k
-      rw [sup_assoc, sup_assoc] at l
-      exact Z.trans k l
+      have l := ihn (V ⊔ s n) (hV.trans le_sup_left)
+      have l' := k n (V ⊔ partialSup t n) (hV.trans le_sup_left)
+      rw [sup_right_comm, sup_assoc, sup_right_comm, sup_assoc] at l
+      rw [sup_assoc, sup_assoc] at l'
+      exact Z.trans l l'
 
 /-- **Neighbourhoods of an inverse image come from neighbourhoods.** -/
 theorem rel_top (h : IsProper e r) {Z : SigmaSublocale Y} {V : X}
     (k : pullback e Z ≤ openSub V) : Z ≤ openSub (r V) := by
-  rw [le_openSub_iff] at k ⊢
-  have l := h.rel k ⊥
-  rw [bot_sup_eq, bot_sup_eq] at l
-  have t : r ⊤ = ⊤ := top_le_iff.mp ((h.unit ⊤).trans (h.mono le_top))
-  rwa [t] at l
+  have le : h.outside Z ⊥ ≤ pullback e Z := le_pullback_of_forall _ _ _ fun U W k V _ => by
+    rw [h.r_sup, h.r_sup]
+    exact Z.sup_congr (Z.refl _) k
+  have l := le_openSub_iff.mp (le.trans k) ⊥ le_rfl
+  rwa [bot_sup_eq, bot_sup_eq, h.r_top, ← le_openSub_iff] at l
 
 variable {μ : LowerValuation X}
 

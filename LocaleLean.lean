@@ -1134,6 +1134,8 @@ import LocaleLean.Constructive.Code
 import LocaleLean.Constructive.Rounds
 import LocaleLean.Constructive.Wander
 import LocaleLean.Constructive.Biased
+import LocaleLean.Constructive.Almost
+import LocaleLean.Constructive.AnyBias
 import LocaleLean.Constructive.Cantor
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient

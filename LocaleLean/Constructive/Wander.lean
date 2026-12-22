@@ -344,6 +344,14 @@ theorem two_sided_zero_one {z : ℤ} (nz : z ≠ 0) {Z : SigmaSublocale CoinOpen
 
 end LowerValuation
 
+theorem shift_wanders {j : ℕ} (hj : 0 < j) (N i : ℕ) (_ : i < N) : N ≤ power (· + j) N i := by
+  have p (n : ℕ) : ∀ i, power (· + j) n i = i + n * j := by
+    induction n with
+    | zero => exact fun i => by rw [Nat.zero_mul]; rfl
+    | succ n ih => exact fun i => by rw [power, ih, Nat.succ_mul]; omega
+  rw [p]
+  exact Nat.le_trans (Nat.le_mul_of_pos_right N hj) (Nat.le_add_left _ _)
+
 /-! ### Exchanges of neighbours move coins far away -/
 
 /-- Exchange the places `k` and `k + 1`. -/

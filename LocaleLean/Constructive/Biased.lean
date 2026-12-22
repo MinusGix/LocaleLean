@@ -138,15 +138,9 @@ theorem block_two_sided_zero_one {z : ℤ} (nz : z ≠ 0) (st : Z ≤ pullback (
 
 /-- **The one-sided shift of biased coins is ergodic for arbitrary regions, without choice.** -/
 theorem block_shift_zero_one {j : ℕ} (hj : 0 < j) (st : Z ≤ pullback (reindex (· + j)) Z)
-    (less : Deficient (blockLaw t k) Z) : Null (blockLaw t k) Z := by
-  have p (n : ℕ) : ∀ i, power (· + j) n i = i + n * j := by
-    induction n with
-    | zero => exact fun i => by rw [Nat.zero_mul]; rfl
-    | succ n ih => exact fun i => by rw [power, ih, Nat.succ_mul]; omega
-  refine block_power_zero_one hk t (fun _ _ h => Nat.add_right_cancel h) (time := fun N => N)
-    (fun N i _ => ?_) st less
-  rw [p]
-  exact Nat.le_trans (Nat.le_mul_of_pos_right N hj) (Nat.le_add_left _ _)
+    (less : Deficient (blockLaw t k) Z) : Null (blockLaw t k) Z :=
+  block_power_zero_one hk t (fun _ _ h => Nat.add_right_cancel h) (time := fun N => N)
+    (shift_wanders hj) st less
 
 /-- **The law of Hewitt and Savage for biased coins, without choice.** A sublocale that is stable
 under exchanging neighbouring coins and has less than full measure is null. -/
