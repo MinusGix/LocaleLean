@@ -27,6 +27,9 @@ results listed in the script.
 | A stable region is null or contains the random part | equivalent to excluded middle; weaker second half holds |
 | Kolmogorov's zero-one law for arbitrary regions of coin sequences | yes |
 | Random coins have no points | yes |
+| The space of random coins is a σ-frame | yes |
+| Every quotient of a σ-frame has countable joins | equivalent to countable multiple choice, given excluded middle and unique choice |
+| Every quotient embeds in a σ-frame with a universal property | yes; the property uses unique choice |
 
 ## The audit
 
@@ -38,7 +41,7 @@ These were the uses of choice in the original results.
 | `pullback_sup`, `pullback_closedSub` | Mathlib's `Order.Coframe.toDistribLattice` | removed |
 | `densestSub` | the `grind` tactic | removed |
 | `covers_iff` | proof by contradiction, and an enumeration taken from `Countable` | essential as stated, restated below |
-| `σSup` on quotients, `DownSetSigma`, `FreeσFrame` | representatives for a sequence of classes | avoided, not removed |
+| `σSup` on quotients, `DownSetSigma`, `FreeσFrame` | representatives for a sequence of classes | restated below for quotients; not needed here for the other two |
 | `generalizedClosed` | a witness for each term of a sequence | not needed here |
 | `SigmaValuation`, `Random.ran`, `exits_iff` | `ENNReal`, proof by contradiction | new definitions |
 
@@ -214,17 +217,110 @@ strategy.
 The words that miss a given point have full measure together. The proof does not produce the
 coin sequence of the point, which would need a choice at each coin.
 
+## Joins in a quotient
+
+The opens of a sublocale are classes of opens of the space. To join a sequence of classes one
+picks a representative of each and joins those. The result does not depend on the
+representatives, but picking them all at once is a use of countable choice.
+
+### Quotients that need nothing
+
+If each class has a *canonical* representative, nothing is picked, and the canonical
+representatives form a σ-frame (`Rep`, `Rep.proj`). Open sublocales have them ($x\wedge U$), and so
+do closed ones ($x\vee U$). There is one more general reason.
+
+**Theorem** (`Base.repOf`). Suppose the space has a countable base, listed once and for all. Then
+the class of $x$ is represented by the join of all basic opens that lie below $x$ up to the
+congruence.
+
+This needs the congruence to be *compatible*: if $a$ is below $b$ up to the congruence as soon as
+a proposition $p$ holds, then the part of $a$ where $p$ holds is below $b$. Excluded middle makes each
+congruence compatible (`Base.compatible_of_em`). For the random part and the weak random part of
+the fair law it is proved outright (`compatible_ran`, `compatible_weakRan`).
+
+So `RandomCoins` is an actual σ-frame, obtained without choice, and it has no points
+(`randomCoins_pointless`). Before, this could only be said about points of the coin space that
+respect the congruence.
+
+### The repair
+
+For any congruence $Z$ on $X$ there is a σ-frame `Completion Z` and a homomorphism `eta Z` from
+$X$ that identifies exactly what $Z$ identifies (`eta_eq`). It is built inside the frame of ideals
+of $X$ that are closed under $Z$, by closing the principal ideals under countable joins.
+
+**Theorem** (`Completion.exists_unique_lift`). Each homomorphism from $X$ that respects $Z$
+factors through `Completion Z` in exactly one way.
+
+The proof uses *unique choice*: a relation that relates each $a$ to exactly one $b$ is a function.
+Most constructive foundations accept this. Lean gets it only from `Classical.choice`, so it is
+stated as a hypothesis.
+
+So the quotient always exists in the category of σ-frames. What may fail is that its members are
+classes. They are exactly when sequences of classes have joins (`eta_surjective_iff`).
+
+### The exact price
+
+Call a set *hereditarily countable* if it can be built from the empty set and one-point sets by
+unions of sequences. Without choice such a set need not be countable, since a countable union of
+countable sets need not be.
+
+*Countable multiple choice* says: for each sequence of nonempty sets $A_n$ there is a hereditarily
+countable set that meets every $A_n$. Countable choice gives exactly one member of each $A_n$, and
+this principle allows many.
+
+**Theorem** (`quotientsComplete_iff`). Assume excluded middle and unique choice, but no other
+choice. Then all quotients of σ-frames have countable joins exactly when countable multiple
+choice holds. The same principle says that the image of every homomorphism of σ-frames is closed
+under countable joins (`imagesClosed_iff_quotientsComplete`).
+
+*Multiple choice gives joins.* Take $A_n$ to be the set of representatives of the $n$-th class.
+Join the representatives in the given set, following its construction. A join is unique, so
+the steps need only unique choice. This half does not use excluded middle.
+
+*Joins give multiple choice.* Let $E$ be the disjoint union of the $A_n$, and let $X$ be the σ-frame
+of sets of subsets of $E$ generated by "contains $e$". Map $X$ to sets of subsets of $\mathbb N$ by
+forgetting everything about $e$ except its index. The elements of $A_n$ all have the same image,
+"contains $n$". If the image is closed under joins, some $S$ in $X$ maps to "is not empty". Call $e$
+*pivotal* for $S$ if adding $e$ to some set outside $S$ puts it into $S$. The pivotal elements of
+any member of $X$ form a hereditarily countable set (`Contains.pivotal`), and those of this $S$
+meet every $A_n$ (`exists_pivotal`).
+
+What this says about the structure:
+
+* This price differs in kind from the others on this page. They are fragments of excluded middle,
+  and this one is a fragment of choice that remains when excluded middle is assumed.
+* Choosing between finitely many representatives is free, since they can all be joined. The same
+  holds for hereditarily countable sets of representatives (`multipleChoice_of_countable`). The
+  principle is about classes that have no such set of representatives.
+* A countable base removes the price, given excluded middle and unique choice
+  (`eta_surjective_of_base`). The spaces at risk are those without one. The space $X$ in the
+  second half of the proof has a generator for each element of $E$.
+
+### Related work
+
+Ciraulo's [σ-locales in Formal Topology](https://arxiv.org/abs/1801.09644) assumes countable choice
+throughout. For algebras with infinitary operations in general, Blass (*Words, free algebras, and
+coequalizers*, 1983) showed that free algebras with equations can depend on choice, as described in
+[a later paper](https://arxiv.org/abs/2005.14240) that builds some of them without it. σ-frames are
+a favourable case because they embed in frames of ideals. We have only seen Blass's paper through
+such descriptions, and have not found the equivalence above in print, but the search was short.
+
 ## What is missing
 
-* Joins in the quotient of a σ-frame need a representative for each term of a sequence. What this
-  costs, and which quotients have joins without it, has not been examined.
+* The rest of the library still uses the quotient whose joins pick representatives. It has not
+  been moved to canonical representatives or to `Completion`.
+* That countable multiple choice cannot be proved without choice, and that it is weaker than
+  countable choice, are not shown here.
+* `quotientsComplete_iff` assumes excluded middle. Whether joins in quotients give multiple choice
+  without it is open here.
 * The space of coins is not shown to be fitted. The usual proof covers an open by its words, and
   whether a word belongs to an open is not decidable.
 * `fair` is not compared in Lean with the existing law on Cantor space.
 * Only flips are treated. Permutations and shifts of coins are open.
 * The law `exits_iff` for infinite measures has not been carried over.
 
-No literature search has been made for this page, so nothing here is claimed to be new.
+Apart from the short search on quotients, no literature search has been made for this page, so
+nothing here is claimed to be new.
 
 ## Lean files
 
@@ -245,4 +341,7 @@ No literature search has been made for this page, so nothing here is claimed to 
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |
+| [SplitQuotient.lean](../LocaleLean/Constructive/SplitQuotient.lean) | Canonical representatives; the space of random coins |
+| [Completion.lean](../LocaleLean/Constructive/Completion.lean) | The completed quotient and its universal property |
+| [QuotientJoins.lean](../LocaleLean/Constructive/QuotientJoins.lean) | Joins in quotients and countable multiple choice |
 | [Compare.lean](../LocaleLean/Constructive/Compare.lean) | Agreement with the classical notions |

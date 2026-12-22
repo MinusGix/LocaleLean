@@ -1118,6 +1118,9 @@ import LocaleLean.Constructive.FiniteExit
 import LocaleLean.Constructive.ListedOpen
 import LocaleLean.Constructive.WeakRandom
 import LocaleLean.Constructive.Prices
+import LocaleLean.Constructive.QuotientJoins
+import LocaleLean.Constructive.Completion
+import LocaleLean.Constructive.SplitQuotient
 import LocaleLean.SigmaFrame.TensorFitted
 import LocaleLean.SigmaFrame.TensorSpatial
 import LocaleLean.Measure.ValuationMeasure

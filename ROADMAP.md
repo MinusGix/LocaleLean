@@ -1001,6 +1001,12 @@ is equivalent to excluded middle, and holds up to a double negation. Exits by on
 are equivalent to "partial numbers are bounded", or to LPO for opens given by a list of words
 (`UniformExit.lean`, `ListedOpen.lean`, `Prices.lean`).
 
+Quotients of σ-frames are treated in `SplitQuotient.lean`, `Completion.lean` and
+`QuotientJoins.lean`. Canonical representatives give joins without choice, for example for random
+coins. In general there is a completed quotient with the universal property, and its members are all
+classes exactly when a countable form of multiple choice holds. The library itself still uses the
+quotient that picks representatives.
+
 ## 11. Pointfree integration on σ-locales (Bernardes 2025)
 
 See [FEATURE_TRACKER.md](FEATURE_TRACKER.md) for current status and dependency order,
