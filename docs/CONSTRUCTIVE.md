@@ -803,7 +803,11 @@ equivalence with fittedness did not turn up in a short search.
 * For infinite measures there is only the general law and copies of a space with a finite law. The
   equivalence with "ergodic and recurrent" for one map (`exits_iff_ergodic_and_conservative`) is
   classical. It is not shown that the recurrence of opens used here (`Recurrent`) agrees with the
-  usual one, or that it gives the law for stable regions from the law for invariant ones.
+  usual one.
+* Does the law for invariant regions of one map give the law for stable ones? For opens it does
+  (`open_zero_one`). For other regions $Z$ the usual proof passes to the union of the preimages
+  of $Z$, and has to bound its measure. This takes a neighbourhood of each preimage that is
+  nearly as small as possible, so it seems to need both a choice and measures known from above.
 * Finite multiple choice implies countable multiple choice, given excluded middle and unique choice
   (`multipleChoice_of_finite`). That the converse fails is not shown here.
 

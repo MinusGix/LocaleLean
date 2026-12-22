@@ -139,6 +139,37 @@ theorem open_invariant (fin : μ.Finite) (pres : ∀ U, μ (T U) ≤ μ U) {U : 
   rw [sup_eq_left.mpr st, inf_eq_right.mpr st]
   exact pres U
 
+/-- The union of the preimages of such an open is invariant and has the same measure. -/
+theorem measure_later (pres : ∀ U, μ (T U) ≤ μ U) {U : X} (st : U ≤ T U) :
+    μ (later T U 0) ≤ μ U := by
+  have up (n : ℕ) : iterates T n U ≤ iterates T (n + 1) U := by
+    rw [iterates_add]
+    exact (iterates T n).monotone st
+  have le (n : ℕ) : μ (iterates T n U) ≤ μ U := by
+    induction n with
+    | zero => exact le_rfl
+    | succ n ih => exact (pres _).trans ih
+  intro n k h
+  obtain ⟨i, hi⟩ := μ.cont' (fun n => iterates T (0 + n) U) (fun i => up (0 + i)) n k h
+  exact le _ _ _ hi
+
+/-- **For opens the law for invariant regions is enough.** Let each region that is equal to its
+preimage and misses a definite amount of measure be null. Then this holds for each open that the
+map sends into itself. The measure may be infinite. -/
+theorem open_zero_one (pres : ∀ U, μ (T U) ≤ μ U)
+    (law : ∀ Z, pullback T Z = Z → Deficient μ Z → Null μ Z) {U : X} (st : U ≤ T U)
+    (less : LessThanFull μ U) : Null μ (openSub U) := by
+  have inv : T (later T U 0) = later T U 0 := by
+    rw [map_later]
+    refine le_antisymm (later_anti (Nat.zero_le _)) (σSup_le _ _ fun n => ?_)
+    refine le_trans ?_ (le_later (n := 0 + n + 1) (by omega))
+    rw [iterates_add T (0 + n) 1]
+    exact (iterates T (0 + n)).monotone st
+  refine (law (openSub (later T U 0)) (by rw [pullback_openSub, inv]) ⟨_, le_rfl, ?_⟩).mono
+    (openSub_mono le_later_zero)
+  obtain ⟨n, k, no, lt⟩ := less
+  exact ⟨n, k, fun h => no (measure_later pres st _ _ h), lt⟩
+
 end LowerValuation
 
 /-! ### Coins -/
