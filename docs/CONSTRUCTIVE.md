@@ -29,7 +29,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | The law of Hewitt and Savage, for regions stable under exchanging neighbouring coins | yes |
 | The zero-one law for regions sent into themselves by dropping the first $k$ coins | yes |
 | The zero-one law for the two-sided shift, and for any rules that move coins far away | yes |
-| The same laws for biased coins, with any bias given by its binary digits | yes |
+| All of these laws for biased coins, with any bias given by its binary digits | yes |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -374,6 +374,25 @@ measure at most $\sum_i 2^{-(s+i+1)}=2^{-s}$ (`small_ties`). If $V$ is a neighbo
 $g_*(G\vee V)$ is a neighbourhood of $Z$, and its measure is at most the measure of $V$ plus $2^{-s}$
 (`AlmostMap.null`). So $Z$ is null if $f^{-1}Z$ is.
 
+#### Flips of biased coins
+
+A flip changes the law of a biased coin, so the proof of Kolmogorov's law does not carry over. The law
+does.
+
+**Theorem** (`Code.le_pullback_of_change`). A region that is stable under flips of finitely many coins
+is sent into itself by every map that changes finitely many coins, whatever these changes depend on.
+The map need not have an inverse.
+
+Such a map does the same as some flip on each cylinder of long enough words. Which flip it is depends
+on the word. Two opens are identified by a congruence as soon as their parts in finitely many
+cylinders that cover the space are, so stability can be checked on one cylinder at a time. No points
+are used.
+
+Exchanging two neighbours is such a map: it does nothing where the coins are equal, and flips both where
+they differ. So a region that is stable under flips is stable under exchanges
+(`stable_swaps_of_flips`), and exchanges do keep the law. This gives Kolmogorov's law for biased
+coins from the law of Hewitt and Savage (`biased_tail_zero_one`, `block_tail_zero_one`).
+
 ### Points
 
 **Theorem** (`random_pointless`). The random part of the fair law has no points.
@@ -651,8 +670,7 @@ equivalence with fittedness did not turn up in a short search.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
 * The laws for rearrangements and shifts have not been stated for listed opens.
 * The bias of a coin is given by its binary digits. Without choice a real number need not have a
-  sequence of digits, and a bias given in another way is not treated. Kolmogorov's law has not been
-  proved for biased coins, since flips do not keep their law.
+  sequence of digits, and a bias given in another way is not treated.
 * The law `exits_iff` for infinite measures has not been carried over.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
@@ -683,6 +701,7 @@ search has been made for this page, so nothing here is claimed to be new.
 | [Biased.lean](../LocaleLean/Constructive/Biased.lean) | Coins with bias $a/2^k$ |
 | [Almost.lean](../LocaleLean/Constructive/Almost.lean) | Maps defined almost everywhere; inverse images; zero-one laws pass along them |
 | [AnyBias.lean](../LocaleLean/Constructive/AnyBias.lean) | Coins with any bias given by its binary digits; bias one third |
+| [FiniteChange.lean](../LocaleLean/Constructive/FiniteChange.lean) | Changes of finitely many coins are locally flips; Kolmogorov's law for biased coins |
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |
