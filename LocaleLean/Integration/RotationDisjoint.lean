@@ -84,7 +84,8 @@ variable [SecondCountableTopology X] [SecondCountableTopology Y] [RegularSpace X
 
 omit [IsProbabilityMeasure n] in
 /-- **A joining is an invariant measure on the ordinary product.** -/
-theorem IsJoining.exists_measure {f : C(X, X)} {g : C(Y, Y)} {ρ : SigmaValuation (Opens X ⊗σ Opens Y)}
+theorem IsJoining.exists_measure {f : C(X, X)} {g : C(Y, Y)}
+    {ρ : SigmaValuation (Opens X ⊗σ Opens Y)}
     (j : IsJoining (ofMeasure m) (ofMeasure n) (comapHom f) (comapHom g) ρ) :
     ∃ k : Measure (X × Y), IsFiniteMeasure k ∧ (∀ W, ofMeasure k (spatial W) = ρ W) ∧
       k.map Prod.fst = m ∧ MeasurePreserving (Prod.map f g) k k := by
