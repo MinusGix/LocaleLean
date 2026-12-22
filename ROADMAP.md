@@ -1026,6 +1026,11 @@ them (`Almost.lean`), which gives coins with any bias given by its binary digits
 coins follows from the law of Hewitt and Savage (`FiniteChange.lean`). All of these laws hold with listed
 opens, and there the second half is Markov's principle for each action (`ListedLaws.lean`).
 
+`InfiniteExit.lean` carries the zero-one law over to infinite measures, with strategies that start in
+a part of bounded measure. `Copies.lean` tests it on copies of a space: the law holds exactly when
+every copy is sent to every other one. For coins with a place in `ℤ` it holds with all translations.
+With forward translations only it fails, although these maps are ergodic.
+
 `Cantor.lean` shows classically that these coins are Cantor space: the opens, the fair law, the random
 part and the flips agree. `Fan.lean` shows without choice that opens are determined by their
 sequences exactly when the fan theorem holds.

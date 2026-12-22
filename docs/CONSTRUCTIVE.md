@@ -30,6 +30,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | The zero-one law for regions sent into themselves by dropping the first $k$ coins | yes |
 | The zero-one law for the two-sided shift, and for any rules that move coins far away | yes |
 | All of these laws for biased coins, with any bias given by its binary digits | yes |
+| The zero-one law for infinite measures, by strategies that start in a part of bounded measure | yes |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -133,6 +134,41 @@ One finite set of maps is a strategy without splitting. For the converse:
   (`Exits.finiteExits`). Excluded middle makes every measure located.
 * Without any assumption it is absurd that no finite set suffices (`Exits.not_not_finite`).
 * Finite sets always suffice exactly when *partial numbers are bounded*. This is the next section.
+
+### Infinite measures
+
+A measure with values in the lower reals may be infinite. Suppose the space is the union of an
+increasing sequence of opens $V_0\le V_1\le\cdots$ of bounded measure (`Exhaustion`). Then
+
+* a region is *locally null* if its part in each $V_i$ has arbitrarily small neighbourhoods;
+* it is *locally deficient* if inside some $V_i$ it misses a definite amount of measure;
+* $U$ is *left locally* if for each $V_i$ there are strategies that start in $V_i$, leave $U$, and end
+  in arbitrarily small opens.
+
+A strategy that starts in $V$ and ends in $W$ exists exactly when the part of $V$ that stays in $U$
+forever is inside $W$ (`core_inf_le_openSub_iff`). Hence, without choice:
+
+**Theorem** (`Exhaustion.zero_one_iff`). Every stable locally deficient region is locally null
+exactly when every open that misses measure in some $V_i$ is left locally.
+
+The random part exists too, and its open neighbourhoods are the opens of full measure in each $V_i$
+(`Exhaustion.ran_le_openSub_iff`).
+
+What is new for infinite measures is that maps can carry everything off to infinity. Take a sequence
+of copies of a space with a law of total measure one, and add up the measures. Let maps with a
+zero-one law act inside the copies, together with maps that move the copies.
+
+**Theorem** (`copies_zero_one_iff`). If it is decidable which copies are sent to which, the zero-one
+law holds exactly when every copy is sent to every other copy.
+
+For coins with a place in $\mathbb Z$ this gives three statements, all for arbitrary regions:
+
+* With flips and all translations, a stable locally deficient region is locally null
+  (`placed_zero_one`), and strategies for leaving exist (`placed_exits`).
+* With flips and the translations by numbers $\ge 0$ this fails (`placed_forward_fails`). The region
+  to the right of zero is sent into itself, and nothing leaves it.
+* With the same maps, it holds for regions *equal* to their inverse images
+  (`placed_forward_invariant`). So the maps are ergodic. They are not recurrent.
 
 ## What one finite set costs
 
@@ -694,7 +730,10 @@ equivalence with fittedness did not turn up in a short search.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
 * The bias of a coin is given by its binary digits. Without choice a real number need not have a
   sequence of digits, and a bias given in another way is not treated.
-* The law `exits_iff` for infinite measures has not been carried over.
+* For infinite measures there is only the general law and copies of a space with a finite law. Null on
+  each part of bounded measure is not shown to mean null as a whole; the usual proof picks a small
+  open for each part. The equivalence with "ergodic and recurrent" for one map
+  (`exits_iff_ergodic_and_conservative`) is classical.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
 search has been made for this page, so nothing here is claimed to be new.
@@ -709,6 +748,8 @@ search has been made for this page, so nothing here is claimed to be new.
 | [LowerValuation.lean](../LocaleLean/Constructive/LowerValuation.lean) | Valuations, the random part, null sublocales |
 | [WeakRandom.lean](../LocaleLean/Constructive/WeakRandom.lean) | The weak random part and the second half of the law |
 | [ExitStrategy.lean](../LocaleLean/Constructive/ExitStrategy.lean) | Strategies and the zero-one law |
+| [InfiniteExit.lean](../LocaleLean/Constructive/InfiniteExit.lean) | The zero-one law and the random part for infinite measures |
+| [Copies.lean](../LocaleLean/Constructive/Copies.lean) | Copies of a space: the law holds iff all copies are reached; coins with a place |
 | [Located.lean](../LocaleLean/Constructive/Located.lean) | When finite sets of maps suffice |
 | [Principles.lean](../LocaleLean/Constructive/Principles.lean) | LPO, Markov's principle, partial numbers |
 | [FiniteExit.lean](../LocaleLean/Constructive/FiniteExit.lean) | From strategies to finite sets of maps |
