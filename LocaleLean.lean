@@ -1102,3 +1102,10 @@ import LocaleLean.Integration.StakeRefinements
 import LocaleLean.Integration.StakeSchedules
 import LocaleLean.Integration.Triangle
 import LocaleLean.Integration.UnitInterval
+import LocaleLean.SigmaFrame.TensorFitted
+import LocaleLean.SigmaFrame.TensorSpatial
+import LocaleLean.Measure.ValuationMeasure
+import LocaleLean.Integration.Joinings
+import LocaleLean.Measure.ErgodicUnique
+import LocaleLean.Measure.RotationJoining
+import LocaleLean.Integration.RotationDisjoint

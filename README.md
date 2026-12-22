@@ -24,6 +24,10 @@ sublocales is equivalent to ergodicity. The law [needs no points](docs/ZERO_ONE.
 On the random coin space, which has none, a region that a shift sends into
 itself is null or is the whole space.
 
+The product of two such spaces is where [joinings](docs/JOININGS.md) live. For two ergodic
+systems its invariant laws are exactly the joinings, so the systems are disjoint when it has
+only one.
+
 ## When is information available?
 
 [Observers, answers and information acquisition](docs/OBSERVERS.md)

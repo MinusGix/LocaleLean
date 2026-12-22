@@ -63,6 +63,10 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/TightFrame.lean`, `Integration/WalkDimension.lean` — walks on ℝⁿ with finitely many steps: zero-one iff minimal iff the sums are dense and `n ≤ 2`
 - `LocaleLean/Measure/MeanEnergy.lean`, `Integration/MeanWalk.lean` — walks on ℝ with any step of finite mean: zero-one iff minimal iff the mean is zero and the support generates a dense group
 - `LocaleLean/Measure/LogWeight.lean`, `Covariance.lean`, `PlaneEnergy.lean`, `Integration/PlaneWalk.lean` — walks in the plane with any step of finite second moment: the same criterion, by logarithmic weights; Pearson's random walk
+- `LocaleLean/Integration/Joinings.lean` — joinings of two ergodic systems are the invariant laws of the product of their random spaces; disjoint iff that law is unique
+- `LocaleLean/Measure/ErgodicUnique.lean`, `RotationJoining.lean`, `Integration/RotationDisjoint.lean` — ergodic iff uniquely ergodic on the random space; a rotation is disjoint from a system iff the product is ergodic; coins × irrational rotation
+- `LocaleLean/Measure/ValuationMeasure.lean` — every valuation on opens of a second countable regular space is a Borel measure
+- `LocaleLean/SigmaFrame/TensorFitted.lean`, `TensorSpatial.lean` — products of fitted σ-frames are fitted; the pointless product with a locally compact space is the ordinary one
 - `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
