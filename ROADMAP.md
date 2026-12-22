@@ -287,6 +287,16 @@ The technical heart of the paper.
   `Integration/MeanWalk.lean`). In the plane the same holds for every step of finite second
   moment ([guide](docs/ZERO_ONE.md#steps-in-the-plane), `plane_zero_one_iff`,
   `Integration/PlaneWalk.lean`), for example for Pearson's random walk (`pearson`).
+- **Joinings** ([guide](docs/JOININGS.md)). For two ergodic systems the joinings are exactly the
+  invariant laws of the product of the two random spaces (`joiningEquiv`,
+  `Integration/Joinings.lean`), so disjointness is unique ergodicity of that product
+  (`disjoint_iff_unique`). A rotation is disjoint from a system exactly when the product is
+  ergodic (`disjoint_rotation_iff`, `Integration/RotationDisjoint.lean`), for example fair
+  coins and an irrational rotation of the circle (`coins_disjoint_circle`). Common factors are
+  regions of the product: each region has a largest common factor (`le_fibre_iff_exists`,
+  `Integration/CommonFactor.lean`), and for homeomorphisms of Polish spaces the region of every
+  common factor carries a joining (`exists_joining_on_fibre`,
+  `Integration/CommonFactorJoining.lean`), so disjoint systems have none (`trivial_of_disjoint`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of

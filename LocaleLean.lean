@@ -1113,3 +1113,14 @@ import LocaleLean.Constructive.LowerReal
 import LocaleLean.Constructive.LowerValuation
 import LocaleLean.Constructive.Truth
 import LocaleLean.Constructive.UniformExit
+import LocaleLean.SigmaFrame.TensorFitted
+import LocaleLean.SigmaFrame.TensorSpatial
+import LocaleLean.Measure.ValuationMeasure
+import LocaleLean.Integration.Joinings
+import LocaleLean.Measure.ErgodicUnique
+import LocaleLean.Measure.RotationJoining
+import LocaleLean.Integration.RotationDisjoint
+import LocaleLean.Integration.CommonFactor
+import LocaleLean.Measure.RelativeProduct
+import LocaleLean.Integration.CommonFactorJoining
+import LocaleLean.Integration.CoinFactor
