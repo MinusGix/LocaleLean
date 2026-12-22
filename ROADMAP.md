@@ -281,6 +281,10 @@ The technical heart of the paper.
   `Integration/WalkDimension.lean`). The number of steps does not matter. The positive half
   holds on every space of at most quadratic growth (`growth_iff_ergodic`,
   `Integration/WalkGrowth.lean`).
+- **Steps without symmetry** ([guide](docs/ZERO_ONE.md#steps-of-finite-mean)). On the line, a walk
+  with any random step of finite mean satisfies the zero-one law exactly when the mean is zero
+  and the support of the step generates a dense group (`mean_zero_one_iff`,
+  `Integration/MeanWalk.lean`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of
