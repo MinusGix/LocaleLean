@@ -1029,9 +1029,12 @@ opens, and there the second half is Markov's principle for each action (`ListedL
 `InfiniteExit.lean` carries the zero-one law over to infinite measures, with strategies that start in
 a part of bounded measure. `Copies.lean` tests it on copies of a space: the law holds exactly when
 every copy is sent to every other one. For coins with a place in `ℤ` it holds with all translations.
-With forward translations only it fails, although these maps are ergodic. `LocalNull.lean` asks when a
-region that is null on each part is null: this costs a form of multiple choice, and exactly
-countable multiple choice for neighbourhoods of measure zero.
+With forward translations only it fails, although these maps are ergodic.
+
+`LocalNull.lean` and `GluePrice.lean` find the price of "null on each part of bounded measure means
+null". It is finite multiple choice, and for neighbourhoods of measure zero it is countable multiple
+choice. The proof takes fair coins for the elements of an unlisted set, and shows that only finitely
+many of them can have a large influence (`Influence.lean`).
 
 `Cantor.lean` shows classically that these coins are Cantor space: the opens, the fair law, the random
 part and the flips agree. `Fan.lean` shows without choice that opens are determined by their

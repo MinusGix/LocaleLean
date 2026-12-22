@@ -32,7 +32,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | All of these laws for biased coins, with any bias given by its binary digits | yes |
 | The zero-one law for infinite measures, by strategies that start in a part of bounded measure | yes |
 | A region with neighbourhoods of measure zero on each part of bounded measure has one as a whole | equivalent to countable multiple choice, given excluded middle and unique choice |
-| A region that is null on each part of bounded measure is null | follows from finite multiple choice; implies countable multiple choice |
+| A region that is null on each part of bounded measure is null | equivalent to finite multiple choice, given excluded middle and unique choice |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -183,20 +183,37 @@ excluded middle and unique choice, but no other choice.
 * If each part of the region has a neighbourhood of measure *zero*, then having one for the whole
   region costs exactly countable multiple choice (`zeroGlues_iff`). Candidates of measure zero can
   be joined, so hereditarily countably many of them are as good as one.
-* If each part has arbitrarily small neighbourhoods, then small neighbourhoods of the whole region
-  follow from *finite* multiple choice, which gives a finite inhabited subset of each set in a sequence
-  (`nullGlues_of_finite`). Finitely many candidates can be met. Countably many small ones cannot be
-  joined or met. In the other direction, the step implies countable multiple choice
-  (`multipleChoice_of_nullGlues`). Whether it implies finite multiple choice is open here.
+* If each part has arbitrarily small neighbourhoods, then having them for the whole region costs
+  exactly *finite* multiple choice: each sequence of nonempty sets has a sequence of finite nonempty
+  subsets (`nullGlues_iff`). Finitely many candidates can be met. Countably many small ones can
+  be neither joined nor met.
 
-(In the literature, multiple choice usually means the version with finite subsets.)
+In the literature, multiple choice usually means the version with finite subsets.
 
-*Why it is needed.* For sets $A_0, A_1, \ldots$ take one copy of the space of subsets of
+*Why the first is needed.* For sets $A_0, A_1, \ldots$ take one copy of the space of subsets of
 $\bigcup_n A_n$ for each $n$, with all the measure of a copy on the empty set. Let the region in copy
 $n$ consist of the sets that contain all of $A_n$. For the first $N$ copies there is a neighbourhood
 that misses the empty sets, given by one element of each of $A_0,\ldots,A_{N-1}$. A neighbourhood of
 the whole region that is not too large misses the empty set in every copy. The elements that are
 pivotal for it form a hereditarily countable set that meets every $A_n$.
+
+*Why the second is needed.* Now let the measure of a copy be that of a random subset, with one fair
+coin for each element of all $A_n\times\mathbb N$. These coins are not listed, and the measure is a
+supremum over finite sets of coins (`coins`). Containing $(a,0),\ldots,(a,t-1)$ has probability
+$2^{-t}$, so the region is null on the first $N$ copies. A neighbourhood of the whole region of measure
+at most $\frac12$ gives in copy $n$ an open $W_n$ of measure at most $\frac12$. Two facts about the
+influence of single coins turn $W_n$ into a finite subset of $A_n$:
+
+* At most $4^k$ coins can raise the measure of $W_n$ by more than $2^{-k}$, on the grid of multiples
+  of $2^{-k}$, when they are turned to heads (`matters_le`). A sum of $K$ coins with values $\pm1$ has
+  variance $K$, so $W_n$ cannot be correlated with too many of them.
+* Some coin of $A_n\times\mathbb N$ does so for some $k$ (`exists_matters`), because $W_n$ contains a
+  finite subset of $A_n\times\mathbb N$ and does not have measure one.
+
+For the first $k$ that occurs, the coins of $A_n\times\mathbb N$ with this influence form a finite
+nonempty set. No coin has been named: the set is found from the measure alone. This is where the
+additivity of the measure enters the price. For joins and for measure zero the price is a set of
+candidates that may be infinite, and for small opens it has to be finite.
 
 ## What one finite set costs
 
@@ -760,7 +777,9 @@ equivalence with fittedness did not turn up in a short search.
   sequence of digits, and a bias given in another way is not treated.
 * For infinite measures there is only the general law and copies of a space with a finite law. The
   equivalence with "ergodic and recurrent" for one map (`exits_iff_ergodic_and_conservative`) is
-  classical. The exact price of "null on each part means null" is not known here.
+  classical.
+* Finite multiple choice implies countable multiple choice, given excluded middle and unique choice
+  (`multipleChoice_of_finite`). That the converse fails is not shown here.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
 search has been made for this page, so nothing here is claimed to be new.
@@ -777,7 +796,10 @@ search has been made for this page, so nothing here is claimed to be new.
 | [ExitStrategy.lean](../LocaleLean/Constructive/ExitStrategy.lean) | Strategies and the zero-one law |
 | [InfiniteExit.lean](../LocaleLean/Constructive/InfiniteExit.lean) | The zero-one law and the random part for infinite measures |
 | [Copies.lean](../LocaleLean/Constructive/Copies.lean) | Copies of a space: the law holds iff all copies are reached; coins with a place |
-| [LocalNull.lean](../LocaleLean/Constructive/LocalNull.lean) | From null on each part to null: finite and countable multiple choice |
+| [LocalNull.lean](../LocaleLean/Constructive/LocalNull.lean) | From null on each part to null: what is enough, and the price for measure zero |
+| [UnlistedCoins.lean](../LocaleLean/Constructive/UnlistedCoins.lean) | Fair coins for the elements of a set that is not listed |
+| [Influence.lean](../LocaleLean/Constructive/Influence.lean) | Few coins have a large influence, and some coin has one |
+| [GluePrice.lean](../LocaleLean/Constructive/GluePrice.lean) | Gluing null regions is finite multiple choice |
 | [Located.lean](../LocaleLean/Constructive/Located.lean) | When finite sets of maps suffice |
 | [Principles.lean](../LocaleLean/Constructive/Principles.lean) | LPO, Markov's principle, partial numbers |
 | [FiniteExit.lean](../LocaleLean/Constructive/FiniteExit.lean) | From strategies to finite sets of maps |
