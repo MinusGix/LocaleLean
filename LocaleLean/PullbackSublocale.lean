@@ -261,10 +261,26 @@ meets of joins of one open with one closed sublocale. These generators
 are closed under finite joins. The coframe law then suffices.
 -/
 
+/-- Binary distributivity, read off from the coframe law. Mathlib's
+`Order.Coframe.toDistribLattice` would do, but its proof uses choice. -/
+theorem inf_sup_distrib (A B Y : SigmaSublocale α) :
+    (A ⊓ B) ⊔ Y = (A ⊔ Y) ⊓ (B ⊔ Y) := by
+  apply le_antisymm (le_inf (sup_le_sup_right inf_le_left Y) (sup_le_sup_right inf_le_right Y))
+  have e : A ⊓ B = InfSet.sInf {W | W = A ∨ W = B} := by
+    apply le_antisymm
+    · apply _root_.le_sInf
+      rintro _ (rfl | rfl)
+      exacts [inf_le_left, inf_le_right]
+    · exact le_inf (_root_.sInf_le (Or.inl rfl)) (_root_.sInf_le (Or.inr rfl))
+  rw [e, sup_comm (InfSet.sInf _) Y, SigmaSublocale.sup_sInf]
+  apply _root_.le_sInf
+  rintro _ ⟨_, rfl | rfl, rfl⟩
+  exacts [inf_le_left.trans_eq (sup_comm _ _), inf_le_right.trans_eq (sup_comm _ _)]
+
 theorem closed_open_principal (a b : α) :
     closedSub b ⊔ openSub a = principalCongr a (a ⊔ b) := by
   rw [principalCongr_eq_closedSub_sup_openSub le_sup_left, closedSub_sup,
-    sup_inf_right, sup_comm (closedSub a), openSub_sup_closedSub, top_inf_eq]
+    inf_sup_distrib, sup_comm (closedSub a), openSub_sup_closedSub, top_inf_eq]
 
 theorem pullback_closed_open (f : β →σ α) (a b : β) :
     pullback f (closedSub b ⊔ openSub a) = closedSub (f b) ⊔ openSub (f a) := by

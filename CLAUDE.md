@@ -63,6 +63,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/TightFrame.lean`, `Integration/WalkDimension.lean` — walks on ℝⁿ with finitely many steps: zero-one iff minimal iff the sums are dense and `n ≤ 2`
 - `LocaleLean/Measure/MeanEnergy.lean`, `Integration/MeanWalk.lean` — walks on ℝ with any step of finite mean: zero-one iff minimal iff the mean is zero and the support generates a dense group
 - `LocaleLean/Measure/LogWeight.lean`, `Covariance.lean`, `PlaneEnergy.lean`, `Integration/PlaneWalk.lean` — walks in the plane with any step of finite second moment: the same criterion, by logarithmic weights; Pearson's random walk
+- `LocaleLean/Constructive/` — no `Classical.choice`: covering law, lower-real valuations, zero-one law by exit strategies, Kolmogorov's law and pointless fair coins (`Compare.lean` is classical)
 - `LocaleLean/Integration/Joinings.lean` — joinings of two ergodic systems are the invariant laws of the product of their random spaces; disjoint iff that law is unique
 - `LocaleLean/Measure/ErgodicUnique.lean`, `RotationJoining.lean`, `Integration/RotationDisjoint.lean` — ergodic iff uniquely ergodic on the random space; a rotation is disjoint from a system iff the product is ergodic; coins × irrational rotation
 - `LocaleLean/Integration/CommonFactor.lean`, `CommonFactorJoining.lean`, `CoinFactor.lean`, `Measure/RelativeProduct.lean` — common factors of two systems as regions of the product; each carries a joining, so disjoint systems have no nontrivial common factor
