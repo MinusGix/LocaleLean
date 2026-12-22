@@ -30,6 +30,9 @@ import LocaleLean.Measure.RecurrentChain
 import LocaleLean.Measure.GeneralChain
 import LocaleLean.Measure.Energy
 import LocaleLean.Measure.MeanEnergy
+import LocaleLean.Measure.LogWeight
+import LocaleLean.Measure.Covariance
+import LocaleLean.Measure.PlaneEnergy
 import LocaleLean.Measure.QuadraticGrowth
 import LocaleLean.Measure.TightFrame
 import LocaleLean.Measure.ReturnSum
@@ -630,6 +633,7 @@ import LocaleLean.Integration.WalkAlong
 import LocaleLean.Integration.WalkGrowth
 import LocaleLean.Integration.WalkDimension
 import LocaleLean.Integration.MeanWalk
+import LocaleLean.Integration.PlaneWalk
 import LocaleLean.Integration.RandomMeet
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries

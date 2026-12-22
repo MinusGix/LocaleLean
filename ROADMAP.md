@@ -284,7 +284,9 @@ The technical heart of the paper.
 - **Steps without symmetry** ([guide](docs/ZERO_ONE.md#steps-of-finite-mean)). On the line, a walk
   with any random step of finite mean satisfies the zero-one law exactly when the mean is zero
   and the support of the step generates a dense group (`mean_zero_one_iff`,
-  `Integration/MeanWalk.lean`).
+  `Integration/MeanWalk.lean`). In the plane the same holds for every step of finite second
+  moment ([guide](docs/ZERO_ONE.md#steps-in-the-plane), `plane_zero_one_iff`,
+  `Integration/PlaneWalk.lean`), for example for Pearson's random walk (`pearson`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of

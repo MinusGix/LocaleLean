@@ -30,7 +30,7 @@ set (`two_sided`).
 -/
 
 open TopologicalSpace MeasureTheory SigmaValuation SigmaSublocale Metric Filter Topology
-open scoped ENNReal
+open scoped ENNReal RealInnerProductSpace
 
 namespace MarkovChain
 noncomputable section
@@ -256,20 +256,22 @@ theorem addStep_law : ∀ᵐ ω ∂samples m,
       mξ.aestronglyMeasurable, (ev 0).map_eq]
   rwa [e] at k
 
-include mξ iξ in
-/-- **The mean must be zero.** -/
-theorem mean_zero_of_visits
-    (vis : ∀ U : Opens ℝ, volume (U : Set ℝ) ≠ 0 → VisitsSet m volume (addStep ξ) U) :
+/-- **The mean must be zero**, in any dimension. -/
+theorem mean_zero_of_visits {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {ξ : α → E} (mξ : Measurable ξ)
+    (iξ : Integrable ξ m)
+    (vis : ∀ U : Opens E, volume (U : Set E) ≠ 0 → VisitsSet m volume (addStep ξ) U) :
     ∫ a, ξ a ∂m = 0 := by
   set μ := ∫ a, ξ a ∂m with hμ
   by_contra ne
+  have pos : 0 < ⟪μ, μ⟫ := real_inner_self_pos.mpr ne
   -- in the direction of the mean the walk is bounded below
-  have low : ∀ᵐ ω ∂samples m, ∃ k : ℕ, ∀ n, -(k : ℝ) ≤ μ * ∑ i ∈ Finset.range n, ξ (ω i) := by
-    filter_upwards [addStep_law mξ iξ] with ω hω
-    have pos : 0 < μ * μ := mul_self_pos.mpr ne
-    have up : Tendsto (fun n : ℕ => μ * ∑ i ∈ Finset.range n, ξ (ω i)) atTop atTop := by
-      have t := (hω.const_mul μ).pos_mul_atTop pos (tendsto_natCast_atTop_atTop (R := ℝ))
-      refine t.congr' ?_
+  have low : ∀ᵐ ω ∂samples m, ∃ k : ℕ, ∀ n, -(k : ℝ) ≤ ∑ i ∈ Finset.range n, ⟪μ, ξ (ω i)⟫ := by
+    filter_upwards [addStep_law (ξ := fun a => ⟪μ, ξ a⟫)
+      ((innerSL ℝ μ).continuous.measurable.comp mξ) (iξ.const_inner μ)] with ω hω
+    rw [integral_inner iξ, ← hμ] at hω
+    have up : Tendsto (fun n : ℕ => ∑ i ∈ Finset.range n, ⟪μ, ξ (ω i)⟫) atTop atTop := by
+      refine (hω.pos_mul_atTop pos (tendsto_natCast_atTop_atTop (R := ℝ))).congr' ?_
       filter_upwards [eventually_gt_atTop 0] with n hn
       have : (n : ℝ) ≠ 0 := by positivity
       field_simp
@@ -277,18 +279,19 @@ theorem mean_zero_of_visits
     obtain ⟨k, hk⟩ := exists_nat_ge (-b)
     exact ⟨k, fun n => by linarith [hb ⟨n, rfl⟩]⟩
   obtain ⟨k, hk⟩ : ∃ k : ℕ, ¬ ∀ᵐ ω ∂samples m,
-      ¬ ∀ n, -(k : ℝ) ≤ μ * ∑ i ∈ Finset.range n, ξ (ω i) := by
+      ¬ ∀ n, -(k : ℝ) ≤ ∑ i ∈ Finset.range n, ⟪μ, ξ (ω i)⟫ := by
     by_contra all
     replace all := fun k => not_not.mp (not_exists.mp all k)
     obtain ⟨ω, ⟨k, hω⟩, no⟩ := (low.and (ae_all_iff.mpr all)).exists
     exact no k hω
-  have oU : IsOpen {x : ℝ | μ * x < 0} := isOpen_lt (continuous_const_mul μ) continuous_const
-  have neU : {x : ℝ | μ * x < 0}.Nonempty := ⟨-μ, by
-    change μ * -μ < 0; nlinarith [mul_self_pos.mpr ne]⟩
-  refine hk ((addStep_everywhere vis (k / μ) oU neU).mono fun ω ⟨n, hn⟩ all => ?_)
+  have oU : IsOpen {x : E | ⟪μ, x⟫ < 0} :=
+    isOpen_lt (continuous_const.inner continuous_id) continuous_const
+  have neU : {x : E | ⟪μ, x⟫ < 0}.Nonempty := ⟨-μ, by
+    change ⟪μ, -μ⟫ < 0; rw [inner_neg_right]; linarith⟩
+  refine hk ((addStep_everywhere vis ((k / ⟪μ, μ⟫) • μ) oU neU).mono fun ω ⟨n, hn⟩ all => ?_)
   rw [addStep_sum] at hn
-  replace hn : μ * (∑ i ∈ Finset.range n, ξ (ω i) + k / μ) < 0 := hn
-  rw [mul_add, mul_div_cancel₀ _ ne] at hn
+  replace hn : ⟪μ, ∑ i ∈ Finset.range n, ξ (ω i) + (k / ⟪μ, μ⟫) • μ⟫ < 0 := hn
+  rw [inner_add_right, inner_sum, real_inner_smul_right, div_mul_cancel₀ _ pos.ne'] at hn
   linarith [all n]
 
 include mξ iξ in
@@ -316,15 +319,14 @@ theorem mean_visitsAE_iff : VisitsAE m volume (addStep ξ) ↔
 
 end Line
 
+theorem addStep_continuous {α E : Type*} [TopologicalSpace α] [NormedAddCommGroup E] {ξ : α → E}
+    (cξ : Continuous ξ) : Continuous fun p : α × E => addStep ξ p.1 p.2 :=
+  (cξ.comp continuous_fst).add continuous_snd
+
 section Space
 variable {α : Type*} [TopologicalSpace α] [SecondCountableTopology α] [PseudoMetrizableSpace α]
   [MeasurableSpace α] [BorelSpace α] (m : Measure α) [IsProbabilityMeasure m] {ξ : α → ℝ}
   (cξ : Continuous ξ) (iξ : Integrable ξ m)
-
-omit [SecondCountableTopology α] [PseudoMetrizableSpace α] [MeasurableSpace α] [BorelSpace α] in
-include cξ in
-theorem addStep_continuous : Continuous fun p : α × ℝ => addStep ξ p.1 p.2 :=
-  (cξ.comp continuous_fst).add continuous_snd
 
 include iξ in
 /-- **The zero-one law on the line**, for every step of finite mean: it holds exactly when the

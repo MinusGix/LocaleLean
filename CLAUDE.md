@@ -62,6 +62,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/Energy.lean`, `QuadraticGrowth.lean`, `Integration/WalkGrowth.lean` — subharmonic functions are invariant when balls grow at most quadratically; zero-one iff jointly ergodic
 - `LocaleLean/Measure/TightFrame.lean`, `Integration/WalkDimension.lean` — walks on ℝⁿ with finitely many steps: zero-one iff minimal iff the sums are dense and `n ≤ 2`
 - `LocaleLean/Measure/MeanEnergy.lean`, `Integration/MeanWalk.lean` — walks on ℝ with any step of finite mean: zero-one iff minimal iff the mean is zero and the support generates a dense group
+- `LocaleLean/Measure/LogWeight.lean`, `Covariance.lean`, `PlaneEnergy.lean`, `Integration/PlaneWalk.lean` — walks in the plane with any step of finite second moment: the same criterion, by logarithmic weights; Pearson's random walk
 - `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points
