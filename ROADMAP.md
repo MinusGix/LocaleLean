@@ -275,6 +275,12 @@ The technical heart of the paper.
   (`Measure/GeneralChain.lean`, `Integration/GeneralWalk.lean`). A recurrent walk along an
   action satisfies the law exactly when the action is ergodic (`along_iff_ergodic`,
   `Integration/WalkAlong.lean`).
+- **Walks on Euclidean space** ([guide](docs/ZERO_ONE.md#steps-in-euclidean-space)). A walk with
+  finitely many steps and their negatives satisfies the zero-one law for Lebesgue measure exactly
+  when the sums of the steps are dense and the dimension is at most two (`walk_zero_one_iff`,
+  `Integration/WalkDimension.lean`). The number of steps does not matter. The positive half
+  holds on every space of at most quadratic growth (`growth_iff_ergodic`,
+  `Integration/WalkGrowth.lean`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of

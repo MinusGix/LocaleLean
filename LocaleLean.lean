@@ -28,6 +28,9 @@ import LocaleLean.Measure.BernoulliShift
 import LocaleLean.Measure.InfiniteExit
 import LocaleLean.Measure.RecurrentChain
 import LocaleLean.Measure.GeneralChain
+import LocaleLean.Measure.Energy
+import LocaleLean.Measure.QuadraticGrowth
+import LocaleLean.Measure.TightFrame
 import LocaleLean.Measure.ReturnSum
 import LocaleLean.Measure.Polya
 import LocaleLean.Random
@@ -623,6 +626,8 @@ import LocaleLean.Integration.PolyaExit
 import LocaleLean.Integration.SimpleWalk
 import LocaleLean.Integration.GeneralWalk
 import LocaleLean.Integration.WalkAlong
+import LocaleLean.Integration.WalkGrowth
+import LocaleLean.Integration.WalkDimension
 import LocaleLean.Integration.RandomMeet
 import LocaleLean.Integration.ObservedCoordinates
 import LocaleLean.Integration.TwoSymmetries

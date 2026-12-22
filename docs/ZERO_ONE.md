@@ -482,12 +482,71 @@ nonempty open set is almost surely visited (`line_visits_open`).
 So one walk is minimal for all these measures, and the measure decides whether the
 zero-one law holds.
 
+## Steps in Euclidean space
+
+Take vectors $v_1,\dots,v_d$ in $\mathbb R^n$. Move a point by one of the vectors
+$\pm v_i$, all $2d$ moves equally likely.
+
+**Theorem** (`walk_zero_one_iff`, `walk_minimal_iff`). For Lebesgue measure the zero-one law and
+minimality are equivalent. Both hold exactly when
+
+* the sums $\sum m_iv_i$ with integers $m_i$ are dense, and
+* $n\le2$.
+
+The dimension of the space decides, and the number of steps does not matter. This is
+different from what happens on a single orbit. Take three numbers $a,b,c$ without rational
+relations and move a real number by $\pm a$, $\pm b$ or $\pm c$. Each orbit is a copy of
+$\mathbb Z^3$, on which the walk is not recurrent. Still, the following hold
+(`independent_steps`).
+
+* The zero-one law holds on the random space of samples and real numbers.
+* From every real number, every nonempty open set is almost surely visited.
+* From every real number, some point of its orbit is missed with positive probability.
+
+So the walk along an orbit runs off to infinity in $\mathbb Z^3$, while on the line it
+keeps coming back to every interval.
+
+### Why small dimensions work
+
+Let $h$ take values in $[0,1]$ and be at most its average over the moves. Multiply this
+inequality by $\chi^2h$ for a function $\chi$ of bounded support, and integrate. This gives
+(`energy_bound`)
+
+$$\sum_i\int\chi^2\,(h(x+v_i)-h(x))^2\,dx\;\le\;8\sum_i\int(\chi(x+v_i)-\chi(x))^2\,dx.$$
+
+If there are functions $\chi$ that tend to one while the right side tends to zero, then $h$ is
+invariant under every step (`invariant_of_cutoffs`). By ergodicity it is constant.
+
+For $\chi$ take the average of $n$ tents. The $k$-th tent is one up to distance $2^k$ and zero
+from distance $2^{k+1}$ on. If the ball of radius $r$ has measure at most $Cr^2$, each tent
+contributes a bounded amount. The products of different tents are small, so the right side is at
+most a constant times $1/n$ (`cutoff_energy`).
+
+This argument needs neither translations nor a dimension.
+
+**Theorem** (`growth_iff_ergodic`). Let $d$ invertible maps of a metric space preserve a
+measure and move points by a bounded distance. Suppose that the ball of radius $r\ge1$
+around some point has measure at most $Cr^2$. Then the walk that applies a random one of the
+maps or its inverse satisfies the zero-one law exactly when the maps are jointly ergodic.
+
+### Why large dimensions fail
+
+From dimension three on there is a bounded function that grows on average and is not
+constant. For the simple walk on $\mathbb Z^n$ it was $1-(|x|^2+24)^{-1/4}$. For other
+steps we first change the coordinates. The vectors $v_i$ are the images of the unit vectors of
+$\mathbb R^d$ under a linear map. Project the unit vectors to the orthogonal complement of its
+kernel, which is a copy of $\mathbb R^n$. There the projected vectors $w_i$ satisfy
+$\sum_i\langle x,w_i\rangle^2=|x|^2$ and $\sum_i|w_i|^2=n$ (`exists_tight`), and
+$1-(|x|^2+40)^{-1/4}$ works as before (`tight_shrinks`).
+
+This function is continuous, so it even rules out minimality. A small ball around the origin is
+missed with positive probability from many starting points.
+
 ## Questions
 
-* Take the walk on the line with steps $\pm a,\pm b,\pm c$ for three numbers without
-  rational relations. On each orbit it is the simple walk on $\mathbb Z^3$, which is not
-  recurrent. Its steps have mean zero, which suggests that the zero-one law for Lebesgue
-  measure still holds. Is there a proof with subharmonic functions?
+* The proof for Euclidean space uses that a step and its negative are equally likely. On the
+  line, recurrence is known for every step with mean zero. Can the energy argument be extended
+  to steps without this symmetry?
 * When random parts meet in a null part, is there a useful measure of
   its size?
 
@@ -518,4 +577,9 @@ zero-one law holds.
 | [GeneralChain.lean](../LocaleLean/Measure/GeneralChain.lean) | Chains on uncountable spaces of states |
 | [GeneralWalk.lean](../LocaleLean/Integration/GeneralWalk.lean) | Their random spaces, zero-one law and minimality |
 | [WalkAlong.lean](../LocaleLean/Integration/WalkAlong.lean) | Walks along an action, back and forth, two steps on the line |
+| [Energy.lean](../LocaleLean/Measure/Energy.lean) | Subharmonic functions and cutoffs of small energy |
+| [QuadraticGrowth.lean](../LocaleLean/Measure/QuadraticGrowth.lean) | The cutoffs on spaces of at most quadratic growth |
+| [WalkGrowth.lean](../LocaleLean/Integration/WalkGrowth.lean) | The zero-one law on such spaces |
+| [TightFrame.lean](../LocaleLean/Measure/TightFrame.lean) | Coordinates in which the steps behave like unit vectors |
+| [WalkDimension.lean](../LocaleLean/Integration/WalkDimension.lean) | The criterion for Euclidean space, independent steps |
 | [TwoInfiniteLaws.lean](../LocaleLean/Integration/TwoInfiniteLaws.lean) | Two laws, finite or infinite, under a family of maps |
