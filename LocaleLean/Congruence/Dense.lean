@@ -70,9 +70,9 @@ def densestSub : SigmaSublocale α where
   inf_congr := by
     intro a a' b b' ha hb x
     -- (a ⊓ b) ⊓ x = ⊥ ↔ a ⊓ (b ⊓ x) = ⊥ ↔ a' ⊓ (b ⊓ x) = ⊥
-    have e1 : (a ⊓ b) ⊓ x = a ⊓ (b ⊓ x) := by grind
-    have e2 : (a' ⊓ b') ⊓ x = b' ⊓ (a' ⊓ x) := by grind
-    have e3 : a' ⊓ (b ⊓ x) = b ⊓ (a' ⊓ x) := by grind
+    have e1 : (a ⊓ b) ⊓ x = a ⊓ (b ⊓ x) := inf_assoc a b x
+    have e2 : (a' ⊓ b') ⊓ x = b' ⊓ (a' ⊓ x) := by rw [inf_comm a' b', inf_assoc]
+    have e3 : a' ⊓ (b ⊓ x) = b ⊓ (a' ⊓ x) := inf_left_comm a' b x
     rw [e1, e2, ha (b ⊓ x), e3, hb (a' ⊓ x)]
   σSup_congr := by
     intro f g h x
@@ -118,9 +118,9 @@ def clearCongr (I : SigmaIdeal α) : SigmaSublocale α where
       trans := fun h₁ h₂ x => (h₁ x).trans (h₂ x) }
   inf_congr := by
     intro a a' b b' ha hb x
-    have e1 : (a ⊓ b) ⊓ x = a ⊓ (b ⊓ x) := by grind
-    have e2 : (a' ⊓ b') ⊓ x = b' ⊓ (a' ⊓ x) := by grind
-    have e3 : a' ⊓ (b ⊓ x) = b ⊓ (a' ⊓ x) := by grind
+    have e1 : (a ⊓ b) ⊓ x = a ⊓ (b ⊓ x) := inf_assoc a b x
+    have e2 : (a' ⊓ b') ⊓ x = b' ⊓ (a' ⊓ x) := by rw [inf_comm a' b', inf_assoc]
+    have e3 : a' ⊓ (b ⊓ x) = b ⊓ (a' ⊓ x) := inf_left_comm a' b x
     rw [e1, e2, ha (b ⊓ x), e3, hb (a' ⊓ x)]
   σSup_congr := by
     intro f g h x
