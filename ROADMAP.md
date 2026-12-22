@@ -982,6 +982,11 @@ Key issues:
 - Extending to sublocale lattice needs even more complex real number notion.
 - Our formalization preference for constructivity may require addressing these from the start.
 
+**First part done** ([guide](docs/CONSTRUCTIVE.md)). `LocaleLean/Constructive` proves the covering
+law, the zero-one law with exits by strategies, Kolmogorov's law for fair coins and the absence of
+points without `Classical.choice`, using valuations in dyadic lower reals. The classical covering law
+is equivalent to excluded middle, and exits by one finite set of maps imply LPO.
+
 ## 11. Pointfree integration on σ-locales (Bernardes 2025)
 
 See [FEATURE_TRACKER.md](FEATURE_TRACKER.md) for current status and dependency order,
