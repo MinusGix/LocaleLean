@@ -163,12 +163,47 @@ if the map of $W$ is not. Now choose an itinerary, and over it a point of $X$ an
 independently (`relProd`). The invertible shift makes this law invariant
 (`measurePreserving_relProd`).
 
+### Which joinings come from a factor?
+
+Disjointness is stronger than having no common factor, so some joinings do not come from one.
+Here is a test. Let $\rho$ be a measure on $X\times Y$ with marginals $\mu$ and $\nu$. Start at
+$x$. Choose $y$ by the law of the second coordinate given $x$, then $x'$ by the law of the first
+coordinate given $y$, then $y'$ given $x'$. Call $\rho$ a *zigzag* measure if $y'$ has the same
+law as $y$, for almost every $x$ (`IsZigzag`).
+
+**Theorem** (`isZigzag_iff`). Let $X$ and $Y$ be standard Borel spaces. Then $\rho$ is a zigzag
+measure exactly when it is the relatively independent product over two measurable maps
+$X\to V\leftarrow Y$ with the same law.
+
+**Theorem** (`measurable_factor_iff`). Two invertible systems have a nontrivial measurable common
+factor exactly when they have a zigzag joining other than the product.
+
+The factor is explicit. Its points are probability measures on $X$. The map from $Y$ sends $y$ to
+the law of $x'$ given $y$, and the map from $X$ sends $x$ to the law of $x'$ given $x$. The point
+of the proof is that the two agree for almost every pair (`agree`). For a set $A$ let
+$v(x)=P(x'\in A\mid x)$ and $w(y)=P(x'\in A\mid y)$. If $\rho$ is a zigzag measure then
+$\int v^2$, $\int w^2$ and $\int v\,w$ are the same number, so $\int (v-w)^2=0$.
+
+For relations between sets the analogous condition is: if $(x,y)$, $(x',y)$ and $(x',y')$ are
+related then so are $(x,y')$. It says exactly that the relation is a fibre product.
+
+For regions of the pointless product the following is known.
+
+* The fibre product of every common factor of the random systems carries a zigzag joining
+  (`exists_zigzag_on_fibre`).
+* Every fibre product satisfies the zigzag condition for regions (`fibre_zigzag`). No points are
+  used: the condition compares four parts of the space of quadruples.
+* A region $Z$ is a fibre product exactly when it contains every region with the same agreement
+  (`isFibre_iff`).
+* A region that contains $\mathrm{Ran}(\mu\times\nu)$ and is not the whole product is never a
+  fibre product (`fibre_eq_top`).
+
 ### The topology matters
 
 A factor map here sends opens of $W$ to opens of the random space, so it is continuous on the
 random space. A common factor in the sense of measure theory is only measurable, and it may be
 visible in no pair of opens. It still prevents disjointness if its map is invertible, by the
-same construction.
+same construction. The theorem on zigzag joinings is about these measurable factors.
 
 ## What the points hide
 
@@ -184,8 +219,8 @@ ergodicity, needs the product of the random spaces.
 
 ## Questions
 
-* Disjointness is stronger than having no common factor. Which property of an invariant region
-  says that it comes from a common factor and not from another joining?
+* Is every region with the zigzag condition a fibre product (`fibre_zigzag`)? For ordinary
+  relations between sets it is. If the region carries a joining, does it carry a zigzag joining?
 * A common factor with an invertible map comes from a joining even if the two systems are not
   invertible (`measurePreserving_relProd`). Does this hold for every common factor?
 * The random parts of two joinings that satisfy the zero-one law meet exactly when their null
@@ -205,6 +240,7 @@ ergodicity, needs the product of the random spaces.
 | [RotationDisjoint.lean](../LocaleLean/Integration/RotationDisjoint.lean) | Disjointness from rotations, coins and a circle |
 | [CommonFactor.lean](../LocaleLean/Integration/CommonFactor.lean) | Fibre products and agreements, without points |
 | [RelativeProduct.lean](../LocaleLean/Measure/RelativeProduct.lean) | The relatively independent product of two measures |
+| [Zigzag.lean](../LocaleLean/Measure/Zigzag.lean) | Zigzag measures are relatively independent products |
 | [CommonFactorJoining.lean](../LocaleLean/Integration/CommonFactorJoining.lean) | Itineraries, a joining on every fibre product |
 | [CoinFactor.lean](../LocaleLean/Integration/CoinFactor.lean) | Coins at all integer times and a rotation |
 | [ValuationMeasure.lean](../LocaleLean/Measure/ValuationMeasure.lean) | Valuations on opens are Borel measures |

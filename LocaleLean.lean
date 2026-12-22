@@ -1113,3 +1113,4 @@ import LocaleLean.Integration.CommonFactor
 import LocaleLean.Measure.RelativeProduct
 import LocaleLean.Integration.CommonFactorJoining
 import LocaleLean.Integration.CoinFactor
+import LocaleLean.Measure.Zigzag

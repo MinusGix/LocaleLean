@@ -6,7 +6,7 @@ Authors: LocaleLean contributors
 import LocaleLean.Integration.CommonFactor
 import LocaleLean.Integration.RotationDisjoint
 import LocaleLean.Integration.WalkAlong
-import LocaleLean.Measure.RelativeProduct
+import LocaleLean.Measure.Zigzag
 
 /-! # Every common factor is a region with a joining
 
@@ -231,11 +231,15 @@ theorem exists_random_joining {ρ : Measure (X × Y)}
   · rw [tmul_def, ← hl, ← hr, ← map_inf, hσ]
     exact val U V
 
-/-- **The fibre product of a common factor carries a joining.** -/
-theorem exists_joining_on_fibre {W : Type u} [SigmaFrame W] (c : RandomFactor pT pS W) :
-    ∃ σ, IsRandomJoining pT pS σ ∧ Random.ran σ ≤ fibre c.left c.right := by
-  have : Nonempty X := nonempty_of_isProbabilityMeasure m
-  have : Nonempty Y := nonempty_of_isProbabilityMeasure n
+/-- **The fibre product of a common factor carries a zigzag joining**: a joining for which
+three steps back and forth have the same law as one. -/
+theorem exists_zigzag_on_fibre [Nonempty X] [Nonempty Y] {W : Type u} [SigmaFrame W]
+    (c : RandomFactor pT pS W) :
+    ∃ (ρ : Measure (X × Y)) (_ : IsProbabilityMeasure ρ), IsZigzag ρ ∧ ρ.map Prod.fst = m ∧
+      ρ.map Prod.snd = n ∧ MeasurePreserving (Prod.map T S) ρ ρ ∧
+      ∃ σ, IsRandomJoining pT pS σ ∧ (∀ (U : Opens X) (V : Opens Y),
+        σ (tmul (SigmaSublocale.Quotient.mk _ U) (SigmaSublocale.Quotient.mk _ V)) = ρ (U ×ˢ V)) ∧
+      Random.ran σ ≤ fibre c.left c.right := by
   have repX (w : W) : ∃ U : Opens X, SigmaSublocale.Quotient.mk _ U = c.left w :=
     mkHom_surjective _ _
   have repY (w : W) : ∃ V : Opens Y, SigmaSublocale.Quotient.mk _ V = c.right w :=
@@ -258,10 +262,13 @@ theorem exists_joining_on_fibre {W : Type u} [SigmaFrame W] (c : RandomFactor pT
       exact F.measurableSet_biInter fun i _ => measurable_pi_apply i (measurableSet_singleton _)
     rw [Measure.map_apply mp mF, Measure.map_apply mq mF, itinerary_law T pT c.left_step hU,
       itinerary_law S pS c.right_step hV, c.same]
+  have inv := measurePreserving_relProd mp mq same pT pS later
+    (.of_forall (itinerary_step _ _)) (.of_forall (itinerary_step _ _))
   obtain ⟨σ, j, hσ⟩ := exists_random_joining pT pS
-    (fun A mA => fst_relProd (n := n) (q := q) mp mA) (fun B mB => snd_relProd mq same mB)
-    (measurePreserving_relProd mp mq same pT pS later (itinerary_step _ _) (itinerary_step _ _))
-  refine ⟨σ, j, le_fibre_iff.mpr fun w => ?_⟩
+    (fun A mA => fst_relProd (n := n) (q := q) mp mA) (fun B mB => snd_relProd mq same mB) inv
+  have prob := isProbabilityMeasure_relProd (m := m) (n := n) (q := q) mp
+  refine ⟨relProd m n p q, prob, isZigzag_relProd mp mq same, map_fst_relProd mp,
+    map_snd_relProd mq same, inv, σ, j, hσ, le_fibre_iff.mpr fun w => ?_⟩
   have fx := LocaleLean.Integration.Conditioning.fitted_quotient
     (RegularFitted.isFitted_opens (X := X)) (Random.ran (ofMeasure m))
   have fy := LocaleLean.Integration.Conditioning.fitted_quotient
@@ -288,6 +295,14 @@ theorem exists_joining_on_fibre {W : Type u} [SigmaFrame W] (c : RandomFactor pT
       ((measure_union_le _ _).trans (by rw [h0, add_zero]))
   rw [j.rel_iff fx fy, ← hU, ← hV, hσ]
   exact ⟨hX.symm, hY.symm⟩
+
+/-- **The fibre product of a common factor carries a joining.** -/
+theorem exists_joining_on_fibre {W : Type u} [SigmaFrame W] (c : RandomFactor pT pS W) :
+    ∃ σ, IsRandomJoining pT pS σ ∧ Random.ran σ ≤ fibre c.left c.right := by
+  have : Nonempty X := nonempty_of_isProbabilityMeasure m
+  have : Nonempty Y := nonempty_of_isProbabilityMeasure n
+  obtain ⟨_, _, _, _, _, _, σ, j, _, le⟩ := exists_zigzag_on_fibre pT pS c
+  exact ⟨σ, j, le⟩
 
 /-- **Two systems have a nontrivial common factor exactly when some joining identifies an event
 of the first system with an event of the second**, not counting null and full events. -/

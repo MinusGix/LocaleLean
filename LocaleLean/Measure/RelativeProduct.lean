@@ -12,8 +12,8 @@ import Mathlib.Probability.Kernel.CondDistrib
 Let `p : X → V` and `q : Y → V` have the same law. Choose a point of `V` by that law, and then
 a point of `X` over it and a point of `Y` over it, independently. The result is a measure on
 `X × Y` with the given marginals (`fst_relProd`, `snd_relProd`) for which `p` and `q` are equal
-almost surely (`relProd_apart`). If two maps of `X` and `Y` lie over an invertible map of `V`,
-then their product preserves it (`measurePreserving_relProd`).
+almost surely (`relProd_apart`). If two maps of `X` and `Y` lie over an invertible map of `V`
+almost surely, then their product preserves it (`measurePreserving_relProd`).
 
 The space `V` can be any measurable space.
 -/
@@ -48,9 +48,18 @@ theorem over_apart (mp : Measurable p) {S : Set V} (mS : MeasurableSet S) :
   rw [over_apply mp mS (mp mS.compl), ← preimage_inter, inter_compl_self, preimage_empty,
     measure_empty]
 
+omit [StandardBorelSpace X] [Nonempty X] [IsProbabilityMeasure m] in
+theorem measurePreserving_base (mp : Measurable p) {T : X → X} (pT : MeasurePreserving T m m)
+    (R : V ≃ᵐ V) (com : ∀ᵐ x ∂m, p (T x) = R (p x)) :
+    MeasurePreserving R (m.map p) (m.map p) := by
+  refine ⟨R.measurable, ?_⟩
+  rw [Measure.map_map R.measurable mp,
+    Measure.map_congr (show R ∘ p =ᵐ[m] p ∘ T from com.mono fun x hx => hx.symm),
+    ← Measure.map_map mp pT.measurable, pT.map_eq]
+
 /-- The conditional laws follow a map that lies over an invertible map. -/
 theorem over_step (mp : Measurable p) {T : X → X} (pT : MeasurePreserving T m m) (R : V ≃ᵐ V)
-    (com : ∀ x, p (T x) = R (p x)) :
+    (com : ∀ᵐ x ∂m, p (T x) = R (p x)) :
     ∀ᵐ v ∂m.map p, over m p (R v) = (over m p v).map T := by
   let κ : Kernel V X := (over m p).comap R R.measurable
   let l : Kernel V X := (over m p).map T
@@ -59,10 +68,7 @@ theorem over_step (mp : Measurable p) {T : X → X} (pT : MeasurePreserving T m 
     have fin := Measure.isFiniteMeasure_map m p
     refine Measure.ext_prod fun {S A} mS mA => ?_
     rw [Measure.compProd_apply_prod mS mA, Measure.compProd_apply_prod mS mA]
-    have pR : MeasurePreserving R (m.map p) (m.map p) := by
-      refine ⟨R.measurable, ?_⟩
-      rw [Measure.map_map R.measurable mp, show R ∘ p = p ∘ T from funext fun x => (com x).symm,
-        ← Measure.map_map mp pT.measurable, pT.map_eq]
+    have pR := measurePreserving_base mp pT R com
     have h1 : ∫⁻ v in S, κ v A ∂m.map p = m (p ⁻¹' (R.symm ⁻¹' S) ∩ A) := by
       rw [← over_apply mp (R.symm.measurable mS) mA,
         ← pR.setLIntegral_comp_preimage (R.symm.measurable mS)
@@ -74,9 +80,9 @@ theorem over_step (mp : Measurable p) {T : X → X} (pT : MeasurePreserving T m 
       exact lintegral_congr fun v => Kernel.map_apply' _ pT.measurable _ mA
     rw [h1, h2, ← pT.measure_preimage
       ((mp (R.symm.measurable mS)).inter mA).nullMeasurableSet]
-    congr 1
-    ext x
-    simp [com]
+    refine measure_congr (com.mono fun x hx => ?_)
+    change (R.symm (p (T x)) ∈ S ∧ T x ∈ A) ↔ (p x ∈ S ∧ T x ∈ A)
+    rw [hx, R.symm_apply_apply]
   have fin := Measure.isFiniteMeasure_map m p
   filter_upwards [Kernel.ae_eq_of_compProd_eq e] with v hv
   exact hv.trans (Kernel.map_apply _ pT.measurable v)
@@ -133,18 +139,15 @@ theorem relProd_apart' (mp : Measurable p) (mq : Measurable q) (same : m.map p =
 /-- **The product of two maps over an invertible map preserves the relative product.** -/
 theorem measurePreserving_relProd (mp : Measurable p) (mq : Measurable q)
     (same : m.map p = n.map q) {T : X → X} (pT : MeasurePreserving T m m) {U : Y → Y}
-    (pU : MeasurePreserving U n n) (R : V ≃ᵐ V) (com : ∀ x, p (T x) = R (p x))
-    (com' : ∀ y, q (U y) = R (q y)) :
+    (pU : MeasurePreserving U n n) (R : V ≃ᵐ V) (com : ∀ᵐ x ∂m, p (T x) = R (p x))
+    (com' : ∀ᵐ y ∂n, q (U y) = R (q y)) :
     MeasurePreserving (Prod.map T U) (relProd m n p q) (relProd m n p q) := by
   have prob := isProbabilityMeasure_relProd (m := m) (n := n) (q := q) mp
   have mTU := pT.measurable.prodMap pU.measurable
   refine ⟨mTU, ?_⟩
   have fin := Measure.isFiniteMeasure_map (relProd m n p q) (Prod.map T U)
   refine Measure.ext_prod fun {A B} mA mB => ?_
-  have pR : MeasurePreserving R (m.map p) (m.map p) := by
-    refine ⟨R.measurable, ?_⟩
-    rw [Measure.map_map R.measurable mp, show R ∘ p = p ∘ T from funext fun x => (com x).symm,
-      ← Measure.map_map mp pT.measurable, pT.map_eq]
+  have pR := measurePreserving_base mp pT R com
   rw [Measure.map_apply mTU (mA.prod mB)]
   change relProd m n p q ((T ⁻¹' A) ×ˢ (U ⁻¹' B)) = _
   have e := pR.lintegral_comp (f := fun v => over m p v A * over n q v B)

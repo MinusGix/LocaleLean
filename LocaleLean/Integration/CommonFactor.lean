@@ -19,7 +19,8 @@ common factor (`Agreement.commonFactor`), contained in both systems (`Agreement.
 
 If the fibre product of a common factor carries a joining, and the factor has an event of
 intermediate probability, then the systems are not disjoint
-(`CommonFactor.not_disjoint`). So the agreement for the product law is trivial
+(`CommonFactor.not_disjoint`). A region is a fibre product exactly when it contains every
+region with the same agreement (`isFibre_iff`). So the agreement for the product law is trivial
 (`trivial_of_prod`).
 -/
 
@@ -128,6 +129,42 @@ theorem le_fibre_iff_exists {p : W →σ X} {q : W →σ Y} {Z : SigmaSublocale 
 /-- A part lies in the fibre product of its own agreement. -/
 theorem le_fibre_agreement (Z : SigmaSublocale (X ⊗σ Y)) :
     Z ≤ fibre (Agreement.fst Z) (Agreement.snd Z) := le_fibre_iff.mpr (Agreement.rel Z)
+
+/-- **A part is a fibre product exactly when it contains every part with the same agreement.** -/
+theorem isFibre_iff {Z : SigmaSublocale (X ⊗σ Y)} :
+    (∃ (W : Type u) (_ : SigmaFrame W) (p : W →σ X) (q : W →σ Y), Z = fibre p q) ↔
+      fibre (Agreement.fst Z) (Agreement.snd Z) ≤ Z := by
+  constructor
+  · rintro ⟨W, _, p, q, rfl⟩
+    exact le_fibre_iff.mpr fun w => fibre_rel (Agreement.fst (fibre p q))
+      (Agreement.snd (fibre p q)) ⟨(p w, q w), fibre_rel p q w⟩
+  · exact fun h => ⟨_, inferInstance, _, _, le_antisymm (le_fibre_agreement Z) h⟩
+
+/-- The part of the space of quadruples `((x, y), (x', y'))` where a pair lies in `Z`. -/
+abbrev corner (a : X →σ (X ⊗σ Y) ⊗σ (X ⊗σ Y)) (b : Y →σ (X ⊗σ Y) ⊗σ (X ⊗σ Y))
+    (Z : SigmaSublocale (X ⊗σ Y)) : SigmaSublocale ((X ⊗σ Y) ⊗σ (X ⊗σ Y)) :=
+  pullback (lift a b) Z
+
+/-- If `(x, y)`, `(x', y)` and `(x', y')` lie in `Z` then so does `(x, y')`. -/
+def IsZigzagRegion (Z : SigmaSublocale (X ⊗σ Y)) : Prop :=
+  corner (inl.comp inl) (inl.comp inr) Z ⊓ corner (inr.comp inl) (inl.comp inr) Z ⊓
+    corner (inr.comp inl) (inr.comp inr) Z ≤ corner (inl.comp inl) (inr.comp inr) Z
+
+/-- **Every fibre product satisfies the zigzag condition.** -/
+theorem fibre_zigzag (p : W →σ X) (q : W →σ Y) : IsZigzagRegion (fibre p q) := by
+  refine (gc_directImage_pullback _ _ _).mp (le_fibre_iff.mpr fun w => ?_)
+  have at' {a : X →σ (X ⊗σ Y) ⊗σ (X ⊗σ Y)} {b : Y →σ (X ⊗σ Y) ⊗σ (X ⊗σ Y)}
+      {C : SigmaSublocale ((X ⊗σ Y) ⊗σ (X ⊗σ Y))} (h : C ≤ corner a b (fibre p q)) :
+      C.rel (a (p w)) (b (q w)) := by
+    have k := h _ _ (pullback_of_rel (lift a b) (fibre_rel p q w))
+    rwa [lift_inl, lift_inr] at k
+  set C := corner (inl.comp inl) (inl.comp inr) (fibre p q) ⊓
+    corner (inr.comp inl) (inl.comp inr) (fibre p q) ⊓
+    corner (inr.comp inl) (inr.comp inr) (fibre p q)
+  change C.rel (lift _ _ (inl (p w))) (lift _ _ (inr (q w)))
+  rw [lift_inl, lift_inr]
+  exact C.trans (C.trans (at' (inf_le_left.trans inf_le_left))
+    (C.symm (at' (inf_le_left.trans inf_le_right)))) (at' inf_le_right)
 
 /-- A system `W` to which two systems map, with the same law. -/
 structure CommonFactor (W : Type u) [SigmaFrame W] (μ : SigmaValuation X) (ν : SigmaValuation Y)
@@ -254,6 +291,29 @@ theorem trivial_of_prod (j : IsJoining μ ν f g (μ.prod ν)) {a : X} {b : Y}
   by_cases z : μ a = 0
   · exact .inl z
   · exact .inr ((ENNReal.mul_right_inj z (μ.measure_ne_top a)).mp ((mul_one _).trans h)).symm
+
+omit [IsFiniteValuation ν] in
+include fx fy in
+/-- **A proper region that contains the random part of the product law is not a fibre
+product.** So it does not come from a common factor. -/
+theorem fibre_eq_top (oμ : μ ⊤ = 1) (oν : ν ⊤ = 1) (faith : Random.IsFaithful μ)
+    (faith' : Random.IsFaithful ν) {p : W →σ X} {q : W →σ Y}
+    (le : Random.ran (μ.prod ν) ≤ fibre p q) : fibre p q = ⊤ := by
+  refine top_le_iff.mp (le_fibre_iff.mpr fun w => ?_)
+  have j : IsJoining μ ν (SigmaFrameHom.id) (SigmaFrameHom.id) (μ.prod ν) :=
+    prod_isJoining (fun _ => rfl) (fun _ => rfl) oμ oν
+  have r := le_fibre_iff.mp le w
+  obtain ⟨h, k⟩ := (j.rel_iff fx fy _ _).mp r
+  have e : ν (q w) = μ (p w) := k.trans h.symm
+  have eq : (inl (p w) : X ⊗σ Y) = inr (q w) := by
+    rcases trivial_of_prod fx fy j r with z | z
+    · rw [← faith _ _ bot_le (μ.map_bot.trans z.symm),
+        ← faith' _ _ bot_le (ν.map_bot.trans (e.trans z).symm), SigmaFrameHom.map_bot,
+        SigmaFrameHom.map_bot]
+    · rw [faith _ _ le_top (z.trans oμ.symm), faith' _ _ le_top ((e.trans z).trans oν.symm),
+        map_top, map_top]
+  rw [eq]
+  exact SigmaSublocale.refl _ _
 
 omit [IsFiniteValuation ν] in
 include fx fy in

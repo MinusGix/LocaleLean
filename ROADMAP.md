@@ -297,6 +297,8 @@ The technical heart of the paper.
   `Integration/CommonFactor.lean`), and for homeomorphisms of Polish spaces the region of every
   common factor carries a joining (`exists_joining_on_fibre`,
   `Integration/CommonFactorJoining.lean`), so disjoint systems have none (`trivial_of_disjoint`).
+  A joining comes from a common factor exactly when three steps back and forth have the same law
+  as one (`isZigzag_iff`, `measurable_factor_iff`, `Measure/Zigzag.lean`).
 - **When random parts meet** ([guide](docs/ZERO_ONE.md#when-do-random-parts-meet)). For
   finite measures: when some nonempty closed set is charged everywhere by all of them
   (`Integration/RandomMeet.lean`). The meet is the join of the smallest dense parts of

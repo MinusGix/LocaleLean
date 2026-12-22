@@ -66,6 +66,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Integration/Joinings.lean` — joinings of two ergodic systems are the invariant laws of the product of their random spaces; disjoint iff that law is unique
 - `LocaleLean/Measure/ErgodicUnique.lean`, `RotationJoining.lean`, `Integration/RotationDisjoint.lean` — ergodic iff uniquely ergodic on the random space; a rotation is disjoint from a system iff the product is ergodic; coins × irrational rotation
 - `LocaleLean/Integration/CommonFactor.lean`, `CommonFactorJoining.lean`, `CoinFactor.lean`, `Measure/RelativeProduct.lean` — common factors of two systems as regions of the product; each carries a joining, so disjoint systems have no nontrivial common factor
+- `LocaleLean/Measure/Zigzag.lean` — a joining is relatively independent over a common factor iff three steps back and forth have the law of one
 - `LocaleLean/Measure/ValuationMeasure.lean` — every valuation on opens of a second countable regular space is a Borel measure
 - `LocaleLean/SigmaFrame/TensorFitted.lean`, `TensorSpatial.lean` — products of fitted σ-frames are fitted; the pointless product with a locally compact space is the ordinary one
 - `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
