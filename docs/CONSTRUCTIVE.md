@@ -27,6 +27,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | A stable region is null or contains the random part | equivalent to excluded middle; weaker second half holds |
 | Kolmogorov's zero-one law for arbitrary regions of coin sequences | yes |
 | The law of Hewitt and Savage, for regions stable under exchanging neighbouring coins | yes |
+| The zero-one law for regions sent into themselves by dropping the first $k$ coins | yes |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -249,6 +250,26 @@ Opens need not be decidable, so one cannot ask for the first moment at which a s
 bound is a comparison of integers, however, which is decidable. For its proof one may
 therefore assume that finitely many words have been decided (`not_not_decides`).
 
+### Dropping coins
+
+**Theorem** (`shift_zero_one`). Let $k>0$, and let $Z$ be any sublocale of this space that is sent into
+itself by dropping the first $k$ coins. If $Z$ is deficient, then $Z$ is null.
+
+So the one-sided shift is ergodic for arbitrary regions. This is the easiest of the three laws. After
+dropping $kn$ coins, being in $A$ is exactly independent of the first $n$ coins. The only care needed
+is that a sequence has many initial words in $U$, and must not get a new chance to be in $A$ with
+each of them. So for a word of length $n$ one asks to be in $A$ after dropping $km$ coins for every
+$m\le n$. The bounds multiply without error (`AtMost.improveShift`).
+
+The three proofs have the same form. For a word $w$ in $U$, take a condition that keeps $Z$ inside
+$A$, gets stronger as $w$ grows, and does not depend on $w$.
+
+| Maps | Condition for a word of length $n$ | Dependence on the first $n$ coins |
+|---|---|---|
+| flips | in $A$ after any flip of the first $n$ coins | none |
+| exchanges | in $A$ after any rearrangement of the first $Kn$ coins | at most $1/\sqrt K$ |
+| dropping $k$ coins | in $A$ after dropping $km$ coins, for $m\le n$ | none, at the first $n$ that counts |
+
 ### Points
 
 **Theorem** (`random_pointless`). The random part of the fair law has no points.
@@ -271,11 +292,13 @@ that have an initial word in $U$.
 | `RandomCoins`, and also `ListedRandom` | `RandomOpens` | `randomIso`, `listedRandomIso` |
 | flips by a finite word | flips of a finite set of coins | `sequences_flips`, `exists_flipped` |
 | exchanging two neighbouring coins | the same | `sequences_swaps` |
+| dropping the first coins | the same | `sequences_shifts` |
 
-So the results of this page are about Simpson's example. In particular the laws of Kolmogorov and of
-Hewitt and Savage for arbitrary sublocales of Cantor space follow from the laws proved without choice
-(`finite_flips_zero_one`, `exchange_zero_one`). The library already had proofs for regions of the
-random space, through uniqueness of the invariant law.
+So the results of this page are about Simpson's example. In particular the
+zero-one laws for arbitrary sublocales of Cantor space follow from the laws proved without choice
+(`finite_flips_zero_one`, `exchange_zero_one`, `drop_zero_one`). The library already had proofs for
+regions of the random space, through uniqueness of the invariant law. Its shift moves a sequence of
+coins that is infinite in both directions.
 
 ### What the sequences see
 
@@ -522,7 +545,8 @@ equivalence with fittedness did not turn up in a short search.
 * `quotientsComplete_iff` assumes excluded middle. Whether joins in quotients give multiple choice
   without it is open here.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
-* Shifts of coins are open. So is the law for rearrangements with listed opens.
+* The shift is one-sided. Coins indexed by the integers are not treated here.
+* The laws for rearrangements and shifts have not been stated for listed opens.
 * The law `exits_iff` for infinite measures has not been carried over.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
@@ -546,6 +570,7 @@ search has been made for this page, so nothing here is claimed to be new.
 | [Kolmogorov.lean](../LocaleLean/Constructive/Kolmogorov.lean) | Kolmogorov's zero-one law |
 | [Total.lean](../LocaleLean/Constructive/Total.lean) | Sums over words; the average over many blocks |
 | [Exchangeable.lean](../LocaleLean/Constructive/Exchangeable.lean) | The zero-one law of Hewitt and Savage |
+| [Shift.lean](../LocaleLean/Constructive/Shift.lean) | The zero-one law for dropping coins |
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |

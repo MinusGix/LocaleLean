@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
 import LocaleLean.Constructive.Compare
-import LocaleLean.Constructive.Exchangeable
+import LocaleLean.Constructive.Shift
 import LocaleLean.Integration.NullSymmetry
 import LocaleLean.Measure.LawTransport
 import LocaleLean.SigmaSublocale.OfSet
@@ -19,9 +19,10 @@ classical, shows that they are the same.
 * `fair_lt`: the fair law is the measure `cantorValuation`, seen from below.
 * `ran_rel_iff`, `randomIso`, `listedRandomIso`: the random parts agree, as sublocales and as
   spaces.
-* `sequences_flips`, `sequences_swaps`: the flips and the exchanges of finitely many coins agree.
-* `finite_flips_zero_one`, `exchange_zero_one`: the laws of Kolmogorov and of Hewitt and Savage on
-  Cantor space, as consequences of the laws proved without choice.
+* `sequences_flips`, `sequences_swaps`, `sequences_shifts`: flipping, exchanging and dropping coins
+  agree.
+* `finite_flips_zero_one`, `exchange_zero_one`, `drop_zero_one`: the zero-one laws on Cantor space,
+  as consequences of the laws proved without choice.
 
 The classical input for the opens is the fan theorem (`fan`), see `Fan.lean`.
 -/
@@ -465,5 +466,38 @@ theorem exchange_zero_one {Z : SigmaSublocale (Opens (ℕ → Bool))}
     (st : ∀ k, Z ≤ pullback (comapHom (exchange k)) Z) :
     cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
   zero_one_of_coins sequences_swaps (fun _ => LowerValuation.exchangeable_zero_one) st
+
+/-- Drop the first `k` coins. -/
+def dropCoins (k : ℕ) : C(ℕ → Bool, ℕ → Bool) :=
+  ⟨fun x i => x (k + i), continuous_pi fun _ => continuous_apply _⟩
+
+theorem drop_start (k : ℕ) (x : ℕ → Bool) (n : ℕ) :
+    (start x (k + n)).drop k = start (dropCoins k x) n := by
+  induction n with
+  | zero => exact List.drop_eq_nil_of_le (by rw [Nat.add_zero, start_length])
+  | succ n ih =>
+    rw [← Nat.add_assoc, start, List.drop_append_of_le_length (by rw [start_length]; omega), ih]
+    rfl
+
+/-- **The shifts are the same maps.** -/
+theorem sequences_shifts (k : ℕ) (U : CoinOpen) :
+    sequences (shifts k U) = comapHom (dropCoins k) (sequences U) := by
+  ext x
+  constructor
+  · rintro ⟨n, h⟩
+    obtain ⟨u, hu⟩ := start_add x n k
+    refine ⟨n, ?_⟩
+    rw [← drop_start, ← mem_shifts, Nat.add_comm, hu]
+    exact (shifts k U).append u h
+  · rintro ⟨n, h⟩
+    exact ⟨k + n, by rw [mem_shifts, drop_start]; exact h⟩
+
+/-- **The shift of Cantor space is ergodic for arbitrary regions**, from the law proved without
+choice. -/
+theorem drop_zero_one {k : ℕ} (hk : 0 < k) {Z : SigmaSublocale (Opens (ℕ → Bool))}
+    (st : Z ≤ pullback (comapHom (dropCoins k)) Z) :
+    cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
+  zero_one_of_coins (a := fun _ : Unit => shifts k) (fun _ => sequences_shifts k)
+    (fun _ st => LowerValuation.shift_zero_one hk (st ())) fun _ => st
 
 end Constructive

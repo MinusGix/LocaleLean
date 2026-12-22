@@ -365,19 +365,24 @@ theorem lessThanFull_fair {U : CoinOpen} :
   exact and_congr_left' ⟨fun h => Int.not_le.mp fun le => fair_top_le m ((fair ⊤).down h le),
     fair_top_lt⟩
 
-/-- Repeated improvement of an open of less than full measure makes it small. -/
-theorem exists_small_iterate {U : CoinOpen} (less : LessThanFull fair U) (n : ℕ) :
-    ∃ k, Small fair n (iterate U k) := by
-  obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
-  obtain ⟨k, hk⟩ := pow_small hU.nonneg hq n
-  refine ⟨k, not_fair_lt.mpr fun r c h => le_of_mul_two_pow_le (m := m * k) ?_⟩
-  have e := mul_two_pow_le (atMost_iterate hU k r c h) n
+/-- If the bounds are the powers of a number below `1`, some open is small. -/
+theorem exists_small_of_pow {I : ℕ → CoinOpen} {m : ℕ} {q : ℤ} (h0 : 0 ≤ q) (hq : q < 2 ^ m)
+    (h : ∀ k, AtMost (I k).mem (m * k) (q ^ k)) (n : ℕ) : ∃ k, Small fair n (I k) := by
+  obtain ⟨k, hk⟩ := pow_small h0 hq n
+  refine ⟨k, not_fair_lt.mpr fun r c l => le_of_mul_two_pow_le (m := m * k) ?_⟩
+  have e := mul_two_pow_le (h k r c l) n
   have f := mul_two_pow_le hk r
   calc c * 2 ^ n * 2 ^ (m * k) = c * 2 ^ (m * k) * 2 ^ n := by ring
     _ ≤ q ^ k * 2 ^ r * 2 ^ n := e
     _ = q ^ k * 2 ^ n * 2 ^ r := by ring
     _ ≤ 2 ^ (m * k) * 2 ^ r := f
     _ = 1 * 2 ^ r * 2 ^ (m * k) := by ring
+
+/-- Repeated improvement of an open of less than full measure makes it small. -/
+theorem exists_small_iterate {U : CoinOpen} (less : LessThanFull fair U) (n : ℕ) :
+    ∃ k, Small fair n (iterate U k) := by
+  obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
+  exact exists_small_of_pow hU.nonneg hq (atMost_iterate hU) n
 
 /-- **Kolmogorov's zero-one law, without choice.** A sublocale of the space of
 coin sequences that is stable under flipping finitely many coins and has less

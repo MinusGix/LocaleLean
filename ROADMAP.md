@@ -1016,6 +1016,7 @@ used for Kripke's schema, and `LineModel.lean` describes a model in which it can
 
 `Exchangeable.lean` proves the law of Hewitt and Savage without choice, for arbitrary regions stable
 under exchanging neighbouring coins. The independence comes from an average over blocks (`Total.lean`).
+`Shift.lean` does the same for regions sent into themselves by dropping the first coins.
 
 `Cantor.lean` shows classically that these coins are Cantor space: the opens, the fair law, the random
 part and the flips agree. `Fan.lean` shows without choice that opens are determined by their
