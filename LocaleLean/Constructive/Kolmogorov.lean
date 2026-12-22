@@ -361,17 +361,12 @@ theorem lessThanFull_fair {U : CoinOpen} :
   exact and_congr_left' ⟨fun h => Int.not_le.mp fun le => fair_top_le m ((fair ⊤).down h le),
     fair_top_lt⟩
 
-/-- **Kolmogorov's zero-one law, without choice.** A sublocale of the space of
-coin sequences that is stable under flipping finitely many coins and has less
-than full measure is null. -/
-theorem tail_zero_one {Z : SigmaSublocale CoinOpen} (st : Stable flips Z)
-    (less : Deficient fair Z) : Null fair Z := by
-  obtain ⟨U, le, less⟩ := less
+/-- Repeated improvement of an open of less than full measure makes it small. -/
+theorem exists_small_iterate {U : CoinOpen} (less : LessThanFull fair U) (n : ℕ) :
+    ∃ k, Small fair n (iterate U k) := by
   obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
-  intro n
   obtain ⟨k, hk⟩ := pow_small hU.nonneg hq n
-  refine ⟨iterate U k, le_openSub_iff.mpr (rel_iterate st (le_openSub_iff.mp le) k), ?_⟩
-  refine not_fair_lt.mpr fun r c h => le_of_mul_two_pow_le (m := m * k) ?_
+  refine ⟨k, not_fair_lt.mpr fun r c h => le_of_mul_two_pow_le (m := m * k) ?_⟩
   have e := mul_two_pow_le (atMost_iterate hU k r c h) n
   have f := mul_two_pow_le hk r
   calc c * 2 ^ n * 2 ^ (m * k) = c * 2 ^ (m * k) * 2 ^ n := by ring
@@ -379,6 +374,16 @@ theorem tail_zero_one {Z : SigmaSublocale CoinOpen} (st : Stable flips Z)
     _ = q ^ k * 2 ^ n * 2 ^ r := by ring
     _ ≤ 2 ^ (m * k) * 2 ^ r := f
     _ = 1 * 2 ^ r * 2 ^ (m * k) := by ring
+
+/-- **Kolmogorov's zero-one law, without choice.** A sublocale of the space of
+coin sequences that is stable under flipping finitely many coins and has less
+than full measure is null. -/
+theorem tail_zero_one {Z : SigmaSublocale CoinOpen} (st : Stable flips Z)
+    (less : Deficient fair Z) : Null fair Z := by
+  obtain ⟨U, le, less⟩ := less
+  intro n
+  obtain ⟨k, hk⟩ := exists_small_iterate less n
+  exact ⟨iterate U k, le_openSub_iff.mpr (rel_iterate st (le_openSub_iff.mp le) k), hk⟩
 
 /-- Every open of less than full measure can be left by flipping coins, with
 a strategy. -/

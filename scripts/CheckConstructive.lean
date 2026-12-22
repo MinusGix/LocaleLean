@@ -1,19 +1,21 @@
 import LocaleLean.Constructive.Compare
 import LocaleLean.Constructive.Prices
 import LocaleLean.Constructive.QuotientJoins
-import LocaleLean.Constructive.ListedSpace
+import LocaleLean.Constructive.ListedZeroOne
+import LocaleLean.Constructive.LineModel
 import Lean.Util.CollectAxioms
 
 /-! Run `lake build` then `lake env lean scripts/CheckConstructive.lean`.
 Every declaration in `LocaleLean/Constructive`, except the comparison with the classical
-definitions, must be free of `Classical.choice`. So must the results listed below, which
+definitions and the model on the real line, must be free of `Classical.choice`. So must the results listed below, which
 other files share. `propext` and `Quot.sound` are allowed. -/
 
 open Lean
 
 run_cmd do
   let env ← getEnv
-  let classical := #[`LocaleLean.Constructive.Compare]
+  let classical := #[`LocaleLean.Constructive.Compare,
+    `LocaleLean.Constructive.LineModel]
   let shared := #[``SigmaSublocale.sup_sInf, ``SigmaSublocale.pullback_sup,
     ``SigmaSublocale.pullback_sInf, ``SigmaSublocale.pullback_openSub,
     ``SigmaSublocale.pullback_closedSub, ``SigmaSublocale.pullback_comp,

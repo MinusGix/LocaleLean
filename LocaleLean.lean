@@ -1122,6 +1122,9 @@ import LocaleLean.Constructive.QuotientJoins
 import LocaleLean.Constructive.Regular
 import LocaleLean.Constructive.Kripke
 import LocaleLean.Constructive.ListedSpace
+import LocaleLean.Constructive.ListedProp
+import LocaleLean.Constructive.ListedZeroOne
+import LocaleLean.Constructive.LineModel
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient
 import LocaleLean.SigmaFrame.TensorFitted
