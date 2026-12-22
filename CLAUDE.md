@@ -70,6 +70,7 @@ and in what order, organized by concept area following Simpson's MRS paper struc
 - `LocaleLean/Measure/Zigzag.lean` — a joining is relatively independent over a common factor iff three steps back and forth have the law of one
 - `LocaleLean/Measure/ValuationMeasure.lean` — every valuation on opens of a second countable regular space is a Borel measure
 - `LocaleLean/SigmaFrame/TensorFitted.lean`, `TensorSpatial.lean` — products of fitted σ-frames are fitted; the pointless product with a locally compact space is the ordinary one
+- `LocaleLean/Game/Trader.lean`, `Forecaster.lean`, `Ideal.lean`, `Agreement.lean` — betting on yes/no answers: the space of histories that resist every trader is the join of the random spaces of all forecasters; its points; two markets seen by both traders must agree
 - `LocaleLean/Integration/RandomMeet.lean` — random parts meet iff the measures share a support on some closed set
 - `LocaleLean/SigmaSublocale/Invariant.lean` — homeomorphisms acting on sublocales; minimal iff nonempty invariants are dense
 - `LocaleLean/SigmaSublocale/OfSet.lean` — the σ-sublocale spanned by a set of points

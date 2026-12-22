@@ -1156,3 +1156,7 @@ import LocaleLean.Measure.RelativeProduct
 import LocaleLean.Integration.CommonFactorJoining
 import LocaleLean.Integration.CoinFactor
 import LocaleLean.Measure.Zigzag
+import LocaleLean.Game.Trader
+import LocaleLean.Game.Forecaster
+import LocaleLean.Game.Ideal
+import LocaleLean.Game.Agreement
