@@ -1109,3 +1109,7 @@ import LocaleLean.Integration.Joinings
 import LocaleLean.Measure.ErgodicUnique
 import LocaleLean.Measure.RotationJoining
 import LocaleLean.Integration.RotationDisjoint
+import LocaleLean.Integration.CommonFactor
+import LocaleLean.Measure.RelativeProduct
+import LocaleLean.Integration.CommonFactorJoining
+import LocaleLean.Integration.CoinFactor

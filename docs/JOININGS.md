@@ -114,6 +114,62 @@ disjoint from the rotation of the circle by an irrational angle.
 Every region of the second product that the two maps send into itself is null or contains the
 random part of the product law (`random_zero_one`).
 
+## Common factors
+
+A *common factor* is a third system $W$ to which both systems map, so that the two laws on $W$
+are equal. It can be read off the product as a region.
+
+**From factors to regions.** The two maps to $W$ agree on a part of the product, the fibre
+product (`fibre`). It is invariant (`fibre_invariant`).
+
+**From regions to factors.** Let $Z$ be a region of the product. Take the pairs $(a,b)$, with
+$a$ an open of the first space and $b$ an open of the second, such that $a$ in the first
+coordinate and $b$ in the second are the same on $Z$. These pairs form a σ-frame (`Agreement`).
+If $Z$ is invariant and carries a joining, it is a common factor (`commonFactor`). On random
+spaces each member of the pair determines the other (`fst_injective`, `snd_injective`), so this
+σ-frame sits inside both systems.
+
+**Theorem** (`le_fibre_iff_exists`). $Z$ lies in the fibre product of $W$ exactly when $W$ is a
+factor of the agreement of $Z$. So the agreement is the largest common factor visible on $Z$.
+
+All this needs no points. What remains is to know that fibre products are not empty in the
+sense that matters, and here measures come in.
+
+**Theorem** (`exists_joining_on_fibre`). Let two homeomorphisms of Polish spaces preserve
+probability measures. The fibre product of every common factor of the two random systems
+carries a joining.
+
+The common factor is any σ-frame with any map, not necessarily invertible.
+
+**Corollary** (`common_factor_iff`). The random systems have a nontrivial common factor exactly
+when for some joining an open $a$ of the first and an open $b$ of the second, of probability
+strictly between 0 and 1, are almost surely the same event.
+
+**Corollary** (`trivial_of_disjoint`). Disjoint systems have no nontrivial common factor. For
+example, a sequence of fair coin flips at all integer times and an irrational rotation of the
+circle have none (`coins_circle_trivial`).
+
+The converse of the last corollary is false: Rudolph (1979) found systems that are not disjoint
+and have no common factor. That is not formalized here. In the language of regions: a joining may
+live on a part of the product on which no two events agree.
+
+### The proof
+
+Every point of $X$ has an itinerary: for each open of $W$ and each integer time, the answer
+whether the point is then in that open. The itineraries of the two systems have the same law,
+because finitely many questions at possibly negative times can be moved to positive times, where
+$W$ answers them (`itinerary_law`). On itineraries the map is a shift, which is invertible even
+if the map of $W$ is not. Now choose an itinerary, and over it a point of $X$ and a point of $Y$
+independently (`relProd`). The invertible shift makes this law invariant
+(`measurePreserving_relProd`).
+
+### The topology matters
+
+A factor map here sends opens of $W$ to opens of the random space, so it is continuous on the
+random space. A common factor in the sense of measure theory is only measurable, and it may be
+visible in no pair of opens. It still prevents disjointness if its map is invertible, by the
+same construction.
+
 ## What the points hide
 
 There are three spaces here. The ordinary product has invariant laws with the wrong marginals.
@@ -128,8 +184,10 @@ ergodicity, needs the product of the random spaces.
 
 ## Questions
 
-* Two systems with a common nontrivial factor are not disjoint. Can a common factor be read off the
-  product of the random spaces, for example as an invariant region?
+* Disjointness is stronger than having no common factor. Which property of an invariant region
+  says that it comes from a common factor and not from another joining?
+* A common factor with an invertible map comes from a joining even if the two systems are not
+  invertible (`measurePreserving_relProd`). Does this hold for every common factor?
 * The random parts of two joinings that satisfy the zero-one law meet exactly when their null
   opens agree (`ran_inf_ne_bot_iff`). For which systems do the random parts of different ergodic
   joinings never meet?
@@ -145,6 +203,10 @@ ergodicity, needs the product of the random spaces.
 | [ErgodicUnique.lean](../LocaleLean/Measure/ErgodicUnique.lean) | Ergodicity as uniqueness of the invariant law |
 | [RotationJoining.lean](../LocaleLean/Measure/RotationJoining.lean) | Joinings with a rotation as measures, products with a shift |
 | [RotationDisjoint.lean](../LocaleLean/Integration/RotationDisjoint.lean) | Disjointness from rotations, coins and a circle |
+| [CommonFactor.lean](../LocaleLean/Integration/CommonFactor.lean) | Fibre products and agreements, without points |
+| [RelativeProduct.lean](../LocaleLean/Measure/RelativeProduct.lean) | The relatively independent product of two measures |
+| [CommonFactorJoining.lean](../LocaleLean/Integration/CommonFactorJoining.lean) | Itineraries, a joining on every fibre product |
+| [CoinFactor.lean](../LocaleLean/Integration/CoinFactor.lean) | Coins at all integer times and a rotation |
 | [ValuationMeasure.lean](../LocaleLean/Measure/ValuationMeasure.lean) | Valuations on opens are Borel measures |
 | [TensorFitted.lean](../LocaleLean/SigmaFrame/TensorFitted.lean) | Products of fitted σ-frames are fitted |
 | [TensorSpatial.lean](../LocaleLean/SigmaFrame/TensorSpatial.lean) | When the pointless product is the ordinary one |
