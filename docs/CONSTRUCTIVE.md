@@ -28,6 +28,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | Kolmogorov's zero-one law for arbitrary regions of coin sequences | yes |
 | The law of Hewitt and Savage, for regions stable under exchanging neighbouring coins | yes |
 | The zero-one law for regions sent into themselves by dropping the first $k$ coins | yes |
+| The zero-one law for the two-sided shift, and for any rules that move coins far away | yes |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -261,7 +262,7 @@ is that a sequence has many initial words in $U$, and must not get a new chance 
 each of them. So for a word of length $n$ one asks to be in $A$ after dropping $km$ coins for every
 $m\le n$. The bounds multiply without error (`AtMost.improveShift`).
 
-The three proofs have the same form. For a word $w$ in $U$, take a condition that keeps $Z$ inside
+The proofs have the same form. For a word $w$ in $U$, take a condition that keeps $Z$ inside
 $A$, gets stronger as $w$ grows, and does not depend on $w$.
 
 | Maps | Condition for a word of length $n$ | Dependence on the first $n$ coins |
@@ -269,6 +270,43 @@ $A$, gets stronger as $w$ grows, and does not depend on $w$.
 | flips | in $A$ after any flip of the first $n$ coins | none |
 | exchanges | in $A$ after any rearrangement of the first $Kn$ coins | at most $1/\sqrt K$ |
 | dropping $k$ coins | in $A$ after dropping $km$ coins, for $m\le n$ | none, at the first $n$ that counts |
+| rules that move coins far away | in $A$ under $2t$ rounds of $4t^2$ rules | at most $1/t$ |
+
+### Rules that move coins far away
+
+A one-to-one rule $\sigma:\mathbb N\to\mathbb N$ turns a sequence $x$ into $x\circ\sigma$. This is a map of
+the space of coin sequences (`reindex`), and it need not be invertible.
+
+**Theorem** (`wandering_zero_one`). Suppose that for each $N$ there is given a one-to-one rule that sends
+the first $N$ places to other places. Let $Z$ be any sublocale of the space that is sent into itself by
+these rules. If $Z$ is deficient, then $Z$ is null.
+
+**Theorem** (`two_sided_zero_one`). Index the coins by the integers. If $Z$ is sent into itself when all
+coins move by a fixed $z\ne0$, and $Z$ is deficient, then $Z$ is null.
+
+In the two-sided shift no coin is ever dropped, and nothing makes the first $n$ coins exactly
+independent of the rest. An average works again. Choose rules that send the first $n$ places to many
+disjoint sets of places. The translates of an event $W$ of the first $n$ coins are then independent.
+
+What is missing is a set that treats these translates alike. For rearrangements there was one. For
+other rules there is none in general, but there is one approximately. Let $S_i$ be the part of $A$ that
+stays in $A$ under $i$ rounds of the chosen rules. The numbers $\mu(S_i)$ decrease, so among $2t$ rounds
+there is one in which the drop is at most $1/2t$. For that $i$,
+
+$$
+\mu(S_i\cap W)\le\mu(S_{i+1}\cap\sigma^{-1}W)+\mu(S_i)-\mu(S_{i+1})
+$$
+
+for each of the rules, and the average over the rules gives
+$\mu(S_i\cap W)\le\mu(S_{i+1})\,\mu(W)+1/t$ (`rounds_indep`).
+
+Which round is the right one depends on $A$, and it is not computed. It does not have to be. The
+neighbourhood uses the last $S_i$, which is inside all the others, and the number of rounds is fixed in
+advance. No condition such as amenability is used, because the measures of the $S_i$ only have to
+decrease.
+
+The rules $i\mapsto i+kN$ drop coins, so this also covers the one-sided shift, but with an error that
+the direct proof does not have. Flips are not rules of this kind.
 
 ### Points
 
@@ -293,12 +331,12 @@ that have an initial word in $U$.
 | flips by a finite word | flips of a finite set of coins | `sequences_flips`, `exists_flipped` |
 | exchanging two neighbouring coins | the same | `sequences_swaps` |
 | dropping the first coins | the same | `sequences_shifts` |
+| reading the coins by a rule | the same | `sequences_reindex` |
 
 So the results of this page are about Simpson's example. In particular the
 zero-one laws for arbitrary sublocales of Cantor space follow from the laws proved without choice
-(`finite_flips_zero_one`, `exchange_zero_one`, `drop_zero_one`). The library already had proofs for
-regions of the random space, through uniqueness of the invariant law. Its shift moves a sequence of
-coins that is infinite in both directions.
+(`finite_flips_zero_one`, `exchange_zero_one`, `drop_zero_one`, `slide_zero_one`). The library already
+had proofs for regions of the random space, through uniqueness of the invariant law.
 
 ### What the sequences see
 
@@ -545,7 +583,6 @@ equivalence with fittedness did not turn up in a short search.
 * `quotientsComplete_iff` assumes excluded middle. Whether joins in quotients give multiple choice
   without it is open here.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
-* The shift is one-sided. Coins indexed by the integers are not treated here.
 * The laws for rearrangements and shifts have not been stated for listed opens.
 * The law `exits_iff` for infinite measures has not been carried over.
 
@@ -571,6 +608,8 @@ search has been made for this page, so nothing here is claimed to be new.
 | [Total.lean](../LocaleLean/Constructive/Total.lean) | Sums over words; the average over many blocks |
 | [Exchangeable.lean](../LocaleLean/Constructive/Exchangeable.lean) | The zero-one law of Hewitt and Savage |
 | [Shift.lean](../LocaleLean/Constructive/Shift.lean) | The zero-one law for dropping coins |
+| [Pick.lean](../LocaleLean/Constructive/Pick.lean), [Rounds.lean](../LocaleLean/Constructive/Rounds.lean) | Coins read at given places; many rounds of rules give near independence |
+| [Wander.lean](../LocaleLean/Constructive/Wander.lean) | The zero-one law for rules that move coins far away; the two-sided shift |
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |

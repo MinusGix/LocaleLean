@@ -14,6 +14,10 @@ front, for enough blocks. Then `s` is nearly independent of what the first `n` c
 By symmetry the first block behaves like the average over all blocks. The average over many blocks
 is close to its mean by the usual computation of a variance (`total_blocks_sq`). Everything here is
 finite, and the numbers are integers.
+
+`many_mul_le` turns such near independence into a bound for the measure of an improved
+neighbourhood. The zero-one laws for rearrangements and for rules that move coins far away both
+use it.
 -/
 
 namespace Constructive
@@ -254,6 +258,68 @@ theorem total_mul_blocks {n T M : ℕ} {s y : List Bool → ℤ} (hT : M ≤ T)
     push_cast
     ring
 
+/-- If the sum of `s * G` is large then `G` is often far from zero, which its variance forbids. -/
+theorem le_of_variance {n T t : ℕ} (ht : 0 < t) {s G : List Bool → ℤ} {X : ℤ}
+    (hs : ∀ v : List Bool, v.length = T → s v = 0 ∨ s v = 1)
+    (sum : (t * t : ℕ) * X ≤ total T fun v => s v * G v)
+    (var : total T (fun v => G v * G v) ≤ (t * t : ℕ) * (2 ^ n * 2 ^ n) * 2 ^ T) :
+    t * X ≤ 2 ^ n * 2 ^ T := by
+  let c : ℤ := t * 2 ^ n
+  have tpos : (0 : ℤ) < t := Int.natCast_pos.mpr ht
+  have cpos : 0 ≤ 2 * c :=
+    Int.mul_nonneg (by decide) (Int.mul_nonneg (Int.le_of_lt tpos) (Int.le_of_lt (two_pow_pos n)))
+  have key : 2 * c * ((t * t : ℕ) * X) ≤ c * c * 2 ^ T + total T fun v => G v * G v := by
+    refine Int.le_trans (Int.mul_le_mul_of_nonneg_left sum cpos) ?_
+    rw [← total_mul, ← total_const, ← total_add]
+    refine total_mono fun v hv => ?_
+    rcases hs v hv with h | h <;> rw [h]
+    · have := sq_nonneg' c
+      have := sq_nonneg' (G v)
+      rw [Int.zero_mul, Int.mul_zero]
+      omega
+    · have := sq_nonneg' (c - G v)
+      rw [show (c - G v) * (c - G v) = c * c + G v * G v - 2 * c * (1 * G v) by ring] at this
+      omega
+  have q : (0 : ℤ) < 2 * (t * t * 2 ^ n) :=
+    Int.mul_pos (by decide) (Int.mul_pos (Int.mul_pos tpos tpos) (two_pow_pos n))
+  refine Int.le_of_mul_le_mul_left ?_ q
+  rw [Int.natCast_mul] at key var
+  calc 2 * ((t : ℤ) * t * 2 ^ n) * (t * X) = 2 * c * (t * t * X) := by
+        change _ = 2 * ((t : ℤ) * 2 ^ n) * (t * t * X)
+        ring
+    _ ≤ c * c * 2 ^ T + t * t * (2 ^ n * 2 ^ n) * 2 ^ T :=
+        Int.le_trans key (Int.add_le_add_left var _)
+    _ = 2 * (t * t * 2 ^ n) * (2 ^ n * 2 ^ T) := by
+        change (t : ℤ) * 2 ^ n * (t * 2 ^ n) * 2 ^ T + _ = _
+        ring
+
+/-- An indicator with its mean subtracted. The factor `2 ^ n` keeps it an integer. -/
+def centered (n : ℕ) (x : List Bool → ℤ) (w : List Bool) : ℤ := 2 ^ n * x w + -total n x
+
+theorem total_centered (n : ℕ) (x : List Bool → ℤ) : total n (centered n x) = 0 := by
+  change total n (fun w => 2 ^ n * x w + -total n x) = 0
+  rw [total_add, total_mul, total_const]
+  ring
+
+theorem centered_sq {n : ℕ} {x : List Bool → ℤ}
+    (hx : ∀ w : List Bool, w.length = n → 0 ≤ x w ∧ x w ≤ 1) (w : List Bool)
+    (hw : w.length = n) : centered n x w * centered n x w ≤ 2 ^ n * 2 ^ n := by
+  have a0 : 0 ≤ total n x := total_nonneg fun w hw => (hx w hw).1
+  have a1 : total n x ≤ 2 ^ n := by
+    have := total_mono fun w hw => (hx w hw).2
+    rwa [total_const, Int.one_mul] at this
+  have p := two_pow_pos n
+  have h1 := Int.mul_le_mul_of_nonneg_left (hx w hw).1 (Int.le_of_lt p)
+  have h2 := Int.mul_le_mul_of_nonneg_left (hx w hw).2 (Int.le_of_lt p)
+  rw [Int.mul_zero] at h1
+  rw [Int.mul_one] at h2
+  have l : 0 ≤ 2 ^ n - centered n x w := by rw [centered]; omega
+  have r : 0 ≤ 2 ^ n + centered n x w := by rw [centered]; omega
+  have k := Int.mul_nonneg l r
+  rw [show (2 ^ n - centered n x w) * (2 ^ n + centered n x w) =
+    2 ^ n * 2 ^ n - centered n x w * centered n x w by ring] at k
+  omega
+
 /-- **A set that treats many blocks alike is nearly independent of the first one.** The error
 is `1 / t` if there are at least `t * t` blocks. Here `x` is the indicator of an event of the first
 `n` coins, and `s` that of the set. -/
@@ -265,60 +331,15 @@ theorem mixing {n T t : ℕ} (ht : 0 < t) {s x : List Bool → ℤ} (hT : t * t 
       total T (fun v => x (v.take n)) * total T s) ≤ 2 ^ T * 2 ^ T := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hT
   let a := total n x
-  let y (w : List Bool) : ℤ := 2 ^ n * x w + -a
-  have a0 : 0 ≤ a := total_nonneg fun w hw => (hx w hw).1
-  have a1 : a ≤ 2 ^ n := by
-    have := total_mono fun w hw => (hx w hw).2
-    rwa [total_const, Int.one_mul] at this
-  have mean : total n y = 0 := by
-    change total n (fun w => 2 ^ n * x w + -a) = 0
-    rw [total_add, total_mul, total_const]
-    change 2 ^ n * a + -a * 2 ^ n = 0
-    ring
-  have sq (w : List Bool) (hw : w.length = n) : y w * y w ≤ 2 ^ n * 2 ^ n := by
-    have p := two_pow_pos n
-    have h1 := Int.mul_le_mul_of_nonneg_left (hx w hw).1 (Int.le_of_lt p)
-    have h2 := Int.mul_le_mul_of_nonneg_left (hx w hw).2 (Int.le_of_lt p)
-    rw [Int.mul_zero] at h1
-    rw [Int.mul_one] at h2
-    have l : 0 ≤ 2 ^ n - y w := by change 0 ≤ 2 ^ n - (2 ^ n * x w + -a); omega
-    have r : 0 ≤ 2 ^ n + y w := by change 0 ≤ 2 ^ n + (2 ^ n * x w + -a); omega
-    have k := Int.mul_nonneg l r
-    rw [show (2 ^ n - y w) * (2 ^ n + y w) = 2 ^ n * 2 ^ n - y w * y w by ring] at k
-    omega
+  let y := centered n x
   let T := t * t * n + m
   let G := blocks n y (t * t)
-  let c : ℤ := t * 2 ^ n
   let X := total T fun v => s v * y (v.take n)
   have sym : total T (fun v => s v * G v) = (t * t : ℕ) * X :=
     total_mul_blocks hT inv (t * t) 0 (by omega)
   have var : total T (fun v => G v * G v) ≤ (t * t : ℕ) * (2 ^ n * 2 ^ n) * 2 ^ T :=
-    total_blocks_sq mean sq (t * t) m
-  have key : 2 * c * ((t * t : ℕ) * X) ≤ c * c * 2 ^ T + total T fun v => G v * G v := by
-    rw [← sym, ← total_mul, ← total_const, ← total_add]
-    refine total_mono fun v hv => ?_
-    rcases hs v hv with h | h <;> rw [h]
-    · have := sq_nonneg' c
-      have := sq_nonneg' (G v)
-      rw [Int.zero_mul, Int.mul_zero]
-      omega
-    · have := sq_nonneg' (c - G v)
-      rw [show (c - G v) * (c - G v) = c * c + G v * G v - 2 * c * (1 * G v) by ring] at this
-      omega
-  have tpos : (0 : ℤ) < t := Int.natCast_pos.mpr ht
-  have main : t * X ≤ 2 ^ n * 2 ^ T := by
-    have q : (0 : ℤ) < 2 * (t * t * 2 ^ n) :=
-      Int.mul_pos (by decide) (Int.mul_pos (Int.mul_pos tpos tpos) (two_pow_pos n))
-    refine Int.le_of_mul_le_mul_left ?_ q
-    rw [Int.natCast_mul] at key var
-    calc 2 * ((t : ℤ) * t * 2 ^ n) * (t * X) = 2 * c * (t * t * X) := by
-          change _ = 2 * ((t : ℤ) * 2 ^ n) * (t * t * X)
-          ring
-      _ ≤ c * c * 2 ^ T + t * t * (2 ^ n * 2 ^ n) * 2 ^ T :=
-          Int.le_trans key (Int.add_le_add_left var _)
-      _ = 2 * (t * t * 2 ^ n) * (2 ^ n * 2 ^ T) := by
-          change (t : ℤ) * 2 ^ n * (t * 2 ^ n) * 2 ^ T + _ = _
-          ring
+    total_blocks_sq (total_centered n x) (centered_sq hx) (t * t) m
+  have main : t * X ≤ 2 ^ n * 2 ^ T := le_of_variance ht hs (Int.le_of_eq sym.symm) var
   have e1 : X = 2 ^ n * total T (fun v => s v * x (v.take n)) + -a * total T s := by
     rw [← total_mul, ← total_mul, ← total_add]
     refine total_congr fun v _ => ?_
@@ -343,5 +364,234 @@ theorem mixing {n T t : ℕ} (ht : 0 < t) {s x : List Bool → ℤ} (hT : t * t 
     _ = t * X * 2 ^ T := by rw [e1, e2]; ring
     _ ≤ 2 ^ n * 2 ^ T * 2 ^ T := main
     _ = _ := by ring
+
+/-! ### Deciding finitely many words -/
+
+theorem AtMost.mono {A : List Bool → Prop} {m : ℕ} {p q : ℤ} (h : AtMost A m p) (le : p ≤ q) :
+    AtMost A m q := fun n c l =>
+  Int.le_trans (h n c l) (Int.mul_le_mul_of_nonneg_right le (Int.le_of_lt (two_pow_pos n)))
+
+-- The linter suggests `classical` here, which would use choice.
+set_option linter.unusedDecidableInType false in
+/-- Finitely many statements can be decided, up to a double negation. -/
+theorem not_not_decides {α : Type*} [DecidableEq α] (P : α → Prop) (l : List α) :
+    ¬ ¬ ∃ χ : α → Bool, ∀ a ∈ l, χ a = true ↔ P a := by
+  induction l with
+  | nil => exact fun no => no ⟨fun _ => true, fun _ h => absurd h List.not_mem_nil⟩
+  | cons b l ih =>
+    refine fun no => ih fun ⟨χ, h⟩ => ?_
+    have key (c : Bool) (hc : c = true ↔ P b) : False := by
+      refine no ⟨fun a => if a = b then c else χ a, fun a ha => ?_⟩
+      rcases Decidable.em (a = b) with rfl | ne
+      · change (if a = a then c else χ a) = true ↔ P a
+        rwa [ite_eq_left rfl]
+      · change (if a = b then c else χ a) = true ↔ P a
+        rw [ite_eq_right ne]
+        exact h a ((List.mem_cons.mp ha).resolve_left ne)
+    exact key false ⟨fun h => absurd h Bool.false_ne_true, fun hb => (key true ⟨fun _ => hb,
+      fun _ => rfl⟩).elim⟩
+
+/-- `1` for true and `0` for false. -/
+def ind (b : Bool) : ℤ := cond b 1 0
+
+theorem ind_cases (b : Bool) : ind b = 0 ∨ ind b = 1 := by
+  cases b
+  exacts [.inl rfl, .inr rfl]
+
+theorem ind_nonneg (b : Bool) : 0 ≤ ind b := by cases b <;> decide
+
+theorem ind_mono {b c : Bool} (h : b = true → c = true) : ind b ≤ ind c := by
+  cases b with
+  | false => cases c <;> decide
+  | true => rw [h rfl]
+
+/-- The words of length at most `i`. -/
+def shortWords : ℕ → List (List Bool)
+  | 0 => words 0
+  | i + 1 => words (i + 1) ++ shortWords i
+
+theorem mem_shortWords {i : ℕ} {w : List Bool} (h : w.length ≤ i) : w ∈ shortWords i := by
+  induction i with
+  | zero => exact mem_words (Nat.le_zero.mp h)
+  | succ i ih =>
+    rcases Nat.lt_or_ge i w.length with lt | ge
+    · exact List.mem_append.mpr (.inl (mem_words (Nat.le_antisymm h lt)))
+    · exact List.mem_append.mpr (.inr (ih ge))
+
+/-! ### Improving a neighbourhood -/
+
+/-- The words of length `n` in `u` whose initial word is not in `u`. -/
+def fresh (u : List Bool → Bool) : ℕ → List Bool → ℤ
+  | 0, w => ind (u w)
+  | n + 1, w => ind (u w) - ind (u (w.take n))
+
+/-- If each word of `u` comes with a condition `c`, this bounds the indicator of the sequences that
+satisfy the condition for one of their initial words. -/
+def bound (u : List Bool → Bool) (c : ℕ → List Bool → Bool) : ℕ → List Bool → ℤ
+  | 0, v => ind (c 0 v) * fresh u 0 (v.take 0)
+  | n + 1, v => bound u c n v + ind (c (n + 1) v) * fresh u (n + 1) (v.take (n + 1))
+
+theorem fresh_cases {u : List Bool → Bool} {i : ℕ}
+    (mono : ∀ n w, n < i → w.length = n + 1 → u (w.take n) = true →
+    u w = true) {n : ℕ} (hn : n ≤ i) {w : List Bool} (hw : w.length = n) :
+    0 ≤ fresh u n w ∧ fresh u n w ≤ 1 := by
+  cases n with
+  | zero => rcases ind_cases (u w) with h | h <;> rw [fresh, h] <;> decide
+  | succ n =>
+    have h1 := ind_mono (mono n w hn hw)
+    rw [fresh]
+    rcases ind_cases (u w) with h | h <;> rcases ind_cases (u (w.take n)) with k | k <;>
+      rw [h, k] at h1 ⊢ <;> (clear mono; constructor) <;> omega
+
+section Bound
+variable {u : List Bool → Bool} {c : ℕ → List Bool → Bool} {i T : ℕ}
+  (mono : ∀ n w, n < i → w.length = n + 1 → u (w.take n) = true → u w = true) (hT : i ≤ T)
+include mono hT
+
+theorem bound_step {n : ℕ} (hn : n ≤ i) {v : List Bool} (hv : v.length = T) :
+    0 ≤ ind (c n v) * fresh u n (v.take n) :=
+  Int.mul_nonneg (ind_nonneg _) (fresh_cases mono hn (List.length_take_of_le (by omega))).1
+
+theorem bound_nonneg {n : ℕ} (hn : n ≤ i) {v : List Bool} (hv : v.length = T) :
+    0 ≤ bound u c n v := by
+  induction n with
+  | zero => exact bound_step mono hT hn hv
+  | succ n ih => exact Int.add_nonneg (ih (by omega)) (bound_step mono hT hn hv)
+
+theorem le_bound {v : List Bool} (hv : v.length = T)
+    (down : ∀ n, n < i → c (n + 1) v = true → c n v = true) {m : ℕ} (hm : m ≤ i) : ∀ n, n ≤ m →
+    u (v.take n) = true → c n v = true → 1 ≤ bound u c m v := by
+  induction m with
+  | zero =>
+    intro n hn hu hs
+    obtain rfl := Nat.le_zero.mp hn
+    rw [bound, fresh, hu, hs]
+    decide
+  | succ m ih =>
+    intro n hn hu hs
+    have b0 := bound_nonneg (c := c) mono hT (by omega : m ≤ i) hv
+    have s0 := bound_step (c := c) mono hT hm hv
+    rw [bound]
+    rcases Nat.lt_or_ge n (m + 1) with lt | ge
+    · have := ih (by omega) n (by omega) hu hs
+      omega
+    · obtain rfl := Nat.le_antisymm hn ge
+      cases k : u (v.take m) with
+      | true =>
+        have := ih (by omega) m (Nat.le_refl _) k (down m hm hs)
+        omega
+      | false =>
+        have e : fresh u (m + 1) (v.take (m + 1)) = 1 := by
+          rw [fresh, hu, List.take_take, Nat.min_eq_left (Nat.le_succ m), k]
+          rfl
+        rw [hs, e]
+        change 1 ≤ _ + 1 * 1
+        omega
+
+omit hT in
+/-- If each condition is nearly independent of the first coins, the errors add up to less than
+`1 / 2 ^ r`. -/
+theorem total_bound {r : ℕ} {α : ℤ} (indep : ∀ n, n ≤ i → ∀ x : List Bool → ℤ,
+      (∀ w : List Bool, w.length = n → 0 ≤ x w ∧ x w ≤ 1) →
+      2 ^ (n + 1 + r) * (total T (fun v => ind (c n v) * x (v.take n)) * 2 ^ T -
+        total T (fun v => x (v.take n)) * α) ≤ 2 ^ T * 2 ^ T) {n : ℕ} (hn : n ≤ i) :
+    2 ^ r * 2 ^ (n + 1) * (total T (bound u c n) * 2 ^ T -
+      total T (fun v => ind (u (v.take n))) * α) ≤ (2 ^ (n + 1) - 1) * (2 ^ T * 2 ^ T) := by
+  have piece {n : ℕ} (hn : n ≤ i) := indep n hn (fresh u n) fun w hw => fresh_cases mono hn hw
+  induction n with
+  | zero =>
+    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans (piece hn) (Int.le_of_eq ?_))
+    · rw [Int.pow_add 2 (0 + 1) r, Int.mul_comm (2 ^ r)]
+      rfl
+    · change _ = (2 - 1) * (2 ^ T * 2 ^ T)
+      ring
+  | succ n ih =>
+    have h1 := ih (by omega)
+    have h2 := piece hn
+    have e : total T (fun v => fresh u (n + 1) (v.take (n + 1))) =
+        total T (fun v => ind (u (v.take (n + 1)))) - total T fun v => ind (u (v.take n)) := by
+      have k := total_add T (fun v => fresh u (n + 1) (v.take (n + 1)))
+        fun v => ind (u (v.take n))
+      rw [total_congr (g := fun v => ind (u (v.take (n + 1)))) fun v _ => by
+        rw [fresh, List.take_take, Nat.min_eq_left (Nat.le_succ n)]; ring] at k
+      omega
+    have b : total T (bound u c (n + 1)) = total T (bound u c n) +
+        total T fun v => ind (c (n + 1) v) * fresh u (n + 1) (v.take (n + 1)) :=
+      total_add _ _ _
+    rw [e] at h2
+    rw [b]
+    have h1 := Int.mul_le_mul_of_nonneg_left h1 (by decide : (0 : ℤ) ≤ 2)
+    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans (Int.add_le_add h1 h2)
+      (Int.le_of_eq ?_)) <;> ring
+
+end Bound
+
+/-- **Bounds multiply if the conditions are nearly independent of the words.** Each word of `U` of
+length `n ≤ i` comes with the condition `c n`. The conditions get stronger with `n`, and `c n` holds
+together with an event of the first `n` coins about as often as if the two were independent and
+`c n` had measure `α / 2 ^ T`. -/
+theorem many_mul_le {U : CoinOpen} {m n : ℕ} {p q : ℤ} (hU : AtMost U.mem m p) {r j : ℕ}
+    (e : r + j = m + n) {i T : ℕ} (hi : i ≤ T) {c : ℕ → List Bool → Bool} {α : ℤ}
+    (down : ∀ n v, n < i → v.length = T → c (n + 1) v = true → c n v = true)
+    (α0 : 0 ≤ α) (hα : α * 2 ^ n ≤ q * 2 ^ T)
+    (indep : ∀ n, n ≤ i → ∀ x : List Bool → ℤ,
+      (∀ w : List Bool, w.length = n → 0 ≤ x w ∧ x w ≤ 1) →
+      2 ^ (n + 1 + r) * (total T (fun v => ind (c n v) * x (v.take n)) * 2 ^ T -
+        total T (fun v => x (v.take n)) * α) ≤ 2 ^ T * 2 ^ T)
+    {E : List Bool → Prop} {k : ℤ} (h : Many E T k)
+    (hE : ∀ v : List Bool, v.length = T → E v → ∃ n, n ≤ i ∧ U.mem (v.take n) ∧ c n v = true) :
+    k * 2 ^ (m + n) ≤ (p * q + 2 ^ j) * 2 ^ T := by
+  refine Decidable.byContradiction fun no => ?_
+  refine not_not_decides U.mem (shortWords i) fun ⟨u, hu⟩ => no ?_
+  clear no
+  have mono (n : ℕ) (w : List Bool) (hn : n < i) (hw : w.length = n + 1)
+      (k : u (w.take n) = true) : u w = true := by
+    refine (hu w (mem_shortWords (by rw [hw]; exact hn))).mpr ?_
+    have l := (hu _ (mem_shortWords (by rw [List.length_take]; omega))).mp k
+    have l := U.append (w.drop n) l
+    rwa [List.take_append_drop] at l
+  have hc : k ≤ total T (bound u c i) := by
+    refine h.le_total (fun v hv => bound_nonneg mono hi (Nat.le_refl i) hv) fun v hv hv' => ?_
+    obtain ⟨n, hn, hUn, hcn⟩ := hE v hv hv'
+    exact le_bound mono hi hv (fun n hn => down n v hn hv) (Nat.le_refl i) n hn
+      ((hu _ (mem_shortWords (by rw [List.length_take]; omega))).mpr hUn) hcn
+  let N : ℤ := 2 ^ T
+  let β := total T fun v => ind (u (v.take i))
+  have Npos : 0 < N := two_pow_pos T
+  have hβ : β * 2 ^ m ≤ p * N := hU T β (many_total fun v hv => by
+    cases k : u (v.take i) with
+    | false => exact .inl (Int.le_refl _)
+    | true =>
+      have l := (hu _ (mem_shortWords (by rw [List.length_take]; omega))).mp k
+      have l := U.append (v.drop i) l
+      rw [List.take_append_drop] at l
+      exact .inr ⟨Int.le_refl _, l⟩)
+  have excess : 2 ^ r * (total T (bound u c i) * N - β * α) ≤ N * N := by
+    have h := total_bound mono indep (Nat.le_refl i)
+    refine Int.le_of_mul_le_mul_left ?_ (two_pow_pos (i + 1))
+    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans h ?_)
+    · change _ = 2 ^ r * 2 ^ (i + 1) * (_ * N - β * α)
+      ring
+    · exact Int.mul_le_mul_of_nonneg_right (Int.sub_le_self _ (by decide))
+        (Int.mul_nonneg (Int.le_of_lt Npos) (Int.le_of_lt Npos))
+  have prod : β * α * 2 ^ (m + n) ≤ p * q * (N * N) := by
+    have h1 := Int.mul_le_mul_of_nonneg_right hβ
+      (Int.mul_nonneg α0 (Int.le_of_lt (two_pow_pos n)))
+    have h2 := Int.mul_le_mul_of_nonneg_left hα
+      (Int.mul_nonneg hU.nonneg (Int.le_of_lt Npos))
+    calc β * α * 2 ^ (m + n) = β * 2 ^ m * (α * 2 ^ n) := by ring
+      _ ≤ p * N * (α * 2 ^ n) := h1
+      _ ≤ p * N * (q * N) := h2
+      _ = p * q * (N * N) := by ring
+  have h3 := Int.mul_le_mul_of_nonneg_left excess (Int.le_of_lt (two_pow_pos j))
+  have h4 := Int.mul_le_mul_of_nonneg_right hc
+    (Int.mul_nonneg (Int.le_of_lt (two_pow_pos (m + n))) (Int.le_of_lt Npos))
+  refine Int.le_of_mul_le_mul_right ?_ Npos
+  calc k * 2 ^ (m + n) * N = k * (2 ^ (m + n) * N) := by ring
+    _ ≤ total T (bound u c i) * (2 ^ (m + n) * N) := h4
+    _ = 2 ^ j * (2 ^ r * (total T (bound u c i) * N - β * α)) + β * α * 2 ^ (m + n) := by
+        rw [← e]; ring
+    _ ≤ 2 ^ j * (N * N) + p * q * (N * N) := Int.add_le_add h3 prod
+    _ = (p * q + 2 ^ j) * N * N := by ring
 
 end Constructive

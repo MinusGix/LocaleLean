@@ -408,59 +408,15 @@ theorem rel_improveSwap {Z : SigmaSublocale CoinOpen} (st : Stable perms Z) (r :
     {U A : CoinOpen} (hU : Z.rel ⊤ U) (hA : Z.rel ⊤ A) : Z.rel ⊤ (improveSwap r U A) :=
   rel_pieces hU fun _ => rel_allPerms st hA _
 
--- The linter suggests `classical` here, which would use choice.
-set_option linter.unusedDecidableInType false in
-/-- Finitely many statements can be decided, up to a double negation. -/
-theorem not_not_decides {α : Type*} [DecidableEq α] (P : α → Prop) (l : List α) :
-    ¬ ¬ ∃ χ : α → Bool, ∀ a ∈ l, χ a = true ↔ P a := by
-  induction l with
-  | nil => exact fun no => no ⟨fun _ => true, fun _ h => absurd h List.not_mem_nil⟩
-  | cons b l ih =>
-    refine fun no => ih fun ⟨χ, h⟩ => ?_
-    have key (c : Bool) (hc : c = true ↔ P b) : False := by
-      refine no ⟨fun a => if a = b then c else χ a, fun a ha => ?_⟩
-      rcases Decidable.em (a = b) with rfl | ne
-      · change (if a = a then c else χ a) = true ↔ P a
-        rwa [ite_eq_left rfl]
-      · change (if a = b then c else χ a) = true ↔ P a
-        rw [ite_eq_right ne]
-        exact h a ((List.mem_cons.mp ha).resolve_left ne)
-    exact key false ⟨fun h => absurd h Bool.false_ne_true, fun hb => (key true ⟨fun _ => hb,
-      fun _ => rfl⟩).elim⟩
-
-/-- `1` for true and `0` for false. -/
-def ind (b : Bool) : ℤ := cond b 1 0
-
-theorem ind_cases (b : Bool) : ind b = 0 ∨ ind b = 1 := by
-  cases b
-  exacts [.inl rfl, .inr rfl]
-
-theorem ind_nonneg (b : Bool) : 0 ≤ ind b := by cases b <;> decide
-
-theorem ind_mono {b c : Bool} (h : b = true → c = true) : ind b ≤ ind c := by
-  cases b with
-  | false => cases c <;> decide
-  | true => rw [h rfl]
-
 section Finite
-variable (u a : List Bool → Bool) (r : ℕ)
+variable (a : List Bool → Bool) (r : ℕ)
 
 /-- The test that all rearrangements of the first coins are in `a`. -/
 def rearranged (n : ℕ) (v : List Bool) : Bool :=
   decide (∀ t ∈ words (size r n), ones t = ones (v.take (size r n)) →
     a (t ++ v.drop (size r n)) = true)
 
-/-- The words of length `n` in `u` whose initial word is not in `u`. -/
-def fresh : ℕ → List Bool → ℤ
-  | 0, w => ind (u w)
-  | n + 1, w => ind (u w) - ind (u (w.take n))
-
-/-- An upper bound for the indicator of the improved neighbourhood. -/
-def bound : ℕ → List Bool → ℤ
-  | 0, v => ind (rearranged a r 0 v) * fresh u 0 (v.take 0)
-  | n + 1, v => bound n v + ind (rearranged a r (n + 1) v) * fresh u (n + 1) (v.take (n + 1))
-
-variable {u a r}
+variable {a r}
 
 theorem rearranged_iff {n : ℕ} {v : List Bool} : rearranged a r n v = true ↔
     ∀ t : List Bool, t.length = size r n → ones t = ones (v.take (size r n)) →
@@ -539,133 +495,7 @@ theorem rearranged_block {n p : ℕ} (h : p + n ≤ size r n) {v : List Bool}
   obtain ⟨h1, h2⟩ := block_take h hv
   rw [rearranged, rearranged, h1, h2]
 
-theorem fresh_cases {i : ℕ} (mono : ∀ n w, n < i → w.length = n + 1 → u (w.take n) = true →
-    u w = true) {n : ℕ} (hn : n ≤ i) {w : List Bool} (hw : w.length = n) :
-    0 ≤ fresh u n w ∧ fresh u n w ≤ 1 := by
-  cases n with
-  | zero => rcases ind_cases (u w) with h | h <;> rw [fresh, h] <;> decide
-  | succ n =>
-    have h1 := ind_mono (mono n w hn hw)
-    rw [fresh]
-    rcases ind_cases (u w) with h | h <;> rcases ind_cases (u (w.take n)) with k | k <;>
-      rw [h, k] at h1 ⊢ <;> (clear mono; constructor) <;> omega
-
-variable {i T : ℕ} (mono : ∀ n w, n < i → w.length = n + 1 → u (w.take n) = true → u w = true)
-  (hT : size r i ≤ T)
-include mono hT
-
-theorem bound_step {n : ℕ} (hn : n ≤ i) {v : List Bool} (hv : v.length = T) :
-    0 ≤ ind (rearranged a r n v) * fresh u n (v.take n) := by
-  have l : (v.take n).length = n := List.length_take_of_le (by
-    have := le_size r i; omega)
-  exact Int.mul_nonneg (ind_nonneg _) (fresh_cases mono hn l).1
-
-theorem bound_nonneg {n : ℕ} (hn : n ≤ i) {v : List Bool} (hv : v.length = T) :
-    0 ≤ bound u a r n v := by
-  induction n with
-  | zero => exact bound_step mono hT hn hv
-  | succ n ih => exact Int.add_nonneg (ih (by omega)) (bound_step mono hT hn hv)
-
-theorem le_bound {m : ℕ} (hm : m ≤ i) {v : List Bool} (hv : v.length = T) : ∀ n, n ≤ m →
-    u (v.take n) = true → rearranged a r n v = true → 1 ≤ bound u a r m v := by
-  induction m with
-  | zero =>
-    intro n hn hu hs
-    obtain rfl := Nat.le_zero.mp hn
-    rw [bound, fresh, hu, hs]
-    decide
-  | succ m ih =>
-    intro n hn hu hs
-    have b0 := bound_nonneg (a := a) mono hT (by omega : m ≤ i) hv
-    have s0 := bound_step (a := a) mono hT hm hv
-    rw [bound]
-    rcases Nat.lt_or_ge n (m + 1) with lt | ge
-    · have := ih (by omega) n (by omega) hu hs
-      omega
-    · obtain rfl := Nat.le_antisymm hn ge
-      cases k : u (v.take m) with
-      | true =>
-        have := ih (by omega) m (Nat.le_refl _) k (rearranged_mono (Nat.le_succ m)
-          (by rw [hv]; exact Nat.le_trans (size_mono r hm) hT) hs)
-        omega
-      | false =>
-        have e : fresh u (m + 1) (v.take (m + 1)) = 1 := by
-          rw [fresh, hu, List.take_take, Nat.min_eq_left (Nat.le_succ m), k]
-          rfl
-        rw [hs, e]
-        change 1 ≤ _ + 1 * 1
-        omega
-
-/-- The measure of the improved neighbourhood exceeds the product by at most `1 / 2 ^ r`. -/
-theorem total_bound {n : ℕ} (hn : n ≤ i) :
-    2 ^ r * 2 ^ (n + 1) * (total T (bound u a r n) * 2 ^ T -
-      total T (fun v => ind (u (v.take n))) * total T fun v => ind (a v)) ≤
-        (2 ^ (n + 1) - 1) * (2 ^ T * 2 ^ T) := by
-  let α := total T fun v => ind (a v)
-  let N : ℤ := 2 ^ T
-  have piece {n : ℕ} (hn : n ≤ i) : 2 ^ (n + 1 + r) *
-      (total T (fun v => ind (rearranged a r n v) * fresh u n (v.take n)) * N -
-        total T (fun v => fresh u n (v.take n)) * α) ≤ N * N := by
-    have le := size_mono r hn
-    have m := mixing (n := n) (t := 2 ^ (n + 1 + r)) (Nat.pow_pos (by decide))
-      (s := fun v => ind (rearranged a r n v)) (x := fresh u n) (Nat.le_trans le hT)
-      (fun p hp v hv => congrArg ind (rearranged_block hp (by rw [hv]; exact Nat.le_trans le hT)))
-      (fun v _ => ind_cases _) fun w hw => fresh_cases mono hn hw
-    rw [Int.natCast_pow] at m
-    refine Int.le_trans (Int.mul_le_mul_of_nonneg_left ?_ (Int.le_of_lt (two_pow_pos _))) m
-    refine Int.sub_le_sub_left (Int.mul_le_mul_of_nonneg_left ?_ ?_) _
-    · exact total_mono fun v hv => ind_mono (rearranged_le (by
-        rw [hv]; exact Nat.le_trans le hT))
-    · exact total_nonneg fun v hv => (fresh_cases mono hn (List.length_take_of_le (by
-        have := le_size r i; omega))).1
-  induction n with
-  | zero =>
-    have h := piece hn
-    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans h (Int.le_of_eq ?_))
-    · rw [Int.pow_add 2 (0 + 1) r, Int.mul_comm (2 ^ r)]
-      rfl
-    · change _ = (2 - 1) * (N * N)
-      ring
-  | succ n ih =>
-    have h1 := ih (by omega)
-    have h2 := piece hn
-    have e : total T (fun v => fresh u (n + 1) (v.take (n + 1))) =
-        total T (fun v => ind (u (v.take (n + 1)))) - total T fun v => ind (u (v.take n)) := by
-      have k := total_add T (fun v => fresh u (n + 1) (v.take (n + 1)))
-        fun v => ind (u (v.take n))
-      rw [total_congr (g := fun v => ind (u (v.take (n + 1)))) fun v _ => by
-        rw [fresh, List.take_take, Nat.min_eq_left (Nat.le_succ n)]; ring] at k
-      omega
-    have b : total T (bound u a r (n + 1)) = total T (bound u a r n) +
-        total T fun v => ind (rearranged a r (n + 1) v) * fresh u (n + 1) (v.take (n + 1)) :=
-      total_add _ _ _
-    rw [e] at h2
-    rw [b]
-    have h1 := Int.mul_le_mul_of_nonneg_left h1 (by decide : (0 : ℤ) ≤ 2)
-    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans (Int.add_le_add h1 h2)
-      (Int.le_of_eq ?_))
-    · change _ = 2 * (2 ^ r * 2 ^ (n + 1) * (_ * 2 ^ T - _ * α)) + _
-      ring
-    · ring
-
 end Finite
-
-theorem AtMost.mono {A : List Bool → Prop} {m : ℕ} {p q : ℤ} (h : AtMost A m p) (le : p ≤ q) :
-    AtMost A m q := fun n c l =>
-  Int.le_trans (h n c l) (Int.mul_le_mul_of_nonneg_right le (Int.le_of_lt (two_pow_pos n)))
-
-/-- The words of length at most `i`. -/
-def shortWords : ℕ → List (List Bool)
-  | 0 => words 0
-  | i + 1 => words (i + 1) ++ shortWords i
-
-theorem mem_shortWords {i : ℕ} {w : List Bool} (h : w.length ≤ i) : w ∈ shortWords i := by
-  induction i with
-  | zero => exact mem_words (Nat.le_zero.mp h)
-  | succ i ih =>
-    rcases Nat.lt_or_ge i w.length with lt | ge
-    · exact List.mem_append.mpr (.inl (mem_words (Nat.le_antisymm h lt)))
-    · exact List.mem_append.mpr (.inr (ih ge))
 
 /-- The improved neighbourhood, seen from words of length at most `i`. -/
 def ImprovedTo (r i : ℕ) (U A : CoinOpen) (v : List Bool) : Prop :=
@@ -676,75 +506,37 @@ theorem many_improvedTo {U A : CoinOpen} {m n : ℕ} {p q : ℤ} (hU : AtMost U.
     (hA : AtMost A.mem n q) {r j : ℕ} (e : r + j = m + n) {i T : ℕ} (hT : size r i ≤ T) {c : ℤ}
     (h : Many (ImprovedTo r i U A) T c) : c * 2 ^ (m + n) ≤ (p * q + 2 ^ j) * 2 ^ T := by
   refine Decidable.byContradiction fun no => ?_
-  refine not_not_decides U.mem (shortWords i) fun ⟨u, hu⟩ => ?_
   refine not_not_decides A.mem (words T) fun ⟨a, ha⟩ => no ?_
   clear no
-  have hi : i ≤ T := Nat.le_trans (le_size r i) hT
-  have mono (n : ℕ) (w : List Bool) (hn : n < i) (hw : w.length = n + 1)
-      (k : u (w.take n) = true) : u w = true := by
-    refine (hu w (mem_shortWords (by rw [hw]; exact hn))).mpr ?_
-    have l := (hu _ (mem_shortWords (by rw [List.length_take]; omega))).mp k
-    have l := U.append (w.drop n) l
-    rwa [List.take_append_drop] at l
-  have hc : c ≤ total T (bound u a r i) := by
-    refine h.le_total (fun v hv => bound_nonneg mono hT (Nat.le_refl i) hv) ?_
-    rintro v hv ⟨w, hw, ⟨t, rfl⟩, hUw, hAw⟩
-    have le := Nat.le_trans (size_mono r hw) hT
-    refine le_bound mono hT (Nat.le_refl i) hv w.length hw ?_ ?_
-    · rw [List.take_left]
-      exact (hu w (mem_shortWords hw)).mpr hUw
-    · refine rearranged_iff.mpr fun s hs e => ?_
-      have k := hAw [] (by rw [List.append_nil, hv]; exact le) s hs (by rwa [List.append_nil])
-      rw [List.append_nil] at k
-      refine (ha _ (mem_words ?_)).mpr k
-      rw [List.length_append, hs, List.length_drop, hv]
-      omega
-  let N : ℤ := 2 ^ T
-  let α := total T fun v => ind (a v)
-  let β := total T fun v => ind (u (v.take i))
-  have Npos : 0 < N := two_pow_pos T
-  have nn (b : List Bool → Bool) : 0 ≤ total T fun v => ind (b v) :=
-    total_nonneg fun v _ => ind_nonneg _
-  have hα : α * 2 ^ n ≤ q * N := hA T α (many_total fun v hv => by
-    cases k : a v with
+  have le {n : ℕ} (hn : n ≤ i) : size r n ≤ T := Nat.le_trans (size_mono r hn) hT
+  refine many_mul_le hU e (Nat.le_trans (le_size r i) hT) (c := rearranged a r)
+    (α := total T fun v => ind (a v))
+    (fun n v hn hv k => rearranged_mono (Nat.le_succ n) (by rw [hv]; exact le hn) k)
+    (total_nonneg fun _ _ => ind_nonneg _) (hA T _ (many_total fun v hv => ?_))
+    (fun n hn x hx => ?_) h ?_
+  · cases k : a v with
     | false => exact .inl (Int.le_refl _)
-    | true => exact .inr ⟨Int.le_refl _, (ha v (mem_words hv)).mp k⟩)
-  have hβ : β * 2 ^ m ≤ p * N := hU T β (many_total fun v hv => by
-    cases k : u (v.take i) with
-    | false => exact .inl (Int.le_refl _)
-    | true =>
-      have l := (hu _ (mem_shortWords (by rw [List.length_take]; omega))).mp k
-      have l := U.append (v.drop i) l
-      rw [List.take_append_drop] at l
-      exact .inr ⟨Int.le_refl _, l⟩)
-  have excess : 2 ^ r * (total T (bound u a r i) * N - β * α) ≤ N * N := by
-    have h := total_bound (a := a) mono hT (Nat.le_refl i)
-    have P := two_pow_pos (i + 1)
-    refine Int.le_of_mul_le_mul_left ?_ P
-    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans h ?_)
-    · change _ = 2 ^ r * 2 ^ (i + 1) * (_ * N - β * α)
-      ring
-    · exact Int.mul_le_mul_of_nonneg_right (Int.sub_le_self _ (by decide))
-        (Int.mul_nonneg (Int.le_of_lt Npos) (Int.le_of_lt Npos))
-  have prod : β * α * 2 ^ (m + n) ≤ p * q * (N * N) := by
-    have h1 := Int.mul_le_mul_of_nonneg_right hβ
-      (Int.mul_nonneg (nn a) (Int.le_of_lt (two_pow_pos n)))
-    have h2 := Int.mul_le_mul_of_nonneg_left hα
-      (Int.mul_nonneg hU.nonneg (Int.le_of_lt Npos))
-    calc β * α * 2 ^ (m + n) = β * 2 ^ m * (α * 2 ^ n) := by ring
-      _ ≤ p * N * (α * 2 ^ n) := h1
-      _ ≤ p * N * (q * N) := h2
-      _ = p * q * (N * N) := by ring
-  have h3 := Int.mul_le_mul_of_nonneg_left excess (Int.le_of_lt (two_pow_pos j))
-  have h4 := Int.mul_le_mul_of_nonneg_right hc
-    (Int.mul_nonneg (Int.le_of_lt (two_pow_pos (m + n))) (Int.le_of_lt Npos))
-  refine Int.le_of_mul_le_mul_right ?_ Npos
-  calc c * 2 ^ (m + n) * N = c * (2 ^ (m + n) * N) := by ring
-    _ ≤ total T (bound u a r i) * (2 ^ (m + n) * N) := h4
-    _ = 2 ^ j * (2 ^ r * (total T (bound u a r i) * N - β * α)) + β * α * 2 ^ (m + n) := by
-        rw [← e]; ring
-    _ ≤ 2 ^ j * (N * N) + p * q * (N * N) := Int.add_le_add h3 prod
-    _ = (p * q + 2 ^ j) * N * N := by ring
+    | true => exact .inr ⟨Int.le_refl _, (ha v (mem_words hv)).mp k⟩
+  · have m := mixing (n := n) (t := 2 ^ (n + 1 + r)) (Nat.pow_pos (by decide))
+      (s := fun v => ind (rearranged a r n v)) (x := x) (le hn)
+      (fun p hp v hv => congrArg ind (rearranged_block hp (by rw [hv]; exact le hn)))
+      (fun v _ => ind_cases _) hx
+    rw [Int.natCast_pow] at m
+    refine Int.le_trans (Int.mul_le_mul_of_nonneg_left ?_ (Int.le_of_lt (two_pow_pos _))) m
+    refine Int.sub_le_sub_left (Int.mul_le_mul_of_nonneg_left ?_ ?_) _
+    · exact total_mono fun v hv => ind_mono (rearranged_le (by rw [hv]; exact le hn))
+    · exact total_nonneg fun v hv => (hx _ (List.length_take_of_le (by
+        have := le_size r n
+        have := le hn
+        omega))).1
+  · rintro v hv ⟨w, hw, ⟨t, rfl⟩, hUw, hAw⟩
+    refine ⟨w.length, hw, by rwa [List.take_left], rearranged_iff.mpr fun s hs e => ?_⟩
+    have k := hAw [] (by rw [List.append_nil, hv]; exact le hw) s hs (by rwa [List.append_nil])
+    rw [List.append_nil] at k
+    refine (ha _ (mem_words ?_)).mpr k
+    have := le hw
+    rw [List.length_append, hs, List.length_drop, hv]
+    omega
 
 /-- **The bounds multiply, up to an error chosen in advance.** The error is
 `2 ^ j / 2 ^ (m + n) = 1 / 2 ^ r`. -/
@@ -781,6 +573,22 @@ theorem rel_iterateSwap {Z : SigmaSublocale CoinOpen} (st : Stable perms Z) (r :
   | zero => exact Z.refl _
   | succ k ih => exact rel_improveSwap st r hU ih
 
+/-- How the bounds and the errors add up in one more step. -/
+theorem AtMost.of_step {A : List Bool → Prop} {m r k : ℕ} {q : ℤ} (hq : q ≤ 2 ^ m)
+    (h : AtMost A (m + (m * k + r))
+      (q * (q ^ k * 2 ^ r + k * 2 ^ (m * k)) + 2 ^ (m * (k + 1)))) :
+    AtMost A (m * (k + 1) + r) (q ^ (k + 1) * 2 ^ r + (k + 1 : ℕ) * 2 ^ (m * (k + 1))) := by
+  have h := h.mono (q := q ^ (k + 1) * 2 ^ r + (k + 1 : ℕ) * 2 ^ (m * (k + 1))) (by
+    have le := Int.mul_le_mul_of_nonneg_right hq
+      (Int.mul_nonneg (Int.natCast_nonneg k) (Int.le_of_lt (two_pow_pos (m * k))))
+    refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans (Int.add_le_add_left le
+      (q ^ (k + 1) * 2 ^ r + 2 ^ (m * (k + 1)))) (Int.le_of_eq ?_))
+    · ring
+    · rw [Int.natCast_add]
+      push_cast
+      ring)
+  rwa [show m + (m * k + r) = m * (k + 1) + r by ring] at h
+
 theorem atMost_iterateSwap {U : CoinOpen} {m : ℕ} {q : ℤ} (hq : q ≤ 2 ^ m)
     (hU : AtMost U.mem m q) (r k : ℕ) :
     AtMost (iterateSwap r U k).mem (m * k + r) (q ^ k * 2 ^ r + k * 2 ^ (m * k)) := by
@@ -790,27 +598,18 @@ theorem atMost_iterateSwap {U : CoinOpen} {m : ℕ} {q : ℤ} (hq : q ≤ 2 ^ m)
     refine AtMost.mono (not_fair_lt.mp (fair_top_le r)) (Int.le_of_eq ?_)
     rw [Int.natCast_zero]
     ring
-  | succ k ih =>
-    have h := (hU.improveSwap ih (r := r) (j := m * (k + 1)) (by ring)).mono
-      (q := q ^ (k + 1) * 2 ^ r + (k + 1 : ℕ) * 2 ^ (m * (k + 1))) (by
-        have le := Int.mul_le_mul_of_nonneg_right hq
-          (Int.mul_nonneg (Int.natCast_nonneg k) (Int.le_of_lt (two_pow_pos (m * k))))
-        refine Int.le_trans (Int.le_of_eq ?_) (Int.le_trans (Int.add_le_add_left le
-          (q ^ (k + 1) * 2 ^ r + 2 ^ (m * (k + 1)))) (Int.le_of_eq ?_))
-        · ring
-        · rw [Int.natCast_add]
-          push_cast
-          ring)
-    rwa [show m + (m * k + r) = m * (k + 1) + r by ring] at h
+  | succ k ih => exact .of_step hq (hU.improveSwap ih (r := r) (j := m * (k + 1)) (by ring))
 
 namespace LowerValuation
 
-theorem exists_small_iterateSwap {U : CoinOpen} (less : LessThanFull fair U) (n : ℕ) :
-    ∃ r k, Small fair n (iterateSwap r U k) := by
-  obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
-  obtain ⟨k, hk⟩ := pow_small hU.nonneg hq (n + 1)
+/-- If the bounds are powers of a number below `1` up to small errors, some open is small. -/
+theorem exists_small_of_error {I : ℕ → ℕ → CoinOpen} {m : ℕ} {q : ℤ} (h0 : 0 ≤ q)
+    (hq : q < 2 ^ m)
+    (hI : ∀ r k, AtMost (I r k).mem (m * k + r) (q ^ k * 2 ^ r + k * 2 ^ (m * k))) (n : ℕ) :
+    ∃ r k, Small fair n (I r k) := by
+  obtain ⟨k, hk⟩ := pow_small h0 hq (n + 1)
   refine ⟨n + 1 + k, k, not_fair_lt.mpr fun l c h => ?_⟩
-  have b := atMost_iterateSwap (Int.le_of_lt hq) hU (n + 1 + k) k l c h
+  have b := hI (n + 1 + k) k l c h
   have hk' : (k : ℤ) ≤ 2 ^ k := by
     have := Int.ofNat_le.mpr (Nat.le_of_lt (Nat.lt_two_pow_self (n := k)))
     rwa [Int.natCast_pow] at this
@@ -834,7 +633,9 @@ theorem exchangeable_zero_one {Z : SigmaSublocale CoinOpen} (st : Stable swaps Z
     (less : Deficient fair Z) : Null fair Z := by
   obtain ⟨U, le, less⟩ := less
   intro n
-  obtain ⟨r, k, hk⟩ := exists_small_iterateSwap less n
+  obtain ⟨m, q, hq, hU⟩ := lessThanFull_fair.mp less
+  obtain ⟨r, k, hk⟩ := exists_small_of_error hU.nonneg hq
+    (atMost_iterateSwap (Int.le_of_lt hq) hU) n
   exact ⟨iterateSwap r U k, le_openSub_iff.mpr
     (rel_iterateSwap (stable_perms st) r (le_openSub_iff.mp le) k), hk⟩
 

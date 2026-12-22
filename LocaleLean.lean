@@ -1129,6 +1129,9 @@ import LocaleLean.Constructive.Fan
 import LocaleLean.Constructive.Total
 import LocaleLean.Constructive.Exchangeable
 import LocaleLean.Constructive.Shift
+import LocaleLean.Constructive.Pick
+import LocaleLean.Constructive.Rounds
+import LocaleLean.Constructive.Wander
 import LocaleLean.Constructive.Cantor
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient

@@ -5,6 +5,7 @@ Authors: LocaleLean contributors
 -/
 import LocaleLean.Constructive.Compare
 import LocaleLean.Constructive.Shift
+import LocaleLean.Constructive.Wander
 import LocaleLean.Integration.NullSymmetry
 import LocaleLean.Measure.LawTransport
 import LocaleLean.SigmaSublocale.OfSet
@@ -19,10 +20,11 @@ classical, shows that they are the same.
 * `fair_lt`: the fair law is the measure `cantorValuation`, seen from below.
 * `ran_rel_iff`, `randomIso`, `listedRandomIso`: the random parts agree, as sublocales and as
   spaces.
-* `sequences_flips`, `sequences_swaps`, `sequences_shifts`: flipping, exchanging and dropping coins
-  agree.
-* `finite_flips_zero_one`, `exchange_zero_one`, `drop_zero_one`: the zero-one laws on Cantor space,
-  as consequences of the laws proved without choice.
+* `sequences_flips`, `sequences_swaps`, `sequences_shifts`, `sequences_reindex`: flipping,
+  exchanging, dropping and re-reading coins agree.
+* `finite_flips_zero_one`, `exchange_zero_one`, `drop_zero_one`, `readBy_zero_one`,
+  `slide_zero_one`: the zero-one laws on Cantor space, as consequences of the laws proved without
+  choice.
 
 The classical input for the opens is the fan theorem (`fan`), see `Fan.lean`.
 -/
@@ -499,5 +501,64 @@ theorem drop_zero_one {k : ℕ} (hk : 0 < k) {Z : SigmaSublocale (Opens (ℕ →
     cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
   zero_one_of_coins (a := fun _ : Unit => shifts k) (fun _ => sequences_shifts k)
     (fun _ st => LowerValuation.shift_zero_one hk (st ())) fun _ => st
+
+/-- Read the coins at the places given by a rule. -/
+def readBy (σ : ℕ → ℕ) : C(ℕ → Bool, ℕ → Bool) :=
+  ⟨fun x i => x (σ i), continuous_pi fun _ => continuous_apply _⟩
+
+theorem start_getD (x : ℕ → Bool) {i : ℕ} : ∀ {n : ℕ}, i < n → (start x n).getD i false = x i := by
+  intro n
+  induction n with
+  | zero => exact fun h => absurd h (Nat.not_lt_zero i)
+  | succ n ih =>
+    intro h
+    rw [start]
+    rcases Nat.lt_or_ge i n with lt | ge
+    · rw [getD_append_left (by rwa [start_length]), ih lt]
+    · obtain rfl := Nat.le_antisymm (Nat.le_of_lt_succ h) ge
+      have k := getD_append_right (start x i) [x i] 0
+      rwa [start_length] at k
+
+theorem pick_start {σ : ℕ → ℕ} {m T : ℕ} (fit : Fits σ m T) (x : ℕ → Bool) :
+    pick σ m (start x T) = start (readBy σ x) m := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [pick_add, ih (fit.mono (Nat.le_succ m) (Nat.le_refl _)), start]
+    exact congrArg (fun b => _ ++ [b]) (start_getD x (fit m (Nat.lt_succ_self m)))
+
+/-- **The rules are the same maps.** -/
+theorem sequences_reindex (σ : ℕ → ℕ) (U : CoinOpen) :
+    sequences (reindex σ U) = comapHom (readBy σ) (sequences U) := by
+  ext x
+  constructor
+  · rintro ⟨n, m, h⟩
+    obtain ⟨T, hT⟩ := exists_fits σ m
+    obtain ⟨u, hu⟩ := start_add x n T
+    have fit : Fits σ m (n + T) := hT.mono (Nat.le_refl _) (Nat.le_add_left _ _)
+    refine ⟨m, ?_⟩
+    rw [← pick_start fit, hu]
+    exact h u (by rwa [← hu, start_length])
+  · rintro ⟨m, h⟩
+    obtain ⟨T, hT⟩ := exists_fits σ m
+    refine ⟨T, mem_reindexOpen (m := m) (by rwa [start_length]) ?_⟩
+    rw [pick_start hT]
+    exact h
+
+/-- **The zero-one law for rules that move coins far away, on Cantor space.** -/
+theorem readBy_zero_one {far : ℕ → ℕ → ℕ} (inj : ∀ N i j, far N i = far N j → i = j)
+    (wander : ∀ N i, i < N → N ≤ far N i) {Z : SigmaSublocale (Opens (ℕ → Bool))}
+    (st : ∀ N, Z ≤ pullback (comapHom (readBy (far N))) Z) :
+    cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
+  zero_one_of_coins (fun N => sequences_reindex (far N))
+    (fun _ => LowerValuation.wandering_zero_one inj wander) st
+
+/-- **The two-sided shift is ergodic for arbitrary regions.** The coins are indexed by the integers,
+and the coin at `n` is written at the place `place n`. -/
+theorem slide_zero_one {z : ℤ} (nz : z ≠ 0) {Z : SigmaSublocale (Opens (ℕ → Bool))}
+    (st : Z ≤ pullback (comapHom (readBy (slide z))) Z) :
+    cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
+  zero_one_of_coins (a := fun _ : Unit => reindex (slide z)) (fun _ => sequences_reindex _)
+    (fun _ st => LowerValuation.two_sided_zero_one nz (st ())) fun _ => st
 
 end Constructive
