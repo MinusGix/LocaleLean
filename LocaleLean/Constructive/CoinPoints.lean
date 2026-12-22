@@ -98,62 +98,86 @@ theorem cylinder_disjoint (w : List Bool) :
   rw [← hs, List.append_assoc, List.append_assoc] at ht
   exact absurd (List.cons.inj (List.append_cancel_left ht)).1.symm Bool.false_ne_true
 
-/-- If a point is in `w`, all but at most one of the words of length `n` after
-`w` miss it. If it is not in `w`, they all do. -/
-theorem many_missed (p : PointOf CoinOpen) (n : ℕ) : ∀ w,
-    (¬ p (cylinder w) → Many (fun v => ¬ p (cylinder (w ++ v))) n (2 ^ n)) ∧
-      (p (cylinder w) → Many (fun v => ¬ p (cylinder (w ++ v))) n (2 ^ n - 1)) := by
-  have up (w u : List Bool) (h : ¬ p (cylinder w)) : ¬ p (cylinder (w ++ u)) := fun k =>
-    h (p.monotone (show cylinder (w ++ u) ≤ cylinder w from
-      fun _ l => ⟨trivial, (List.prefix_append w u).trans l.2.1, trivial⟩) k)
+/-- A choice of coins, known only through the words that begin it. Each point gives one. -/
+structure Path where
+  /-- The path begins with the word. -/
+  mem : List Bool → Prop
+  nil : mem []
+  down {w : List Bool} (u : List Bool) : mem (w ++ u) → mem w
+  step {w : List Bool} : mem w → mem (w ++ [false]) ∨ mem (w ++ [true])
+  not_both {w : List Bool} : mem (w ++ [false]) → mem (w ++ [true]) → False
+
+theorem cylinder_nil : cylinder [] = ⊤ :=
+  top_unique fun _ _ => ⟨trivial, List.nil_prefix, trivial⟩
+
+theorem cylinder_append_le (w u : List Bool) : cylinder (w ++ u) ≤ cylinder w :=
+  fun _ l => ⟨trivial, (List.prefix_append w u).trans l.2.1, trivial⟩
+
+/-- The words that begin a point. -/
+def pathOf (p : PointOf CoinOpen) : Path where
+  mem w := p (cylinder w)
+  nil := by rw [cylinder_nil, p.map_top]; trivial
+  down {w} u := p.monotone (cylinder_append_le w u)
+  step {w} h := by
+    have side := p.monotone (cylinder_le w) h
+    rwa [p.map_sup] at side
+  not_both {w} h0 h1 := by
+    have k : p (cylinder (w ++ [false]) ⊓ cylinder (w ++ [true])) := by
+      rw [p.map_inf]; exact ⟨h0, h1⟩
+    have l := p.monotone (cylinder_disjoint w) k
+    rw [p.map_bot] at l
+    exact l
+
+namespace Path
+
+/-- If a path begins with `w`, all but at most one of the words of length `n` after
+`w` miss it. If it does not begin with `w`, they all do. -/
+theorem many_missed (p : Path) (n : ℕ) : ∀ w,
+    (¬ p.mem w → Many (fun v => ¬ p.mem (w ++ v)) n (2 ^ n)) ∧
+      (p.mem w → Many (fun v => ¬ p.mem (w ++ v)) n (2 ^ n - 1)) := by
   have shift (w : List Bool) (b : Bool) {n : ℕ} {k : ℤ}
-      (h : Many (fun v => ¬ p (cylinder (w ++ [b] ++ v))) n k) :
-      Many (fun v => ¬ p (cylinder (w ++ b :: v))) n k :=
+      (h : Many (fun v => ¬ p.mem (w ++ [b] ++ v)) n k) :
+      Many (fun v => ¬ p.mem (w ++ b :: v)) n k :=
     h.mono fun v l => by rwa [List.append_assoc] at l
   induction n with
-  | zero => exact fun w => ⟨fun h => .all fun v _ => up w v h, fun _ => .inl (by decide)⟩
+  | zero => exact fun w => ⟨fun h => .all fun v _ k => h (p.down v k), fun _ => .inl (by decide)⟩
   | succ n ih =>
-    refine fun w => ⟨fun h => .all fun v _ => up w v h, fun h => ?_⟩
-    have not_both (h0 : p (cylinder (w ++ [false]))) (h1 : p (cylinder (w ++ [true]))) :
-        False := by
-      have k : p (cylinder (w ++ [false]) ⊓ cylinder (w ++ [true])) := by
-        rw [p.map_inf]; exact ⟨h0, h1⟩
-      have l := p.monotone (cylinder_disjoint w) k
-      rw [p.map_bot] at l
-      exact l
-    have side := p.monotone (cylinder_le w) h
-    rw [p.map_sup] at side
+    refine fun w => ⟨fun h => .all fun v _ k => h (p.down v k), fun h => ?_⟩
     rw [Int.pow_succ]
-    rcases side with h0 | h1
+    rcases p.step h with h0 | h1
     · exact ⟨2 ^ n - 1, 2 ^ n, by omega, shift w false ((ih _).2 h0),
-        shift w true ((ih _).1 (not_both h0))⟩
-    · exact ⟨2 ^ n, 2 ^ n - 1, by omega, shift w false ((ih _).1 fun h0 => not_both h0 h1),
+        shift w true ((ih _).1 (p.not_both h0))⟩
+    · exact ⟨2 ^ n, 2 ^ n - 1, by omega, shift w false ((ih _).1 fun h0 => p.not_both h0 h1),
         shift w true ((ih _).2 h1)⟩
 
-/-- The union of the words that miss a point. -/
-def missed (p : PointOf CoinOpen) : CoinOpen :=
-  σSup fun n => piece (¬ p (cylinder (word n))) (word n) ⊤
+/-- The union of the words that miss a path. -/
+def missed (p : Path) : CoinOpen :=
+  σSup fun n => piece (¬ p.mem (word n)) (word n) ⊤
 
-theorem missed_full (p : PointOf CoinOpen) : fair.Full (missed p) := by
+/-- **The words that miss a path have full measure together.** -/
+theorem missed_full (p : Path) : fair.Full p.missed := by
   intro n k h
   have hk : k < 2 ^ n := Int.not_le.mp fun le => fair_top_le n ((fair ⊤).down h le)
-  have top : p (cylinder []) := by
-    have e : cylinder [] = ⊤ := top_unique fun v _ => ⟨trivial, List.nil_prefix, trivial⟩
-    rw [e, p.map_top]
-    trivial
-  refine ⟨1, 2 ^ (n + 1) - 1, by rw [Int.pow_succ]; omega, ((many_missed p _ []).2 top).mono ?_⟩
+  refine ⟨1, 2 ^ (n + 1) - 1, by rw [Int.pow_succ]; omega,
+    ((p.many_missed _ []).2 p.nil).mono ?_⟩
   intro v hv
   obtain ⟨i, rfl⟩ := word_surjective v
   exact .base ⟨i, hv, List.prefix_refl _, trivial⟩
 
-theorem not_mem_missed (p : PointOf CoinOpen) : ¬ p (missed p) := by
+/-- The random part of the fair law is inside the union of the words that miss a path. -/
+theorem missed_rel (p : Path) : (LowerValuation.ran fair fair_finite).rel ⊤ p.missed :=
+  le_openSub_iff.mp ((LowerValuation.ran_le_openSub_iff _).mpr p.missed_full)
+
+end Path
+
+theorem not_mem_missed (p : PointOf CoinOpen) : ¬ p (pathOf p).missed := by
   intro h
-  rw [missed, p.map_σSup] at h
+  rw [Path.missed, p.map_σSup] at h
   obtain ⟨n, hn⟩ := h
   have inside : p (cylinder (word n)) :=
     p.monotone (show piece _ (word n) ⊤ ≤ cylinder (word n) from
       fun v l => ⟨trivial, l.2⟩) hn
-  have none : piece (¬ p (cylinder (word n))) (word n) ⊤ ≤ ⊥ := fun v l => l.1 inside
+  have none : piece (¬ (pathOf p).mem (word n)) (word n) ⊤ ≤ ⊥ := fun v l => l.1 inside
   have k := p.monotone none hn
   rw [p.map_bot] at k
   exact k
@@ -162,9 +186,8 @@ theorem not_mem_missed (p : PointOf CoinOpen) : ¬ p (missed p) := by
 by the random part of the fair law. -/
 theorem random_pointless (p : PointOf CoinOpen)
     (lives : ∀ U V, (LowerValuation.ran fair fair_finite).rel U V → p U → p V) : False := by
-  refine not_mem_missed p (lives ⊤ _ ?_ ?_)
-  · exact le_openSub_iff.mp ((LowerValuation.ran_le_openSub_iff _).mpr (missed_full p))
-  · rw [p.map_top]
-    trivial
+  refine not_mem_missed p (lives ⊤ _ (pathOf p).missed_rel ?_)
+  rw [p.map_top]
+  trivial
 
 end Constructive

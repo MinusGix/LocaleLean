@@ -1119,6 +1119,9 @@ import LocaleLean.Constructive.ListedOpen
 import LocaleLean.Constructive.WeakRandom
 import LocaleLean.Constructive.Prices
 import LocaleLean.Constructive.QuotientJoins
+import LocaleLean.Constructive.Regular
+import LocaleLean.Constructive.Kripke
+import LocaleLean.Constructive.ListedSpace
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient
 import LocaleLean.SigmaFrame.TensorFitted

@@ -1,6 +1,7 @@
 import LocaleLean.Constructive.Compare
 import LocaleLean.Constructive.Prices
 import LocaleLean.Constructive.QuotientJoins
+import LocaleLean.Constructive.ListedSpace
 import Lean.Util.CollectAxioms
 
 /-! Run `lake build` then `lake env lean scripts/CheckConstructive.lean`.
