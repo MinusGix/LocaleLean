@@ -1,5 +1,5 @@
 import LocaleLean.Constructive.Compare
-import LocaleLean.Constructive.UniformExit
+import LocaleLean.Constructive.Prices
 import Lean.Util.CollectAxioms
 
 /-! Run `lake build` then `lake env lean scripts/CheckConstructive.lean`.

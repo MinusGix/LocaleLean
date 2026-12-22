@@ -51,6 +51,30 @@ theorem closedSub_rel_self (W : X) : (closedSub W).rel ⊥ W := by
   change ⊥ ⊔ W = W ⊔ W
   rw [bot_sup_eq, sup_idem]
 
+/-- The closed complement of all images of `U` is stable and misses `U`. If it is empty, the
+images cover the space. -/
+theorem exists_missing (act : IsActing a) (e : ℕ → ι) (onto : ∀ i, ∃ n, e n = i) (U : X) :
+    ∃ Z, Stable a Z ∧ Z.rel ⊥ U ∧ (Z = ⊥ → σSup (fun n => a (e n) U) = ⊤) := by
+  have le (i : ι) : a i U ≤ σSup fun n => a (e n) U := by
+    obtain ⟨n, rfl⟩ := onto i
+    exact le_σSup (fun n => a (e n) U) n
+  refine ⟨closedSub (σSup fun n => a (e n) U), ?_, ?_, fun empty => ?_⟩
+  · rw [stable_closedSub]
+    intro i
+    rw [SigmaFrameHom.map_σSup]
+    refine σSup_le _ _ fun n => ?_
+    obtain ⟨k, hk⟩ := act.comp i (e n)
+    exact (hk U).ge.trans (le k)
+  · obtain ⟨i, hi⟩ := act.one
+    change ⊥ ⊔ _ = U ⊔ _
+    rw [bot_sup_eq]
+    exact (sup_eq_right.mpr ((hi U).ge.trans (le i))).symm
+  · have k : (closedSub (σSup fun n => a (e n) U)).rel ⊥ ⊤ := by
+      rw [empty]
+      trivial
+    change ⊥ ⊔ _ = ⊤ ⊔ _ at k
+    rwa [bot_sup_eq, top_sup_eq] at k
+
 /-- **The topological law for one open.** The images of `U` cover the space
 exactly when every stable sublocale missing `U` is empty. -/
 theorem covers_iff_misses (act : IsActing a) (e : ℕ → ι) (onto : ∀ i, ∃ n, e n = i) (U : X) :
@@ -65,26 +89,20 @@ theorem covers_iff_misses (act : IsActing a) (e : ℕ → ι) (onto : ∀ i, ∃
     rw [σSup_const, cover] at all
     exact eq_bot_of_rel all
   · intro empty
-    have le (i : ι) : a i U ≤ σSup fun n => a (e n) U := by
-      obtain ⟨n, rfl⟩ := onto i
-      exact le_σSup (fun n => a (e n) U) n
-    have st : Stable a (closedSub (σSup fun n => a (e n) U)) := by
-      rw [stable_closedSub]
-      intro i
-      rw [SigmaFrameHom.map_σSup]
-      refine σSup_le _ _ fun n => ?_
-      obtain ⟨k, hk⟩ := act.comp i (e n)
-      exact (hk U).ge.trans (le k)
-    obtain ⟨i, hi⟩ := act.one
-    have miss : (closedSub (σSup fun n => a (e n) U)).rel ⊥ U := by
-      change ⊥ ⊔ _ = U ⊔ _
-      rw [bot_sup_eq]
-      exact (sup_eq_right.mpr ((hi U).ge.trans (le i))).symm
-    have k : (closedSub (σSup fun n => a (e n) U)).rel ⊥ ⊤ := by
-      rw [empty _ st miss]
-      trivial
-    change ⊥ ⊔ _ = ⊤ ⊔ _ at k
-    rwa [bot_sup_eq, top_sup_eq] at k
+    obtain ⟨Z, st, miss, h⟩ := exists_missing act e onto U
+    exact h (empty Z st miss)
+
+/-- **The classical law up to double negation.** With "nonempty" and "dense" as in the
+classical statement, a double negation in front of the two conclusions is all that is lost. -/
+theorem covers_iff_not_not (act : IsActing a) (e : ℕ → ι) (onto : ∀ i, ∃ n, e n = i) :
+    (∀ U, U ≠ ⊥ → ¬ ¬ σSup (fun n => a (e n) U) = ⊤) ↔
+      ∀ Z, Stable a Z → Z ≠ ⊥ → ∀ U, Z.rel ⊥ U → ¬ ¬ U = ⊥ := by
+  constructor
+  · exact fun h Z st ne U miss hU => h U hU fun c =>
+      ne ((covers_iff_misses act e onto U).mp c Z st miss)
+  · intro h U hU no
+    obtain ⟨Z, st, miss, k⟩ := exists_missing act e onto U
+    exact h Z st (fun empty => no (k empty)) U miss hU
 
 /-- The same for any class of opens. Classically take `P U` to be `U ≠ ⊥`.
 Constructively it can be a positivity predicate. -/

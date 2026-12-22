@@ -997,7 +997,9 @@ Key issues:
 **First part done** ([guide](docs/CONSTRUCTIVE.md)). `LocaleLean/Constructive` proves the covering
 law, the zero-one law with exits by strategies, Kolmogorov's law for fair coins and the absence of
 points without `Classical.choice`, using valuations in dyadic lower reals. The classical covering law
-is equivalent to excluded middle, and exits by one finite set of maps imply LPO.
+is equivalent to excluded middle, and holds up to a double negation. Exits by one finite set of maps
+are equivalent to "partial numbers are bounded", or to LPO for opens given by a list of words
+(`UniformExit.lean`, `ListedOpen.lean`, `Prices.lean`).
 
 ## 11. Pointfree integration on σ-locales (Bernardes 2025)
 

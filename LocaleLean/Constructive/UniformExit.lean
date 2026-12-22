@@ -3,44 +3,28 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
+import LocaleLean.Constructive.FiniteExit
 import LocaleLean.Constructive.Kolmogorov
 
-/-! # One finite set of flips is too much to ask
+/-! # The price of one finite set of flips
 
 Every open of less than full measure can be left by flipping coins, if the flips
 may depend on the word seen so far (`LowerValuation.exits_flips`). Classically a
 single finite set of flips also suffices for each precision. Without choice this
-stronger statement implies the limited principle of omniscience, LPO: every
-binary sequence either has a `1` or is constantly `0` (`lpo_of_finiteExits`).
+stronger statement is equivalent to a principle: *partial numbers are bounded*
+(`finiteExits_iff`). It implies LPO (`lpo_of_finiteExits`).
 
-The open used for a binary sequence `α` says "coin number `n` is heads, where `n`
-is the place of the first `1` of `α`". Its measure is at most one half. To leave
-it one flips coin `n`, and `n` is known as soon as one is inside. A finite set of
-flips chosen in advance bounds `n`, and a bounded search then decides `α`.
+The open used for a partial number `P` says "coin number `n` is heads, where `n` is the
+number in `P`". Its measure is at most one half. To leave it one flips coin `n`, and `n` is
+known as soon as one is inside. A finite set of flips chosen in advance bounds `n`.
+
+The same principle is the price for all spaces and all finite valuations
+(`finiteExits_all_iff`), so coins are already the hardest case.
 -/
 
 open SigmaCompleteLattice SigmaSublocale
 
 namespace Constructive
-
-/-- The limited principle of omniscience. -/
-def LPO : Prop := ∀ α : ℕ → Bool, (∃ n, α n = true) ∨ ∀ n, α n = false
-
-/-- The first `1` of `α` is at `n`. -/
-def First (α : ℕ → Bool) (n : ℕ) : Prop := α n = true ∧ ∀ k, k < n → α k = false
-
-theorem search (α : ℕ → Bool) (n : ℕ) : (∃ k, k < n ∧ First α k) ∨ ∀ k, k < n → α k = false := by
-  induction n with
-  | zero => exact .inr fun k h => absurd h (Nat.not_lt_zero k)
-  | succ n ih =>
-    rcases ih with ⟨k, hk, h⟩ | h
-    · exact .inl ⟨k, Nat.lt_succ_of_lt hk, h⟩
-    · cases e : α n with
-      | true => exact .inl ⟨n, Nat.lt_succ_self n, e, h⟩
-      | false =>
-        refine .inr fun k hk => ?_
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk | rfl
-        exacts [h k hk, e]
 
 /-- The coin at place `n` is heads. -/
 def Heads : ℕ → List Bool → Prop
@@ -107,28 +91,22 @@ theorem many_heads (n : ℕ) : Many (Heads n) (n + 1) (2 ^ n) := by
   | zero => exact ⟨0, 1, by decide, .inl (Int.le_refl _), .inr ⟨Int.le_refl _, rfl⟩⟩
   | succ n ih => exact ⟨2 ^ n, 2 ^ n, by rw [Int.pow_succ]; omega, ih, ih⟩
 
-/-- "The coin at the place of the first `1` of `α` is heads." -/
-def firstHeads (α : ℕ → Bool) : CoinOpen where
-  mem w := ∃ n, First α n ∧ Heads n w
+/-- "The coin at the place given by the partial number `P` is heads." -/
+def partialHeads (P : ℕ → Prop) : CoinOpen where
+  mem w := ∃ n, P n ∧ Heads n w
   append u h := h.imp fun _ h => ⟨h.1, h.2.append u⟩
   glue h := (h false).imp fun _ h => ⟨h.1, h.2.of_concat_false⟩
 
-theorem First.unique {α : ℕ → Bool} {m n : ℕ} (h : First α m) (k : First α n) : m = n := by
-  rcases Nat.lt_trichotomy m n with l | l | l
-  · exact absurd ((k.2 m l).symm.trans h.1) Bool.false_ne_true
-  · exact l
-  · exact absurd ((h.2 n l).symm.trans k.1) Bool.false_ne_true
-
-/-- Its measure is at most one half, whatever `α` is. -/
-theorem firstHeads_lessThanFull (α : ℕ → Bool) : LowerValuation.LessThanFull fair
-    (firstHeads α) := by
+/-- Its measure is at most one half, whatever is known about `P`. -/
+theorem partialHeads_lessThanFull {P : ℕ → Prop} (one : ∀ m n, P m → P n → m = n) :
+    LowerValuation.LessThanFull fair (partialHeads P) := by
   refine LowerValuation.lessThanFull_fair.mpr ⟨1, 1, by decide, fun n c h => ?_⟩
   rw [Int.one_mul, Int.pow_one]
-  have h' : Many (fun v => False ∨ (firstHeads α).mem v) n c := h.mono fun _ => .inr
+  have h' : Many (fun v => False ∨ (partialHeads P).mem v) n c := h.mono fun _ => .inr
   rcases h'.or_split with ⟨_, p, hp, _⟩ | h'
   · refine many_heads_le (p := p) (h.mono ?_)
     rintro v ⟨q, hq, hv⟩
-    rwa [hp.unique hq]
+    rwa [one p q hp hq]
   · have := h'.empty fun _ => id
     have := two_pow_pos n
     omega
@@ -138,35 +116,50 @@ def maxLength : List (List Bool) → ℕ
   | [] => 0
   | s :: l => s.length + maxLength l
 
-theorem heads_stays {α : ℕ → Bool} {n : ℕ} (h : First α n) {w : List Bool} (hw : Heads n w)
+theorem heads_stays {P : ℕ → Prop} {n : ℕ} (h : P n) {w : List Bool} (hw : Heads n w)
     (l : List (List Bool)) (hl : maxLength l ≤ n) :
-    (LowerValuation.stays flips (firstHeads α) l).mem w := by
+    (LowerValuation.stays flips (partialHeads P) l).mem w := by
   induction l with
   | nil => trivial
   | cons s l ih =>
     rw [maxLength] at hl
     exact ⟨⟨n, h, hw.flip (by omega)⟩, ih (by omega)⟩
 
+/-- A finite set of flips that leaves the open bounds the partial number. -/
+theorem bounded_of_finiteExits {P : ℕ → Prop}
+    (h : LowerValuation.FiniteExits fair flips (partialHeads P)) : ∃ N, ∀ n, P n → n < N := by
+  obtain ⟨l, hl⟩ := h 2
+  refine ⟨maxLength l, fun n hn => Nat.lt_of_not_le fun le => ?_⟩
+  have k := not_fair_lt.mp hl _ _ ((many_heads n).mono fun w hw => heads_stays hn hw l le)
+  rw [Int.pow_succ] at k
+  have := two_pow_pos n
+  omega
+
+/-- **The price of finite sets of flips.** They suffice for all opens of less than full measure
+exactly when partial numbers are bounded. -/
+theorem finiteExits_iff :
+    (∀ U, LowerValuation.LessThanFull fair U → LowerValuation.FiniteExits fair flips U) ↔
+      PartialBounded :=
+  ⟨fun h _ one => bounded_of_finiteExits (h _ (partialHeads_lessThanFull one)),
+    fun pb _ less => (LowerValuation.exits_flips less).finiteExits_of_bounded pb fair_finite⟩
+
+/-- **The price is the same for all spaces.** -/
+theorem finiteExits_all_iff :
+    (∀ (X ι : Type) [SigmaFrame X] (μ : LowerValuation X) (a : ι → X →σ X) (U : X), μ.Finite →
+      LowerValuation.Exits μ a U → LowerValuation.FiniteExits μ a U) ↔ PartialBounded :=
+  ⟨fun h => finiteExits_iff.mp fun U less =>
+      h _ _ fair flips U fair_finite (LowerValuation.exits_flips less),
+    fun pb _ _ _ _ _ _ fin h => h.finiteExits_of_bounded pb fin⟩
+
+/-- For each open of less than full measure and each precision, it is absurd that no finite set
+of flips suffices. -/
+theorem not_not_finite_flips {U : CoinOpen} (less : LowerValuation.LessThanFull fair U) (n : ℕ) :
+    ¬ ¬ ∃ l, LowerValuation.Small fair n (LowerValuation.stays flips U l) :=
+  (LowerValuation.exits_flips less).not_not_finite fair_finite n
+
 /-- **Finite sets of flips would decide every binary sequence.** -/
 theorem lpo_of_finiteExits
     (h : ∀ U, LowerValuation.LessThanFull fair U → LowerValuation.FiniteExits fair flips U) :
-    LPO := by
-  intro α
-  obtain ⟨l, hl⟩ := h _ (firstHeads_lessThanFull α) 2
-  rcases search α (maxLength l) with ⟨k, _, hk⟩ | none
-  · exact .inl ⟨k, hk.1⟩
-  refine .inr fun n => ?_
-  cases e : α n with
-  | false => rfl
-  | true =>
-    exfalso
-    rcases search α (n + 1) with ⟨p, _, hp⟩ | no
-    · have big : maxLength l ≤ p := Nat.le_of_not_lt fun lt =>
-        Bool.false_ne_true ((none p lt).symm.trans hp.1)
-      have k := not_fair_lt.mp hl _ _ ((many_heads p).mono fun w hw => heads_stays hp hw l big)
-      rw [Int.pow_succ] at k
-      have := two_pow_pos p
-      omega
-    · exact Bool.false_ne_true ((no n (Nat.lt_succ_self n)).symm.trans e)
+    LPO := lpo_of_partialBounded (finiteExits_iff.mp h)
 
 end Constructive

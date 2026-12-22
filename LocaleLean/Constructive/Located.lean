@@ -138,12 +138,11 @@ variable (μ a U W) in
 def LeavesFinitely (x : X) : Prop :=
   ∀ n, ∃ l : List ι, μ (x ⊓ stays a U l ⊔ W) ≤ μ W + tiny n
 
-theorem LeavesFinitely.sup (fin : μ.Finite) {x y : X} (hx : LeavesFinitely μ a U W x)
-    (hy : LeavesFinitely μ a U W y) : LeavesFinitely μ a U W (x ⊔ y) := by
-  intro n
-  obtain ⟨l, hl⟩ := hx (n + 1)
-  obtain ⟨k, hk⟩ := hy (n + 1)
-  refine ⟨l ++ k, ?_⟩
+/-- Lists of maps that work on two parts work together on the union. -/
+theorem stays_sup_le (fin : μ.Finite) {x y : X} {l k : List ι} {n : ℕ}
+    (hl : μ (x ⊓ stays a U l ⊔ W) ≤ μ W + tiny (n + 1))
+    (hk : μ (y ⊓ stays a U k ⊔ W) ≤ μ W + tiny (n + 1)) :
+    μ ((x ⊔ y) ⊓ stays a U (l ++ k) ⊔ W) ≤ μ W + tiny n := by
   let A := x ⊓ stays a U l ⊔ W
   let B := y ⊓ stays a U k ⊔ W
   have le : (x ⊔ y) ⊓ stays a U (l ++ k) ⊔ W ≤ A ⊔ B := by
@@ -159,6 +158,43 @@ theorem LeavesFinitely.sup (fin : μ.Finite) {x y : X} (hx : LeavesFinitely μ a
         LowerReal.add_mono le_rfl (μ.mono (le_inf le_sup_right le_sup_right))
     _ = μ A + μ B := (μ.modular A B).symm
     _ ≤ μ W + (μ W + tiny n) := add_errors hl hk
+
+/-- A list that works on a large part `y` of `z` works on all of `z`. -/
+theorem stays_cut_le (fin : μ.Finite) {x y z : X} {l : List ι} {n : ℕ} (hx : x ≤ z) (hy : y ≤ z)
+    (cut : μ (z ⊔ W) ≤ μ (y ⊔ W) + tiny (n + 1))
+    (hl : μ (y ⊓ stays a U l ⊔ W) ≤ μ W + tiny (n + 1)) :
+    μ (x ⊓ stays a U l ⊔ W) ≤ μ W + tiny n := by
+  let A := x ⊓ stays a U l ⊔ W
+  let B := y ⊔ W
+  have join : A ⊔ B ≤ z ⊔ W :=
+    sup_le (sup_le_sup_right (inf_le_left.trans hx) W) (sup_le_sup_right hy W)
+  have meet : A ⊓ B ≤ y ⊓ stays a U l ⊔ W := by
+    rw [← sup_inf_right]
+    exact sup_le_sup_right (le_inf inf_le_right (inf_le_left.trans inf_le_right)) W
+  refine le_of_add_le_add_left (fin.bounded B) ?_
+  calc μ B + μ A ≤ μ A + μ B := add_comm_le _ _
+    _ = μ (A ⊔ B) + μ (A ⊓ B) := μ.modular A B
+    _ ≤ μ B + (μ W + tiny n) := add_errors ((μ.mono join).trans cut) ((μ.mono meet).trans hl)
+
+/-- An error of `2 ^ (-n-1)` on top of an open of that size. -/
+theorem small_of_le {V W : X} {n : ℕ} (small : Small μ (n + 1) W)
+    (h : μ V ≤ μ W + tiny (n + 1)) : Small μ n V := by
+  intro k
+  have le : μ V ≤ tiny n := by
+    refine h.trans ((LowerReal.add_mono ?_ le_rfl).trans (tiny_add n))
+    intro m j hj
+    refine Int.not_le.mp fun le => ?_
+    exact not_lt_lift small (by rwa [Int.one_mul])
+      (recast (((μ W).lift m (n + 1) j).mp hj) (Nat.add_comm _ _) rfl)
+  have : (1 : ℤ) * 2 ^ n < 2 ^ n := le _ _ k
+  omega
+
+theorem LeavesFinitely.sup (fin : μ.Finite) {x y : X} (hx : LeavesFinitely μ a U W x)
+    (hy : LeavesFinitely μ a U W y) : LeavesFinitely μ a U W (x ⊔ y) := by
+  intro n
+  obtain ⟨l, hl⟩ := hx (n + 1)
+  obtain ⟨k, hk⟩ := hy (n + 1)
+  exact ⟨l ++ k, stays_sup_le fin hl hk⟩
 
 /-- With located measures, a strategy can be replaced by finite lists. -/
 theorem leavesFinitely (fin : μ.Finite) (loc : ∀ V, (μ V).Located) {x : X}
@@ -186,21 +222,8 @@ theorem leavesFinitely (fin : μ.Finite) (loc : ∀ V, (μ V).Located) {x : X}
     obtain ⟨m, hm⟩ := μ.cont' _ (fun m => sup_le_sup_right le_sup_left W) _ _ hj
     have cut : μ (σSup s ⊔ W) ≤ μ (partialSup s m ⊔ W) + tiny (n + 1) := le_add_tiny hj' hm
     obtain ⟨l, hl⟩ := part m (n + 1)
-    refine ⟨l, ?_⟩
-    let A := x ⊓ stays a U l ⊔ W
-    let B := partialSup s m ⊔ W
-    have join : A ⊔ B ≤ σSup s ⊔ W := by
-      refine sup_le (sup_le_sup_right (inf_le_left.trans hx) W) (sup_le_sup_right ?_ W)
-      rw [← σSup_partialSup s]
-      exact le_σSup _ m
-    have meet : A ⊓ B ≤ partialSup s m ⊓ stays a U l ⊔ W := by
-      rw [← sup_inf_right]
-      refine sup_le_sup_right (le_inf inf_le_right (inf_le_left.trans inf_le_right)) W
-    refine le_of_add_le_add_left (fin.bounded B) ?_
-    calc μ B + μ A ≤ μ A + μ B := add_comm_le _ _
-      _ = μ (A ⊔ B) + μ (A ⊓ B) := μ.modular A B
-      _ ≤ μ B + (μ W + tiny n) :=
-          add_errors ((μ.mono join).trans cut) ((μ.mono meet).trans hl)
+    exact ⟨l, stays_cut_le fin (hx.trans (σSup_partialSup s).ge) (le_σSup _ m)
+      (by rwa [σSup_partialSup]) hl⟩
 
 /-- **With located measures, finite sets of maps suffice.** -/
 theorem Exits.finiteExits (fin : μ.Finite) (loc : ∀ V, (μ V).Located)
@@ -208,16 +231,7 @@ theorem Exits.finiteExits (fin : μ.Finite) (loc : ∀ V, (μ V).Located)
   intro n
   obtain ⟨W, small, leave⟩ := h (n + 1)
   obtain ⟨l, hl⟩ := leavesFinitely fin loc leave (n + 1)
-  refine ⟨l, fun k => ?_⟩
-  have le : μ (stays a U l) ≤ tiny n := by
-    refine ((μ.mono ?_).trans hl).trans ((LowerReal.add_mono ?_ le_rfl).trans (tiny_add n))
-    · exact (le_inf le_top le_rfl).trans le_sup_left
-    · intro m j hj
-      refine Int.not_le.mp fun le => ?_
-      exact not_lt_lift small (by rwa [Int.one_mul])
-        (recast (((μ W).lift m (n + 1) j).mp hj) (Nat.add_comm _ _) rfl)
-  have : (1 : ℤ) * 2 ^ n < 2 ^ n := le _ _ k
-  omega
+  exact ⟨l, small_of_le small ((μ.mono ((le_inf le_top le_rfl).trans le_sup_left)).trans hl)⟩
 
 /-- Excluded middle gives the classical exit condition back. -/
 theorem exits_iff_finiteExits_of_em (em : ∀ p : Prop, p ∨ ¬ p) (fin : μ.Finite) :
