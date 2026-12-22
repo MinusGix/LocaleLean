@@ -1014,6 +1014,10 @@ are kept, the space and its random part are fitted, and the random part has no p
 containing the random part" is equivalent to Markov's principle. `ListedProp.lean` weakens the choice
 used for Kripke's schema, and `LineModel.lean` describes a model in which it cannot be dropped.
 
+`Cantor.lean` shows classically that these coins are Cantor space: the opens, the fair law, the random
+part and the flips agree. `Fan.lean` shows without choice that opens are determined by their
+sequences exactly when the fan theorem holds.
+
 ## 11. Pointfree integration on σ-locales (Bernardes 2025)
 
 See [FEATURE_TRACKER.md](FEATURE_TRACKER.md) for current status and dependency order,
