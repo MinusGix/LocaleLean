@@ -307,15 +307,20 @@ advance. No condition such as amenability is used, because the measures of the $
 decrease.
 
 The rules $i\mapsto i+kN$ drop coins, so this also covers the one-sided shift, but with an error that
-the direct proof does not have. Flips are not rules of this kind.
+the direct proof does not have. The law of Hewitt and Savage is also a case. Exchanges of neighbours
+compose to the cycle that moves the first $M$ places up by one and place $M$ to the front, and the
+$N$th power of the cycle with $M=2N$ moves the first $N$ places up by $N$ (`le_pullback_farCycle`).
+
+Flips are not rules of this kind. They change coins, and for biased coins they do not keep the law.
 
 ### Biased coins
 
 Cut a sequence of fair coins into blocks of $k$ coins and compute one new coin from each block. The new
 coins are independent (`chances_snoc`), and heads can have any chance $a/2^k$ (`heads_below`).
 
-**Theorem** (`block_wandering_zero_one`, `block_two_sided_zero_one`). The laws of the last section hold
-for these coins, for arbitrary sublocales.
+**Theorem** (`block_wandering_zero_one`, `block_two_sided_zero_one`, `block_shift_zero_one`,
+`block_exchangeable_zero_one`). The laws for rules that move coins far away, for both shifts and for
+exchanges of neighbours hold for these coins, for arbitrary sublocales.
 
 Nothing is counted again. The laws pass along the map $f$ from fair coins to biased coins. Let $Z$ be
 a deficient region of biased coins that the rules send into itself. Then $f^{-1}Z$ is deficient, and

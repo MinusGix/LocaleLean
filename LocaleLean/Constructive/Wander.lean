@@ -13,7 +13,9 @@ from `N` on. A sublocale of the space of coin sequences that is sent into itself
 
 The rules need not be invertible and need not commute. The powers of one rule are enough if they
 move every finite set of places far away (`power_zero_one`). An example is the shift of a sequence
-of coins that is infinite in both directions (`two_sided_zero_one`).
+of coins that is infinite in both directions (`two_sided_zero_one`). The rules may also be built
+from exchanges of neighbouring coins (`le_pullback_farCycle`), so the law of Hewitt and Savage is
+a case of this one.
 -/
 
 open SigmaCompleteLattice SigmaSublocale
@@ -222,8 +224,27 @@ end Law
 
 /-! ### The powers of one rule -/
 
-theorem le_reindex_id (U : CoinOpen) : U ≤ reindex (fun i => i) U := fun v h =>
-  mem_reindex_of_pick (m := v.length) (fun _ h => h) (by rwa [pick_id])
+theorem reindex_id : reindex (fun i => i) = SigmaFrameHom.id := by
+  refine SigmaFrameHom.ext fun U => le_antisymm (fun v h => ?_) fun v h =>
+    mem_reindex_of_pick (m := v.length) (fun _ h => h) (by rwa [pick_id])
+  obtain ⟨m, h⟩ := mem_reindex.mp h
+  refine Code.mem_of_later m fun u hu => ?_
+  have le : m ≤ (v ++ u).length := by rw [List.length_append]; omega
+  have k := h u fun i hi => Nat.lt_of_lt_of_le hi le
+  rw [← take_eq_pick le] at k
+  have k := U.append ((v ++ u).drop m) k
+  rwa [List.take_append_drop] at k
+
+/-- Rules that send a sublocale into itself can be composed. -/
+theorem le_pullback_comp {Z : SigmaSublocale CoinOpen} {σ ρ : ℕ → ℕ}
+    (hσ : Z ≤ pullback (reindex σ) Z) (hρ : Z ≤ pullback (reindex ρ) Z) :
+    Z ≤ pullback (reindex fun i => σ (ρ i)) Z := by
+  rw [← show (reindex σ).comp (reindex ρ) = reindex fun i => σ (ρ i) from
+    SigmaFrameHom.ext (reindex_comp σ ρ), pullback_comp]
+  exact hσ.trans (pullback_mono _ hρ)
+
+theorem le_pullback_id (Z : SigmaSublocale CoinOpen) : Z ≤ pullback (reindex fun i => i) Z := by
+  rw [reindex_id, pullback_id]
 
 /-- Use a rule `k` times. -/
 def power (σ : ℕ → ℕ) : ℕ → ℕ → ℕ
@@ -236,15 +257,11 @@ theorem power_injective {σ : ℕ → ℕ} (inj : ∀ i j, σ i = σ j → i = j
   | zero => exact fun _ _ h => h
   | succ k ih => exact fun i j h => inj i j (ih _ _ h)
 
-theorem le_openSub_power {σ : ℕ → ℕ} {Z : SigmaSublocale CoinOpen}
-    (st : Z ≤ pullback (reindex σ) Z) (k : ℕ) :
-    ∀ U, Z ≤ openSub U → Z ≤ openSub (reindex (power σ k) U) := by
+theorem le_pullback_power {σ : ℕ → ℕ} {Z : SigmaSublocale CoinOpen}
+    (st : Z ≤ pullback (reindex σ) Z) (k : ℕ) : Z ≤ pullback (reindex (power σ k)) Z := by
   induction k with
-  | zero => exact fun U h => h.trans (openSub_mono (le_reindex_id U))
-  | succ k ih =>
-    intro U h
-    have h := ih _ ((st.trans (pullback_mono _ h)).trans_eq (pullback_openSub _ _))
-    rwa [reindex_comp] at h
+  | zero => exact le_pullback_id Z
+  | succ k ih => exact le_pullback_comp (σ := power σ k) (ρ := σ) ih st
 
 namespace LowerValuation
 
@@ -254,8 +271,8 @@ that has less than full measure, is null. -/
 theorem power_zero_one {σ : ℕ → ℕ} (inj : ∀ i j, σ i = σ j → i = j) {time : ℕ → ℕ}
     (wander : ∀ N i, i < N → N ≤ power σ (time N) i) {Z : SigmaSublocale CoinOpen}
     (st : Z ≤ pullback (reindex σ) Z) (less : Deficient fair Z) : Null fair Z :=
-  wandering_of_opens (far := fun N => power σ (time N)) (fun _ => power_injective inj _) wander
-    (fun _ => le_openSub_power st _) less
+  wandering_zero_one (far := fun N => power σ (time N)) (fun _ => power_injective inj _) wander
+    (fun _ => le_pullback_power st _) less
 
 end LowerValuation
 
@@ -326,4 +343,105 @@ theorem two_sided_zero_one {z : ℤ} (nz : z ≠ 0) {Z : SigmaSublocale CoinOpen
   power_zero_one (slide_injective z) (time := fun N => N) (slide_wanders nz) st less
 
 end LowerValuation
+
+/-! ### Exchanges of neighbours move coins far away -/
+
+/-- Exchange the places `k` and `k + 1`. -/
+def exch (k i : ℕ) : ℕ := if i = k then k + 1 else if i = k + 1 then k else i
+
+theorem exch_succ (k i : ℕ) : exch (k + 1) (i + 1) = exch k i + 1 := by
+  unfold exch
+  split <;> split <;> (try split) <;> (try split) <;> omega
+
+theorem adj_eq_pick {k : ℕ} : ∀ {v : List Bool}, k + 2 ≤ v.length →
+    adj k v = pick (exch k) v.length v := by
+  induction k with
+  | zero =>
+    intro v h
+    match v, h with
+    | a :: b :: v, _ =>
+      refine congrArg (b :: a :: ·) ?_
+      conv_lhs => rw [← pick_id v]
+      exact pick_congr fun i _ => rfl
+  | succ k ih =>
+    intro v h
+    match v, h with
+    | a :: v, h =>
+      refine congrArg (a :: ·) ((ih (Nat.le_of_succ_le_succ h)).trans ?_)
+      exact pick_congr fun i _ => by rw [exch_succ]; rfl
+
+theorem fits_exch {k T : ℕ} (h : k + 2 ≤ T) : Fits (exch k) T T := fun i hi => by
+  unfold exch
+  split
+  · omega
+  · split <;> omega
+
+/-- **Exchanging two neighbours is reading by a rule.** -/
+theorem swaps_eq_reindex (k : ℕ) : swaps k = reindex (exch k) := by
+  refine SigmaFrameHom.ext fun U => le_antisymm (fun v h => ?_) fun v h => ?_
+  · refine Code.mem_of_later (k + 2) fun u hu => ?_
+    have long : k + 2 ≤ (v ++ u).length := by rw [List.length_append]; omega
+    have l := h u long
+    rw [adj_eq_pick long] at l
+    exact mem_reindex_of_pick (fits_exch long) l
+  · obtain ⟨m, h⟩ := mem_reindex.mp h
+    obtain ⟨T, hT⟩ := exists_fits (exch k) m
+    refine Code.mem_of_later (k + 2 + m + T) fun u hu => ?_
+    have long : k + 2 + m + T ≤ (v ++ u).length := by rw [List.length_append]; omega
+    have l := h u (hT.mono (Nat.le_refl _) (by omega))
+    rw [mem_swaps (by omega), adj_eq_pick (by omega)]
+    rw [← Code.out_rule] at l ⊢
+    exact Code.mem_out_mono (by omega) l
+
+/-- Move the places before `M` up by one, and `M` to the front. -/
+def cycle : ℕ → ℕ → ℕ
+  | 0, i => i
+  | M + 1, i => cycle M (exch M i)
+
+theorem cycle_eq (M : ℕ) : ∀ i, cycle M i = if i < M then i + 1 else if i = M then 0 else i := by
+  induction M with
+  | zero => intro i; rw [cycle]; split <;> (try split) <;> omega
+  | succ M ih =>
+    intro i
+    rw [cycle, ih]
+    unfold exch
+    split <;> split <;> split <;> (try split) <;> (try split) <;> omega
+
+theorem cycle_injective (M i j : ℕ) (h : cycle M i = cycle M j) : i = j := by
+  rw [cycle_eq, cycle_eq] at h
+  split at h <;> split at h <;> (try split at h) <;> (try split at h) <;> omega
+
+theorem power_cycle {M : ℕ} (n : ℕ) : ∀ i, i + n ≤ M → power (cycle M) n i = i + n := by
+  induction n with
+  | zero => exact fun _ _ => rfl
+  | succ n ih =>
+    intro i h
+    rw [power, cycle_eq, ite_eq_left (by omega), ih _ (by omega)]
+    omega
+
+theorem le_pullback_cycle {Z : SigmaSublocale CoinOpen} (st : Stable swaps Z) (M : ℕ) :
+    Z ≤ pullback (reindex (cycle M)) Z := by
+  induction M with
+  | zero => exact le_pullback_id Z
+  | succ M ih =>
+    have h := st M
+    rw [swaps_eq_reindex] at h
+    exact le_pullback_comp (σ := cycle M) (ρ := exch M) ih h
+
+/-- The rules that move the first `N` places up by `N`, using exchanges of neighbours. -/
+def farCycle (N : ℕ) : ℕ → ℕ := power (cycle (2 * N)) N
+
+theorem farCycle_injective (N : ℕ) : ∀ i j, farCycle N i = farCycle N j → i = j :=
+  power_injective (cycle_injective _) N
+
+theorem farCycle_wanders (N i : ℕ) (h : i < N) : N ≤ farCycle N i := by
+  rw [farCycle, power_cycle N i (by omega)]
+  exact Nat.le_add_left _ _
+
+/-- A sublocale that is stable under exchanging neighbours is sent into itself by rules that move
+coins far away. -/
+theorem le_pullback_farCycle {Z : SigmaSublocale CoinOpen} (st : Stable swaps Z) (N : ℕ) :
+    Z ≤ pullback (reindex (farCycle N)) Z :=
+  le_pullback_power (le_pullback_cycle st _) N
+
 end Constructive

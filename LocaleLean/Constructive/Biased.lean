@@ -13,8 +13,8 @@ test `t`. The new coins are independent, and each shows heads with chance `heads
 
 A rule that moves the new coins is the shadow of a rule that moves the blocks (`stretch`). So the
 zero-one laws for fair coins give the laws for these coins (`block_wandering_zero_one`,
-`block_two_sided_zero_one`). Nothing has to be counted again: the laws pass along the map from fair
-to biased coins, because it is proper.
+`block_two_sided_zero_one`, `block_exchangeable_zero_one`). Nothing has to be counted again: the
+laws pass along the map from fair to biased coins, because it is proper.
 -/
 
 open SigmaCompleteLattice SigmaSublocale
@@ -120,15 +120,39 @@ theorem block_wandering_zero_one {far : ℕ → ℕ → ℕ} (inj : ∀ N i j, f
     (fun _ => wandering_zero_one (fun N => stretch_injective hk (inj N))
       fun N => stretch_wanders hk (wander N)) st less
 
+/-- The law for one rule, some power of which moves the first `N` coins far away for each `N`. -/
+theorem block_power_zero_one {σ : ℕ → ℕ} (inj : ∀ i j, σ i = σ j → i = j) {time : ℕ → ℕ}
+    (wander : ∀ N i, i < N → N ≤ power σ (time N) i) (st : Z ≤ pullback (reindex σ) Z)
+    (less : Deficient (blockLaw t k) Z) : Null (blockLaw t k) Z :=
+  (blockCode t k).isProper.zero_one (a := fun _ : Unit => reindex (stretch k σ))
+    (b := fun _ => reindex σ) (fun _ => reindex_stretch hk t)
+    (fun _ st => power_zero_one (stretch_injective hk inj) (time := time)
+      (fun N p hp => by
+        rw [power_stretch hk]
+        exact stretch_wanders hk (wander N) p hp) (st ())) (fun _ => st) less
+
 /-- **The two-sided shift of biased coins is ergodic for arbitrary regions, without choice.** -/
 theorem block_two_sided_zero_one {z : ℤ} (nz : z ≠ 0) (st : Z ≤ pullback (reindex (slide z)) Z)
     (less : Deficient (blockLaw t k) Z) : Null (blockLaw t k) Z :=
-  (blockCode t k).isProper.zero_one (a := fun _ : Unit => reindex (stretch k (slide z)))
-    (b := fun _ => reindex (slide z)) (fun _ => reindex_stretch hk t)
-    (fun _ st => power_zero_one (stretch_injective hk (slide_injective z)) (time := fun N => N)
-      (fun N p hp => by
-        rw [power_stretch hk]
-        exact stretch_wanders hk (slide_wanders nz N) p hp) (st ())) (fun _ => st) less
+  block_power_zero_one hk t (slide_injective z) (time := fun N => N) (slide_wanders nz) st less
+
+/-- **The one-sided shift of biased coins is ergodic for arbitrary regions, without choice.** -/
+theorem block_shift_zero_one {j : ℕ} (hj : 0 < j) (st : Z ≤ pullback (reindex (· + j)) Z)
+    (less : Deficient (blockLaw t k) Z) : Null (blockLaw t k) Z := by
+  have p (n : ℕ) : ∀ i, power (· + j) n i = i + n * j := by
+    induction n with
+    | zero => exact fun i => by rw [Nat.zero_mul]; rfl
+    | succ n ih => exact fun i => by rw [power, ih, Nat.succ_mul]; omega
+  refine block_power_zero_one hk t (fun _ _ h => Nat.add_right_cancel h) (time := fun N => N)
+    (fun N i _ => ?_) st less
+  rw [p]
+  exact Nat.le_trans (Nat.le_mul_of_pos_right N hj) (Nat.le_add_left _ _)
+
+/-- **The law of Hewitt and Savage for biased coins, without choice.** A sublocale that is stable
+under exchanging neighbouring coins and has less than full measure is null. -/
+theorem block_exchangeable_zero_one (st : Stable swaps Z) (less : Deficient (blockLaw t k) Z) :
+    Null (blockLaw t k) Z :=
+  block_wandering_zero_one hk t farCycle_injective farCycle_wanders (le_pullback_farCycle st) less
 
 end LowerValuation
 
