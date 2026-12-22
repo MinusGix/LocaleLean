@@ -3,12 +3,9 @@ Copyright (c) 2026 LocaleLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
-import LocaleLean.Constructive.Pick
+import LocaleLean.Constructive.Code
 
 /-! # Many rounds of rules make a region nearly independent of the first coins
-
-A rule `σ : ℕ → ℕ` turns a sequence of coins `x` into the sequence `x ∘ σ`. This is a map of the
-space of coin sequences (`reindex`).
 
 Take finitely many one-to-one rules that send the first `n` places to disjoint sets of places. Let
 `rounds h K A i` be the part of `A` that stays in `A` under `i` rounds of these rules. Its measure
@@ -23,96 +20,6 @@ open SigmaCompleteLattice SigmaSublocale
 
 namespace Constructive
 open CoinOpen LowerValuation
-
-/-! ### Reading by a rule, as a map of the space of coin sequences -/
-
-theorem mem_pick_mono {U : CoinOpen} {σ : ℕ → ℕ} {m n : ℕ} (le : m ≤ n) {v : List Bool}
-    (h : U.mem (pick σ m v)) : U.mem (pick σ n v) := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le le
-  rw [pick_add]
-  exact U.append _ h
-
-/-- The sequences `x` with `x ∘ σ` in `U`. -/
-def reindexOpen (σ : ℕ → ℕ) (U : CoinOpen) : CoinOpen where
-  mem v := ∃ m, ∀ u, Fits σ m (v ++ u).length → U.mem (pick σ m (v ++ u))
-  append w h := h.imp fun m h u hu => by
-    rw [List.append_assoc] at hu ⊢
-    exact h _ hu
-  glue {v} h := by
-    obtain ⟨m, hm⟩ := h true
-    obtain ⟨n, hn⟩ := h false
-    refine ⟨m + n, fun u hu => ?_⟩
-    have key : ∀ b u, Fits σ (m + n) (v ++ [b] ++ u).length →
-        U.mem (pick σ (m + n) (v ++ [b] ++ u)) := fun b u hu => by
-      cases b with
-      | true =>
-        exact mem_pick_mono (Nat.le_add_right m n)
-          (hm u (hu.mono (Nat.le_add_right m n) (Nat.le_refl _)))
-      | false =>
-        exact mem_pick_mono (Nat.le_add_left n m)
-          (hn u (hu.mono (Nat.le_add_left n m) (Nat.le_refl _)))
-    cases u with
-    | nil =>
-      rw [List.append_nil] at hu ⊢
-      have k := key true [] (hu.mono (Nat.le_refl _) (by
-        rw [List.append_nil, List.length_append]; exact Nat.le_add_right _ _))
-      rwa [List.append_nil, pick_append hu] at k
-    | cons b u =>
-      have k := key b u (by rwa [List.append_assoc])
-      rwa [List.append_assoc] at k
-
-theorem mem_reindexOpen {σ : ℕ → ℕ} {U : CoinOpen} {m : ℕ} {v : List Bool}
-    (fit : Fits σ m v.length) (h : U.mem (pick σ m v)) : (reindexOpen σ U).mem v :=
-  ⟨m, fun u _ => by rwa [pick_append fit]⟩
-
-theorem cover_of_pick {σ : ℕ → ℕ} {A B : List Bool → Prop}
-    (le : ∀ m v, Fits σ m v.length → A (pick σ m v) → B v) {w : List Bool} (h : Cover A w) :
-    ∀ v m, Fits σ m v.length → pick σ m v = w → Cover B v := by
-  induction h with
-  | base h => exact fun v m fit e => .base (le m v fit (by rwa [e]))
-  | glue _ ih =>
-    intro v m fit e
-    obtain ⟨T, hT⟩ := exists_fits σ (m + 1)
-    refine cover_of_later T fun u hu => ?_
-    refine ih ((v ++ u).getD (σ m) false) (v ++ u) (m + 1) (hT.mono (Nat.le_refl _) ?_) ?_
-    · rw [List.length_append, hu]
-      exact Nat.le_add_left _ _
-    · rw [pick_add, pick_append fit, e]
-      rfl
-
-/-- The rule `σ`, as a map of the space of coin sequences. -/
-def reindex (σ : ℕ → ℕ) : CoinOpen →σ CoinOpen where
-  toFun := reindexOpen σ
-  map_inf' U V := by
-    apply CoinOpen.ext
-    funext v
-    refine propext ⟨fun ⟨m, h⟩ => ⟨⟨m, fun u hu => (h u hu).1⟩, ⟨m, fun u hu => (h u hu).2⟩⟩, ?_⟩
-    rintro ⟨⟨m, hm⟩, ⟨n, hn⟩⟩
-    exact ⟨m + n, fun u hu => ⟨mem_pick_mono (Nat.le_add_right m n)
-      (hm u (hu.mono (Nat.le_add_right m n) (Nat.le_refl _))),
-      mem_pick_mono (Nat.le_add_left n m)
-        (hn u (hu.mono (Nat.le_add_left n m) (Nat.le_refl _)))⟩⟩
-  map_top' := CoinOpen.ext <| funext fun _ => propext
-    ⟨fun _ => trivial, fun _ => ⟨0, fun _ _ => trivial⟩⟩
-  map_bot' := by
-    apply CoinOpen.ext
-    funext v
-    refine propext ⟨fun ⟨m, h⟩ => ?_, False.elim⟩
-    obtain ⟨T, hT⟩ := exists_fits σ m
-    exact h (List.replicate T true) (hT.mono (Nat.le_refl _) (by
-      rw [List.length_append, List.length_replicate]; exact Nat.le_add_left _ _))
-  map_σSup' f := by
-    apply CoinOpen.ext
-    funext v
-    refine propext ⟨fun ⟨m, h⟩ => ?_, fun h => ?_⟩
-    · obtain ⟨T, hT⟩ := exists_fits σ m
-      refine cover_of_later T fun u hu => ?_
-      have fit : Fits σ m (v ++ u).length := hT.mono (Nat.le_refl _) (by
-        rw [List.length_append, hu]; exact Nat.le_add_left _ _)
-      exact cover_of_pick (fun m v fit ⟨i, h⟩ => ⟨i, mem_reindexOpen fit h⟩) (h u fit) _ m fit rfl
-    · refine Cover.le (U := reindexOpen σ (σSup f)) ?_ h
-      rintro w ⟨i, m, h⟩
-      exact ⟨m, fun u hu => .base ⟨i, h u hu⟩⟩
 
 /-! ### Rounds of rules -/
 
@@ -265,20 +172,6 @@ theorem holds_pick {i j : ℕ} (hj : j < K) {v : List Bool}
 
 end Holds
 
-/-- A property that holds from some number on, for each of finitely many things, holds for all of
-them from some number on. -/
-theorem late_list {α : Type*} {P : α → ℕ → Prop} (l : List α)
-    (h : ∀ x ∈ l, ∃ m₀, ∀ m, m₀ ≤ m → P x m) : ∃ m₀, ∀ m, m₀ ≤ m → ∀ x ∈ l, P x m := by
-  induction l with
-  | nil => exact ⟨0, fun _ _ _ h => absurd h List.not_mem_nil⟩
-  | cons x l ih =>
-    obtain ⟨m, hm⟩ := h x (.head _)
-    obtain ⟨n, hn⟩ := ih fun y hy => h y (.tail _ hy)
-    refine ⟨m + n, fun k hk y hy => ?_⟩
-    rcases List.mem_cons.mp hy with rfl | hy
-    · exact hm k (Nat.le_trans (Nat.le_add_right _ _) hk)
-    · exact hn k (Nat.le_trans (Nat.le_add_left _ _) hk) y hy
-
 theorem late_below {P : ℕ → ℕ → Prop} (n : ℕ) (h : ∀ i, i < n → ∃ m₀, ∀ m, m₀ ≤ m → P i m) :
     ∃ m₀, ∀ m, m₀ ≤ m → ∀ i, i < n → P i m := by
   induction n with
@@ -327,7 +220,7 @@ theorem late_holds (h : ℕ → ℕ → ℕ) (K : ℕ) (A : CoinOpen) (i : ℕ) 
     have each (j : ℕ) (hj : j < K) : ∃ m₀, ∀ m, m₀ ≤ m → ∀ a, Accepts A m a → ∀ u,
         lengths h K m (i + 1) ≤ (v ++ u).length →
           holds h K m a i (pick (h j) (lengths h K m i) (v ++ u)) = true := by
-      obtain ⟨q, hq⟩ : (reindexOpen (h j) (rounds h K A i)).mem v := mem_below hv.2 j hj
+      obtain ⟨q, hq⟩ := mem_reindex.mp (mem_below hv.2 j hj)
       obtain ⟨r, hr⟩ := exists_fits (h j) q
       have fit (x : List Bool) (hx : x.length = r) : Fits (h j) q (v ++ x).length :=
         hr.mono (Nat.le_refl _) (by rw [List.length_append, hx]; exact Nat.le_add_left _ _)

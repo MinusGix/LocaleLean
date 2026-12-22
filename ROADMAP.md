@@ -1019,6 +1019,8 @@ under exchanging neighbouring coins. The independence comes from an average over
 `Shift.lean` does the same for regions sent into themselves by dropping the first coins.
 `Wander.lean` does it for any one-to-one rules that move the first coins far away, such as the
 two-sided shift. The near independence comes from a long decreasing chain (`Rounds.lean`).
+Zero-one laws pass along proper maps (`Code.lean`), which gives them for coins with bias `a / 2 ^ k`
+(`Biased.lean`).
 
 `Cantor.lean` shows classically that these coins are Cantor space: the opens, the fair law, the random
 part and the flips agree. `Fan.lean` shows without choice that opens are determined by their

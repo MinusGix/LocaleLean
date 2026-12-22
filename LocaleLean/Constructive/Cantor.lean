@@ -532,7 +532,8 @@ theorem sequences_reindex (σ : ℕ → ℕ) (U : CoinOpen) :
     sequences (reindex σ U) = comapHom (readBy σ) (sequences U) := by
   ext x
   constructor
-  · rintro ⟨n, m, h⟩
+  · rintro ⟨n, h⟩
+    obtain ⟨m, h⟩ := mem_reindex.mp h
     obtain ⟨T, hT⟩ := exists_fits σ m
     obtain ⟨u, hu⟩ := start_add x n T
     have fit : Fits σ m (n + T) := hT.mono (Nat.le_refl _) (Nat.le_add_left _ _)
@@ -541,7 +542,7 @@ theorem sequences_reindex (σ : ℕ → ℕ) (U : CoinOpen) :
     exact h u (by rwa [← hu, start_length])
   · rintro ⟨m, h⟩
     obtain ⟨T, hT⟩ := exists_fits σ m
-    refine ⟨T, mem_reindexOpen (m := m) (by rwa [start_length]) ?_⟩
+    refine ⟨T, mem_reindex_of_pick (m := m) (by rwa [start_length]) ?_⟩
     rw [pick_start hT]
     exact h
 

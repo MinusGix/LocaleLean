@@ -223,35 +223,7 @@ end Law
 /-! ### The powers of one rule -/
 
 theorem le_reindex_id (U : CoinOpen) : U ≤ reindex (fun i => i) U := fun v h =>
-  mem_reindexOpen (m := v.length) (fun _ h => h) (by rwa [pick_id])
-
-theorem reindex_comp_le (σ ρ : ℕ → ℕ) (U : CoinOpen) :
-    reindex σ (reindex ρ U) ≤ reindex (fun i => σ (ρ i)) U := by
-  rintro v ⟨m, h⟩
-  obtain ⟨r, hr⟩ := exists_fits σ m
-  obtain ⟨q, hq⟩ := late_list (P := fun x q => ∀ u, Fits ρ q (pick σ m (v ++ x) ++ u).length →
-      U.mem (pick ρ q (pick σ m (v ++ x) ++ u))) (words r) fun x hx => by
-    obtain ⟨q, hq⟩ := h x (hr.mono (Nat.le_refl _) (by
-      rw [List.length_append, length_of_mem_words hx]; exact Nat.le_add_left _ _))
-    exact ⟨q, fun k hk u hu => mem_pick_mono hk (hq u (hu.mono hk (Nat.le_refl _)))⟩
-  refine ⟨q, fun u hu => ?_⟩
-  obtain ⟨M, hM⟩ := exists_fits ρ q
-  let u' := u ++ List.replicate r true
-  have hu' : r ≤ u'.length := by
-    rw [List.length_append, List.length_replicate]; exact Nat.le_add_left _ _
-  have fit := hM.mono (Nat.le_refl _) (Nat.le_add_left M m)
-  have e : pick (fun i => σ (ρ i)) q (v ++ u) = pick ρ q (pick σ m (v ++ u'.take r) ++
-      pick (fun i => σ (m + i)) M (v ++ u')) := by
-    rw [← pick_append hu (List.replicate r true), List.append_assoc]
-    change pick _ q (v ++ u') = _
-    rw [← pick_pick fit, pick_add]
-    congr 2
-    conv_lhs => rw [← List.take_append_drop r u', ← List.append_assoc]
-    exact pick_append (hr.mono (Nat.le_refl _) (by
-      rw [List.length_append, List.length_take_of_le hu']; exact Nat.le_add_left _ _)) _
-  rw [e]
-  refine hq q (Nat.le_refl q) _ (mem_words (List.length_take_of_le hu')) _ ?_
-  rwa [List.length_append, length_pick, length_pick]
+  mem_reindex_of_pick (m := v.length) (fun _ h => h) (by rwa [pick_id])
 
 /-- Use a rule `k` times. -/
 def power (σ : ℕ → ℕ) : ℕ → ℕ → ℕ
@@ -272,7 +244,7 @@ theorem le_openSub_power {σ : ℕ → ℕ} {Z : SigmaSublocale CoinOpen}
   | succ k ih =>
     intro U h
     have h := ih _ ((st.trans (pullback_mono _ h)).trans_eq (pullback_openSub _ _))
-    exact h.trans (openSub_mono (reindex_comp_le (power σ k) σ U))
+    rwa [reindex_comp] at h
 
 namespace LowerValuation
 

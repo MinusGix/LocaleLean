@@ -29,6 +29,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | The law of Hewitt and Savage, for regions stable under exchanging neighbouring coins | yes |
 | The zero-one law for regions sent into themselves by dropping the first $k$ coins | yes |
 | The zero-one law for the two-sided shift, and for any rules that move coins far away | yes |
+| The same laws for biased coins, with bias $a/2^k$ | yes |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -308,6 +309,34 @@ decrease.
 The rules $i\mapsto i+kN$ drop coins, so this also covers the one-sided shift, but with an error that
 the direct proof does not have. Flips are not rules of this kind.
 
+### Biased coins
+
+Cut a sequence of fair coins into blocks of $k$ coins and compute one new coin from each block. The new
+coins are independent (`chances_snoc`), and heads can have any chance $a/2^k$ (`heads_below`).
+
+**Theorem** (`block_wandering_zero_one`, `block_two_sided_zero_one`). The laws of the last section hold
+for these coins, for arbitrary sublocales.
+
+Nothing is counted again. The laws pass along the map $f$ from fair coins to biased coins. Let $Z$ be
+a deficient region of biased coins that the rules send into itself. Then $f^{-1}Z$ is deficient, and
+the same rules for blocks send it into itself, so it is null.
+
+It remains to see that $Z$ is null. The small neighbourhoods $V$ of $f^{-1}Z$ need not have the form
+$f^{-1}W$, and there are no points with which to look for $W$. But $f$ is *proper*: there is a largest open
+$f_*V$ with $f^{-1}(f_*V)\le V$, and
+
+$$
+f_*(V\vee f^{-1}U)=f_*V\vee U,\qquad f_*\Bigl(\bigvee_nV_n\Bigr)=\bigvee_nf_*V_n
+\quad\text{for increasing }V_n.
+$$
+
+From these two rules it follows that $f_*V$ is a neighbourhood of $Z$ whenever $V$ is a neighbourhood of
+$f^{-1}Z$ (`IsProper.rel_top`). Here $Z$ is any sublocale. It need not be closed, or fitted.
+
+Every map of the space of coins that computes each new coin from finitely many old ones is proper
+(`Code.isProper`). So these laws hold for all images of fair coins under such maps, as long as the
+rules for the new coins come from suitable rules for the old ones (`IsProper.zero_one`).
+
 ### Points
 
 **Theorem** (`random_pointless`). The random part of the fair law has no points.
@@ -584,6 +613,8 @@ equivalence with fittedness did not turn up in a short search.
   without it is open here.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
 * The laws for rearrangements and shifts have not been stated for listed opens.
+* Coins whose bias is not of the form $a/2^k$ are not treated. A map from fair coins to them is defined
+  only on part of the space.
 * The law `exits_iff` for infinite measures has not been carried over.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
@@ -608,8 +639,10 @@ search has been made for this page, so nothing here is claimed to be new.
 | [Total.lean](../LocaleLean/Constructive/Total.lean) | Sums over words; the average over many blocks |
 | [Exchangeable.lean](../LocaleLean/Constructive/Exchangeable.lean) | The zero-one law of Hewitt and Savage |
 | [Shift.lean](../LocaleLean/Constructive/Shift.lean) | The zero-one law for dropping coins |
+| [Code.lean](../LocaleLean/Constructive/Code.lean) | Maps that compute coins from finitely many coins; they are proper, and zero-one laws pass along proper maps |
 | [Pick.lean](../LocaleLean/Constructive/Pick.lean), [Rounds.lean](../LocaleLean/Constructive/Rounds.lean) | Coins read at given places; many rounds of rules give near independence |
 | [Wander.lean](../LocaleLean/Constructive/Wander.lean) | The zero-one law for rules that move coins far away; the two-sided shift |
+| [Biased.lean](../LocaleLean/Constructive/Biased.lean) | Coins with bias $a/2^k$ |
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |
