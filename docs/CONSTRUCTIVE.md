@@ -31,6 +31,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | The zero-one law for the two-sided shift, and for any rules that move coins far away | yes |
 | All of these laws for biased coins, with any bias given by its binary digits | yes |
 | The zero-one law for infinite measures, by strategies that start in a part of bounded measure | yes |
+| Poincaré's recurrence theorem for opens and a finite measure, on the whole random part | yes |
 | A region with neighbourhoods of measure zero on each part of bounded measure has one as a whole | equivalent to countable multiple choice, given excluded middle and unique choice |
 | A region that is null on each part of bounded measure is null | equivalent to finite multiple choice, given excluded middle and unique choice |
 | Random coins have no points | yes |
@@ -171,6 +172,30 @@ For coins with a place in $\mathbb Z$ this gives three statements, all for arbit
   to the right of zero is sent into itself, and nothing leaves it.
 * With the same maps, it holds for regions *equal* to their inverse images
   (`placed_forward_invariant`). So the maps are ergodic. They are not recurrent.
+
+#### Recurrence
+
+What does it mean without choice that nothing is carried off to infinity? Let $T$ be a map, acting on
+opens by inverse image. Call $T$ *recurrent* on a region $R$ if each open $V$ with $TV\le V$ is equal to
+$TV$ on $R$ (`Recurrent`).
+
+**Theorem** (`recurrent_iff`, `Recurrent.returns_forever`). $T$ is recurrent on $R$ exactly when on
+$R$ each open $U$ is covered by $\bigvee_{n\ge1}T^nU$. Then all of $R$ inside $U$ returns to $U$
+infinitely often:
+
+$$R\cap U\ \le\ \bigwedge_N\ \bigvee_{n\ge N}T^nU .$$
+
+**Theorem** (`recurrent_of_preserves`). If $T$ preserves a finite measure, then $T$ is recurrent on
+its random part.
+
+This is Poincaré's theorem for opens. The proof is one line: $V$ and $TV\le V$ have the same bounded
+measure, so they are equal on the random part. The usual statement has an exceptional null set for
+each $U$. Here there is none, and the same region works for all opens at once, however many there
+are. An example is dropping coins one by one (`coins_recurrent`).
+
+For an infinite measure the step from equal measure to equality fails, since an infinite summand
+cannot be cancelled. Moving one step to the right in $\mathbb Z$ is not recurrent
+(`placed_not_recurrent`). This is how the failure of the zero-one law above looks for one map.
 
 #### From the parts to the whole
 
@@ -777,7 +802,8 @@ equivalence with fittedness did not turn up in a short search.
   sequence of digits, and a bias given in another way is not treated.
 * For infinite measures there is only the general law and copies of a space with a finite law. The
   equivalence with "ergodic and recurrent" for one map (`exits_iff_ergodic_and_conservative`) is
-  classical.
+  classical. It is not shown that the recurrence of opens used here (`Recurrent`) agrees with the
+  usual one, or that it gives the law for stable regions from the law for invariant ones.
 * Finite multiple choice implies countable multiple choice, given excluded middle and unique choice
   (`multipleChoice_of_finite`). That the converse fails is not shown here.
 
@@ -796,6 +822,7 @@ search has been made for this page, so nothing here is claimed to be new.
 | [ExitStrategy.lean](../LocaleLean/Constructive/ExitStrategy.lean) | Strategies and the zero-one law |
 | [InfiniteExit.lean](../LocaleLean/Constructive/InfiniteExit.lean) | The zero-one law and the random part for infinite measures |
 | [Copies.lean](../LocaleLean/Constructive/Copies.lean) | Copies of a space: the law holds iff all copies are reached; coins with a place |
+| [Recurrence.lean](../LocaleLean/Constructive/Recurrence.lean) | Recurrence in terms of opens; Poincaré's theorem on the random part |
 | [LocalNull.lean](../LocaleLean/Constructive/LocalNull.lean) | From null on each part to null: what is enough, and the price for measure zero |
 | [UnlistedCoins.lean](../LocaleLean/Constructive/UnlistedCoins.lean) | Fair coins for the elements of a set that is not listed |
 | [Influence.lean](../LocaleLean/Constructive/Influence.lean) | Few coins have a large influence, and some coin has one |

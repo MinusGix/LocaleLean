@@ -7,6 +7,7 @@ import LocaleLean.Constructive.Fan
 import LocaleLean.Constructive.Cantor
 import LocaleLean.Constructive.ListedLaws
 import LocaleLean.Constructive.GluePrice
+import LocaleLean.Constructive.Recurrence
 import Lean.Util.CollectAxioms
 
 /-! Run `lake build` then `lake env lean scripts/CheckConstructive.lean`.

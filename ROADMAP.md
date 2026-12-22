@@ -1029,7 +1029,8 @@ opens, and there the second half is Markov's principle for each action (`ListedL
 `InfiniteExit.lean` carries the zero-one law over to infinite measures, with strategies that start in
 a part of bounded measure. `Copies.lean` tests it on copies of a space: the law holds exactly when
 every copy is sent to every other one. For coins with a place in `ℤ` it holds with all translations.
-With forward translations only it fails, although these maps are ergodic.
+With forward translations only it fails, although these maps are ergodic. `Recurrence.lean` states
+recurrence in terms of opens, and proves Poincaré's theorem on the whole random part.
 
 `LocalNull.lean` and `GluePrice.lean` find the price of "null on each part of bounded measure means
 null". It is finite multiple choice, and for neighbourhoods of measure zero it is countable multiple
