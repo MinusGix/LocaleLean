@@ -1126,6 +1126,8 @@ import LocaleLean.Constructive.ListedProp
 import LocaleLean.Constructive.ListedZeroOne
 import LocaleLean.Constructive.LineModel
 import LocaleLean.Constructive.Fan
+import LocaleLean.Constructive.Total
+import LocaleLean.Constructive.Exchangeable
 import LocaleLean.Constructive.Cantor
 import LocaleLean.Constructive.Completion
 import LocaleLean.Constructive.SplitQuotient

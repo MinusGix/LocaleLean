@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: LocaleLean contributors
 -/
 import LocaleLean.Constructive.Compare
-import LocaleLean.Constructive.Fan
+import LocaleLean.Constructive.Exchangeable
 import LocaleLean.Integration.NullSymmetry
 import LocaleLean.Measure.LawTransport
 import LocaleLean.SigmaSublocale.OfSet
@@ -19,9 +19,9 @@ classical, shows that they are the same.
 * `fair_lt`: the fair law is the measure `cantorValuation`, seen from below.
 * `ran_rel_iff`, `randomIso`, `listedRandomIso`: the random parts agree, as sublocales and as
   spaces.
-* `sequences_flips`: the flips of finitely many coins agree.
-* `finite_flips_zero_one`: Kolmogorov's law on Cantor space, as a consequence of the law proved
-  without choice.
+* `sequences_flips`, `sequences_swaps`: the flips and the exchanges of finitely many coins agree.
+* `finite_flips_zero_one`, `exchange_zero_one`: the laws of Kolmogorov and of Hewitt and Savage on
+  Cantor space, as consequences of the laws proved without choice.
 
 The classical input for the opens is the fan theorem (`fan`), see `Fan.lean`.
 -/
@@ -358,27 +358,25 @@ theorem exists_flipped {m : Set ℕ} (fin : m.Finite) : ∃ s, flipped s = m := 
 
 /-! ### The zero-one law -/
 
-/-- **Kolmogorov's zero-one law on Cantor space**, from the law proved without choice. -/
-theorem finite_flips_zero_one {Z : SigmaSublocale (Opens (ℕ → Bool))}
-    (st : ∀ m : Set ℕ, m.Finite → Z ≤ pullback (comapHom (NullPieces.Toggle.bits m)) Z) :
+/-- A zero-one law for the space of coins gives one for Cantor space, if the maps agree. -/
+theorem zero_one_of_coins {ι : Type*} {a : ι → CoinOpen →σ CoinOpen}
+    {b : ι → C(ℕ → Bool, ℕ → Bool)}
+    (agree : ∀ i U, sequences (a i U) = comapHom (b i) (sequences U))
+    (law : ∀ Z, Stable a Z → Deficient fair Z → Null fair Z)
+    {Z : SigmaSublocale (Opens (ℕ → Bool))} (st : ∀ i, Z ≤ pullback (comapHom (b i)) Z) :
     cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z := by
   let e : CoinOpen →σ Opens (ℕ → Bool) := cantorIso.toSigmaFrameHom
   let g : Opens (ℕ → Bool) →σ CoinOpen := cantorIso.symm.toSigmaFrameHom
   have eg : e.comp g = SigmaFrameHom.id := SigmaFrameHom.ext cantorIso.apply_symm_apply
   have back : pullback e (pullback g Z) = Z := by rw [← pullback_comp, eg, pullback_id]
-  have st' : Stable flips (pullback g Z) := fun s => by
-    have c : (flips s).comp g = g.comp (comapHom (NullPieces.Toggle.bits (flipped s))) := by
+  have st' : Stable a (pullback g Z) := fun i => by
+    have c : (a i).comp g = g.comp (comapHom (b i)) := by
       refine SigmaFrameHom.ext fun O => cantorIso.injective ?_
-      change sequences (flips s (cantorIso.symm O)) = cantorIso (cantorIso.symm _)
-      rw [sequences_flips, cantorIso.apply_symm_apply]
+      change sequences (a i (cantorIso.symm O)) = cantorIso (cantorIso.symm _)
+      rw [agree, cantorIso.apply_symm_apply]
       exact congrArg _ (cantorIso.apply_symm_apply O)
     rw [← pullback_comp, c, pullback_comp]
-    refine pullback_mono g (st _ ?_)
-    refine (Set.finite_lt_nat s.length).subset fun i hi => ?_
-    by_contra no
-    have hi : s.getD i false = true := hi
-    have len : s.length ≤ i := not_lt.mp no
-    simp [List.getD_eq_getElem?_getD, len] at hi
+    exact pullback_mono g (st i)
   by_cases full : ∀ O, Z ≤ openSub O → cantorValuation O = cantorValuation ⊤
   · exact .inr (opens_isFitted _ _ fun O h =>
       (Random.ran_le_openSub_iff _ opens_isFitted O).mpr (full O h))
@@ -389,12 +387,83 @@ theorem finite_flips_zero_one {Z : SigmaSublocale (Opens (ℕ → Bool))}
       refine ⟨n, k, ?_, ?_⟩ <;> rw [fair_eq]
       · rwa [show sequences (cantorIso.symm O) = O from cantorIso.apply_symm_apply O]
       · rwa [sequences_top]
-    have null := LowerValuation.tail_zero_one st'
+    have null := law _ st'
       ⟨cantorIso.symm O, (pullback_mono g le).trans (pullback_openSub g O).le, less⟩
     refine .inl ((null_ofSigma _).mp fun n => ?_)
     obtain ⟨U, hU, small⟩ := null n
     refine ⟨sequences U, ?_, by rwa [LowerValuation.Small, fair_eq] at small⟩
     rw [← back]
     exact (pullback_mono e hU).trans (pullback_openSub e U).le
+
+theorem finite_flipped (s : List Bool) : (flipped s).Finite := by
+  refine (Set.finite_lt_nat s.length).subset fun i hi => ?_
+  by_contra no
+  have hi : s.getD i false = true := hi
+  have len : s.length ≤ i := not_lt.mp no
+  simp [List.getD_eq_getElem?_getD, len] at hi
+
+/-- **Kolmogorov's zero-one law on Cantor space**, from the law proved without choice. -/
+theorem finite_flips_zero_one {Z : SigmaSublocale (Opens (ℕ → Bool))}
+    (st : ∀ m : Set ℕ, m.Finite → Z ≤ pullback (comapHom (NullPieces.Toggle.bits m)) Z) :
+    cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
+  zero_one_of_coins sequences_flips (fun _ => LowerValuation.tail_zero_one)
+    fun s => st _ (finite_flipped s)
+
+/-- Exchange the coins `k` and `k + 1`. -/
+def exchange (k : ℕ) : C(ℕ → Bool, ℕ → Bool) :=
+  ⟨fun x i => x (Equiv.swap k (k + 1) i), continuous_pi fun _ => continuous_apply _⟩
+
+theorem start_exchange (k : ℕ) : ∀ (x : ℕ → Bool) (n : ℕ),
+    start (exchange k x) (k + 2 + n) = adj k (start x (k + 2 + n)) := by
+  induction k with
+  | zero =>
+    intro x n
+    rw [show 0 + 2 + n = n + 1 + 1 by omega, start_cons, start_cons, start_cons, start_cons]
+    have e : (fun i => exchange 0 x (i + 1 + 1)) = fun i => x (i + 1 + 1) := by
+      funext i
+      exact congrArg x (Equiv.swap_apply_of_ne_of_ne (by omega) (by omega))
+    rw [e]
+    change x (Equiv.swap 0 1 0) :: x (Equiv.swap 0 1 1) :: _ = _
+    rw [Equiv.swap_apply_left, Equiv.swap_apply_right]
+    rfl
+  | succ k ih =>
+    intro x n
+    rw [show k + 1 + 2 + n = k + 2 + n + 1 by omega, start_cons, start_cons]
+    have e : (fun i => exchange (k + 1) x (i + 1)) = exchange k fun i => x (i + 1) := by
+      funext i
+      change x (Equiv.swap (k + 1) (k + 1 + 1) (i + 1)) = x (Equiv.swap k (k + 1) i + 1)
+      congr 1
+      simp only [Equiv.swap_apply_def]
+      split_ifs <;> omega
+    rw [e, ih]
+    change x (Equiv.swap (k + 1) (k + 1 + 1) 0) :: _ = x 0 :: _
+    rw [Equiv.swap_apply_of_ne_of_ne (by omega) (by omega)]
+
+/-- **The exchanges are the same maps.** -/
+theorem sequences_swaps (k : ℕ) (U : CoinOpen) :
+    sequences (swaps k U) = comapHom (exchange k) (sequences U) := by
+  have later {V : CoinOpen} {y : ℕ → Bool} (h : Passes V y) :
+      ∃ n, V.mem (start y (k + 2 + n)) := by
+    obtain ⟨n, h⟩ := h
+    obtain ⟨u, hu⟩ := start_add y n (k + 2)
+    exact ⟨n, by rw [Nat.add_comm, hu]; exact V.append u h⟩
+  have key (x : ℕ → Bool) (n : ℕ) : (swaps k U).mem (start x (k + 2 + n)) ↔
+      U.mem (start (exchange k x) (k + 2 + n)) := by
+    rw [mem_swaps (by rw [start_length]; omega), start_exchange]
+  ext x
+  constructor
+  · intro h
+    obtain ⟨n, h⟩ := later h
+    exact ⟨_, (key x n).mp h⟩
+  · intro h
+    obtain ⟨n, h⟩ := later h
+    exact ⟨_, (key x n).mpr h⟩
+
+/-- **The law of Hewitt and Savage on Cantor space**, from the law proved without choice. It is
+enough that the region is stable under exchanging neighbouring coins. -/
+theorem exchange_zero_one {Z : SigmaSublocale (Opens (ℕ → Bool))}
+    (st : ∀ k, Z ≤ pullback (comapHom (exchange k)) Z) :
+    cantorValuation.outerSub Z = 0 ∨ Random.ran cantorValuation ≤ Z :=
+  zero_one_of_coins sequences_swaps (fun _ => LowerValuation.exchangeable_zero_one) st
 
 end Constructive

@@ -166,18 +166,22 @@ theorem rel_allFlips {Z : SigmaSublocale CoinOpen} (st : Stable flips Z) {A : Co
 def improve (U A : CoinOpen) : CoinOpen :=
   σSup fun n => piece (U.mem (word n)) (word n) (allFlips (word n).length A)
 
-theorem rel_improve {Z : SigmaSublocale CoinOpen} (st : Stable flips Z) {U A : CoinOpen}
-    (hU : Z.rel ⊤ U) (hA : Z.rel ⊤ A) : Z.rel ⊤ (improve U A) := by
+/-- Inside `U`, each word of `U` can be given its own neighbourhood of `Z`. -/
+theorem rel_pieces {Z : SigmaSublocale CoinOpen} {U : CoinOpen} (hU : Z.rel ⊤ U)
+    {B : ℕ → CoinOpen} (hB : ∀ n, Z.rel ⊤ (B n)) :
+    Z.rel ⊤ (σSup fun n => piece (U.mem (word n)) (word n) (B n)) := by
   refine Z.trans hU ?_
   conv => arg 2; rw [eq_σSup_piece U]
   refine Z.σSup_congr fun n => ?_
-  have k := Z.inf_congr (Z.refl (piece (U.mem (word n)) (word n) ⊤))
-    (rel_allFlips st hA (word n).length)
+  have k := Z.inf_congr (Z.refl (piece (U.mem (word n)) (word n) ⊤)) (hB n)
   rw [inf_top_eq] at k
-  have e : piece (U.mem (word n)) (word n) ⊤ ⊓ allFlips (word n).length A =
-      piece (U.mem (word n)) (word n) (allFlips (word n).length A) :=
+  have e : piece (U.mem (word n)) (word n) ⊤ ⊓ B n = piece (U.mem (word n)) (word n) (B n) :=
     le_antisymm (fun _ h => ⟨h.1.1, h.1.2.1, h.2⟩) fun _ h => ⟨⟨h.1, h.2.1, trivial⟩, h.2.2⟩
   rwa [e] at k
+
+theorem rel_improve {Z : SigmaSublocale CoinOpen} (st : Stable flips Z) {U A : CoinOpen}
+    (hU : Z.rel ⊤ U) (hA : Z.rel ⊤ A) : Z.rel ⊤ (improve U A) :=
+  rel_pieces hU fun _ => rel_allFlips st hA _
 
 /-! ### The measure of the improved neighbourhood -/
 

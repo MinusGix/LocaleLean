@@ -26,6 +26,7 @@ space and the model on the real line, and the shared results listed in the scrip
 | The same with one finite set of maps per precision | equivalent to "partial numbers are bounded"; cannot fail |
 | A stable region is null or contains the random part | equivalent to excluded middle; weaker second half holds |
 | Kolmogorov's zero-one law for arbitrary regions of coin sequences | yes |
+| The law of Hewitt and Savage, for regions stable under exchanging neighbouring coins | yes |
 | Random coins have no points | yes |
 | The space of random coins is a σ-frame | yes |
 | The space of coin sequences is fitted | equivalent to "every proposition is listed", given countable multiple choice; with countable choice this is Kripke's schema |
@@ -217,6 +218,39 @@ in the sense that upper bounds multiply (`AtMost.improve`). Repeating this from 
 gives neighbourhoods of measure at most $q^k$. The number of flips depends on $w$, so this is a
 strategy.
 
+### Rearranging coins
+
+**Theorem** (`exchangeable_zero_one`). Let $Z$ be any sublocale of this space that is stable under
+exchanging the coins $k$ and $k+1$, for each $k$. If $Z$ is deficient, then $Z$ is null.
+
+This is the law of Hewitt and Savage for arbitrary regions. Again the neighbourhoods are explicit, but
+flips no longer make the first $n$ coins independent of the rest. An average does this instead. Let
+$W$ be an event of the first $n$ coins, and let $S$ be the set of sequences for which every
+rearrangement of the first $Kn$ coins is in $A$. Then $S$ treats the $K$ blocks of $n$ coins alike, so
+$\mu(W\cap S)$ does not change if $W$ is asked of another block, or of an average over all blocks. By
+the usual computation of a variance this average is close to $\mu(W)$, and
+
+$$
+\mu(W\cap S)\le\mu(W)\,\mu(S)+\frac{1}{\sqrt K}
+$$
+
+(`mixing`). As before, a word $w$ in $U$ decides how many coins are rearranged, now with $K$ growing so
+fast that all errors together are at most $2^{-r}$. So
+
+$$
+\mu(\text{new})\le\mu(U)\,\mu(A)+2^{-r}
+$$
+
+for any $r$ chosen in advance (`AtMost.improveSwap`), and repeating this gives small neighbourhoods.
+Every open of less than full measure can be left by rearranging coins, with a strategy
+(`exits_perms`).
+
+Opens need not be decidable, so one cannot ask for the first moment at which a sequence enters $U$. The
+bound is a comparison of integers, however, which is decidable. For its proof one may
+therefore assume that finitely many words have been decided (`not_not_decides`).
+
+### Points
+
 **Theorem** (`random_pointless`). The random part of the fair law has no points.
 
 The words that miss a given point have full measure together. The proof does not produce the
@@ -236,11 +270,12 @@ that have an initial word in $U$.
 | the random part | `Random.ran cantorValuation` | `ran_rel_iff` |
 | `RandomCoins`, and also `ListedRandom` | `RandomOpens` | `randomIso`, `listedRandomIso` |
 | flips by a finite word | flips of a finite set of coins | `sequences_flips`, `exists_flipped` |
+| exchanging two neighbouring coins | the same | `sequences_swaps` |
 
-So the results of this page are about Simpson's example. In particular Kolmogorov's law for
-arbitrary sublocales of Cantor space follows from the law proved without choice
-(`finite_flips_zero_one`). The library already had a proof for regions of the random space, through
-uniqueness of the invariant law.
+So the results of this page are about Simpson's example. In particular the laws of Kolmogorov and of
+Hewitt and Savage for arbitrary sublocales of Cantor space follow from the laws proved without choice
+(`finite_flips_zero_one`, `exchange_zero_one`). The library already had proofs for regions of the
+random space, through uniqueness of the invariant law.
 
 ### What the sequences see
 
@@ -487,7 +522,7 @@ equivalence with fittedness did not turn up in a short search.
 * `quotientsComplete_iff` assumes excluded middle. Whether joins in quotients give multiple choice
   without it is open here.
 * The correctness of the translation in `LineModel.lean` is not proved in Lean.
-* Only flips are treated. Permutations and shifts of coins are open.
+* Shifts of coins are open. So is the law for rearrangements with listed opens.
 * The law `exits_iff` for infinite measures has not been carried over.
 
 Apart from the short searches on quotients, on Kripke's schema and on the fan theorem, no literature
@@ -509,6 +544,8 @@ search has been made for this page, so nothing here is claimed to be new.
 | [CoinFrame.lean](../LocaleLean/Constructive/CoinFrame.lean) | Coin sequences and the fair law |
 | [CoinPoints.lean](../LocaleLean/Constructive/CoinPoints.lean) | Absence of points |
 | [Kolmogorov.lean](../LocaleLean/Constructive/Kolmogorov.lean) | Kolmogorov's zero-one law |
+| [Total.lean](../LocaleLean/Constructive/Total.lean) | Sums over words; the average over many blocks |
+| [Exchangeable.lean](../LocaleLean/Constructive/Exchangeable.lean) | The zero-one law of Hewitt and Savage |
 | [UniformExit.lean](../LocaleLean/Constructive/UniformExit.lean) | Finite sets of flips and partial numbers |
 | [ListedOpen.lean](../LocaleLean/Constructive/ListedOpen.lean) | Listed opens, located measure, LPO |
 | [Prices.lean](../LocaleLean/Constructive/Prices.lean) | Covering, fullness and the dichotomy for coins |
