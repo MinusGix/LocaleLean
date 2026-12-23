@@ -1160,3 +1160,6 @@ import LocaleLean.Measure.RelativeProduct
 import LocaleLean.Integration.CommonFactorJoining
 import LocaleLean.Integration.CoinFactor
 import LocaleLean.Measure.Zigzag
+import LocaleLean.Universal.Budget
+import LocaleLean.Universal.RandomPart
+import LocaleLean.Universal.Merging
