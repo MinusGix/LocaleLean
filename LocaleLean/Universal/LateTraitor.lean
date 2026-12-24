@@ -14,8 +14,8 @@ There are two fixed universal machines, one honest and one malign. Both get a pr
 data. The honest one expects zeros until `a` halts and ones afterwards. The malign one expects zeros
 forever. In the world where `a` is announced and then run, they give the same probabilities until
 `a` halts. At that moment the malign one is almost certainly wrong and the honest one is almost
-certainly right. Halting times are not bounded by a computable function, so neither is the time at which the
-two part.
+certainly right. Halting times are not bounded by a computable function, so neither is the time at
+which the two part.
 
 The announcement is left to the universal machine: `follow G R` behaves like `G` up to its first
 zero. If `G` has printed `c` ones before it, the output goes on with the sequence `R c`. So both

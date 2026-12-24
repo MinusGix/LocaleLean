@@ -1169,3 +1169,5 @@ import LocaleLean.Universal.Computable
 import LocaleLean.Universal.Traitor
 import LocaleLean.Universal.Late
 import LocaleLean.Universal.LateTraitor
+import LocaleLean.Universal.Damage
+import LocaleLean.Universal.Hijack
