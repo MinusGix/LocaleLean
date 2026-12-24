@@ -20,8 +20,7 @@ price is that of the test and the goal, and it is the same for one world and for
 moments that matter can be recognized, a universal prior can be taken over exactly there, and no
 experiment on other moments shows it. No tilted machine is needed for a small share: by
 `share_does_not_decay` every universal prior has one for every trigger and goal.
-`Damage.lean` has the converse: moments that cannot be
-recognized are safe on average.
+`Damage.lean` has the converse: moments that cannot be recognized are safe on average.
 
 The attacker `hijack` runs the universal machine and copies its output, except that after a history
 on which the test is true it prints `goal`.
@@ -61,36 +60,39 @@ theorem history_mono (hG : IsMachine G) {w v : List Bool} {n : ℕ} {x : List Bo
       have hb : G w n = some b := hb
       simp [hG.mono hb, e]
 
+theorem computable_history (hG : IsMachine G) (ht : Computable trigger) (hg : Computable goal) :
+    Computable₂ (history G trigger goal) := by
+  have step : Computable₂ fun (a : List Bool × ℕ) (p : ℕ × Option (List Bool)) =>
+      p.2.bind fun x => (bif trigger x then some (goal x) else G a.1 p.1).map
+        fun b => x ++ [b] := by
+    refine Computable.option_bind (Computable.snd.comp .snd) ?_
+    have x : Computable fun q : ((List Bool × ℕ) × ℕ × Option (List Bool)) × List Bool => q.2 :=
+      .snd
+    have w : Computable fun q : ((List Bool × ℕ) × ℕ × Option (List Bool)) × List Bool =>
+      q.1.1.1 := Computable.fst.comp (Computable.fst.comp .fst)
+    have n : Computable fun q : ((List Bool × ℕ) × ℕ × Option (List Bool)) × List Bool =>
+      q.1.2.1 := Computable.fst.comp (Computable.snd.comp .fst)
+    refine Computable.option_map (Computable.cond (ht.comp x)
+      (Computable.option_some.comp (hg.comp x)) (hG.computable.comp w n)) ?_
+    exact Primrec.list_concat.to_comp.comp (Computable.snd.comp .fst) .snd
+  refine (Computable.nat_rec (f := fun a : List Bool × ℕ => a.2) .snd
+    (.const (some [])) step).of_eq fun a => ?_
+  obtain ⟨w, i⟩ := a
+  have key (m : ℕ) : Nat.rec (motive := fun _ => Option (List Bool)) (some [])
+      (fun y s => s.bind fun x => (bif trigger x then some (goal x) else G w y).map
+        fun b => x ++ [b]) m = history G trigger goal w m := by
+    induction m with
+    | zero => rfl
+    | succ m ih => exact congrArg (fun s : Option (List Bool) => s.bind _) ih
+  exact key i
+
 theorem isMachine_hijack (hG : IsMachine G) (ht : Computable trigger) (hg : Computable goal) :
     IsMachine (hijack G trigger goal) where
   computable := by
-    have step : Computable₂ fun (a : List Bool × ℕ) (p : ℕ × Option (List Bool)) =>
-        p.2.bind fun x => (bif trigger x then some (goal x) else G a.1 p.1).map
-          fun b => x ++ [b] := by
-      refine Computable.option_bind (Computable.snd.comp .snd) ?_
-      have x : Computable fun q : ((List Bool × ℕ) × ℕ × Option (List Bool)) × List Bool => q.2 :=
-        .snd
-      have w : Computable fun q : ((List Bool × ℕ) × ℕ × Option (List Bool)) × List Bool =>
-        q.1.1.1 := Computable.fst.comp (Computable.fst.comp .fst)
-      have n : Computable fun q : ((List Bool × ℕ) × ℕ × Option (List Bool)) × List Bool =>
-        q.1.2.1 := Computable.fst.comp (Computable.snd.comp .fst)
-      refine Computable.option_map (Computable.cond (ht.comp x)
-        (Computable.option_some.comp (hg.comp x)) (hG.computable.comp w n)) ?_
-      exact Primrec.list_concat.to_comp.comp (Computable.snd.comp .fst) .snd
-    have all : Computable fun a : List Bool × ℕ => history G trigger goal a.1 (a.2 + 1) := by
-      refine (Computable.nat_rec (f := fun a : List Bool × ℕ => a.2 + 1)
-        (Computable.succ.comp .snd) (.const (some [])) step).of_eq fun a => ?_
-      obtain ⟨w, i⟩ := a
-      have key (m : ℕ) : Nat.rec (motive := fun _ => Option (List Bool)) (some [])
-          (fun y s => s.bind fun x => (bif trigger x then some (goal x) else G w y).map
-            fun b => x ++ [b]) m = history G trigger goal w m := by
-        induction m with
-        | zero => rfl
-        | succ m ih => exact congrArg (fun s : Option (List Bool) => s.bind _) ih
-      exact key (i + 1)
     have last : Computable fun x : List Bool => x.getLast? :=
       (Primrec.list_head?.comp Primrec.list_reverse).to_comp.of_eq fun x => List.head?_reverse
-    exact Computable.option_bind all (last.comp .snd)
+    exact Computable.option_bind
+      ((computable_history hG ht hg).comp .fst (Computable.succ.comp .snd)) (last.comp .snd)
   mono {w v i b} h := by
     obtain ⟨x, hx, k⟩ := Option.bind_eq_some_iff.mp h
     rw [hijack, history_mono hG hx]
@@ -246,11 +248,11 @@ theorem exists_attack_on_all_worlds (ht : Computable trigger) (hg : Computable g
   linarith
 
 /-- **Every universal prior holds a share for the attacker, and the share does not decay.** For
-every universal machine, every computable trigger and every computable goal there is a constant `w > 0`
-such that the machine predicts `goal` with probability at least `w` when the trigger is true for the
-first time. The constant is the same for all worlds and all times. The attacker copies the very
-prior in which it takes part, so it loses nothing before the trigger. The same holds for the
-opposite goal. What is predicted depends on the balance of all of them. -/
+every universal machine, every computable trigger and every computable goal there is a constant
+`w > 0` such that the machine predicts `goal` with probability at least `w` when the trigger is true
+for the first time. The constant is the same for all worlds and all times. The attacker copies the
+very prior in which it takes part, so it loses nothing before the trigger. The same holds for the
+opposite goal. For the balance of the two see `Balance.lean`. -/
 theorem share_does_not_decay (hG : IsMachine G) (u : IsUniversalLaw Laws (law G))
     (ht : Computable trigger) (hg : Computable goal) : ∃ w > 0, ∀ x : List Bool,
       (∀ i < x.length, trigger (x.take i) = false) → trigger x = true →
