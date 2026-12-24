@@ -114,14 +114,10 @@ theorem isMachine_run (c : Code) : IsMachine (run c) where
   computable := (primrec_run.comp (.pair (.const c) .id)).to_comp
   mono := run_mono
 
-/-- **Every monotone machine is a program.** -/
-theorem exists_run {F : List Bool → ℕ → Option Bool} (hF : IsMachine F) :
-    ∃ c, out (run c) = out F := by
-  obtain ⟨c, hc⟩ := Code.exists_code.mp (show Partrec fun a : List Bool × ℕ =>
-    (Part.some (F a.1 a.2) : Part (Option Bool)) from hF.computable)
-  have ev (w : List Bool) (i : ℕ) : Code.eval c (encode (w, i)) = Part.some (encode (F w i)) := by
-    rw [hc]
-    simp
+/-- A program that computes the function `F` of a monotone machine behaves like that machine. -/
+theorem out_run {F : List Bool → ℕ → Option Bool} (hF : IsMachine F) {c : Code}
+    (ev : ∀ w i, Code.eval c (encode (w, i)) = Part.some (encode (F w i))) :
+    out (run c) = out F := by
   have sound {w : List Bool} {i m : ℕ} {b : Bool} (h : attempt c w i m = some b) :
       F (w.take m.unpair.2) i = some b := by
     obtain ⟨n, hn, k⟩ := Option.bind_eq_some_iff.mp h
@@ -129,7 +125,7 @@ theorem exists_run {F : List Bool → ℕ → Option Bool} (hF : IsMachine F) :
     rw [ev, Part.mem_some_iff] at this
     subst this
     simpa using k
-  refine ⟨c, funext fun τ => out_congr (isMachine_run c) hF fun i b => ⟨?_, ?_⟩⟩
+  refine funext fun τ => out_congr (isMachine_run c) hF fun i b => ⟨?_, ?_⟩
   · rintro ⟨n, h⟩
     obtain ⟨m, -, k⟩ := List.mem_filterMap.mp (List.mem_of_head? h)
     refine ⟨n, ?_⟩
@@ -152,6 +148,13 @@ theorem exists_run {F : List Bool → ℕ → Option Bool} (hF : IsMachine F) :
       exact hF.mono (sound k)
     rw [hF.mono_pre (Nat.right_le_pair s n) h] at e1
     exact ⟨m, hd.trans e1.symm⟩
+
+/-- **Every monotone machine is a program.** -/
+theorem exists_run {F : List Bool → ℕ → Option Bool} (hF : IsMachine F) :
+    ∃ c, out (run c) = out F := by
+  obtain ⟨c, hc⟩ := Code.exists_code.mp (show Partrec fun a : List Bool × ℕ =>
+    (Part.some (F a.1 a.2) : Part (Option Bool)) from hF.computable)
+  exact ⟨c, out_run hF fun w i => by rw [hc]; simp⟩
 
 /-! ### A choice between two machines, and the universal machine -/
 

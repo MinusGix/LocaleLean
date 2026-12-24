@@ -1167,3 +1167,5 @@ import LocaleLean.Universal.Machine
 import LocaleLean.Universal.Prior
 import LocaleLean.Universal.Computable
 import LocaleLean.Universal.Traitor
+import LocaleLean.Universal.Late
+import LocaleLean.Universal.LateTraitor

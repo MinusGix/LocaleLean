@@ -11,18 +11,19 @@ import Mathlib.Probability.Martingale.Convergence
 
 /-! # Two universal priors agree in the end
 
-Let `M` and `P` be laws on sequences over a finite alphabet that dominate each other up to constants,
-such as the universal laws of two machines.
+Let `M` and `P` be laws on sequences over a finite alphabet that dominate each other up to
+constants, such as the universal laws of two machines.
 
 * `ratio_tendsto`: the ratio of the masses that `P` and `M` give to the first `n` terms tends,
-  almost everywhere, to the density `dP/dM`. So a second machine is a density on the common random part.
+  almost everywhere, to the density `dP/dM`. So a second machine is a density on the common random
+  part.
 * `next_sub_tendsto`: almost everywhere the probabilities that `P` and `M` give to the next true
   term have a difference that tends to zero.
 
 By domination "almost everywhere" may be read in any law of the class (`predictions_merge`). So
 what is special to one machine, including any attack that needs that machine, dies out in every
-world of the class. No rate is given. Before that, the machine matters as much as
-`Semimeasure.misled_by_traitor` says.
+world of the class. There is no computable bound for how long this takes: see
+`exists_late_disagreement` in `LateTraitor.lean`.
 -/
 
 open scoped ENNReal
