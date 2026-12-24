@@ -122,31 +122,81 @@ theorem ran_universal [BorelSpace X] [RegularSpace X] [SecondCountableTopology X
 
 end General
 
-/-! ### Sequences of bits -/
+/-! ### Sequences -/
+
+section Cylinders
+variable {α : Type*}
 
 /-- The sequences that begin with the word `x`. -/
-def cyl (x : List Bool) : Set (ℕ → Bool) := {ω | pre ω x.length = x}
+def cyl (x : List α) : Set (ℕ → α) := {ω | pre ω x.length = x}
 
-theorem mem_cyl_pre {ω η : ℕ → Bool} {n : ℕ} : η ∈ cyl (pre ω n) ↔ ∀ i < n, η i = ω i := by
+theorem mem_cyl_pre {ω η : ℕ → α} {n : ℕ} : η ∈ cyl (pre ω n) ↔ ∀ i < n, η i = ω i := by
   simp only [cyl, Set.mem_ofPred_eq, length_pre]
   exact ⟨pre_inj, pre_congr⟩
 
-theorem cyl_append (x : List Bool) (b : Bool) : cyl (x ++ [b]) = cyl x ∩ {ω | ω x.length = b} := by
+@[simp] theorem cyl_nil : cyl ([] : List α) = Set.univ := by simp [cyl]
+
+theorem cyl_append (x : List α) (b : α) : cyl (x ++ [b]) = cyl x ∩ {ω | ω x.length = b} := by
   ext ω
   simp only [cyl, Set.mem_ofPred_eq, Set.mem_inter_iff, List.length_append, List.length_singleton,
     pre_succ]
   rw [List.append_eq_append_iff_of_size_eq_left (by simp)]
   simp
 
-theorem measurableSet_bit (i : ℕ) (b : Bool) : MeasurableSet {ω : ℕ → Bool | ω i = b} :=
-  (measurable_pi_apply (X := fun _ : ℕ => Bool) i) (measurableSet_singleton b)
+theorem iInter_cyl (ω : ℕ → α) : ⋂ n, cyl (pre ω n) = {ω} := by
+  ext η
+  simp only [Set.mem_iInter, mem_cyl_pre, Set.mem_singleton_iff]
+  exact ⟨fun h => funext fun i => h (i + 1) i (Nat.lt_succ_self i), fun h _ _ _ => h ▸ rfl⟩
 
-theorem measurableSet_cyl (x : List Bool) : MeasurableSet (cyl x) := by
+theorem cyl_pre_anti (ω : ℕ → α) : Antitone fun n => cyl (pre ω n) := fun _ _ h _ hη =>
+  mem_cyl_pre.mpr fun i hi => mem_cyl_pre.mp hη i (hi.trans_le h)
+
+variable [MeasurableSpace α] [MeasurableSingletonClass α]
+
+theorem measurableSet_term (i : ℕ) (b : α) : MeasurableSet {ω : ℕ → α | ω i = b} :=
+  (measurable_pi_apply (X := fun _ : ℕ => α) i) (measurableSet_singleton b)
+
+theorem measurableSet_cyl (x : List α) : MeasurableSet (cyl x) := by
   induction x using List.reverseRecOn with
-  | nil => simp [cyl]
+  | nil => simp
   | append_singleton x b ih =>
     rw [cyl_append]
-    exact ih.inter (measurableSet_bit _ b)
+    exact ih.inter (measurableSet_term _ b)
+
+variable (μ : Measure (ℕ → α)) [IsFiniteMeasure μ]
+
+theorem tendsto_cyl (ω : ℕ → α) :
+    Tendsto (fun n => μ.real (cyl (pre ω n))) atTop (nhds (μ.real {ω})) := by
+  have k := tendsto_measure_iInter_atTop (μ := μ)
+    (fun n => (measurableSet_cyl (pre ω n)).nullMeasurableSet) (cyl_pre_anti ω)
+    ⟨0, MeasureTheory.measure_ne_top _ _⟩
+  rw [iInter_cyl] at k
+  exact (ENNReal.tendsto_toReal (MeasureTheory.measure_ne_top _ _)).comp k
+
+omit [MeasurableSingletonClass α] in
+theorem singleton_le_cyl (ω : ℕ → α) (n : ℕ) : μ.real {ω} ≤ μ.real (cyl (pre ω n)) :=
+  measureReal_mono (Set.singleton_subset_iff.mpr (mem_cyl_pre.mpr fun _ _ => rfl))
+
+end Cylinders
+
+/-! ### Sequences of bits -/
+
+/-- **Finite total loss is the same as positive weight.** -/
+theorem Semimeasure.loss_bounded_iff {M : Semimeasure} {ω : ℕ → Bool} :
+    ((∀ n, 0 < M.mass (pre ω n)) ∧ ∃ B, ∀ N, ∑ t ∈ range N, M.loss ω t ≤ B) ↔
+      ∃ w > 0, ∀ n, w ≤ M.mass (pre ω n) := by
+  constructor
+  · rintro ⟨pos, B, hB⟩
+    refine ⟨M.mass (pre ω 0) * Real.exp (-B), mul_pos (pos 0) (Real.exp_pos _), fun N => ?_⟩
+    have h := hB N
+    rw [range_eq_Ico, Semimeasure.sum_loss pos (Nat.zero_le N)] at h
+    rw [← Real.log_le_log_iff (mul_pos (pos 0) (Real.exp_pos _)) (pos N),
+      Real.log_mul (pos 0).ne' (Real.exp_pos _).ne', Real.log_exp]
+    linarith
+  · rintro ⟨w, hw, h⟩
+    refine ⟨fun n => hw.trans_le (h n), Real.log (M.mass (pre ω 0) / w), fun N => ?_⟩
+    rw [range_eq_Ico]
+    exact Semimeasure.sum_loss_le hw h 0 N
 
 /-- A probability law on sequences, seen as a semimeasure. -/
 noncomputable def ofLaw (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ] : Semimeasure where
@@ -158,49 +208,19 @@ noncomputable def ofLaw (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ] 
     · exact measureReal_mono (Set.union_subset Set.inter_subset_left Set.inter_subset_left)
     · refine Set.disjoint_left.mpr fun ω h k => ?_
       exact Bool.false_ne_true (h.2.symm.trans k.2)
-    · exact (measurableSet_cyl x).inter (measurableSet_bit _ true)
+    · exact (measurableSet_cyl x).inter (measurableSet_term _ true)
 
 variable (μ : Measure (ℕ → Bool)) [IsProbabilityMeasure μ]
-
-theorem tendsto_mass (ω : ℕ → Bool) :
-    Tendsto (fun n => (ofLaw μ).mass (pre ω n)) atTop (nhds (μ.real {ω})) := by
-  have e : ⋂ n, cyl (pre ω n) = {ω} := by
-    ext η
-    simp only [Set.mem_iInter, mem_cyl_pre, Set.mem_singleton_iff]
-    exact ⟨fun h => funext fun i => h (i + 1) i (Nat.lt_succ_self i), fun h _ _ _ => h ▸ rfl⟩
-  have anti : Antitone fun n => cyl (pre ω n) := fun m n h η hη =>
-    mem_cyl_pre.mpr fun i hi => mem_cyl_pre.mp hη i (hi.trans_le h)
-  have k := tendsto_measure_iInter_atTop (μ := μ)
-    (fun n => (measurableSet_cyl (pre ω n)).nullMeasurableSet) anti ⟨0, MeasureTheory.measure_ne_top _ _⟩
-  rw [e] at k
-  exact (ENNReal.tendsto_toReal (MeasureTheory.measure_ne_top _ _)).comp k
-
-theorem mass_singleton_le (ω : ℕ → Bool) (n : ℕ) :
-    μ.real {ω} ≤ (ofLaw μ).mass (pre ω n) :=
-  measureReal_mono (Set.singleton_subset_iff.mpr (mem_cyl_pre.mpr fun _ _ => rfl))
 
 /-- **A world is a point of the random part iff it is learned at a finite price.** The first
 condition on the right says that the world is never ruled out. -/
 theorem point_iff_loss_bounded (ω : ℕ → Bool) : ofSet {ω} ≤ aeSub μ ↔
     (∀ n, 0 < (ofLaw μ).mass (pre ω n)) ∧
       ∃ B, ∀ N, ∑ t ∈ range N, (ofLaw μ).loss ω t ≤ B := by
-  rw [singleton_le_aeSub, ← measureReal_ne_zero_iff (MeasureTheory.measure_ne_top _ _)]
-  constructor
-  · intro h
-    have pos : 0 < μ.real {ω} := measureReal_nonneg.lt_of_ne h.symm
-    refine ⟨fun n => pos.trans_le (mass_singleton_le μ ω n),
-      Real.log ((ofLaw μ).mass (pre ω 0) / μ.real {ω}), fun N => ?_⟩
-    rw [range_eq_Ico]
-    exact Semimeasure.sum_loss_le pos (mass_singleton_le μ ω) 0 N
-  · rintro ⟨pos, B, hB⟩
-    have low (N : ℕ) : (ofLaw μ).mass (pre ω 0) * Real.exp (-B) ≤ (ofLaw μ).mass (pre ω N) := by
-      have h := hB N
-      rw [range_eq_Ico, Semimeasure.sum_loss pos (Nat.zero_le N)] at h
-      rw [← Real.log_le_log_iff (mul_pos (pos 0) (Real.exp_pos _)) (pos N),
-        Real.log_mul (pos 0).ne' (Real.exp_pos _).ne', Real.log_exp]
-      linarith
-    exact ((mul_pos (pos 0) (Real.exp_pos _)).trans_le
-      (ge_of_tendsto' (tendsto_mass μ ω) low)).ne'
+  rw [singleton_le_aeSub, ← measureReal_ne_zero_iff (MeasureTheory.measure_ne_top _ _),
+    Semimeasure.loss_bounded_iff]
+  exact ⟨fun h => ⟨_, measureReal_nonneg.lt_of_ne h.symm, singleton_le_cyl μ ω⟩,
+    fun ⟨w, hw, h⟩ => (hw.trans_le (ge_of_tendsto' (tendsto_cyl μ ω) h)).ne'⟩
 
 /-- **Which worlds are learned at a finite price does not depend on the machine.** They are the
 worlds that some law in the class gives positive mass. -/

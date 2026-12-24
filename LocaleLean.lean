@@ -1163,3 +1163,7 @@ import LocaleLean.Measure.Zigzag
 import LocaleLean.Universal.Budget
 import LocaleLean.Universal.RandomPart
 import LocaleLean.Universal.Merging
+import LocaleLean.Universal.Machine
+import LocaleLean.Universal.Prior
+import LocaleLean.Universal.Computable
+import LocaleLean.Universal.Traitor

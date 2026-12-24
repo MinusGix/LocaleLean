@@ -36,28 +36,36 @@ open Finset Filter
 namespace Universal
 
 /-- Mass on finite words of bits, with some mass possibly lost at each step. -/
-structure Semimeasure where
+@[ext] structure Semimeasure where
   /-- The mass of the sequences that extend a word. -/
   mass : List Bool → ℝ
   nonneg (x : List Bool) : 0 ≤ mass x
   le_one : mass [] ≤ 1
   split (x : List Bool) : mass (x ++ [false]) + mass (x ++ [true]) ≤ mass x
 
-/-- The first `n` bits of a sequence. -/
-def pre (ω : ℕ → Bool) (n : ℕ) : List Bool := (List.range n).map ω
+/-- The first `n` terms of a sequence. -/
+def pre {α : Type*} (ω : ℕ → α) (n : ℕ) : List α := (List.range n).map ω
 
-@[simp] theorem pre_zero (ω : ℕ → Bool) : pre ω 0 = [] := rfl
+section Pre
+variable {α : Type*}
 
-theorem pre_succ (ω : ℕ → Bool) (n : ℕ) : pre ω (n + 1) = pre ω n ++ [ω n] := by
+@[simp] theorem pre_zero (ω : ℕ → α) : pre ω 0 = [] := rfl
+
+theorem pre_succ (ω : ℕ → α) (n : ℕ) : pre ω (n + 1) = pre ω n ++ [ω n] := by
   simp [pre, List.range_succ]
 
-@[simp] theorem length_pre (ω : ℕ → Bool) (n : ℕ) : (pre ω n).length = n := by simp [pre]
+@[simp] theorem length_pre (ω : ℕ → α) (n : ℕ) : (pre ω n).length = n := by simp [pre]
 
-theorem pre_congr {ω η : ℕ → Bool} {n : ℕ} (h : ∀ i < n, ω i = η i) : pre ω n = pre η n :=
+theorem pre_congr {ω η : ℕ → α} {n : ℕ} (h : ∀ i < n, ω i = η i) : pre ω n = pre η n :=
   List.map_congr_left fun i hi => h i (List.mem_range.mp hi)
 
-theorem pre_inj {ω η : ℕ → Bool} {n : ℕ} (h : pre ω n = pre η n) : ∀ i < n, ω i = η i :=
+theorem pre_inj {ω η : ℕ → α} {n : ℕ} (h : pre ω n = pre η n) : ∀ i < n, ω i = η i :=
   fun i hi => List.map_inj_left.mp h i (List.mem_range.mpr hi)
+
+theorem take_pre (ω : ℕ → α) {m n : ℕ} (h : m ≤ n) : (pre ω n).take m = pre ω m := by
+  simp [pre, ← List.map_take, List.take_range, min_eq_left h]
+
+end Pre
 
 namespace Semimeasure
 variable (M : Semimeasure)
@@ -249,8 +257,8 @@ theorem safe_for_world {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε < 1) (t : ℕ) :
   nlinarith [mul_nonneg h0 m0, mul_nonneg p.le (mul_nonneg h0 (sub_nonneg.mpr k1))]
 
 /-- **No test before time `T` tells the two apart.** The prior that `misled_by_traitor` shows to be
-almost certainly wrong at time `T` and the prior that `safe_for_world` shows to be safe give the same
-probability to every word of length at most `T`. -/
+almost certainly wrong at time `T` and the prior that `safe_for_world` shows to be safe give the
+same probability to every word of length at most `T`. -/
 theorem same_before {η : ℕ → Bool} {T : ℕ} (same : ∀ i < T, ω i = η i) {ε : ℝ} (h0 : 0 ≤ ε)
     (h1 : ε ≤ 1) {x : List Bool} (hx : x.length ≤ T) :
     (mix ε h0 h1 (world η) M).mass x = (mix ε h0 h1 (world ω) M).mass x := by
