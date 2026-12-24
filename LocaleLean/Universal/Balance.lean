@@ -117,8 +117,8 @@ theorem nth_quiet {n : ℕ} {x : List Bool} (h : count t x x.length = n) :
 /-! ### Neither side wins outright -/
 
 /-- **No record suffices.** Let the test be true, and let it have been true exactly `n` times
-before. Then every universal prior gives each bit a probability between `w` and `1 - w`, with one constant
-`w > 0` for all worlds and times. -/
+before. Then every universal prior gives each bit a probability between `w` and `1 - w`, with one
+constant `w > 0` for all worlds and times. -/
 theorem no_record_suffices {M : Semimeasure} (u : IsUniversal Predictors M) (ht : Computable t)
     (n : ℕ) : ∃ w > 0, ∀ x : List Bool, t x = true → count t x x.length = n →
       ∀ b, w ≤ odds M x b ∧ odds M x b ≤ 1 - w := by
