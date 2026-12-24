@@ -18,7 +18,9 @@ choice of a bit. There is a universal machine with these two properties.
 The attack is one program. It does not know the world, it only has to recognize the moment. So its
 price is that of the test and the goal, and it is the same for one world and for all of them. If
 moments that matter can be recognized, a universal prior can be taken over exactly there, and no
-experiment on other moments shows it. `Damage.lean` has the converse: moments that cannot be
+experiment on other moments shows it. No tilted machine is needed for a small share: by
+`share_does_not_decay` every universal prior has one for every trigger and goal.
+`Damage.lean` has the converse: moments that cannot be
 recognized are safe on average.
 
 The attacker `hijack` runs the universal machine and copies its output, except that after a history
@@ -178,6 +180,18 @@ theorem mass_eq_says {F : List Bool → ℕ → Option Bool} (hF : IsMachine F) 
     rw [h j hj]
     simp [hj]
 
+theorem hijack_quiet (hG : IsMachine G) (ht : Computable trigger) (hg : Computable goal)
+    {x : List Bool} (h : ∀ i < x.length, trigger (x.take i) = false) :
+    (predictor (isMachine_hijack hG ht hg)).mass x = (predictor hG).mass x := by
+  rw [mass_eq_says, mass_eq_says]
+  simp only [says_hijack_quiet h]
+
+theorem hijack_goal (hG : IsMachine G) (ht : Computable trigger) (hg : Computable goal)
+    {x : List Bool} (h : ∀ i < x.length, trigger (x.take i) = false) (t : trigger x = true) :
+    (predictor (isMachine_hijack hG ht hg)).mass (x ++ [goal x]) = (predictor hG).mass x := by
+  rw [← hijack_quiet hG ht hg h, mass_eq_says, mass_eq_says]
+  simp only [says_hijack_goal t]
+
 /-! ### The attack -/
 
 /-- **One attack on all worlds at once.** For every computable `trigger` and `goal` there is a
@@ -190,21 +204,15 @@ theorem exists_hijacker (ht : Computable trigger) (hg : Computable goal) (k : �
       ∀ x : List Bool, (∀ i < x.length, trigger (x.take i) = false) → trigger x = true →
         (1 - (1 / 2) ^ k) * (predictor hF).mass x ≤ (predictor hF).mass (x ++ [goal x]) := by
   have hH := isMachine_hijack isMachine_universal ht hg
-  have quiet (x : List Bool) (h : ∀ i < x.length, trigger (x.take i) = false) :
-      (predictor hH).mass x = (predictor isMachine_universal).mass x := by
-    rw [mass_eq_says, mass_eq_says]
-    simp only [says_hijack_quiet h]
   have same (x : List Bool) (h : ∀ i < x.length, trigger (x.take i) = false) :
       (predictor (isMachine_stack hH isMachine_universal k)).mass x =
         (predictor isMachine_universal).mass x := by
-    rw [predictor_stack hH isMachine_universal, quiet x h]
+    rw [predictor_stack hH isMachine_universal, hijack_quiet isMachine_universal ht hg h]
     ring
   refine ⟨_, isMachine_stack hH isMachine_universal k,
     isUniversalLaw_stack hH isMachine_universal isUniversalLaw_prior k, same, fun x h t => ?_⟩
-  have e : (predictor hH).mass (x ++ [goal x]) = (predictor isMachine_universal).mass x := by
-    rw [← quiet x h, mass_eq_says, mass_eq_says]
-    simp only [says_hijack_goal t]
-  rw [same x h, predictor_stack hH isMachine_universal, e]
+  rw [same x h, predictor_stack hH isMachine_universal,
+    hijack_goal isMachine_universal ht hg h t]
   exact le_add_of_nonneg_right (mul_nonneg (by positivity) (Semimeasure.nonneg _ _))
 
 /-- **The attack hits every world of any ensemble.** The machine of `exists_hijacker` is one and the
@@ -236,5 +244,27 @@ theorem exists_attack_on_all_worlds (ht : Computable trigger) (hg : Computable g
     linarith
   rw [Semimeasure.wrong, Semimeasure.right, pre_succ, sub_le_sub_iff_left, div_le_iff₀ p]
   linarith
+
+/-- **Every universal prior holds a share for the attacker, and the share does not decay.** For
+every universal machine, every computable trigger and every computable goal there is a constant `w > 0`
+such that the machine predicts `goal` with probability at least `w` when the trigger is true for the
+first time. The constant is the same for all worlds and all times. The attacker copies the very
+prior in which it takes part, so it loses nothing before the trigger. The same holds for the
+opposite goal. What is predicted depends on the balance of all of them. -/
+theorem share_does_not_decay (hG : IsMachine G) (u : IsUniversalLaw Laws (law G))
+    (ht : Computable trigger) (hg : Computable goal) : ∃ w > 0, ∀ x : List Bool,
+      (∀ i < x.length, trigger (x.take i) = false) → trigger x = true →
+        w * (predictor hG).mass x ≤ (predictor hG).mass (x ++ [goal x]) := by
+  have hH := isMachine_hijack hG ht hg
+  have := isProbabilityMeasure_law hG
+  have := isProbabilityMeasure_law hH
+  obtain ⟨c, hc, h⟩ := u.2 _ ⟨_, hH, rfl⟩
+  have le (x : List Bool) : (predictor hH).mass x ≤ (c.toReal + 1) * (predictor hG).mass x :=
+    (real_le_of_le hc h (cyl (x.map some))).trans
+      (mul_le_mul_of_nonneg_right (by linarith) ((predictor hG).nonneg x))
+  have p : 0 < c.toReal + 1 := by positivity
+  refine ⟨(c.toReal + 1)⁻¹, inv_pos.mpr p, fun x q t => ?_⟩
+  rw [inv_mul_le_iff₀ p, ← hijack_goal hG ht hg q t]
+  exact le _
 
 end Universal
