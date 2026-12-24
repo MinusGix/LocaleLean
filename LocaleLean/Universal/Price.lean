@@ -19,7 +19,8 @@ number of `c`. Two universal priors give the same prices up to a constant (`pric
   constant times `2 ^ (-price c)`, where `c` decides the test "these are exactly `n` zeros".
 
 So if a machine is tilted by `r` bits at a trigger of price `p`, its constant `C` is at least
-`r - p`. The constant measures how hard it is for the machine to run an attacker on a copy of itself.
+`r - p`. The constant measures how hard it is for the machine to run an attacker on a copy of
+itself. Note that a trigger of 20 bits already allows odds of a million to one.
 -/
 
 open Encodable Denumerable
